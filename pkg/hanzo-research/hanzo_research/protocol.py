@@ -292,7 +292,13 @@ class ExperimentRecordV2(Wire):
         if not self.historical:
             b_raw = self.raw_samples.get("baseline", [])
             c_raw = self.raw_samples.get("candidate", [])
-            if not b_raw or not c_raw:
+            aggregate_only = str(self.config.get("comparison_mode", "")).strip() == "aggregate_only"
+            if aggregate_only:
+                if not c_raw:
+                    raise ValueError("Aggregate-only experiment must store raw_samples['candidate']")
+                if b_raw:
+                    raise ValueError("Aggregate-only experiment must not store fabricated raw_samples['baseline']")
+            elif not b_raw or not c_raw:
                 raise ValueError("Reproduced experiment must store raw_samples['baseline'] and raw_samples['candidate']")
             req_ids = bool(require_example_ids or self.config.get("require_example_ids"))
             if req_ids and not self.is_retracted():
