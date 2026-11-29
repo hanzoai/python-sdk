@@ -261,3 +261,31 @@ def test_exhaustive_small_sample_paired_mcnemar_and_alpha_spending() -> None:
     assert verify_progressive_screen(req, bad_dev, family_budget=240)["decision"] == "unverified"
 
 
+def test_aggregate_only_forbids_fabricated_baseline_samples() -> None:
+    import dataclasses
+
+    base = _sample_experiment()
+    agg_ok = dataclasses.replace(
+        base,
+        config={"comparison_mode": "aggregate_only"},
+        raw_samples={"candidate": [1.0, 0.0, 1.0]},
+    )
+    agg_ok.validate()
+
+    agg_fabricated = dataclasses.replace(
+        base,
+        config={"comparison_mode": "aggregate_only"},
+        raw_samples={"baseline": [0.5, 0.5, 0.5], "candidate": [1.0, 0.0, 1.0]},
+    )
+    with pytest.raises(ValueError, match="must not store fabricated raw_samples"):
+        agg_fabricated.validate()
+
+    agg_empty = dataclasses.replace(
+        base,
+        config={"comparison_mode": "aggregate_only"},
+        raw_samples={},
+    )
+    with pytest.raises(ValueError, match="must store raw_samples\\['candidate'\\]"):
+        agg_empty.validate()
+
+
