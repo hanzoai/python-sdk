@@ -14,17 +14,15 @@ So this doubles as the install check. If it prints a count, the package imports,
 the host resolves, and the client speaks the API. If it prints a count when you
 expected a refusal, that is not a broken key — this route never looks at one.
 
-The payload is read through the generated ``*_without_preload_content`` variant
-because the operation declares no response ``content``: 834 of the document's
-operations model no body, so the typed method returns None. It becomes an
-ordinary typed call now that the schema has landed, which is what this is.
+The call uses the typed ``AiApi.get_models`` operation, returning
+:class:`~hanzoai.cloud.models.AiModelList` with ``AiModelInfo`` and
+``AiModelPricingInfo`` entries (``input_per_million`` / ``output_per_million``).
 
     python -m examples.models
 """
 
 from hanzoai.cloud import AiApi
-
-from examples.client import BASE_URL, public, run
+from examples.client import BASE_URL, run, public
 
 
 def main() -> None:
@@ -34,7 +32,7 @@ def main() -> None:
     models = catalogue.data or []
     print(f"{BASE_URL} serves {len(models)} models, no credential required")
     for model in models[:10]:
-        price = model.pricing.input if model.pricing else None
+        price = model.pricing.input_per_million if model.pricing else None
         rate = f"${price}/Mtok in" if price is not None else "unpriced"
         print(f"  {model.id} · {model.owned_by or 'unowned'} · {rate}")
     if len(models) > 10:

@@ -1,6 +1,6 @@
 """hello — prove the key works.
 
-``GET /v1/keys`` (operationId ``get_keys``): the caller's own API keys.
+``GET /v1/account/keys`` (operationId ``get_account_keys``): the caller's own API keys.
 
 This flow's whole job is to FAIL when the key is bad, so the route has to be one
 that actually checks, and that is decided by probing api.hanzo.ai rather than by
@@ -27,8 +27,7 @@ document.
 """
 
 from hanzoai.cloud import AccountApi
-
-from examples.client import BASE_URL, client, run
+from examples.client import BASE_URL, run, client
 
 
 def main() -> None:
@@ -41,7 +40,7 @@ def main() -> None:
     for key in keys[:5]:
         # `key.key` is the secret itself and is never printed. The prefix is the
         # part that names one without disclosing it.
-        print(f"  {key.prefix or '(no prefix)'} · {key.type or 'untyped'} · created {key.created_at or 'unknown'}")
+        print(f"  {key.prefix or '(no prefix)'} · {key.type or 'untyped'} · created {key.created or 'unknown'}")
     if len(keys) > 5:
         print(f"  … and {len(keys) - 5} more")
 

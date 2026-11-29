@@ -260,16 +260,9 @@ test:
     # today. The receiver is resolved through its assignment, so it catches
     # `KeysApi.get_tools` as readily as a stale `get_v1_tools`.
     #
-    # `chat` is NOT in this list, and its absence is a measurement rather than a
-    # decision. cloud declares POST /v1/chat/completions with no `requestBody`
-    # and no `responses` at all, so the generated method takes no body and
-    # returns None: the one call a chat example exists to make cannot be
-    # expressed. Inventing the type here, or hand-rolling the HTTP inside a
-    # generated client, is the exact drift these SDKs exist to prevent, and
-    # hanzoai/js-sdk dropped its own chat flow at 2.0.7 for this same reason.
-    # Restoring it is one step and the test is one line: when
-    # paths['/v1/chat/completions'] in cloud's openapi.yaml carries a
-    # requestBody, add examples/chat back and put "chat" back in the tuple.
+    # `chat` and `base` sit beside the original six once `/v1/chat/completions`
+    # gained typed `OpenaiChatCompletionRequest` / response schemas and `/v1/base`
+    # landed in cloud's `openapi.yaml`.
     run: |
       set -e
       if command -v uv >/dev/null 2>&1; then UV=uv; else
@@ -283,7 +276,7 @@ test:
       import hanzoai.cloud as C
       ok = compileall.compile_dir("examples", quiet=1, maxlevels=3)
       bad = []
-      for flow in ("models", "hello", "money", "store", "agent", "tools"):
+      for flow in ("models", "hello", "money", "store", "agent", "tools", "chat", "base"):
           try:
               importlib.import_module(f"examples.{flow}.__main__")
           except Exception as e:

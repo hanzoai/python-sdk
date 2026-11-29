@@ -82,6 +82,16 @@ _HOME = {
     "ModelCapError": "hanzoai.usage",
     "UsageCapExceededError": "hanzoai.usage",
     "InsufficientBalanceError": "hanzoai.usage",
+    "SSEEvent": "hanzoai.stream",
+    "ChatDelta": "hanzoai.stream",
+    "ChatCompletionChunk": "hanzoai.stream",
+    "ToolCallAccumulator": "hanzoai.stream",
+    "iter_sse": "hanzoai.stream",
+    "aiter_sse": "hanzoai.stream",
+    "stream_chat_completions": "hanzoai.stream",
+    "astream_chat_completions": "hanzoai.stream",
+    "stream_responses": "hanzoai.stream",
+    "astream_responses": "hanzoai.stream",
 }
 
 #: The capability modules, reachable as `hanzoai.budget` and so on.
@@ -99,6 +109,7 @@ _MODULES = (
     "kb",
     "graph",
     "usage",
+    "stream",
 )
 
 __all__ = ["__version__", *_MODULES, *_HOME]
@@ -172,3 +183,15 @@ if TYPE_CHECKING:  # what a type checker and an IDE see, without the import cost
     from hanzoai.client import Client as Client
     from hanzoai.policy import Decision as Decision
     from hanzoai.search import Hit as Hit, Hits as Hits, Match as Match, Backend as Backend
+    from hanzoai.stream import (
+        SSEEvent as SSEEvent,
+        ChatDelta as ChatDelta,
+        ChatCompletionChunk as ChatCompletionChunk,
+        ToolCallAccumulator as ToolCallAccumulator,
+        iter_sse as iter_sse,
+        aiter_sse as aiter_sse,
+        stream_responses as stream_responses,
+        astream_responses as astream_responses,
+        stream_chat_completions as stream_chat_completions,
+        astream_chat_completions as astream_chat_completions,
+    )
