@@ -3,20 +3,15 @@
 ``GET /v1/tool`` (operationId ``get_tool``), the catalog behind the
 MCP surface: each entry is a tool name, its description and its input schema.
 
-A note on the MCP endpoints, because it is easy to pick the wrong one. There is a
-JSON-RPC endpoint at ``POST /v1/mcp`` that answers ``tools/list`` with the same
-catalog — but it is NOT in the document, so the generator emits no method for it
-and an example would have to bypass the SDK to call it, which defeats the point
-of an SDK example. Of the MCP routes that ARE declared, ``/v1/automations/mcp``
-404s at api.hanzo.ai. So this catalog read is the one that is both generated and
-served. When ``/v1/mcp`` is added to the spec, this flow should move to it.
+The JSON-RPC endpoint ``POST /v1/mcp`` is also available as
+``OpenapiApi(api).post_mcp(MCPRequest(...))`` alongside tool dispatch via
+``ToolApi(api).post_tool_call(ToolToolCall(...))``.
 
     python -m examples.tools
 """
 
 from hanzoai.cloud import ToolApi
-
-from examples.client import client, run
+from examples.client import run, client
 
 
 def main() -> None:

@@ -60,7 +60,7 @@ def money(c: Client) -> str:
     print("\nbudget")
     print("  plan {0} · {1} free calls left this {2}".format(plan.tier or allowance.plan, ceiling, allowance.window))
     print(
-        "  wallet {0} {1} available in {2}".format(balance.available.cents, balance.available.currency, balance.account)
+        "  wallet {0} {1} available in {2}".format(balance.available.minor, balance.available.currency, balance.account)
     )
     return balance.account
 

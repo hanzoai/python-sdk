@@ -209,11 +209,14 @@ of the API.
 | [`store`](examples/store) | KV round-trip | `POST /v1/provisioning/kv`, `GET`/`DELETE /v1/provisioning/kv/{name}` | IAM |
 | [`agent`](examples/agent) | create, run, read the runs | `POST /v1/agent`, `POST /v1/agent/{ref}/run`, `GET /v1/agent/runs` | IAM |
 | [`tools`](examples/tools) | the tool catalog | `GET /v1/tool` | IAM |
+| [`chat`](examples/chat) | sync/async streaming & tool calls | `POST /v1/chat/completions` | IAM |
+| [`base`](examples/base) | Base health & org stores | `GET /v1/base/health`, `GET /v1/base/bases`, `GET /v1/base/bases/{org}` | public / IAM |
 
 One command each, from the repo root:
 
 ```bash
 python -m examples.models                  # no credential
+python -m examples.base                    # health check needs no credential
 
 export HANZO_CLIENT_ID=... HANZO_CLIENT_SECRET=...
 python -m examples.six
@@ -224,14 +227,9 @@ spend, asks whether it may write, searches the corpus, files a page, records a
 fact, and then reads the audit trail back for the request ids the earlier calls
 carried.
 
-There is no `chat` flow: `POST /v1/chat/completions` is declared with no
-`requestBody` and no `responses`, so the method takes no arguments and returns
-`None`. It comes back the day the document describes the body.
-
-`money` reads its two payloads through the generated
-`*_without_preload_content` variant, for the same reason — an operation that
-declares no `responses`, or a 2xx carrying no content, models no body to
-deserialize.
+`money` reads `GET /v1/billing/balance` via the typed `BillingApi.get_billing_balance`
+model and `GET /v1/billing/usage` through `get_billing_usage_without_preload_content`
+because the usage endpoint declares no response schema yet.
 
 Reference for the routes themselves: [api.hanzo.ai/docs](https://api.hanzo.ai/docs),
 served from the same document — [api.hanzo.ai/v1/openapi.json](https://api.hanzo.ai/v1/openapi.json).
