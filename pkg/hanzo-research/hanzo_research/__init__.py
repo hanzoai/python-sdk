@@ -28,6 +28,7 @@ from . import (
     canonical,
     controller,
     evolution,
+    meta_evolution,
     provenance,
     protocol,
     testing,
@@ -60,6 +61,30 @@ from .evolution import (
     spawn_mutated_genome,
     summarize_strategy_run,
     transfer_genes,
+)
+from .meta_evolution import (
+    EVALUATION_TIERS,
+    EVOLUTION_PROGRAMS,
+    EXECUTABLE_DOMAINS,
+    SURROGATE_KINDS,
+    CostAccounting,
+    EcosystemAllocation,
+    EcosystemCoordinator,
+    ImmutableEvaluatorSeal,
+    MetaEvolutionEngine,
+    MetaStrategyGenome,
+    OperatorArmStats,
+    OperatorBandit,
+    ScientificFitnessSummary,
+    TypedExecutableCandidate,
+    assert_no_lockbox_in_search,
+    assign_strategy_regrets,
+    compute_scientific_fitness,
+    crossover_meta_strategies,
+    export_science_telemetry,
+    mutate_meta_strategy,
+    pareto_hypervolume_2d,
+    seed_population_templates,
 )
 from .wal import ResearchWal
 from .lease import CloudLeaseManager, Lease, LeaseLostError, LeaseOutcome

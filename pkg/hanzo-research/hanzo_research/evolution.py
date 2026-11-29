@@ -963,6 +963,11 @@ class SearchStrategyEngine:
         seed: int = 20261128,
         reg_evo_window: int = 24,
         reg_evo_tournament: int = 6,
+        crossover_prob: float = 0.30,
+        exploration_xi: float = 0.002,
+        migration_prob: float = 0.25,
+        forbid_search_lockbox: bool = False,
+        operator_weights: Mapping[str, float] | None = None,
     ):
         if strategy not in SEARCH_STRATEGIES:
             raise ValueError(f"Unknown strategy {strategy!r}; expected one of {SEARCH_STRATEGIES}")
@@ -975,6 +980,11 @@ class SearchStrategyEngine:
         self.rng = SplitMix64(seed)
         self.reg_evo_window = max(4, reg_evo_window)
         self.reg_evo_tournament = max(2, reg_evo_tournament)
+        self.crossover_prob = max(0.0, min(1.0, float(crossover_prob)))
+        self.exploration_xi = max(1e-6, float(exploration_xi))
+        self.migration_prob = max(0.0, min(1.0, float(migration_prob)))
+        self.forbid_search_lockbox = bool(forbid_search_lockbox)
+        self.operator_weights: dict[str, float] = dict(operator_weights or {})
 
         self.history: list[GenomeRecord] = []
         self.aging_queue: deque[GenomeRecord] = deque(maxlen=self.reg_evo_window)
@@ -994,6 +1004,11 @@ class SearchStrategyEngine:
             self.donor_pool.append(donor)
 
     def observe(self, genome: GenomeRecord) -> None:
+        if self.forbid_search_lockbox and genome.fitness.lockbox_score is not None:
+            raise ContaminationError(
+                f"Lockbox hygiene violation: genome {genome.genome_id!r} passed to SearchStrategyEngine.observe() "
+                "with non-None `lockbox_score` while `forbid_search_lockbox=True`."
+            )
         genome.finalize()
         self.seen_fingerprints.add(genome.config.structural_fingerprint())
         self.seen_fingerprints.add(genome.config_fingerprint)
@@ -1098,7 +1113,7 @@ class SearchStrategyEngine:
                 if self._is_novel(c):
                     pool.append(c)
             if pool:
-                eis = gp_matern52_ei(obs_x, obs_y, [c.to_feature_vector() for c in pool])
+                eis = gp_matern52_ei(obs_x, obs_y, [c.to_feature_vector() for c in pool], xi=self.exploration_xi)
                 best_idx = max(range(len(pool)), key=lambda i: eis[i])
                 chosen = pool[best_idx]
                 self.seen_fingerprints.add(chosen.structural_fingerprint())
@@ -1122,7 +1137,7 @@ class SearchStrategyEngine:
                 k = min(len(window), self.reg_evo_tournament)
                 sample = [window[self.rng.rand_index(len(window))] for _ in range(k)]
                 sample.sort(key=lambda g: g.fitness.primary_score, reverse=True)
-                if len(sample) >= 2 and self.rng.next_f64() < 0.30 and sample[0].config.backbone == sample[1].config.backbone:
+                if len(sample) >= 2 and self.rng.next_f64() < self.crossover_prob and sample[0].config.backbone == sample[1].config.backbone:
                     child = spawn_crossover_genome(sample[0], sample[1], self.rng, strategy=self.strategy)
                 else:
                     child = spawn_mutated_genome(sample[0], self.rng, strategy=self.strategy, allow_gpu_escalation=allow_gpu)
@@ -1148,7 +1163,7 @@ class SearchStrategyEngine:
             elites = self.archive.elites() or evaled
             for _ in range(64):
                 parent = elites[self.rng.rand_index(len(elites))]
-                if len(elites) >= 2 and self.rng.next_f64() < 0.25:
+                if len(elites) >= 2 and self.rng.next_f64() < self.crossover_prob:
                     other = elites[self.rng.rand_index(len(elites))]
                     if other.genome_id != parent.genome_id and other.config.backbone == parent.config.backbone:
                         child = spawn_crossover_genome(parent, other, self.rng, strategy=self.strategy)
@@ -1171,24 +1186,25 @@ class SearchStrategyEngine:
         #    (c) Generate candidate brood via MAP-Elites + Regularized Evolution mutation & crossover,
         #    (d) Prescreen candidate brood with Matérn-5/2 GP Expected Improvement on Rung-0/1 CPU cache!
         if self.strategy == "hanzo_hybrid":
-            for donor in self.donor_pool:
-                if donor.benchmark != self.benchmark:
-                    best_local = max(evaled, key=lambda g: g.fitness.primary_score)
-                    transferred = transfer_genes(
-                        donor,
-                        self.population,
-                        self.benchmark,
-                        best_local.config,
-                        strategy=self.strategy,
-                    )
-                    if not allow_gpu and transferred.config.requires_gpu_backbone():
-                        transferred.config.use_cached_repr = True
-                        transferred.config.adaptation = "mlp_reader"
-                        transferred.config.fidelity_rung = 1
-                        transferred.finalize()
-                    if self._is_novel(transferred.config):
-                        self.seen_fingerprints.add(transferred.config.structural_fingerprint())
-                        return transferred
+            if self.migration_prob > 0.0:
+                for donor in self.donor_pool:
+                    if donor.benchmark != self.benchmark:
+                        best_local = max(evaled, key=lambda g: g.fitness.primary_score)
+                        transferred = transfer_genes(
+                            donor,
+                            self.population,
+                            self.benchmark,
+                            best_local.config,
+                            strategy=self.strategy,
+                        )
+                        if not allow_gpu and transferred.config.requires_gpu_backbone():
+                            transferred.config.use_cached_repr = True
+                            transferred.config.adaptation = "mlp_reader"
+                            transferred.config.fidelity_rung = 1
+                            transferred.finalize()
+                        if self._is_novel(transferred.config):
+                            self.seen_fingerprints.add(transferred.config.structural_fingerprint())
+                            return transferred
 
             for rung in (0, 1, 2):
                 if rung >= 1 and not allow_gpu:
@@ -1211,7 +1227,7 @@ class SearchStrategyEngine:
                     k = min(len(window), self.reg_evo_tournament)
                     tourn = [window[self.rng.rand_index(len(window))] for _ in range(k)]
                     p1 = max(tourn, key=lambda g: g.fitness.primary_score)
-                if len(elites) >= 2 and self.rng.next_f64() < 0.35:
+                if len(elites) >= 2 and self.rng.next_f64() < self.crossover_prob:
                     p2 = elites[self.rng.rand_index(len(elites))]
                     if p2.genome_id != p1.genome_id and p2.config.backbone == p1.config.backbone:
                         cand = spawn_crossover_genome(p1, p2, self.rng, strategy=self.strategy)
@@ -1226,7 +1242,7 @@ class SearchStrategyEngine:
             if brood:
                 obs_x = [g.config.to_feature_vector() for g in evaled]
                 obs_y = [g.fitness.primary_score for g in evaled]
-                eis = gp_matern52_ei(obs_x, obs_y, [b.config.to_feature_vector() for b in brood])
+                eis = gp_matern52_ei(obs_x, obs_y, [b.config.to_feature_vector() for b in brood], xi=self.exploration_xi)
                 best_idx = max(range(len(brood)), key=lambda i: eis[i])
                 winner = brood[best_idx]
                 self.seen_fingerprints.add(winner.config.structural_fingerprint())

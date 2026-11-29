@@ -240,3 +240,182 @@ def test_all_six_strategies_and_durable_ledger(tmp_path: Path) -> None:
     # ResourceAdmissionPolicy sanity
     adm = ResourceAdmissionPolicy(min_available_ram_gib=0.1, min_available_vram_gib=0.1)
     assert adm.check_host(require_gpu=False).admitted
+
+
+def test_lockbox_hygiene_guard_blocks_search_leakage() -> None:
+    from hanzo_research import assert_no_lockbox_in_search
+
+    leaked = GenomeRecord(
+        genome_id="gen01-leaked",
+        population="sentiment",
+        benchmark="imdb",
+        fitness=FitnessMetrics(primary_score=0.955, lockbox_score=0.948),
+        evaluated=True,
+    ).finalize()
+    with pytest.raises(ContaminationError):
+        assert_no_lockbox_in_search(leaked)
+
+    eng = SearchStrategyEngine("regularized_evolution", "sentiment", "imdb", forbid_search_lockbox=True)
+    with pytest.raises(ContaminationError):
+        eng.observe(leaked)
+
+    clean = GenomeRecord(
+        genome_id="gen01-clean",
+        population="sentiment",
+        benchmark="imdb",
+        fitness=FitnessMetrics(primary_score=0.955, lockbox_score=None),
+        evaluated=True,
+    ).finalize()
+    assert_no_lockbox_in_search(clean)
+    eng.observe(clean)
+
+
+def test_nine_metric_scientific_fitness_and_meta_and_ecosystem_evolution(tmp_path: Path) -> None:
+    from hanzo_research import (
+        EVALUATION_TIERS,
+        EVOLUTION_PROGRAMS,
+        CostAccounting,
+        EcosystemCoordinator,
+        ImmutableEvaluatorSeal,
+        MetaEvolutionEngine,
+        MetaStrategyGenome,
+        TypedExecutableCandidate,
+        assign_strategy_regrets,
+        compute_scientific_fitness,
+        export_science_telemetry,
+        seed_population_templates,
+    )
+
+    assert EVALUATION_TIERS == (
+        "training",
+        "search_development",
+        "independent_validation",
+        "sealed_lockbox",
+        "fresh_ood_challenge",
+    )
+    assert len(EVOLUTION_PROGRAMS) == 18
+    for pop in POPULATIONS:
+        assert len(seed_population_templates(pop)) >= 4
+
+    gate = AdvancementGate(
+        gate_id="imdb_gate",
+        benchmark="imdb",
+        jev_ref=0.9652,
+        min_margin_above_jev=0.001,
+        z_sampling=0.5,
+        require_unexposed_sealed=True,
+    )
+    seal = ImmutableEvaluatorSeal.from_gate("seal-imdb-v2", gate, max_trials=24, max_gpu_seconds=3600.0)
+    meta_eng = MetaEvolutionEngine(seal, seed=20261129)
+    assert len(meta_eng.population) == 6
+    assert CostAccounting().digest() == "5b664732232c29db95ff33aa27a10c4820ae886040bb0ca0af0bd57f97041b37"
+    assert (
+        __import__("hanzo_research").ScientificFitnessSummary().digest()
+        == "056cd94da728802c52ee2b63fbca17bc99bbbc49e2063b90834fce9284854c35"
+    )
+    assert ImmutableEvaluatorSeal().digest() == "1e069a36e570a7b5fd63286f089edda02e140cfd788585e3ee7531f9ff79c435"
+    assert MetaStrategyGenome().digest() == "7dbf950b6f1282857e4a8fcc18a631e7b1f0b934f5822c4e99fde57235528614"
+    assert TypedExecutableCandidate().digest() == "44861be3214651d8ca5ae6562a1cac8b05b3ea80b329761a29763539ecf34f54"
+    assert (
+        __import__("hanzo_research").EcosystemAllocation().digest()
+        == "07abe6349e19317b9187460e8d134102068e987acdd7d8f812b6b74d04055e83"
+    )
+
+    # Gate tampering MUST raise ContaminationError
+    tampered = AdvancementGate(gate_id="imdb_gate", benchmark="imdb", jev_ref=0.90)
+    with pytest.raises(ContaminationError):
+        meta_eng.score_meta_strategy(meta_eng.population[0], [], tampered)
+
+    # Compare a noisy tiny-step strategy vs a true breakthrough strategy under full cost accounting
+    overhead = CostAccounting(
+        teacher_gpu_seconds=210.0,
+        repr_cache_gpu_seconds=881.41,
+        preprocessing_cpu_seconds=35.0,
+        failed_gpu_seconds=18.0,
+        interrupted_gpu_seconds=12.0,
+        cache_storage_bytes=512_000_000,
+    )
+    g_seq = GenomeRecord(
+        genome_id="seq-1",
+        population="sentiment",
+        benchmark="imdb",
+        fitness=FitnessMetrics(primary_score=0.949, cpu_seconds=10.0, wall_seconds=10.0),
+        evaluated=True,
+    ).finalize()
+    g_hyb = GenomeRecord(
+        genome_id="hyb-1",
+        population="sentiment",
+        benchmark="imdb",
+        operator="gene_transfer:sst2->imdb",
+        fitness=FitnessMetrics(primary_score=0.960, cpu_seconds=10.0, wall_seconds=10.0),
+        evaluated=True,
+    ).finalize()
+
+    s_seq = compute_scientific_fitness(
+        "sequential_finetuning",
+        "sentiment",
+        "imdb",
+        [g_seq],
+        baseline_val_score=0.928,
+        target_threshold=0.9652,
+        independent_val_scores={"seq-1": 0.948},
+        replicated_finalist_flags=[True, False, True],
+        shared_overhead=overhead,
+    )
+    s_hyb = compute_scientific_fitness(
+        "hanzo_hybrid",
+        "sentiment",
+        "imdb",
+        [g_hyb],
+        baseline_val_score=0.928,
+        target_threshold=0.9652,
+        independent_val_scores={"hyb-1": 0.9665},
+        replicated_finalist_flags=[True, True, True],
+        shared_overhead=overhead,
+    )
+    regrets = assign_strategy_regrets([s_seq, s_hyb])
+    assert regrets[0].regret == pytest.approx(0.9665 - 0.948, abs=1e-6)
+    assert regrets[1].regret == 0.0
+    assert regrets[1].pareto_hypervolume > regrets[0].pareto_hypervolume
+    assert regrets[1].end_to_end_research_yield > regrets[0].end_to_end_research_yield
+    assert regrets[1].marginal_research_yield > regrets[1].end_to_end_research_yield
+    assert regrets[1].end_to_end_compute_to_threshold_hours is not None
+    assert regrets[0].end_to_end_compute_to_threshold_hours is None
+
+    scored_seq = meta_eng.score_meta_strategy(meta_eng.population[0], [regrets[0]], gate)
+    scored_hyb = meta_eng.score_meta_strategy(meta_eng.population[5], [regrets[1]], gate)
+    assert scored_hyb.meta_fitness > scored_seq.meta_fitness
+
+    evolved_strategies = meta_eng.evolve_next_generation(brood_size=4)
+    assert len(evolved_strategies) == 4
+    assert all(m.generation >= 1 for m in evolved_strategies)
+
+    # Evolution III: TypedExecutableCandidate & EcosystemCoordinator
+    exec_cand = TypedExecutableCandidate(
+        domain="kai_inference_policy",
+        generation=1,
+        parameters={"max_batch_tokens": 2560, "dynamic_chunk_early_exit": 0.97},
+        expression_ast="route(ctx_len <= 512 ? fast_pool : hier_6chunk)",
+        evaluator_seal_digest=seal.digest(),
+        sandbox_verified=True,
+        correctness_passed=True,
+        max_abs_error=1e-5,
+        primary_metric=14.8,
+    ).finalize()
+    assert exec_cand.is_promotable()
+
+    coord = EcosystemCoordinator(total_gpu_budget_seconds=3600.0, total_trial_budget=20)
+    allocs = coord.allocate(
+        [
+            ("imdb", "sentiment", 0.005, 0.08, 4),
+            ("arc", "multiple_choice", 0.12, 0.01, 2),
+        ]
+    )
+    assert allocs[0].system_id == "imdb"
+
+    ledger = PopulationLedger(tmp_path / "telemetry_state")
+    ledger.record_genome(g_hyb)
+    telem = export_science_telemetry(ledger, meta_engine=meta_eng, strategy_summaries=regrets)
+    assert telem["schema_version"] == "hanzo.science.evolution_telemetry.v2"
+    assert telem["populations"]["sentiment"]["count"] == 1
+
