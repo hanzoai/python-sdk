@@ -8,12 +8,14 @@ HTTP transport layer — never patching ``*Api`` methods under test.
 
 from __future__ import annotations
 
+import gc
 import ast
 import json
 import pathlib
 import threading
 from typing import Any, Dict, List, Tuple, Callable
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
+from concurrent.futures import ThreadPoolExecutor
 
 import httpx
 import respx
@@ -772,9 +774,11 @@ def test_all_examples_runtime_flows_against_local_server(gateway_factory, monkey
     ex_store.main()
     ex_agent.main()
     ex_tools.main()
-    ex_chat.main()
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        pool.submit(ex_chat.main).result()
     ex_base.main()
     ex_six.main()
+    gc.collect()
 
     out = capsys.readouterr().out
     assert "serves 1 models" in out and "$1.5/Mtok in" in out

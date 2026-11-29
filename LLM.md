@@ -236,21 +236,20 @@ patched here; both are in `hanzoai/openapi` main:
 The rule holds in both directions: a generated tree is never hand-repaired, and a defect
 found by generating is fixed in the spec, where every other language gets the fix too.
 
-## Examples — six flows, and nothing loose beside them
+## Examples — eight flows, and nothing loose beside them
 
-`examples/{models,hello,money,store,agent,tools}`, one directory each, plus
-`examples/client.py` as the single place a base URL or an env var is resolved. Run one with
-`python -m examples.hello` from the repo root.
+`examples/{models,hello,money,store,agent,tools,chat,base}` plus `examples/six`, one
+directory each, with `examples/client.py` as the single place a base URL or an env var is
+resolved. Run one with `python -m examples.hello` from the repo root.
 
-`models` is the one that needs no credential — `GET /v1/models` is one of the four
-operations the document marks `security: []` — so it is the install check a reader can run
-before they have a key, and the flow that proves the package reaches api.hanzo.ai at all.
-`client.py` exposes it as `public()` beside the credentialled `client()`.
+`models` and `base` (`GET /v1/base/health`) need no credential — `GET /v1/models` is one of
+the operations the document marks `security: []` — so `models` is the install check a reader
+can run before they have a key, and the flow that proves the package reaches api.hanzo.ai at
+all. `client.py` exposes it as `public()` beside the credentialled `client()`.
 
-`chat` is absent by measurement, not by choice: `POST /v1/chat/completions` is declared with
-no `requestBody` and no `responses`, so the generated method takes no arguments and returns
-`None` — the one call the flow exists to make cannot be expressed. It returns the day the
-document describes the body; `hanzo.yml` carries the one-line test for that.
+`chat` returned once `POST /v1/chat/completions` gained typed `OpenaiChatCompletionRequest`
+and response schemas in cloud's `openapi.yaml`, paired with `hanzoai.stream` for sync and
+`asyncio` SSE streaming; `hanzo.yml` resolves all eight flows against `hanzoai.cloud`.
 
 Five loose scripts used to sit beside the flows (`using_grok.py`, `unified_ai_example.py`,
 `self_learning_agent.py`, `parallel_ai_doc_editing.py`, `worktree_orchestration.py`) and all
