@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import asyncio
+from codecs import getincrementaldecoder
 from typing import Any, Dict, List, Tuple, Optional
 from dataclasses import field, dataclass
 from collections.abc import Iterator, AsyncIterator
@@ -159,6 +160,7 @@ class _SSELineParser:
 
     def __init__(self) -> None:
         self._buffer = ""
+        self._decoder = getincrementaldecoder("utf-8")(errors="replace")
         self._event: Optional[str] = None
         self._data_lines: List[str] = []
         self._last_id: Optional[str] = None
@@ -168,7 +170,7 @@ class _SSELineParser:
     def feed_bytes(self, chunk: bytes) -> List[SSEEvent]:
         if not chunk or self.done:
             return []
-        return self.feed_text(chunk.decode("utf-8", "replace"))
+        return self.feed_text(self._decoder.decode(chunk))
 
     def feed_text(self, text: str) -> List[SSEEvent]:
         if not text or self.done:
@@ -187,7 +189,9 @@ class _SSELineParser:
         """Flush any trailing buffered line/frame when EOF arrives."""
         if self.done:
             return []
-        events: List[SSEEvent] = []
+        events = self.feed_text(self._decoder.decode(b"", final=True))
+        if self.done:
+            return events
         if self._buffer:
             trailing = self._buffer
             self._buffer = ""
