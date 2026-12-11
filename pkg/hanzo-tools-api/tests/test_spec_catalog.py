@@ -200,3 +200,34 @@ def test_an_unreadable_catalog_offers_nothing(monkeypatch) -> None:
         assert openapi.offered() == frozenset()
     finally:
         openapi.offered.cache_clear()
+
+
+def test_commerce_storefront_reads_are_offered() -> None:
+    """All 12 canonical GET /v1/commerce/store/* operations pass the shipped catalog filter."""
+    storefront_routes = [
+        ("/v1/commerce/store/regions", "listStoreRegions"),
+        ("/v1/commerce/store/regions/{regionid}", "getStoreRegion"),
+        ("/v1/commerce/store/products", "listStoreProducts"),
+        ("/v1/commerce/store/products/{productid}", "getStoreProduct"),
+        ("/v1/commerce/store/search-index", "getStoreSearchIndex"),
+        ("/v1/commerce/store/collections", "listStoreCollections"),
+        ("/v1/commerce/store/collections/{collectionid}", "getStoreCollection"),
+        ("/v1/commerce/store/product-categories", "listStoreCategories"),
+        ("/v1/commerce/store/product-variants/{variantid}", "getStoreVariant"),
+        ("/v1/commerce/store/locales", "listStoreLocales"),
+        ("/v1/commerce/store/payment-providers", "listStorePaymentProviders"),
+        ("/v1/commerce/store/shipping-options", "listStoreShippingOptions"),
+    ]
+    spec = {
+        "paths": {
+            path: {"get": {"operationId": op_id, "tags": ["commerce"], "responses": {"200": {}}}}
+            for path, op_id in storefront_routes
+        }
+    }
+    openapi.offered.cache_clear()
+    catalog = openapi.Catalog(spec)
+    routed = {(op.method.upper(), op.path) for op in catalog.operations("commerce")}
+    assert len(routed) == 12
+    for path, _ in storefront_routes:
+        assert ("GET", path) in routed
+
