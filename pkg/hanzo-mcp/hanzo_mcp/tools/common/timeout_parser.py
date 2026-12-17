@@ -1,5 +1,6 @@
 """Human-readable timeout parsing utilities."""
 
+from decimal import Decimal
 import re
 from typing import Union
 
@@ -83,6 +84,9 @@ def format_timeout(seconds: float) -> str:
     else:  # < 1 minute
         if seconds.is_integer():
             return f"{int(seconds)}s"
+        elif 0 < seconds < 1:
+            fixed = format(Decimal(str(seconds)), "f").rstrip("0").rstrip(".")
+            return f"{fixed}s"
         else:
             return f"{seconds:.1f}s"
 
