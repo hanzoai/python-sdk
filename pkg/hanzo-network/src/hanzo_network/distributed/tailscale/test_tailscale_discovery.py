@@ -2,8 +2,8 @@ import asyncio
 import os
 import unittest
 
-from .networking.peer_handle import PeerHandle
-from .networking.tailscale.tailscale_discovery import TailscaleDiscovery
+from ..peer_handle import PeerHandle
+from .tailscale_discovery import TailscaleDiscovery
 
 
 class TestTailscaleDiscovery(unittest.IsolatedAsyncioTestCase):
@@ -37,7 +37,7 @@ class TestTailscaleDiscovery(unittest.IsolatedAsyncioTestCase):
         # Print discovered peers for debugging
         print(f"Discovered peers: {[peer.id() for peer in peers]}")
 
-        # Check if discovered peers are instances of GRPCPeerHandle
+        # Check if discovered peers are instances of ZapPeerHandle
         print(peers)
 
 

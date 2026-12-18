@@ -3,11 +3,11 @@ import os
 from concurrent.futures import ThreadPoolExecutor
 from typing import Callable, Dict, List, Optional
 
-from .helpers import DEBUG_DISCOVERY
-from .networking.discovery import Discovery
-from .networking.manual.network_topology_config import NetworkTopology, PeerConfig
-from .networking.peer_handle import PeerHandle
-from .topology.device_capabilities import DeviceCapabilities
+from ...helpers import DEBUG_DISCOVERY
+from ...topology.device_capabilities import DeviceCapabilities
+from ..discovery import Discovery
+from ..peer_handle import PeerHandle
+from .network_topology_config import NetworkTopology, PeerConfig
 
 
 class ManualDiscovery(Discovery):
@@ -16,10 +16,12 @@ class ManualDiscovery(Discovery):
         network_config_path: str,
         node_id: str,
         create_peer_handle: Callable[[str, str, str, DeviceCapabilities], PeerHandle],
+        reload_interval: float = 5.0,
     ):
         self.network_config_path = network_config_path
         self.node_id = node_id
         self.create_peer_handle = create_peer_handle
+        self.reload_interval = reload_interval
 
         self.listen_task = None
         self.known_peers: Dict[str, PeerHandle] = {}
@@ -89,7 +91,7 @@ class ManualDiscovery(Discovery):
                             f"Exception occurred when attempting to add {peer_id=}: {e}"
                         )
             self.known_peers = new_known_peers
-            await asyncio.sleep(5.0)
+            await asyncio.sleep(self.reload_interval)
 
             if DEBUG_DISCOVERY >= 2:
                 print(

@@ -2,10 +2,9 @@ import asyncio
 import unittest
 from unittest import mock
 
-from .networking.grpc.grpc_peer_handle import GRPCPeerHandle
-from .networking.grpc.grpc_server import GRPCServer
-from .networking.udp.udp_discovery import UDPDiscovery
-from .orchestration.node import Node
+from ..zap.zap_peer_handle import ZapPeerHandle
+from ..zap.zap_server import ZapServer
+from .udp_discovery import UDPDiscovery
 
 
 class TestUDPDiscovery(unittest.IsolatedAsyncioTestCase):
@@ -46,12 +45,12 @@ class TestUDPDiscovery(unittest.IsolatedAsyncioTestCase):
         self.peer2.connect.assert_not_called()
 
 
-class TestUDPDiscoveryWithGRPCPeerHandle(unittest.IsolatedAsyncioTestCase):
+class TestUDPDiscoveryWithZapPeerHandle(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
-        self.node1 = mock.AsyncMock(spec=Node)
-        self.node2 = mock.AsyncMock(spec=Node)
-        self.server1 = GRPCServer(self.node1, "localhost", 50053)
-        self.server2 = GRPCServer(self.node2, "localhost", 50054)
+        self.node1 = mock.AsyncMock()
+        self.node2 = mock.AsyncMock()
+        self.server1 = ZapServer(self.node1, "0.0.0.0", 50053)
+        self.server2 = ZapServer(self.node2, "0.0.0.0", 50054)
         await self.server1.start()
         await self.server2.start()
         self.discovery1 = UDPDiscovery(
@@ -59,7 +58,7 @@ class TestUDPDiscoveryWithGRPCPeerHandle(unittest.IsolatedAsyncioTestCase):
             50053,
             5678,
             5679,
-            lambda peer_id, address, description, device_capabilities: GRPCPeerHandle(
+            lambda peer_id, address, description, device_capabilities: ZapPeerHandle(
                 peer_id, address, description, device_capabilities
             ),
         )
@@ -68,7 +67,7 @@ class TestUDPDiscoveryWithGRPCPeerHandle(unittest.IsolatedAsyncioTestCase):
             50054,
             5679,
             5678,
-            lambda peer_id, address, description, device_capabilities: GRPCPeerHandle(
+            lambda peer_id, address, description, device_capabilities: ZapPeerHandle(
                 peer_id, address, description, device_capabilities
             ),
         )
@@ -81,7 +80,7 @@ class TestUDPDiscoveryWithGRPCPeerHandle(unittest.IsolatedAsyncioTestCase):
         await self.server1.stop()
         await self.server2.stop()
 
-    async def test_grpc_discovery(self):
+    async def test_zap_discovery(self):
         peers1 = await self.discovery1.discover_peers(wait_for_peers=1)
         assert len(peers1) == 1
         peers2 = await self.discovery2.discover_peers(wait_for_peers=1)

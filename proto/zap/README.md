@@ -15,8 +15,11 @@ ZAP (Zero-latency Agent Protocol) extends MCP with capabilities for:
 
 ## Wire Formats
 
-- **Primary**: Cap'n Proto (binary, zero-copy)
-- **Fallback**: JSON-RPC 2.0 (MCP compatible)
+ZAP uses native binary wire framing with zero protobuf, zero gRPC, and zero `.proto` / `protoc` code generation:
+
+- **Canonical Zero-Copy Wire (`ZAP\x00`)**: 4-byte little-endian length prefix + 16-byte aligned binary header (`magic = "ZAP\x00"`, `version`, `flags`, `root_offset`, `size`) + out-of-line 8-byte-aligned objects (`hanzo-zap` / `zap.wire`).
+- **Length-Prefixed Peer Framing (`ZAP\x01`)**: `4B magic "ZAP\x01" + 4B big-endian length + payload` over TCP or Unix domain sockets for lightweight zero-dependency peer-to-peer RPC (`hanzo-network`).
+- **Bridge / MCP Compatibility**: JSON-RPC 2.0 over WebSocket / stdio for browser and IDE extensions.
 
 ## Message Types
 
@@ -119,14 +122,14 @@ ZAP communicates with browser/IDE extensions via WebSocket:
 | Windsurf | 9227 | WebSocket |
 | Neovim | 9228 | WebSocket |
 
-## Proto Files
+## Native Wire Framing & SDKs
 
-- `zap.proto` - Main protocol definition
-- Generated code available for:
-  - Python: `pip install hanzo-zap`
-  - TypeScript: `npm install @hanzo/zap`
-  - Go: `go get github.com/hanzoai/zap`
-  - Rust: `cargo add hanzo-zap`
+ZAP defines its binary wire layout directly in native SDK codecs — there are no `.proto` files, no `protoc` build steps, and no protobuf/gRPC runtime dependencies:
+
+- Python: `pip install hanzo-zap`
+- TypeScript: `npm install @hanzo/zap`
+- Go: `go get github.com/hanzoai/zap`
+- Rust: `cargo add hanzo-zap`
 
 ## Usage with hanzo-mcp
 
@@ -156,7 +159,7 @@ ide(action="rename", new_name="newFunc", line=10, column=5)
 | REPL sessions | ✗ | ✓ |
 | IDE integration | ✗ | ✓ |
 | Browser DevTools | ✗ | ✓ |
-| Binary protocol | ✗ | ✓ (Cap'n Proto) |
+| Binary protocol | ✗ | ✓ (Native ZAP wire) |
 | Extension bridge | ✗ | ✓ |
 
 ## License

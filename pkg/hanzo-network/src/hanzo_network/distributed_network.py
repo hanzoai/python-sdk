@@ -9,9 +9,9 @@ from .core.network import Network, NetworkConfig
 from .core.router import Router, RouterFunction, RoutingAgent
 from .core.state import NetworkState
 from .distributed.discovery import Discovery
-from .distributed.grpc_server import GRPCServer
 from .distributed.simplified_peer_handle import SimplifiedPeerHandle as PeerHandle
 from .distributed.udp_discovery import UDPDiscovery
+from .distributed.zap import ZapServer
 from .topology.device_capabilities import DeviceCapabilities, device_capabilities
 
 T = TypeVar("T")
@@ -50,7 +50,7 @@ class DistributedNetwork(Network[T]):
 
         # Discovery and networking
         self.discovery: Optional[Discovery] = None
-        self.grpc_server: Optional[GRPCServer] = None
+        self.zap_server: Optional[ZapServer] = None
         self.peers: List[PeerHandle] = []
         self.peer_agents: Dict[str, List[Agent]] = {}  # peer_id -> agents
 
@@ -80,14 +80,14 @@ class DistributedNetwork(Network[T]):
         # Start discovery
         await self.discovery.start()
 
-        # Start GRPC server for peer communication
-        self.grpc_server = GRPCServer(node_id=self.node_id, port=self.listen_port)
+        # Start native ZAP server for peer communication
+        self.zap_server = ZapServer(node_id=self.node_id, port=self.listen_port)
 
         # Register handlers for distributed operations
-        self.grpc_server.register_handler("list_agents", self._handle_list_agents)
-        self.grpc_server.register_handler("execute_agent", self._handle_execute_agent)
+        self.zap_server.register_handler("list_agents", self._handle_list_agents)
+        self.zap_server.register_handler("execute_agent", self._handle_execute_agent)
 
-        await self.grpc_server.start()
+        await self.zap_server.start()
 
         # Discover initial peers
         self.peers = await self.discovery.discover_peers(wait_for_peers)
@@ -116,8 +116,8 @@ class DistributedNetwork(Network[T]):
                 pass
 
         # Stop servers
-        if self.grpc_server:
-            await self.grpc_server.stop()
+        if self.zap_server:
+            await self.zap_server.stop()
 
         if self.discovery:
             await self.discovery.stop()

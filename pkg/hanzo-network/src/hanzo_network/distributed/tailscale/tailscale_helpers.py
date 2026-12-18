@@ -6,8 +6,8 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import aiohttp
 
-from .helpers import DEBUG_DISCOVERY
-from .topology.device_capabilities import DeviceCapabilities, DeviceFlops
+from ...helpers import DEBUG_DISCOVERY
+from ...topology.device_capabilities import DeviceCapabilities, DeviceFlops
 
 
 class Device:
