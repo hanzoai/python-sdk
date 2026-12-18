@@ -1,22 +1,23 @@
 import asyncio
+import inspect
 import time
 import traceback
 from typing import Callable, Dict, List, Tuple
 
-from .helpers import DEBUG, DEBUG_DISCOVERY
-from .networking.discovery import Discovery
-from .networking.peer_handle import PeerHandle
+from ...helpers import DEBUG, DEBUG_DISCOVERY
+from ...topology.device_capabilities import (
+    UNKNOWN_DEVICE_CAPABILITIES,
+    DeviceCapabilities,
+    device_capabilities,
+)
+from ..discovery import Discovery
+from ..peer_handle import PeerHandle
 from .tailscale_helpers import (
     Device,
     get_device_attributes,
     get_device_id,
     get_tailscale_devices,
     update_device_attributes,
-)
-from .topology.device_capabilities import (
-    UNKNOWN_DEVICE_CAPABILITIES,
-    DeviceCapabilities,
-    device_capabilities,
 )
 
 
@@ -51,7 +52,10 @@ class TailscaleDiscovery(Discovery):
         self.update_task = None
 
     async def start(self):
-        self.device_capabilities = await device_capabilities()
+        caps = device_capabilities()
+        if inspect.isawaitable(caps):
+            caps = await caps
+        self.device_capabilities = caps
         self.discovery_task = asyncio.create_task(self.task_discover_peers())
         self.cleanup_task = asyncio.create_task(self.task_cleanup_peers())
         self.update_task = asyncio.create_task(

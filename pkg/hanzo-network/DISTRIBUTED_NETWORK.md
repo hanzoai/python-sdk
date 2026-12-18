@@ -19,11 +19,11 @@ The distributed network extends the base `Network` class with:
 - Maintains peer health checks
 - Supports network interface prioritization
 
-### 2. gRPC Server (`grpc_server.py`)
-- Handles peer-to-peer communication
-- Executes remote agent requests
-- Manages distributed state sync
-- Currently a simplified implementation for testing
+### 2. Native ZAP Server (`distributed/zap/zap_server.py`)
+- Handles peer-to-peer communication over asyncio TCP and Unix domain sockets
+- Uses native `ZAP\x01` length-prefixed binary framing (`4B magic + 4B big-endian length + payload`)
+- Executes remote agent requests, tensor RPC, and topology collection
+- Zero protobuf, zero gRPC, zero external transport dependencies
 
 ### 3. Device Capabilities (`device_capabilities.py`)
 - Detects hardware (CPU, GPU, memory)
@@ -105,10 +105,10 @@ The nodes will automatically discover each other and share agent capabilities.
 ┌─────────────────┐     UDP Broadcast      ┌─────────────────┐
 │                 │ ◄──────────────────────► │                 │
 │   Node 1        │                         │   Node 2        │
-│                 │      gRPC Requests      │                 │
+│                 │      ZAP\x01 Frames     │                 │
 │ - Weather Agent │ ◄──────────────────────► │ - Math Agent    │
 │ - Discovery     │                         │ - Discovery     │
-│ - gRPC Server   │                         │ - gRPC Server   │
+│ - ZAP Server    │                         │ - ZAP Server    │
 └─────────────────┘                         └─────────────────┘
         │                                             │
         └─────────────────┬───────────────────────────┘
@@ -136,7 +136,7 @@ Tests cover:
 
 The current implementation is a foundation. Future work includes:
 
-1. **Real gRPC Implementation**: Replace simplified gRPC with full protocol buffers
+1. **ZAP TLS / mTLS**: Add mutual TLS encryption and peer authentication for ZAP sockets
 2. **NATS Integration**: Add NATS as an alternative discovery mechanism
 3. **Security**: Add authentication and encryption for peer communication
 4. **Advanced Routing**: Implement load balancing and fault tolerance

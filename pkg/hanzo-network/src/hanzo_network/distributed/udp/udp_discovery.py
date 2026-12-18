@@ -1,23 +1,24 @@
 import asyncio
+import inspect
 import json
 import socket
 import time
 import traceback
 from typing import Callable, Coroutine, Dict, List, Optional, Tuple
 
-from .helpers import (
+from ...helpers import (
     DEBUG,
     DEBUG_DISCOVERY,
     get_all_ip_addresses_and_interfaces,
     get_interface_priority_and_type,
 )
-from .networking.discovery import Discovery
-from .networking.peer_handle import PeerHandle
-from .topology.device_capabilities import (
+from ...topology.device_capabilities import (
     UNKNOWN_DEVICE_CAPABILITIES,
     DeviceCapabilities,
     device_capabilities,
 )
+from ..discovery import Discovery
+from ..peer_handle import PeerHandle
 
 
 class ListenProtocol(asyncio.DatagramProtocol):
@@ -90,14 +91,21 @@ class UDPDiscovery(Discovery):
         self.broadcast_task = None
         self.listen_task = None
         self.cleanup_task = None
+        self.listen_transport = None
 
     async def start(self):
-        self.device_capabilities = await device_capabilities()
+        caps = device_capabilities()
+        if inspect.isawaitable(caps):
+            caps = await caps
+        self.device_capabilities = caps
         self.broadcast_task = asyncio.create_task(self.task_broadcast_presence())
         self.listen_task = asyncio.create_task(self.task_listen_for_peers())
         self.cleanup_task = asyncio.create_task(self.task_cleanup_peers())
 
     async def stop(self):
+        if self.listen_transport:
+            self.listen_transport.close()
+            self.listen_transport = None
         if self.broadcast_task:
             self.broadcast_task.cancel()
         if self.listen_task:
@@ -132,7 +140,7 @@ class UDPDiscovery(Discovery):
                     {
                         "type": "discovery",
                         "node_id": self.node_id,
-                        "grpc_port": self.node_port,
+                        "zap_port": self.node_port,
                         "device_capabilities": self.device_capabilities.to_dict(),
                         "priority": interface_priority,
                         "interface_name": interface_name,
@@ -207,7 +215,7 @@ class UDPDiscovery(Discovery):
                 return
 
             peer_host = addr[0]
-            peer_port = message["grpc_port"]
+            peer_port = message["zap_port"]
             peer_prio = message["priority"]
             peer_interface_name = message["interface_name"]
             peer_interface_type = message["interface_type"]
@@ -277,7 +285,7 @@ class UDPDiscovery(Discovery):
                     )
 
     async def task_listen_for_peers(self):
-        await asyncio.get_event_loop().create_datagram_endpoint(
+        self.listen_transport, _ = await asyncio.get_event_loop().create_datagram_endpoint(
             lambda: ListenProtocol(self.on_listen_message),
             local_addr=("0.0.0.0", self.listen_port),
         )

@@ -96,7 +96,6 @@ def get_missing_dependencies(python_exe: str = None) -> list:
         "transformers",
         "tinygrad",
         "aiohttp",
-        "grpcio",
         "pydantic",
         "rich",
         "tqdm",

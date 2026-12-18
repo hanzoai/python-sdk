@@ -1,11 +1,14 @@
-from abc import ABC, abstractmethod
-from typing import List, Optional
+from __future__ import annotations
 
-import numpy as np
+from abc import ABC, abstractmethod
+from typing import TYPE_CHECKING, List, Optional
 
 from ..inference.shard import Shard
 from ..topology.device_capabilities import DeviceCapabilities
 from ..topology.topology import Topology
+
+if TYPE_CHECKING:
+    import numpy as np
 
 
 class PeerHandle(ABC):

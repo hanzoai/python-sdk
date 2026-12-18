@@ -2,7 +2,7 @@ from typing import Dict
 
 from pydantic import BaseModel, ValidationError
 
-from .topology.device_capabilities import DeviceCapabilities
+from ...topology.device_capabilities import DeviceCapabilities
 
 
 class PeerConfig(BaseModel):

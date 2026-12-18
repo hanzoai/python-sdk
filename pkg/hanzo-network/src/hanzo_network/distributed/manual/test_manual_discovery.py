@@ -1,15 +1,15 @@
 import asyncio
 import json
 import unittest
+from pathlib import Path
 from unittest import mock
 
-from .networking.grpc.grpc_peer_handle import GRPCPeerHandle
-from .networking.grpc.grpc_server import GRPCServer
-from .networking.manual.manual_discovery import ManualDiscovery
-from .networking.manual.network_topology_config import NetworkTopology
-from .orchestration.node import Node
+from ..zap.zap_peer_handle import ZapPeerHandle
+from ..zap.zap_server import ZapServer
+from .manual_discovery import ManualDiscovery
+from .network_topology_config import NetworkTopology
 
-root_path = "./exo/networking/manual/test_data/test_config.json"
+root_path = str(Path(__file__).parent / "test_data" / "test_config.json")
 
 
 class TestSingleNodeManualDiscovery(unittest.IsolatedAsyncioTestCase):
@@ -67,16 +67,16 @@ class TestManualDiscovery(unittest.IsolatedAsyncioTestCase):
         self.peer2.connect.assert_not_called()
 
 
-class TestManualDiscoveryWithGRPCPeerHandle(unittest.IsolatedAsyncioTestCase):
+class TestManualDiscoveryWithZapPeerHandle(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         config = NetworkTopology.from_path(root_path)
 
-        self.node1 = mock.AsyncMock(spec=Node)
-        self.node2 = mock.AsyncMock(spec=Node)
-        self.server1 = GRPCServer(
+        self.node1 = mock.AsyncMock()
+        self.node2 = mock.AsyncMock()
+        self.server1 = ZapServer(
             self.node1, config.peers["node1"].address, config.peers["node1"].port
         )
-        self.server2 = GRPCServer(
+        self.server2 = ZapServer(
             self.node2, config.peers["node2"].address, config.peers["node2"].port
         )
         await self.server1.start()
@@ -84,16 +84,18 @@ class TestManualDiscoveryWithGRPCPeerHandle(unittest.IsolatedAsyncioTestCase):
         self.discovery1 = ManualDiscovery(
             root_path,
             "node1",
-            create_peer_handle=lambda peer_id, address, description, device_capabilities: GRPCPeerHandle(
+            create_peer_handle=lambda peer_id, address, description, device_capabilities: ZapPeerHandle(
                 peer_id, address, description, device_capabilities
             ),
+            reload_interval=0.5,
         )
         self.discovery2 = ManualDiscovery(
             root_path,
             "node2",
-            create_peer_handle=lambda peer_id, address, description, device_capabilities: GRPCPeerHandle(
+            create_peer_handle=lambda peer_id, address, description, device_capabilities: ZapPeerHandle(
                 peer_id, address, description, device_capabilities
             ),
+            reload_interval=0.5,
         )
         await self.discovery1.start()
         await self.discovery2.start()
@@ -104,7 +106,7 @@ class TestManualDiscoveryWithGRPCPeerHandle(unittest.IsolatedAsyncioTestCase):
         await self.server1.stop()
         await self.server2.stop()
 
-    async def test_grpc_discovery(self):
+    async def test_zap_discovery(self):
         peers1 = await self.discovery1.discover_peers(wait_for_peers=1)
         assert len(peers1) == 1
         peers2 = await self.discovery2.discover_peers(wait_for_peers=1)
@@ -156,8 +158,8 @@ class TestManualDiscoveryWithGRPCPeerHandle(unittest.IsolatedAsyncioTestCase):
             with open(root_path, "w") as f:
                 json.dump(updated_config, f, indent=2)
 
-            node3 = mock.AsyncMock(spec=Node)
-            server3 = GRPCServer(node3, "localhost", 50053)
+            node3 = mock.AsyncMock()
+            server3 = ZapServer(node3, "localhost", 50053)
             await server3.start()
 
             try:
