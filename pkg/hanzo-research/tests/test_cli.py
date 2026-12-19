@@ -765,3 +765,37 @@ def test_singular_aliases_limit_forwarding_and_status_distinct_run_id(cli, serve
     assert st_sched["id"] == "sched-act-9"
     assert st_sched["runId"] == "sched-run-999"
     assert "dgx is busy" in st_sched.get("waiting_on", "")
+
+
+def test_jobs_controls_missions_and_workspace(cli, server):
+    code, out, err = cli("jobs", "priority", "--id", "job-1", "--tier", "p1", "--reason", "urgent")
+    assert code == 0, err
+    assert out["action"] == "priority" and out["tier"] == "p1"
+    for verb in ("pause", "resume", "retry"):
+        code, out, err = cli("jobs", verb, "--id", "job-1")
+        assert code == 0, err
+        assert out["action"] == verb
+    code, out, err = cli("jobs", "drain", "--id", "dgx", "--reason", "maintenance")
+    assert code == 0, err
+    assert out == {"worker": "dgx", "paused": True, "reason": "maintenance"}
+    code, out, err = cli("jobs", "priority", "--id", "job-1")
+    assert code != 0 and "needs --tier" in err
+
+    code, out, err = cli(
+        "missions", "create", "--id", "zen7-qsa", "--title", "Zen7 QSA 32K",
+        "--weights-repo", "zenlm/zen7-35b-a3b", "--engine-commit", "7281168bc",
+    )
+    assert code == 0, err
+    assert out["id"] == "zen7-qsa" and out["visibility"] == "public" and out["engine_commit"] == "7281168bc"
+    code, out, err = cli(
+        "missions", "submit", "--id", "zen7-qsa", "--task-id", "t1", "--run-id", "run-1",
+        "--base-model-sha256", "sha256:abc", "--metrics", '{"tok_s": 120.5}',
+    )
+    assert code == 0, err
+    assert out["action"] == "submit" and out["metrics"] == {"tok_s": 120.5}
+
+    code, out, err = cli("dispatch", "--target", "dgx", "--command", '{"command": "ls", "workdir": "/tmp"}')
+    assert code != 0 and "--workspace" in err
+    code, out, err = cli("dispatch", "--target", "dgx", "--workspace", "/tmp/ws", "--command", "ls", "--force-new")
+    assert code == 0, err
+    assert out["input"]["workspace"] == "/tmp/ws"
