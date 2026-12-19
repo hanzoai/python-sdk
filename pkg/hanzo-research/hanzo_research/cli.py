@@ -223,11 +223,21 @@ def main(argv: Iterable[str] | None = None) -> int:
     s.add_argument("--capability", default="research.bench", help="capability filter for orchestration")
     s.add_argument("--backend", help="required backend (CUDA, METAL, ROCM, VULKAN, CPU)")
     s.add_argument("--min-memory-gb", type=float, help="minimum memory in GiB")
+    s.add_argument(
+        "--max-compute-seconds",
+        type=int,
+        help="worker compute budget in seconds enforced inside the job (HIP-1403 §2.2; distinct from --timeout-sec client wait)",
+    )
     s.add_argument("--namespace", default="gpu-jobs", help="hanzoai/tasks namespace (default gpu-jobs)")
     s.add_argument("--fanout", action="store_true", help="fan out across all matching linked machines")
     s.add_argument("--allow-when-busy", action="store_true", help="run even when machine reports busy")
     s.add_argument("--wait", action="store_true", help="wait for dispatched tasks to reach a terminal state")
-    s.add_argument("--timeout-sec", type=float, default=600.0, help="wait timeout in seconds")
+    s.add_argument(
+        "--timeout-sec",
+        type=float,
+        default=600.0,
+        help="client wait timeout in seconds when --wait is set (does NOT set worker compute budget; use --max-compute-seconds)",
+    )
 
     s = sub.add_parser("schedule", help="manage recurring native hanzoai/tasks schedules")
     s.add_argument("action", choices=("create", "list", "describe", "trigger", "pause", "resume", "delete"))
@@ -415,6 +425,7 @@ def run(a: argparse.Namespace) -> Any:
                 wait=a.wait,
                 when_idle_only=when_idle_only,
                 min_memory_gb=a.min_memory_gb,
+                max_compute_seconds=a.max_compute_seconds,
                 namespace=a.namespace,
                 timeout_sec=a.timeout_sec,
             )
@@ -425,15 +436,20 @@ def run(a: argparse.Namespace) -> Any:
             when_idle_only=when_idle_only,
             required_backend=a.backend,
             min_memory_gb=a.min_memory_gb,
+            max_compute_seconds=a.max_compute_seconds,
+            client_wait_timeout_seconds=a.timeout_sec if a.wait else None,
             namespace=a.namespace,
         )
         if a.wait:
-            return r.wait_gpu_job(
+            waited = r.wait_gpu_job(
                 str(dispatched["id"]),
                 run_id=str(dispatched.get("runId") or dispatched["id"]),
                 namespace=a.namespace,
                 timeout_sec=a.timeout_sec,
             )
+            waited["worker_budget_seconds"] = dispatched.get("worker_budget_seconds")
+            waited["client_wait_timeout_seconds"] = float(a.timeout_sec)
+            return waited
         return dispatched
     if a.cmd == "schedule":
         act = a.action

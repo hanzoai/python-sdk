@@ -93,3 +93,27 @@ def test_provenance_and_arena(cli, server):
     assert out["benchmark"] == "livecodebench"
     code, out, _ = cli("arena", "leaderboard")
     assert out["rows"] == []
+
+
+def test_dispatch_separates_worker_budget_and_client_wait_timeout(cli, server):
+    code, out, err = cli(
+        "dispatch",
+        "--target",
+        "dgx",
+        "--backend",
+        "CUDA",
+        "--max-compute-seconds",
+        "900",
+        "--timeout-sec",
+        "120",
+        "--command",
+        "echo ok",
+    )
+    assert code == 0, err
+    assert out["worker_budget_seconds"] == 900
+    assert out["client_wait_timeout_seconds"] is None
+    assert out["input"]["max_compute_seconds"] == 900
+    post_reqs = [q for q in server.fake.requests if q["method"] == "POST" and "/activities" in q["path"]]
+    assert post_reqs, server.fake.requests
+    assert post_reqs[-1]["body"]["input"]["max_compute_seconds"] == 900
+    assert post_reqs[-1]["body"]["startToCloseTimeout"] == "900s"

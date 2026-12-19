@@ -434,12 +434,14 @@ def dispatch_task(
     when_idle_only: bool = True,
     required_backend: str | None = None,
     min_memory_gb: float | None = None,
+    max_compute_seconds: int | None = None,
+    client_wait_timeout_seconds: float | None = None,
     job_id: str | None = None,
     run_id: str | None = None,
     namespace: str = "gpu-jobs",
     retry_policy: Mapping[str, Any] | None = None,
     heartbeat_timeout: str = "60s",
-    start_to_close_timeout: str = "1800s",
+    start_to_close_timeout: str | None = None,
     schedule_to_close_timeout: str | None = None,
     request_id: str | None = None,
     identity: str = "",
@@ -471,6 +473,18 @@ def dispatch_task(
         enriched_input["required_backend"] = required_backend.strip().upper()
     if min_memory_gb is not None:
         enriched_input["min_memory_gb"] = float(min_memory_gb)
+    if max_compute_seconds is not None:
+        if int(max_compute_seconds) <= 0:
+            raise ValueError("max_compute_seconds must be > 0")
+        enriched_input["max_compute_seconds"] = int(max_compute_seconds)
+    raw_worker_budget = enriched_input.get("max_compute_seconds")
+    worker_budget_secs = int(raw_worker_budget) if raw_worker_budget is not None else None
+    if start_to_close_timeout and start_to_close_timeout.strip():
+        resolved_start_to_close = start_to_close_timeout.strip()
+    elif worker_budget_secs is not None:
+        resolved_start_to_close = f"{max(worker_budget_secs, 60)}s"
+    else:
+        resolved_start_to_close = "1800s"
 
     canon_seed = canonical.canonicalize(
         {
@@ -496,7 +510,7 @@ def dispatch_task(
         "input": enriched_input,
         "retryPolicy": dict(retry_policy or DEFAULT_RETRY_POLICY),
         "heartbeatTimeout": heartbeat_timeout,
-        "startToCloseTimeout": start_to_close_timeout,
+        "startToCloseTimeout": resolved_start_to_close,
         "scheduleToCloseTimeout": sched_to_close,
         "requestId": req_id,
     }
@@ -520,6 +534,10 @@ def dispatch_task(
     out.setdefault("scheduleToCloseTimeout", sched_to_close)
     out.setdefault("requestId", req_id)
     out.setdefault("input", enriched_input)
+    out["worker_budget_seconds"] = worker_budget_secs
+    out["client_wait_timeout_seconds"] = (
+        float(client_wait_timeout_seconds) if client_wait_timeout_seconds is not None else None
+    )
     return out
 
 
@@ -776,6 +794,7 @@ def orchestrate_across_machines(
     wait: bool = False,
     when_idle_only: bool = True,
     min_memory_gb: float | None = None,
+    max_compute_seconds: int | None = None,
     namespace: str = "gpu-jobs",
     timeout_sec: float = 600.0,
     poll_interval_sec: float = 2.0,
@@ -811,6 +830,8 @@ def orchestrate_across_machines(
                         when_idle_only=when_idle_only,
                         required_backend=backend,
                         min_memory_gb=min_memory_gb,
+                        max_compute_seconds=max_compute_seconds,
+                        client_wait_timeout_seconds=timeout_sec if wait else None,
                         job_id=jid,
                         namespace=namespace,
                         schedule_to_close_timeout="72h",
@@ -849,6 +870,8 @@ def orchestrate_across_machines(
                             when_idle_only=when_idle_only,
                             required_backend=backend,
                             min_memory_gb=min_memory_gb,
+                            max_compute_seconds=max_compute_seconds,
+                            client_wait_timeout_seconds=timeout_sec if wait else None,
                             job_id=jid,
                             namespace=namespace,
                             request_id=(
@@ -878,6 +901,8 @@ def orchestrate_across_machines(
                         when_idle_only=when_idle_only,
                         required_backend=backend,
                         min_memory_gb=min_memory_gb,
+                        max_compute_seconds=max_compute_seconds,
+                        client_wait_timeout_seconds=timeout_sec if wait else None,
                         job_id=explicit_id,
                         namespace=namespace,
                         machine_status_hint="online" if chosen_target != "any" else "queued_until_online",
@@ -889,16 +914,17 @@ def orchestrate_across_machines(
 
     completed: list[dict[str, Any]] = []
     for d in dispatched:
-        completed.append(
-            wait_gpu_job(
-                client,
-                str(d["id"]),
-                run_id=str(d.get("runId") or d["id"]),
-                namespace=namespace,
-                timeout_sec=timeout_sec,
-                poll_interval_sec=poll_interval_sec,
-            )
+        res = wait_gpu_job(
+            client,
+            str(d["id"]),
+            run_id=str(d.get("runId") or d["id"]),
+            namespace=namespace,
+            timeout_sec=timeout_sec,
+            poll_interval_sec=poll_interval_sec,
         )
+        res["worker_budget_seconds"] = d.get("worker_budget_seconds")
+        res["client_wait_timeout_seconds"] = float(timeout_sec)
+        completed.append(res)
     return completed
 
 
