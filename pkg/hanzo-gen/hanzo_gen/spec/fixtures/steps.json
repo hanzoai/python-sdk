@@ -873,21 +873,91 @@
         "ok": false
       }
     ],
+    "hard_max_cost_usd": 1000.0,
+    "hard_max_tokens": 100000000,
+    "hard_run_max_cost_usd": 10000.0,
+    "hard_run_max_tokens": 2000000000,
     "check_usd": [
       {
         "usd": 0.01,
+        "ceiling": 1000.0,
         "ok": true
       },
       {
         "usd": 20.0,
+        "ceiling": 1000.0,
         "ok": true
       },
       {
+        "usd": 1000.0,
+        "ceiling": 1000.0,
+        "ok": true
+      },
+      {
+        "usd": 1000.01,
+        "ceiling": 1000.0,
+        "ok": false
+      },
+      {
         "usd": 0.0,
+        "ceiling": 1000.0,
         "ok": false
       },
       {
         "usd": -1.0,
+        "ceiling": 1000.0,
+        "ok": false
+      },
+      {
+        "usd": 10000.0,
+        "ceiling": 10000.0,
+        "ok": true
+      },
+      {
+        "usd": 10000.5,
+        "ceiling": 10000.0,
+        "ok": false
+      },
+      {
+        "usd": 1e+300,
+        "ceiling": 1000000000000.0,
+        "ok": false
+      }
+    ],
+    "check_tokens": [
+      {
+        "tokens": 0,
+        "ceiling": 100000000,
+        "ok": false
+      },
+      {
+        "tokens": 1,
+        "ceiling": 100000000,
+        "ok": true
+      },
+      {
+        "tokens": 2000000,
+        "ceiling": 100000000,
+        "ok": true
+      },
+      {
+        "tokens": 100000000,
+        "ceiling": 100000000,
+        "ok": true
+      },
+      {
+        "tokens": 100000001,
+        "ceiling": 100000000,
+        "ok": false
+      },
+      {
+        "tokens": 2000000000,
+        "ceiling": 2000000000,
+        "ok": true
+      },
+      {
+        "tokens": 2000000001,
+        "ceiling": 2000000000,
         "ok": false
       }
     ],

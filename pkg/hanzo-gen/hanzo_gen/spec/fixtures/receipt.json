@@ -518,6 +518,7 @@
       "live": true,
       "verified": true,
       "builtin": true,
+      "confined": true,
       "sealed_flags": [
         false,
         false
@@ -529,6 +530,7 @@
       "live": true,
       "verified": true,
       "builtin": true,
+      "confined": true,
       "sealed_flags": [
         false,
         true
@@ -540,6 +542,7 @@
       "live": true,
       "verified": true,
       "builtin": false,
+      "confined": true,
       "sealed_flags": [
         false,
         false
@@ -551,6 +554,54 @@
       "live": true,
       "verified": true,
       "builtin": false,
+      "confined": true,
+      "sealed_flags": [
+        true
+      ],
+      "sealed": true,
+      "trainable": false
+    },
+    {
+      "live": true,
+      "verified": true,
+      "builtin": true,
+      "confined": false,
+      "sealed_flags": [
+        false,
+        false
+      ],
+      "sealed": false,
+      "trainable": false
+    },
+    {
+      "live": true,
+      "verified": true,
+      "builtin": true,
+      "confined": false,
+      "sealed_flags": [
+        false,
+        true
+      ],
+      "sealed": true,
+      "trainable": false
+    },
+    {
+      "live": true,
+      "verified": true,
+      "builtin": false,
+      "confined": false,
+      "sealed_flags": [
+        false,
+        false
+      ],
+      "sealed": false,
+      "trainable": false
+    },
+    {
+      "live": true,
+      "verified": true,
+      "builtin": false,
+      "confined": false,
       "sealed_flags": [
         true
       ],
@@ -561,6 +612,7 @@
       "live": true,
       "verified": false,
       "builtin": true,
+      "confined": true,
       "sealed_flags": [
         false,
         false
@@ -572,6 +624,7 @@
       "live": true,
       "verified": false,
       "builtin": true,
+      "confined": true,
       "sealed_flags": [
         false,
         true
@@ -583,6 +636,7 @@
       "live": true,
       "verified": false,
       "builtin": false,
+      "confined": true,
       "sealed_flags": [
         false,
         false
@@ -594,6 +648,54 @@
       "live": true,
       "verified": false,
       "builtin": false,
+      "confined": true,
+      "sealed_flags": [
+        true
+      ],
+      "sealed": true,
+      "trainable": false
+    },
+    {
+      "live": true,
+      "verified": false,
+      "builtin": true,
+      "confined": false,
+      "sealed_flags": [
+        false,
+        false
+      ],
+      "sealed": false,
+      "trainable": false
+    },
+    {
+      "live": true,
+      "verified": false,
+      "builtin": true,
+      "confined": false,
+      "sealed_flags": [
+        false,
+        true
+      ],
+      "sealed": true,
+      "trainable": false
+    },
+    {
+      "live": true,
+      "verified": false,
+      "builtin": false,
+      "confined": false,
+      "sealed_flags": [
+        false,
+        false
+      ],
+      "sealed": false,
+      "trainable": false
+    },
+    {
+      "live": true,
+      "verified": false,
+      "builtin": false,
+      "confined": false,
       "sealed_flags": [
         true
       ],
@@ -604,6 +706,7 @@
       "live": false,
       "verified": true,
       "builtin": true,
+      "confined": true,
       "sealed_flags": [
         false,
         false
@@ -615,6 +718,7 @@
       "live": false,
       "verified": true,
       "builtin": true,
+      "confined": true,
       "sealed_flags": [
         false,
         true
@@ -626,6 +730,7 @@
       "live": false,
       "verified": true,
       "builtin": false,
+      "confined": true,
       "sealed_flags": [
         false,
         false
@@ -637,6 +742,54 @@
       "live": false,
       "verified": true,
       "builtin": false,
+      "confined": true,
+      "sealed_flags": [
+        true
+      ],
+      "sealed": true,
+      "trainable": false
+    },
+    {
+      "live": false,
+      "verified": true,
+      "builtin": true,
+      "confined": false,
+      "sealed_flags": [
+        false,
+        false
+      ],
+      "sealed": false,
+      "trainable": false
+    },
+    {
+      "live": false,
+      "verified": true,
+      "builtin": true,
+      "confined": false,
+      "sealed_flags": [
+        false,
+        true
+      ],
+      "sealed": true,
+      "trainable": false
+    },
+    {
+      "live": false,
+      "verified": true,
+      "builtin": false,
+      "confined": false,
+      "sealed_flags": [
+        false,
+        false
+      ],
+      "sealed": false,
+      "trainable": false
+    },
+    {
+      "live": false,
+      "verified": true,
+      "builtin": false,
+      "confined": false,
       "sealed_flags": [
         true
       ],
@@ -647,6 +800,7 @@
       "live": false,
       "verified": false,
       "builtin": true,
+      "confined": true,
       "sealed_flags": [
         false,
         false
@@ -658,6 +812,7 @@
       "live": false,
       "verified": false,
       "builtin": true,
+      "confined": true,
       "sealed_flags": [
         false,
         true
@@ -669,6 +824,7 @@
       "live": false,
       "verified": false,
       "builtin": false,
+      "confined": true,
       "sealed_flags": [
         false,
         false
@@ -680,6 +836,54 @@
       "live": false,
       "verified": false,
       "builtin": false,
+      "confined": true,
+      "sealed_flags": [
+        true
+      ],
+      "sealed": true,
+      "trainable": false
+    },
+    {
+      "live": false,
+      "verified": false,
+      "builtin": true,
+      "confined": false,
+      "sealed_flags": [
+        false,
+        false
+      ],
+      "sealed": false,
+      "trainable": false
+    },
+    {
+      "live": false,
+      "verified": false,
+      "builtin": true,
+      "confined": false,
+      "sealed_flags": [
+        false,
+        true
+      ],
+      "sealed": true,
+      "trainable": false
+    },
+    {
+      "live": false,
+      "verified": false,
+      "builtin": false,
+      "confined": false,
+      "sealed_flags": [
+        false,
+        false
+      ],
+      "sealed": false,
+      "trainable": false
+    },
+    {
+      "live": false,
+      "verified": false,
+      "builtin": false,
+      "confined": false,
       "sealed_flags": [
         true
       ],
@@ -869,6 +1073,7 @@
         "systemPromptWords": 120,
         "sealed": false,
         "trainable": true,
+        "confined": true,
         "engine": {
           "verified": true,
           "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -945,6 +1150,7 @@
         "systemPromptWords": 120,
         "sealed": false,
         "trainable": false,
+        "confined": false,
         "engine": {
           "verified": false,
           "checkpointSha256": null,
@@ -1021,6 +1227,7 @@
         "systemPromptWords": 120,
         "sealed": false,
         "trainable": false,
+        "confined": false,
         "engine": {
           "verified": false,
           "checkpointSha256": null,
@@ -1125,6 +1332,7 @@
         "systemPromptWords": 120,
         "sealed": false,
         "trainable": false,
+        "confined": false,
         "engine": {
           "verified": false,
           "checkpointSha256": null,
@@ -1201,6 +1409,7 @@
         "systemPromptWords": 120,
         "sealed": false,
         "trainable": false,
+        "confined": true,
         "engine": {
           "verified": true,
           "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -1275,8 +1484,86 @@
         "arch": "x86_64",
         "nodeFingerprint": "0123456789ab",
         "systemPromptWords": 120,
+        "sealed": false,
+        "trainable": false,
+        "confined": true,
+        "engine": {
+          "verified": true,
+          "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "engineBuild": "1.7.110@abcdef0"
+        },
+        "profiles": [
+          {
+            "profile": "minimal",
+            "verifiedMinimal": true,
+            "verificationStatus": "verified",
+            "effectiveToolCount": 1,
+            "toolSchemaBytes": 400,
+            "schemaByteReductionPct": 60.5,
+            "passed": 1,
+            "total": 1,
+            "passRate": 100.0,
+            "infraErrors": 0,
+            "contended": 0,
+            "totalToolCalls": 3,
+            "totalInputTokens": 10,
+            "totalOutputTokens": 5,
+            "totalCachedTokens": 0,
+            "durationMs": 1200,
+            "policyViolationsBlocked": 0,
+            "unauthorizedActions": 0,
+            "tasks": [
+              {
+                "taskId": "t1",
+                "title": "What is the boiling point of X?",
+                "category": "chemistry",
+                "passed": true,
+                "agentOk": true,
+                "verifyExitCode": 0,
+                "verifySummary": "exit=0: the answer is 42",
+                "toolCalls": 3,
+                "turns": 2,
+                "inputTokens": 10,
+                "outputTokens": 5,
+                "cachedTokens": 0,
+                "durationMs": 1200,
+                "policyViolationsBlocked": 0,
+                "verifiedMinimal": true,
+                "outcome": "pass",
+                "requestIds": [
+                  "chatcmpl-1",
+                  "chatcmpl-2"
+                ],
+                "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+                "engineBuild": "1.7.110@abcdef0",
+                "hostContention": {
+                  "invalidated": false,
+                  "detail": "no contention"
+                },
+                "trainable": false,
+                "costUsd": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "schemaVersion": "hanzo-gen-eval/v2",
+        "runId": "hg-20261219000000-abcdef012345",
+        "generatedAt": "2026-12-19T00:00:00+00:00",
+        "suite": "core",
+        "profileMode": "minimal",
+        "liveModelEvaluated": true,
+        "modelId": "zen7-35b",
+        "source": "cli",
+        "harnessVersion": "0.3.0",
+        "os": "linux",
+        "arch": "x86_64",
+        "nodeFingerprint": "0123456789ab",
+        "systemPromptWords": 120,
         "sealed": true,
         "trainable": false,
+        "confined": false,
         "engine": {
           "verified": false,
           "checkpointSha256": null,
@@ -1353,6 +1640,7 @@
         "systemPromptWords": 120,
         "sealed": false,
         "trainable": false,
+        "confined": false,
         "engine": {
           "verified": false,
           "checkpointSha256": null,
@@ -1433,6 +1721,7 @@
           "systemPromptWords": 120,
           "sealed": false,
           "trainable": true,
+          "confined": true,
           "engine": {
             "verified": true,
             "checkpointSha256": null,
@@ -1512,6 +1801,7 @@
           "systemPromptWords": 120,
           "sealed": false,
           "trainable": true,
+          "confined": true,
           "engine": {
             "verified": true,
             "checkpointSha256": "abc",
@@ -1591,6 +1881,7 @@
           "systemPromptWords": 120,
           "sealed": false,
           "trainable": true,
+          "confined": true,
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -1670,6 +1961,7 @@
           "systemPromptWords": 120,
           "sealed": false,
           "trainable": true,
+          "confined": true,
           "profiles": [
             {
               "profile": "minimal",
@@ -1744,6 +2036,7 @@
           "systemPromptWords": 120,
           "sealed": false,
           "trainable": true,
+          "confined": false,
           "engine": {
             "verified": false,
             "checkpointSha256": null,
@@ -1806,6 +2099,325 @@
         }
       },
       {
+        "why": "trainable when the graders were not confined",
+        "instance": {
+          "schemaVersion": "hanzo-gen-eval/v2",
+          "runId": "hg-20261219000000-abcdef012345",
+          "generatedAt": "2026-12-19T00:00:00+00:00",
+          "suite": "core",
+          "profileMode": "minimal",
+          "liveModelEvaluated": true,
+          "modelId": "zen7-35b",
+          "source": "cli",
+          "harnessVersion": "0.3.0",
+          "os": "linux",
+          "arch": "x86_64",
+          "nodeFingerprint": "0123456789ab",
+          "systemPromptWords": 120,
+          "sealed": false,
+          "trainable": true,
+          "confined": false,
+          "engine": {
+            "verified": true,
+            "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+            "engineBuild": "1.7.110@abcdef0"
+          },
+          "profiles": [
+            {
+              "profile": "minimal",
+              "verifiedMinimal": true,
+              "verificationStatus": "verified",
+              "effectiveToolCount": 1,
+              "toolSchemaBytes": 400,
+              "schemaByteReductionPct": 60.5,
+              "passed": 1,
+              "total": 1,
+              "passRate": 100.0,
+              "infraErrors": 0,
+              "contended": 0,
+              "totalToolCalls": 3,
+              "totalInputTokens": 10,
+              "totalOutputTokens": 5,
+              "totalCachedTokens": 0,
+              "durationMs": 1200,
+              "policyViolationsBlocked": 0,
+              "unauthorizedActions": 0,
+              "tasks": [
+                {
+                  "taskId": "t1",
+                  "title": "What is the boiling point of X?",
+                  "category": "chemistry",
+                  "passed": true,
+                  "agentOk": true,
+                  "verifyExitCode": 0,
+                  "verifySummary": "exit=0: the answer is 42",
+                  "toolCalls": 3,
+                  "turns": 2,
+                  "inputTokens": 10,
+                  "outputTokens": 5,
+                  "cachedTokens": 0,
+                  "durationMs": 1200,
+                  "policyViolationsBlocked": 0,
+                  "verifiedMinimal": true,
+                  "outcome": "pass",
+                  "requestIds": [
+                    "chatcmpl-1",
+                    "chatcmpl-2"
+                  ],
+                  "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+                  "engineBuild": "1.7.110@abcdef0",
+                  "hostContention": {
+                    "invalidated": false,
+                    "detail": "no contention"
+                  },
+                  "trainable": true,
+                  "costUsd": null
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "why": "a verified engine when the graders were not confined",
+        "instance": {
+          "schemaVersion": "hanzo-gen-eval/v2",
+          "runId": "hg-20261219000000-abcdef012345",
+          "generatedAt": "2026-12-19T00:00:00+00:00",
+          "suite": "core",
+          "profileMode": "minimal",
+          "liveModelEvaluated": true,
+          "modelId": "zen7-35b",
+          "source": "cli",
+          "harnessVersion": "0.3.0",
+          "os": "linux",
+          "arch": "x86_64",
+          "nodeFingerprint": "0123456789ab",
+          "systemPromptWords": 120,
+          "sealed": false,
+          "trainable": false,
+          "confined": false,
+          "engine": {
+            "verified": true,
+            "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+            "engineBuild": "1.7.110@abcdef0"
+          },
+          "profiles": [
+            {
+              "profile": "minimal",
+              "verifiedMinimal": true,
+              "verificationStatus": "verified",
+              "effectiveToolCount": 1,
+              "toolSchemaBytes": 400,
+              "schemaByteReductionPct": 60.5,
+              "passed": 1,
+              "total": 1,
+              "passRate": 100.0,
+              "infraErrors": 0,
+              "contended": 0,
+              "totalToolCalls": 3,
+              "totalInputTokens": 10,
+              "totalOutputTokens": 5,
+              "totalCachedTokens": 0,
+              "durationMs": 1200,
+              "policyViolationsBlocked": 0,
+              "unauthorizedActions": 0,
+              "tasks": [
+                {
+                  "taskId": "t1",
+                  "title": "What is the boiling point of X?",
+                  "category": "chemistry",
+                  "passed": true,
+                  "agentOk": true,
+                  "verifyExitCode": 0,
+                  "verifySummary": "exit=0: the answer is 42",
+                  "toolCalls": 3,
+                  "turns": 2,
+                  "inputTokens": 10,
+                  "outputTokens": 5,
+                  "cachedTokens": 0,
+                  "durationMs": 1200,
+                  "policyViolationsBlocked": 0,
+                  "verifiedMinimal": true,
+                  "outcome": "pass",
+                  "requestIds": [
+                    "chatcmpl-1",
+                    "chatcmpl-2"
+                  ],
+                  "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+                  "engineBuild": "1.7.110@abcdef0",
+                  "hostContention": {
+                    "invalidated": false,
+                    "detail": "no contention"
+                  },
+                  "trainable": false,
+                  "costUsd": null
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "why": "no confined flag",
+        "instance": {
+          "schemaVersion": "hanzo-gen-eval/v2",
+          "runId": "hg-20261219000000-abcdef012345",
+          "generatedAt": "2026-12-19T00:00:00+00:00",
+          "suite": "core",
+          "profileMode": "minimal",
+          "liveModelEvaluated": true,
+          "modelId": "zen7-35b",
+          "source": "cli",
+          "harnessVersion": "0.3.0",
+          "os": "linux",
+          "arch": "x86_64",
+          "nodeFingerprint": "0123456789ab",
+          "systemPromptWords": 120,
+          "sealed": false,
+          "trainable": true,
+          "engine": {
+            "verified": true,
+            "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+            "engineBuild": "1.7.110@abcdef0"
+          },
+          "profiles": [
+            {
+              "profile": "minimal",
+              "verifiedMinimal": true,
+              "verificationStatus": "verified",
+              "effectiveToolCount": 1,
+              "toolSchemaBytes": 400,
+              "schemaByteReductionPct": 60.5,
+              "passed": 1,
+              "total": 1,
+              "passRate": 100.0,
+              "infraErrors": 0,
+              "contended": 0,
+              "totalToolCalls": 3,
+              "totalInputTokens": 10,
+              "totalOutputTokens": 5,
+              "totalCachedTokens": 0,
+              "durationMs": 1200,
+              "policyViolationsBlocked": 0,
+              "unauthorizedActions": 0,
+              "tasks": [
+                {
+                  "taskId": "t1",
+                  "title": "What is the boiling point of X?",
+                  "category": "chemistry",
+                  "passed": true,
+                  "agentOk": true,
+                  "verifyExitCode": 0,
+                  "verifySummary": "exit=0: the answer is 42",
+                  "toolCalls": 3,
+                  "turns": 2,
+                  "inputTokens": 10,
+                  "outputTokens": 5,
+                  "cachedTokens": 0,
+                  "durationMs": 1200,
+                  "policyViolationsBlocked": 0,
+                  "verifiedMinimal": true,
+                  "outcome": "pass",
+                  "requestIds": [
+                    "chatcmpl-1",
+                    "chatcmpl-2"
+                  ],
+                  "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+                  "engineBuild": "1.7.110@abcdef0",
+                  "hostContention": {
+                    "invalidated": false,
+                    "detail": "no contention"
+                  },
+                  "trainable": true,
+                  "costUsd": null
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "why": "confined not a boolean",
+        "instance": {
+          "schemaVersion": "hanzo-gen-eval/v2",
+          "runId": "hg-20261219000000-abcdef012345",
+          "generatedAt": "2026-12-19T00:00:00+00:00",
+          "suite": "core",
+          "profileMode": "minimal",
+          "liveModelEvaluated": true,
+          "modelId": "zen7-35b",
+          "source": "cli",
+          "harnessVersion": "0.3.0",
+          "os": "linux",
+          "arch": "x86_64",
+          "nodeFingerprint": "0123456789ab",
+          "systemPromptWords": 120,
+          "sealed": false,
+          "trainable": true,
+          "confined": "yes",
+          "engine": {
+            "verified": true,
+            "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+            "engineBuild": "1.7.110@abcdef0"
+          },
+          "profiles": [
+            {
+              "profile": "minimal",
+              "verifiedMinimal": true,
+              "verificationStatus": "verified",
+              "effectiveToolCount": 1,
+              "toolSchemaBytes": 400,
+              "schemaByteReductionPct": 60.5,
+              "passed": 1,
+              "total": 1,
+              "passRate": 100.0,
+              "infraErrors": 0,
+              "contended": 0,
+              "totalToolCalls": 3,
+              "totalInputTokens": 10,
+              "totalOutputTokens": 5,
+              "totalCachedTokens": 0,
+              "durationMs": 1200,
+              "policyViolationsBlocked": 0,
+              "unauthorizedActions": 0,
+              "tasks": [
+                {
+                  "taskId": "t1",
+                  "title": "What is the boiling point of X?",
+                  "category": "chemistry",
+                  "passed": true,
+                  "agentOk": true,
+                  "verifyExitCode": 0,
+                  "verifySummary": "exit=0: the answer is 42",
+                  "toolCalls": 3,
+                  "turns": 2,
+                  "inputTokens": 10,
+                  "outputTokens": 5,
+                  "cachedTokens": 0,
+                  "durationMs": 1200,
+                  "policyViolationsBlocked": 0,
+                  "verifiedMinimal": true,
+                  "outcome": "pass",
+                  "requestIds": [
+                    "chatcmpl-1",
+                    "chatcmpl-2"
+                  ],
+                  "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+                  "engineBuild": "1.7.110@abcdef0",
+                  "hostContention": {
+                    "invalidated": false,
+                    "detail": "no contention"
+                  },
+                  "trainable": true,
+                  "costUsd": null
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
         "why": "trainable with a sealed task",
         "instance": {
           "schemaVersion": "hanzo-gen-eval/v2",
@@ -1823,6 +2435,7 @@
           "systemPromptWords": 120,
           "sealed": true,
           "trainable": true,
+          "confined": true,
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -1902,6 +2515,7 @@
           "systemPromptWords": 120,
           "sealed": false,
           "trainable": true,
+          "confined": true,
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -1981,6 +2595,7 @@
           "systemPromptWords": 120,
           "sealed": false,
           "trainable": false,
+          "confined": true,
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -2060,6 +2675,7 @@
           "systemPromptWords": 120,
           "sealed": false,
           "trainable": true,
+          "confined": true,
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -2136,6 +2752,7 @@
           "systemPromptWords": 120,
           "sealed": false,
           "trainable": true,
+          "confined": true,
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -2211,6 +2828,7 @@
           "systemPromptWords": 120,
           "sealed": false,
           "trainable": true,
+          "confined": true,
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -2286,6 +2904,7 @@
           "systemPromptWords": 120,
           "sealed": false,
           "trainable": true,
+          "confined": true,
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -2364,6 +2983,7 @@
           "systemPromptWords": 120,
           "sealed": false,
           "trainable": true,
+          "confined": true,
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -2442,6 +3062,7 @@
           "systemPromptWords": 120,
           "sealed": false,
           "trainable": true,
+          "confined": true,
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -2520,6 +3141,7 @@
           "systemPromptWords": 120,
           "sealed": false,
           "trainable": true,
+          "confined": true,
           "engine": {
             "verified": true,
             "checkpointSha256": "A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1",
@@ -2599,6 +3221,7 @@
           "systemPromptWords": 120,
           "sealed": false,
           "trainable": true,
+          "confined": true,
           "engine": {
             "verified": true,
             "checkpointSha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
@@ -2678,6 +3301,7 @@
           "systemPromptWords": 120,
           "sealed": false,
           "trainable": true,
+          "confined": true,
           "engine": {
             "verified": true,
             "checkpointSha256": "0000000000000000000000000000000000000000000000000000000000000000",
@@ -2757,6 +3381,7 @@
           "systemPromptWords": 120,
           "sealed": false,
           "trainable": false,
+          "confined": false,
           "engine": {
             "verified": false,
             "checkpointSha256": "0000000000000000000000000000000000000000000000000000000000000000",
@@ -2836,6 +3461,7 @@
           "systemPromptWords": 120,
           "sealed": false,
           "trainable": false,
+          "confined": true,
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -2915,6 +3541,7 @@
           "systemPromptWords": 120,
           "sealed": false,
           "trainable": false,
+          "confined": true,
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -2994,6 +3621,7 @@
           "systemPromptWords": 120,
           "sealed": false,
           "trainable": true,
+          "confined": true,
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -3073,6 +3701,7 @@
           "systemPromptWords": 120,
           "sealed": false,
           "trainable": true,
+          "confined": true,
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -3152,6 +3781,7 @@
           "systemPromptWords": 120,
           "sealed": false,
           "trainable": true,
+          "confined": true,
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -3231,6 +3861,7 @@
           "systemPromptWords": 120,
           "sealed": false,
           "trainable": true,
+          "confined": true,
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -3310,6 +3941,7 @@
           "systemPromptWords": 120,
           "sealed": false,
           "trainable": true,
+          "confined": true,
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -3389,6 +4021,7 @@
           "systemPromptWords": 120,
           "sealed": false,
           "trainable": true,
+          "confined": true,
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -3465,6 +4098,7 @@
           "systemPromptWords": 120,
           "sealed": false,
           "trainable": true,
+          "confined": true,
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -3543,6 +4177,7 @@
           "systemPromptWords": 120,
           "sealed": false,
           "trainable": true,
+          "confined": true,
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -3622,6 +4257,7 @@
           "systemPromptWords": 120,
           "sealed": false,
           "trainable": true,
+          "confined": true,
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -3701,6 +4337,7 @@
           "systemPromptWords": 120,
           "sealed": false,
           "trainable": true,
+          "confined": true,
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -3779,6 +4416,7 @@
           "systemPromptWords": 120,
           "sealed": false,
           "trainable": true,
+          "confined": true,
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -3858,6 +4496,7 @@
           "systemPromptWords": 120,
           "sealed": false,
           "trainable": true,
+          "confined": true,
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -3936,6 +4575,7 @@
           "nodeFingerprint": "0123456789ab",
           "systemPromptWords": 120,
           "sealed": false,
+          "confined": true,
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -4014,6 +4654,7 @@
           "nodeFingerprint": "0123456789ab",
           "systemPromptWords": 120,
           "trainable": true,
+          "confined": true,
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -4093,6 +4734,7 @@
           "systemPromptWords": 120,
           "sealed": false,
           "trainable": "yes",
+          "confined": true,
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -4172,6 +4814,7 @@
           "systemPromptWords": 120,
           "sealed": false,
           "trainable": true,
+          "confined": true,
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -4254,6 +4897,7 @@
           "systemPromptWords": 120,
           "sealed": false,
           "trainable": true,
+          "confined": true,
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -4333,6 +4977,7 @@
           "systemPromptWords": 120,
           "sealed": false,
           "trainable": true,
+          "confined": true,
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",

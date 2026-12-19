@@ -17,10 +17,10 @@ def any_sealed(tasks: Iterable[Task]) -> bool:
     return any(t.sealed for t in tasks)
 
 
-def trainable(live: bool, verified: bool, builtin: bool, tasks: Iterable[Task]) -> bool:
+def trainable(live: bool, verified: bool, builtin: bool, confined: bool, tasks: Iterable[Task]) -> bool:
     """Only a live run on an engine whose checkpoint was verified, of our own built-in suite with no
-    sealed task, may feed training."""
-    return live and verified and builtin and not any_sealed(tasks)
+    sealed task, whose graders all ran in the kernel sandbox, may feed training."""
+    return live and verified and builtin and confined and not any_sealed(tasks)
 
 
 MAX_INFRA_PER_MILLE = 50

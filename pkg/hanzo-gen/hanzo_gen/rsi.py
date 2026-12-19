@@ -192,14 +192,15 @@ def analyze(tracks: Sequence[str], arms: Sequence[str], outcomes: Sequence[Mappi
                 continue
             passes = sum(1 for o in items.values() if o["passed"])
             wilson = stats.wilson_ci_95(passes, len(items))
-            mcnemar, refused = None, None
+            comparison, refused = None, None
             if arm != "frozen_baseline":
                 pairs = [(base[i]["passed"], o["passed"], bool(set(base[i]["request_ids"]) & set(o["request_ids"]))) for i, o in items.items() if base and i in base]
                 try:
-                    mcnemar = stats.compare(pairs)
+                    comparison = stats.compare(pairs)
                 except stats.ComparisonRefused as e:
                     refused = e.code
-            if arm == "frozen_baseline" or mcnemar is not None:
+            inconclusive = bool(comparison and comparison["inconclusive"])
+            if arm == "frozen_baseline" or (comparison is not None and not inconclusive):
                 rates[arm] = wilson["rate"]
                 p, n = totals.get(arm, (0, 0))
                 totals[arm] = (p + passes, n + len(items))
@@ -211,11 +212,12 @@ def analyze(tracks: Sequence[str], arms: Sequence[str], outcomes: Sequence[Mappi
                     "track": track,
                     "arm": arm,
                     "wilson_95": wilson,
-                    "mcnemar_vs_baseline": mcnemar,
+                    "mcnemar_vs_baseline": comparison["mcnemar"] if comparison else None,
                     "comparison_refused": refused,
+                    "inconclusive": inconclusive,
                     "infra_errors": infra_by.get((track, arm), 0),
                     "contended": contended_by.get((track, arm), 0),
-                    "efficiency": stats.compute_efficiency(arm_usd, arm_kwh, base_usd, base_kwh, mcnemar["delta_pp"] if mcnemar else 0.0),
+                    "efficiency": stats.compute_efficiency(arm_usd, arm_kwh, base_usd, base_kwh, comparison["mcnemar"]["delta_pp"] if comparison and not inconclusive else None),
                 }
             )
         attr = stats.attribution(rates)

@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent / "spec"
 
-PINNED_DIGEST = "fac778744050463864065f284e6b3ea1c4d71e8c0a353de231cd0e51e11e09cd"
+PINNED_DIGEST = "637059f925bd7ad1640d35da02a966eaccf77e24117de11f69f200dfa4ae1e2b"
 
 
 def digest(root: Path = ROOT) -> str:

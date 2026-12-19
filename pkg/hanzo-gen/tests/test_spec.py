@@ -59,12 +59,13 @@ def test_mcnemar() -> None:
         pairs = [(True, True)] * c["n11"] + [(True, False)] * c["baseline_only_b"] + [(False, True)] * c["candidate_only_c"] + [(False, False)] * c["n00"]
         got = stats.paired_mcnemar(pairs)
         assert all(got[k] == c[k] for k in ("n11", "baseline_only_b", "candidate_only_c", "n00"))
-        assert all(close(got[k], c[k]) for k in ("chi2_corrected", "exact_p_value", "delta_pp")), c
+        assert all(close(got[k], c[k]) for k in ("chi2_corrected", "exact_p_value", "delta_pp", "delta_pp_lower", "delta_pp_upper")), c
 
 
 def test_efficiency_and_attribution() -> None:
     for c in fx("stats")["efficiency"]:
         got = stats.compute_efficiency(c["arm_usd"], c["arm_kwh"], c["baseline_usd"], c["baseline_kwh"], c["delta_pp"])
+        assert got["delta_pp_vs_baseline"] == c["delta_pp"], c
         for k in ("usd_per_pp", "kwh_per_pp"):
             assert (got[k] is None) == (c[k] is None) and (c[k] is None or close(got[k], c[k])), c
     for c in fx("stats")["attribution"]:
@@ -82,7 +83,9 @@ def test_comparisons_are_refused() -> None:
         pairs = [(p["baseline"], p["candidate"], p["same_run"]) for p in c["pairs"]]
         if c["refused"] is None:
             got = stats.compare(pairs)
-            assert got["baseline_only_b"] == c["mcnemar"]["baseline_only_b"] and close(got["exact_p_value"], c["mcnemar"]["exact_p_value"]), c["name"]
+            assert got["inconclusive"] == c["inconclusive"], c["name"]
+            assert got["mcnemar"]["baseline_only_b"] == c["mcnemar"]["baseline_only_b"] and close(got["mcnemar"]["exact_p_value"], c["mcnemar"]["exact_p_value"]), c["name"]
+            assert close(got["mcnemar"]["delta_pp_lower"], c["mcnemar"]["delta_pp_lower"]) and close(got["mcnemar"]["delta_pp_upper"], c["mcnemar"]["delta_pp_upper"]), c["name"]
         else:
             with pytest.raises(stats.ComparisonRefused) as e:
                 stats.compare(pairs)
@@ -111,13 +114,15 @@ def test_caps() -> None:
     assert all(budget.wall_exceeded(c["elapsed_secs"], c["cap_secs"]) == c["message"] for c in caps["wall"])
     assert budget.DEFAULT_MAX_TOKENS == caps["default_max_tokens"] and budget.HARD_MAX_WALL_SECS == caps["hard_max_wall_secs"]
     assert all(budget.tokens_exceeded(c["used"], c["cap"]) == c["message"] for c in caps["tokens"])
-    for kind, check, key in (("check_wall", budget.check_wall, "secs"), ("check_usd", budget.check_usd, "usd")):
+    assert (budget.HARD_MAX_COST_USD, budget.HARD_MAX_TOKENS, budget.HARD_RUN_MAX_COST_USD, budget.HARD_RUN_MAX_TOKENS) == (caps["hard_max_cost_usd"], caps["hard_max_tokens"], caps["hard_run_max_cost_usd"], caps["hard_run_max_tokens"])
+    for kind, check, key in (("check_wall", budget.check_wall, "secs"), ("check_usd", budget.check_usd, "usd"), ("check_tokens", budget.check_tokens, "tokens")):
         for c in caps[kind]:
+            args = (c[key], c["ceiling"], "v") if "ceiling" in c else (c[key], "v")
             if c["ok"]:
-                check(c[key], "v")
+                check(*args)
             else:
                 with pytest.raises(ValueError):
-                    check(c[key], "v")
+                    check(*args)
     assert all(budget.normalise_command(c["command"]) == c["normalised"] for c in caps["normalise"])
     run = caps["run"]
     assert budget.default_run_caps() == {"max_cost_usd": run["default_max_cost_usd"], "max_tokens": run["default_max_tokens"], "max_wall_secs": run["default_max_wall_secs"]}
@@ -175,7 +180,7 @@ def test_sealed_rows_provenance_and_schema() -> None:
         assert receipt.conceal(suite.parse(json.dumps([c["task"]]), "fx")[0], c["result"]) == c["expect"]
     for c in f["trainable"]:
         tasks = [suite.task({"id": f"t{i}", "title": "", "category": "", "prompt": "", "verifyCommand": "true", "sealed": s}) for i, s in enumerate(c["sealed_flags"])]
-        assert receipt.trainable(c["live"], c["verified"], c["builtin"], tasks) == c["trainable"], c
+        assert receipt.trainable(c["live"], c["verified"], c["builtin"], c["confined"], tasks) == c["trainable"], c
         assert receipt.any_sealed(tasks) == c["sealed"]
     assert all(receipt.outcome(c["passed"], c["request_ids"], c["transport_error"]) == c["outcome"] for c in f["outcome"])
     for c in f["infra_rate"]:
@@ -266,11 +271,14 @@ def test_rsi_analysis() -> None:
         assert (s["track"], s["arm"]) == (w["track"], w["arm"])
         assert (s["wilson_95"]["passes"], s["wilson_95"]["total"]) == (w["passes"], w["total"])
         assert close(s["wilson_95"]["lower"], w["lower"]) and close(s["wilson_95"]["upper"], w["upper"])
-        assert (s["infra_errors"], s["contended"], s["comparison_refused"]) == (w["infra_errors"], w["contended"], w["comparison_refused"])
+        assert (s["infra_errors"], s["contended"], s["comparison_refused"], s["inconclusive"]) == (w["infra_errors"], w["contended"], w["comparison_refused"], w["inconclusive"])
+        got_delta, want_delta = s["efficiency"]["delta_pp_vs_baseline"], w["delta_pp_vs_baseline"]
+        assert (got_delta is None) == (want_delta is None) and (got_delta is None or close(got_delta, want_delta))
         m = s["mcnemar_vs_baseline"]
         assert (m is None) == (w["b"] is None)
         if m:
             assert (m["baseline_only_b"], m["candidate_only_c"]) == (w["b"], w["c"]) and close(m["exact_p_value"], w["exact_p_value"]) and close(m["delta_pp"], w["delta_pp"])
+            assert close(m["delta_pp_lower"], w["delta_pp_lower"]) and close(m["delta_pp_upper"], w["delta_pp_upper"])
         assert (s["efficiency"]["total_usd"] is None) == (w["total_usd"] is None)
         assert (s["efficiency"]["usd_per_pp"] is None) == (w["usd_per_pp"] is None)
     assert got["per_track_attribution"] == {} and got["global_attribution"] is None

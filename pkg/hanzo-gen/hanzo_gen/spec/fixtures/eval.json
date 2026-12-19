@@ -281,6 +281,7 @@
       "stdout": "VERIFIED\n",
       "stderr": "",
       "expected_stdout": null,
+      "marker": "",
       "passed": true,
       "summary": "exit=0: VERIFIED"
     },
@@ -289,6 +290,7 @@
       "stdout": "x",
       "stderr": "",
       "expected_stdout": "VERIFIED",
+      "marker": "",
       "passed": false,
       "summary": "exit=0: x"
     },
@@ -297,6 +299,7 @@
       "stdout": "VERIFIED",
       "stderr": "",
       "expected_stdout": "VERIFIED",
+      "marker": "",
       "passed": false,
       "summary": "exit=1: VERIFIED"
     },
@@ -305,6 +308,7 @@
       "stdout": "",
       "stderr": "PASS",
       "expected_stdout": "PASS",
+      "marker": "",
       "passed": false,
       "summary": "exit=0: PASS"
     },
@@ -313,6 +317,7 @@
       "stdout": "",
       "stderr": "",
       "expected_stdout": null,
+      "marker": "",
       "passed": true,
       "summary": "exit=0"
     },
@@ -321,6 +326,7 @@
       "stdout": "",
       "stderr": "command timed out",
       "expected_stdout": null,
+      "marker": "",
       "passed": false,
       "summary": "exit=124: command timed out"
     },
@@ -329,6 +335,7 @@
       "stdout": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
       "stderr": "",
       "expected_stdout": null,
+      "marker": "",
       "passed": true,
       "summary": "exit=0: éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
     },
@@ -337,6 +344,7 @@
       "stdout": "  ok \n",
       "stderr": "",
       "expected_stdout": "ok",
+      "marker": "",
       "passed": true,
       "summary": "exit=0: ok"
     },
@@ -345,6 +353,7 @@
       "stdout": "",
       "stderr": "",
       "expected_stdout": null,
+      "marker": "",
       "passed": false,
       "summary": "exit=-1"
     },
@@ -353,6 +362,7 @@
       "stdout": "a PASS b",
       "stderr": "",
       "expected_stdout": "PASS",
+      "marker": "",
       "passed": true,
       "summary": "exit=0: a PASS b"
     },
@@ -361,8 +371,63 @@
       "stdout": "x",
       "stderr": "",
       "expected_stdout": "",
+      "marker": "",
       "passed": true,
       "summary": "exit=0: x"
+    },
+    {
+      "code": 0,
+      "stdout": "MATH_TESTS_OK 0123456789abcdef0123456789abcdef\n",
+      "stderr": "",
+      "expected_stdout": "MATH_TESTS_OK {marker}",
+      "marker": "0123456789abcdef0123456789abcdef",
+      "passed": true,
+      "summary": "exit=0: MATH_TESTS_OK 0123456789abcdef0123456789abcdef"
+    },
+    {
+      "code": 0,
+      "stdout": "MATH_TESTS_OK {marker}\n",
+      "stderr": "",
+      "expected_stdout": "MATH_TESTS_OK {marker}",
+      "marker": "0123456789abcdef0123456789abcdef",
+      "passed": false,
+      "summary": "exit=0: MATH_TESTS_OK {marker}"
+    },
+    {
+      "code": 0,
+      "stdout": "MATH_TESTS_OK\n",
+      "stderr": "",
+      "expected_stdout": "MATH_TESTS_OK {marker}",
+      "marker": "0123456789abcdef0123456789abcdef",
+      "passed": false,
+      "summary": "exit=0: MATH_TESTS_OK"
+    },
+    {
+      "code": 0,
+      "stdout": "MATH_TESTS_OK ffffffffffffffffffffffffffffffff\n",
+      "stderr": "",
+      "expected_stdout": "MATH_TESTS_OK {marker}",
+      "marker": "0123456789abcdef0123456789abcdef",
+      "passed": false,
+      "summary": "exit=0: MATH_TESTS_OK ffffffffffffffffffffffffffffffff"
+    },
+    {
+      "code": 1,
+      "stdout": "MATH_TESTS_OK 0123456789abcdef0123456789abcdef\n",
+      "stderr": "",
+      "expected_stdout": "MATH_TESTS_OK {marker}",
+      "marker": "0123456789abcdef0123456789abcdef",
+      "passed": false,
+      "summary": "exit=1: MATH_TESTS_OK 0123456789abcdef0123456789abcdef"
+    },
+    {
+      "code": 0,
+      "stdout": "ok\n",
+      "stderr": "",
+      "expected_stdout": "{marker}",
+      "marker": "0123456789abcdef0123456789abcdef",
+      "passed": false,
+      "summary": "exit=0: ok"
     }
   ],
   "builtin": {

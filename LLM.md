@@ -531,9 +531,11 @@ re-locks `uv.lock` with the local uv and syncs a `.venv` on every checkout and c
 `pkg/hanzo-gen` (`import hanzo_gen`) is a stdlib-only sketch of the harness kernels in
 hanzoai/gen, the authoritative Rust crate behind the `hanzo` CLI. Users run `hanzo`
 (`hanzo eval`, `hanzo gen`, `hanzo dev`); nothing here runs a model. What is mirrored:
-step budget and run caps (`budget`), SSE reassembly and the retry judge (`sse`, `retry`),
-eval manifests and grading (`suite`), sealed receipts, sample provenance and trainable
-(`receipt`), Wilson, exact McNemar and comparison refusals (`stats`), the select/report
+step budget, run caps and their hard ceilings (`budget`), SSE reassembly and the retry judge
+(`sse`, `retry`), eval manifests, `graderFiles` and grading with the per-run marker
+(`suite`), sealed receipts, sample provenance and trainable, which needs a confined run
+(`receipt`), Wilson, exact McNemar with its Newcombe interval, comparison refusals and
+`inconclusive` comparisons (`stats`), the select/report
 split by family (`split`), RecursiveSI vocabulary, seal and analysis (`rsi`), the autopilot
 cache key and decontamination (`autopilot`), the checkpoint pin and identity gate
 (`identity`). Not mirrored: the turn loop, tool dispatch, the live RSI executor, the WSP
@@ -555,10 +557,10 @@ know raises.
 
 Tests: `cd pkg/hanzo-gen && uv run --no-project --python 3.12 --with pytest pytest -q`.
 The package is a uv workspace member and has a CI step, but it is NOT on the PyPI publish
-list: `hanzo.yml` `pypi:` is `pkg/*` minus `pkg/hanzo-gen` (the publish lane takes shell
-globs and has no exclusion, so `hanzo-g*` is split), and `tests/test_origin.py` expands
-that list and fails if it publishes the package. Taking it off the exclusion is the
-owner's call, not a refactor.
+list: `hanzo.yml` `pypi:` is the root plus `pkg/*` minus `pkg/hanzo-gen` (the publish lane
+takes shell globs and has no exclusion, so `hanzo-g*` is split), and `tests/test_origin.py`
+expands that list and fails unless it equals exactly that set. Taking it off the exclusion
+is the owner's call, not a refactor.
 
 `hanzo_wsp.recursive_si` and `hanzo_wsp.autopilot` are older sketches and DIVERGE from
 the Rust crate: six arms named `A0_BASE`..`A5_FULL_RECURSIVE` against gen's six named

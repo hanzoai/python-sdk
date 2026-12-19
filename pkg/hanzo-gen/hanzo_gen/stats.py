@@ -48,6 +48,7 @@ def paired_mcnemar(pairs: Sequence[tuple[bool, bool]]) -> dict[str, Any]:
     disc = b + c
     chi2 = 0.0 if disc == 0 else max(abs(b - c) - 1.0, 0.0) ** 2 / disc
     total = max(len(pairs), 1)
+    lower, upper = _paired_difference_ci(n11, b, c, n00)
     return {
         "n11": n11,
         "baseline_only_b": b,
@@ -56,7 +57,25 @@ def paired_mcnemar(pairs: Sequence[tuple[bool, bool]]) -> dict[str, Any]:
         "chi2_corrected": chi2,
         "exact_p_value": _exact_two_sided_p(min(b, c), disc),
         "delta_pp": ((n11 + c) / total - (n11 + b) / total) * 100.0,
+        "delta_pp_lower": lower * 100.0,
+        "delta_pp_upper": upper * 100.0,
     }
+
+
+def _paired_difference_ci(n11: int, b: int, c: int, n00: int) -> tuple[float, float]:
+    """Newcombe (1998, method 10) 95% interval for ``p_candidate - p_baseline``, as fractions. It has width
+    when no pair disagrees, which a Wald interval would not."""
+    n = n11 + b + c + n00
+    if n == 0:
+        return -1.0, 1.0
+    p_base, p_cand = (n11 + b) / n, (n11 + c) / n
+    base, cand = wilson_ci_95(n11 + b, n), wilson_ci_95(n11 + c, n)
+    margins = (n11 + b) * (c + n00) * (n11 + c) * (b + n00)
+    phi = (n11 * n00 - b * c) / math.sqrt(margins) if margins > 0 else 0.0
+    diff = p_cand - p_base
+    lower_gap = max((p_cand - cand["lower"]) ** 2 + (base["upper"] - p_base) ** 2 - 2.0 * phi * (p_cand - cand["lower"]) * (base["upper"] - p_base), 0.0)
+    upper_gap = max((cand["upper"] - p_cand) ** 2 + (p_base - base["lower"]) ** 2 - 2.0 * phi * (cand["upper"] - p_cand) * (p_base - base["lower"]), 0.0)
+    return max(diff - math.sqrt(lower_gap), -1.0), min(diff + math.sqrt(upper_gap), 1.0)
 
 
 MIN_PAIRED_ITEMS = 20
@@ -64,8 +83,7 @@ MIN_DISCORDANT_PAIRS = 6
 
 
 class ComparisonRefused(ValueError):
-    """A comparison that is not labelled: ``code`` is ``self_paired``, ``too_few_items``, ``baseline_zero``
-    or ``too_few_discordant``."""
+    """A comparison that cannot be made: ``code`` is ``self_paired``, ``too_few_items`` or ``baseline_zero``."""
 
     def __init__(self, code: str) -> None:
         super().__init__(f"comparison refused: {code}")
@@ -73,28 +91,28 @@ class ComparisonRefused(ValueError):
 
 
 def compare(pairs: Sequence[tuple[bool, bool, bool]]) -> dict[str, Any]:
-    """Labelled paired McNemar over ``(baseline, candidate, same_run)``, or ``ComparisonRefused``.
+    """Paired McNemar over ``(baseline, candidate, same_run)``: ``{"mcnemar": ..., "inconclusive": ...}``.
 
     Any pair that is one run read twice (the two rows share a model call), fewer than ``MIN_PAIRED_ITEMS``
-    items, a baseline that passes nothing (a floor, not a model) and fewer than ``MIN_DISCORDANT_PAIRS``
-    pairs on which the arms differ are refused, in that order."""
+    items and a baseline that passes nothing (a floor, not a model) are refused with ``ComparisonRefused``,
+    in that order. Fewer than ``MIN_DISCORDANT_PAIRS`` pairs on which the arms differ is not refused: the
+    comparison is returned with its counts, p and interval, and ``inconclusive`` true."""
     if any(same for _, _, same in pairs):
         raise ComparisonRefused("self_paired")
     if len(pairs) < MIN_PAIRED_ITEMS:
         raise ComparisonRefused("too_few_items")
     if not any(base for base, _, _ in pairs):
         raise ComparisonRefused("baseline_zero")
-    if sum(1 for base, cand, _ in pairs if base != cand) < MIN_DISCORDANT_PAIRS:
-        raise ComparisonRefused("too_few_discordant")
-    return paired_mcnemar([(base, cand) for base, cand, _ in pairs])
+    mcnemar = paired_mcnemar([(base, cand) for base, cand, _ in pairs])
+    return {"mcnemar": mcnemar, "inconclusive": mcnemar["baseline_only_b"] + mcnemar["candidate_only_c"] < MIN_DISCORDANT_PAIRS}
 
 
-def compute_efficiency(arm_usd: float | None, arm_kwh: float | None, baseline_usd: float | None, baseline_kwh: float | None, delta_pp: float) -> dict[str, Any]:
-    """Incremental cost over the baseline per percentage point gained; ``None`` without a gain or with an unknown cost."""
-    gain = delta_pp > 1e-9
+def compute_efficiency(arm_usd: float | None, arm_kwh: float | None, baseline_usd: float | None, baseline_kwh: float | None, delta_pp: float | None) -> dict[str, Any]:
+    """Incremental cost over the baseline per percentage point gained; ``None`` without a known gain or with an unknown cost.
+    ``delta_pp`` is ``None`` when there is no decided comparison: unknown, never zero."""
 
     def per_pp(arm: float | None, base: float | None) -> float | None:
-        if arm is None or base is None or not gain:
+        if arm is None or base is None or delta_pp is None or delta_pp <= 1e-9:
             return None
         return max(arm - base, 0.0) / delta_pp
 

@@ -31,6 +31,7 @@ class Task:
     max_steps: int = budget.DEFAULT_MAX_STEPS
     sealed: bool = True
     verifier_files: tuple[str, ...] = ()
+    grader_files: dict[str, str] = field(default_factory=dict)
 
 
 def _need(raw: dict[str, Any], key: str, kind: type, default: Any = ...) -> Any:
@@ -65,6 +66,9 @@ def task(raw: Any) -> Task:
     verifier_files = _need(raw, "verifierFiles", list, [])
     if not all(isinstance(f, str) for f in verifier_files):
         raise ValueError("`verifierFiles` must be a list of strings")
+    grader_files = _need(raw, "graderFiles", dict, {})
+    if not all(isinstance(k, str) and isinstance(v, str) for k, v in grader_files.items()):
+        raise ValueError("`graderFiles` must map strings to strings")
     return Task(
         id=_need(raw, "id", str),
         title=_need(raw, "title", str),
@@ -78,6 +82,7 @@ def task(raw: Any) -> Task:
         max_steps=max_steps,
         sealed=_need(raw, "sealed", bool, True),
         verifier_files=tuple(verifier_files),
+        grader_files=grader_files,
     )
 
 
@@ -88,11 +93,14 @@ def is_contained(rel: str) -> bool:
 
 
 def check_task(t: Task, origin: str) -> None:
-    """Steps within the ceiling, setup files inside the workspace, and every verifier file one the setup text can restore."""
+    """Steps within the ceiling, setup and grader files inside the workspace, and every verifier file one the setup text can restore."""
     budget.check(t.max_steps, f"task `{t.id}` maxSteps")
     for key in t.setup_files:
         if not is_contained(key):
             raise ValueError(f"suite `{origin}` task `{t.id}` has setup file `{key}` outside the workspace")
+    for key in t.grader_files:
+        if not is_contained(key):
+            raise ValueError(f"suite `{origin}` task `{t.id}` has grader file `{key}` outside the workspace")
     for rel in t.verifier_files:
         if rel not in t.setup_files:
             raise ValueError(f"suite `{origin}` task `{t.id}` names verifier file `{rel}` that is not one of its setup files")
@@ -135,11 +143,12 @@ def parse(raw: str, origin: str = "suite") -> list[Task]:
     return tasks
 
 
-def grade(code: int, stdout: str, stderr: str, expected_stdout: str | None) -> tuple[bool, str]:
-    """Exit 0 and, when the task names one, stdout containing ``expected_stdout``.
+def grade(code: int, stdout: str, stderr: str, expected_stdout: str | None, marker: str = "") -> tuple[bool, str]:
+    """Exit 0 and, when the task names one, stdout containing ``expected_stdout`` with ``{marker}`` read as
+    ``marker``: a random string made for one grading and given to the grader on its stdin.
     The summary is ``exit=N`` plus the first 180 characters of stdout (stderr when stdout is empty)."""
     trimmed = stdout.strip()
-    stdout_ok = expected_stdout is None or expected_stdout in trimmed
+    stdout_ok = expected_stdout is None or expected_stdout.replace("{marker}", marker) in trimmed
     shown = trimmed or stderr.strip()
     summary = f"exit={code}: {shown[:180]}" if shown else f"exit={code}"
     return code == 0 and stdout_ok, summary

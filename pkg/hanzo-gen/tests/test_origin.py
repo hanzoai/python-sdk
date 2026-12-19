@@ -70,8 +70,9 @@ def _pypi_globs(text: str) -> list[str]:
     raise AssertionError("hanzo.yml has no pypi: list")
 
 
-def test_hanzo_gen_is_not_on_the_pypi_publish_list() -> None:
-    """The publish lane expands each `pypi:` entry as a shell glob; this is that expansion."""
+def test_the_pypi_publish_list_is_every_package_but_hanzo_gen() -> None:
+    """The publish lane expands each `pypi:` entry as a shell glob; this is that expansion, held to equal
+    the root and every `pkg/*` package except hanzo-gen: nothing published twice, nothing dropped."""
     repo = Path(__file__).resolve().parents[3]
     manifest = repo / "hanzo.yml"
     if not manifest.is_file():
@@ -79,5 +80,6 @@ def test_hanzo_gen_is_not_on_the_pypi_publish_list() -> None:
     entries = _pypi_globs(manifest.read_text(encoding="utf-8"))
     assert entries, "hanzo.yml pypi: names nothing"
     published = {Path(d) for g in entries for d in glob.glob(str(repo / g)) if (Path(d) / "pyproject.toml").is_file()}
-    assert repo / "pkg" / "hanzo-gen" not in published
-    assert repo / "pkg" / "hanzo-iam" in published, "the list must still publish the rest of pkg/"
+    packages = {d for d in (repo / "pkg").iterdir() if (d / "pyproject.toml").is_file()}
+    assert repo / "pkg" / "hanzo-gen" in packages, "the exclusion names a package that exists"
+    assert published == (packages - {repo / "pkg" / "hanzo-gen"}) | {repo}

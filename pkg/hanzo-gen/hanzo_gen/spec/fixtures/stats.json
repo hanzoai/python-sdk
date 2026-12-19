@@ -81,7 +81,9 @@
       "n00": 5,
       "chi2_corrected": 8.1,
       "exact_p_value": 0.001953125,
-      "delta_pp": 50.0
+      "delta_pp": 50.0,
+      "delta_pp_lower": 24.74659788696215,
+      "delta_pp_upper": 65.95083677553623
     },
     {
       "n11": 0,
@@ -90,7 +92,9 @@
       "n00": 0,
       "chi2_corrected": 0.0,
       "exact_p_value": 1.0,
-      "delta_pp": 0.0
+      "delta_pp": 0.0,
+      "delta_pp_lower": -52.6813818974872,
+      "delta_pp_upper": 52.6813818974872
     },
     {
       "n11": 2,
@@ -99,7 +103,9 @@
       "n00": 2,
       "chi2_corrected": 0.0,
       "exact_p_value": 1.0,
-      "delta_pp": 0.0
+      "delta_pp": 0.0,
+      "delta_pp_lower": 0.0,
+      "delta_pp_upper": 0.0
     },
     {
       "n11": 10,
@@ -108,7 +114,9 @@
       "n00": 4,
       "chi2_corrected": 2.0833333333333335,
       "exact_p_value": 0.14599609375,
-      "delta_pp": 23.076923076923077
+      "delta_pp": 23.076923076923077,
+      "delta_pp_lower": -2.0092918386741014,
+      "delta_pp_upper": 44.41773221526624
     },
     {
       "n11": 20,
@@ -117,7 +125,9 @@
       "n00": 2,
       "chi2_corrected": 7.6923076923076925,
       "exact_p_value": 0.00341796875,
-      "delta_pp": 31.428571428571427
+      "delta_pp": 31.428571428571427,
+      "delta_pp_lower": 13.182103360973814,
+      "delta_pp_upper": 47.87932519101387
     },
     {
       "n11": 0,
@@ -126,7 +136,9 @@
       "n00": 0,
       "chi2_corrected": 13.066666666666666,
       "exact_p_value": 6.103515625e-05,
-      "delta_pp": 100.0
+      "delta_pp": 100.0,
+      "delta_pp_lower": 71.16654705337064,
+      "delta_pp_upper": 100.0
     },
     {
       "n11": 7,
@@ -135,7 +147,9 @@
       "n00": 10,
       "chi2_corrected": 2.5,
       "exact_p_value": 0.109375,
-      "delta_pp": -22.22222222222222
+      "delta_pp": -22.22222222222222,
+      "delta_pp_lower": -40.752740245709006,
+      "delta_pp_upper": -0.5331193231290441
     },
     {
       "n11": 3,
@@ -144,7 +158,9 @@
       "n00": 3,
       "chi2_corrected": 12.071428571428571,
       "exact_p_value": 0.0001220703125,
-      "delta_pp": -70.0
+      "delta_pp": -70.0,
+      "delta_pp_lower": -82.52977934598847,
+      "delta_pp_upper": -42.995308012407186
     },
     {
       "n11": 0,
@@ -153,7 +169,9 @@
       "n00": 0,
       "chi2_corrected": 0.0,
       "exact_p_value": 1.0,
-      "delta_pp": 0.0
+      "delta_pp": 0.0,
+      "delta_pp_lower": -100.0,
+      "delta_pp_upper": 100.0
     },
     {
       "n11": 40,
@@ -162,7 +180,9 @@
       "n00": 8,
       "chi2_corrected": 3.891891891891892,
       "exact_p_value": 0.04703102743951604,
-      "delta_pp": 15.294117647058824
+      "delta_pp": 15.294117647058824,
+      "delta_pp_lower": 1.4542154456428509,
+      "delta_pp_upper": 28.36412341638145
     }
   ],
   "efficiency": [
@@ -254,6 +274,15 @@
       "baseline_kwh": null,
       "delta_pp": 10.0,
       "usd_per_pp": 0.1,
+      "kwh_per_pp": null
+    },
+    {
+      "arm_usd": 2.0,
+      "arm_kwh": 0.5,
+      "baseline_usd": 1.0,
+      "baseline_kwh": 0.1,
+      "delta_pp": null,
+      "usd_per_pp": null,
       "kwh_per_pp": null
     }
   ],
@@ -510,8 +539,11 @@
         "n00": 4,
         "chi2_corrected": 2.5,
         "exact_p_value": 0.109375,
-        "delta_pp": 25.0
-      }
+        "delta_pp": 25.0,
+        "delta_pp_lower": 0.5321542838094245,
+        "delta_pp_upper": 45.51879204094503
+      },
+      "inconclusive": false
     },
     {
       "name": "exactly the minimum",
@@ -625,8 +657,11 @@
         "n00": 0,
         "chi2_corrected": 2.5,
         "exact_p_value": 0.109375,
-        "delta_pp": 30.000000000000004
-      }
+        "delta_pp": 30.000000000000004,
+        "delta_pp_lower": -0.5079322634910843,
+        "delta_pp_upper": 54.31675843238488
+      },
+      "inconclusive": false
     },
     {
       "name": "one under the minimum",
@@ -728,13 +763,15 @@
         }
       ],
       "refused": "too_few_items",
-      "mcnemar": null
+      "mcnemar": null,
+      "inconclusive": null
     },
     {
       "name": "no pairs",
       "pairs": [],
       "refused": "too_few_items",
-      "mcnemar": null
+      "mcnemar": null,
+      "inconclusive": null
     },
     {
       "name": "a run against itself",
@@ -861,7 +898,8 @@
         }
       ],
       "refused": "self_paired",
-      "mcnemar": null
+      "mcnemar": null,
+      "inconclusive": null
     },
     {
       "name": "a run against itself, too few",
@@ -893,7 +931,8 @@
         }
       ],
       "refused": "self_paired",
-      "mcnemar": null
+      "mcnemar": null,
+      "inconclusive": null
     },
     {
       "name": "one pair that shares a model call",
@@ -1050,7 +1089,8 @@
         }
       ],
       "refused": "self_paired",
-      "mcnemar": null
+      "mcnemar": null,
+      "inconclusive": null
     },
     {
       "name": "baseline passes nothing",
@@ -1177,7 +1217,8 @@
         }
       ],
       "refused": "baseline_zero",
-      "mcnemar": null
+      "mcnemar": null,
+      "inconclusive": null
     },
     {
       "name": "too few and baseline zero",
@@ -1224,7 +1265,8 @@
         }
       ],
       "refused": "too_few_items",
-      "mcnemar": null
+      "mcnemar": null,
+      "inconclusive": null
     },
     {
       "name": "candidate passes nothing is still a comparison",
@@ -1358,8 +1400,11 @@
         "n00": 12,
         "chi2_corrected": 10.083333333333334,
         "exact_p_value": 0.0004882812500000003,
-        "delta_pp": -50.0
-      }
+        "delta_pp": -50.0,
+        "delta_pp_lower": -68.57257418042664,
+        "delta_pp_upper": -26.86312807978204
+      },
+      "inconclusive": false
     },
     {
       "name": "the arms agree on every item",
@@ -1485,8 +1530,19 @@
           "same_run": false
         }
       ],
-      "refused": "too_few_discordant",
-      "mcnemar": null
+      "refused": null,
+      "mcnemar": {
+        "n11": 12,
+        "baseline_only_b": 0,
+        "candidate_only_c": 0,
+        "n00": 12,
+        "chi2_corrected": 0.0,
+        "exact_p_value": 1.0,
+        "delta_pp": 0.0,
+        "delta_pp_lower": 0.0,
+        "delta_pp_upper": 0.0
+      },
+      "inconclusive": true
     },
     {
       "name": "one discordant pair short",
@@ -1637,8 +1693,19 @@
           "same_run": false
         }
       ],
-      "refused": "too_few_discordant",
-      "mcnemar": null
+      "refused": null,
+      "mcnemar": {
+        "n11": 12,
+        "baseline_only_b": 3,
+        "candidate_only_c": 2,
+        "n00": 12,
+        "chi2_corrected": 0.0,
+        "exact_p_value": 1.0,
+        "delta_pp": -3.448275862068967,
+        "delta_pp_lower": -17.434335747557704,
+        "delta_pp_upper": 10.871784696914478
+      },
+      "inconclusive": true
     },
     {
       "name": "exactly the minimum of discordant pairs",
@@ -1802,8 +1869,11 @@
         "n00": 12,
         "chi2_corrected": 0.0,
         "exact_p_value": 1.0,
-        "delta_pp": 0.0
-      }
+        "delta_pp": 0.0,
+        "delta_pp_lower": -15.067408083274888,
+        "delta_pp_upper": 15.067408083274888
+      },
+      "inconclusive": false
     },
     {
       "name": "baseline zero is checked before discordance",
@@ -1925,7 +1995,8 @@
         }
       ],
       "refused": "baseline_zero",
-      "mcnemar": null
+      "mcnemar": null,
+      "inconclusive": null
     }
   ]
 }

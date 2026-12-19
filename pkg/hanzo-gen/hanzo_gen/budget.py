@@ -13,6 +13,10 @@ DEFAULT_MAX_WALL_SECS = 1800
 DEFAULT_MAX_REPEAT_FAILURES = 5
 DEFAULT_MAX_TOKENS = 2_000_000
 HARD_MAX_WALL_SECS = 86_400
+HARD_MAX_COST_USD = 1_000.0
+HARD_MAX_TOKENS = 100_000_000
+HARD_RUN_MAX_COST_USD = 10_000.0
+HARD_RUN_MAX_TOKENS = 2_000_000_000
 DEFAULT_RUN_MAX_COST_USD = 200.0
 DEFAULT_RUN_MAX_TOKENS = 50_000_000
 DEFAULT_RUN_MAX_WALL_SECS = 6 * 3600
@@ -75,11 +79,18 @@ def check_wall(secs: int, what: str) -> int:
     return secs
 
 
-def check_usd(usd: float, what: str) -> float:
-    """Fail closed on a spend ceiling that is not a positive, finite number of dollars."""
-    if not (usd == usd and abs(usd) != float("inf")) or usd <= 0.0:
-        raise ValueError(f"{what} must be a positive number of dollars, got {usd}")
+def check_usd(usd: float, ceiling: float, what: str) -> float:
+    """Fail closed on a spend ceiling that is not a positive, finite number of dollars, or is past ``ceiling``."""
+    if not (usd == usd and abs(usd) != float("inf")) or usd <= 0.0 or usd > ceiling:
+        raise ValueError(f"{what} must be a positive number of dollars, at most {ceiling}, got {usd}")
     return usd
+
+
+def check_tokens(tokens: int, ceiling: int, what: str) -> int:
+    """Fail closed on a token ceiling outside ``1..=ceiling``."""
+    if not 1 <= tokens <= ceiling:
+        raise ValueError(f"{what} must be between 1 and {ceiling} tokens, got {tokens}")
+    return tokens
 
 
 def default_run_caps() -> dict[str, float | int | None]:
