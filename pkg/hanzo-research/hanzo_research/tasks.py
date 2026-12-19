@@ -32,6 +32,8 @@ __all__ = [
     "compute_dedup_key",
     "list_activities",
     "describe_activity",
+    "cancel_activity",
+    "find_duplicate_activities",
     "list_machines",
     "dispatch_task",
     "wait_gpu_job",
@@ -574,6 +576,101 @@ def list_activities(
         if not cursor:
             break
     return results
+
+
+def _resolve_run_id(client: Research, ns: str, job_id: str) -> str:
+    """Find an activity's run id; schedule-spawned runs carry a run id distinct from the activity id."""
+    for row in list_activities(client, namespace=ns, limit=1000):
+        if row.get("id") == job_id:
+            return str(row.get("runId") or job_id)
+    return job_id
+
+
+def cancel_activity(
+    client: Research,
+    job_id: str,
+    *,
+    run_id: str | None = None,
+    reason: str = "",
+    identity: str = "",
+    namespace: str = "gpu-jobs",
+) -> dict[str, Any]:
+    """Cancel a queued or running activity (`POST /v1/workflow/namespaces/<ns>/activities/<id>/<run_id>/cancel`)."""
+    ns = (namespace or "").strip() or "gpu-jobs"
+    aid = job_id.strip()
+    if not aid:
+        raise ValueError("job_id is required")
+    rid = (run_id or "").strip() or _resolve_run_id(client, ns, aid)
+    path = f"/v1/workflow/namespaces/{quote(ns, safe='')}/activities/{quote(aid, safe='')}/{quote(rid, safe='')}/cancel"
+    resp = client.http.post(path, {"reason": reason or "canceled by operator", "identity": identity})
+    out = dict(resp) if isinstance(resp, Mapping) else {}
+    out.setdefault("id", aid)
+    out.setdefault("runId", rid)
+    out["canceled"] = True
+    return out
+
+
+def find_duplicate_activities(
+    client: Research,
+    *,
+    namespace: str = "gpu-jobs",
+    target: str | None = None,
+    cancel: bool = False,
+    reason: str = "duplicate of an older identical active job",
+) -> dict[str, Any]:
+    """Group active activities that would run the same work, keeping the oldest of each group.
+
+    Two jobs are duplicates when they share namespace, queue, type, and normalized input
+    (the same key `dispatch_task` uses). With `cancel=True` every newer copy is canceled.
+    """
+    ns = (namespace or "").strip() or "gpu-jobs"
+    rows = list_activities(client, namespace=ns, active_only=True, target=target, limit=1000)
+    groups: dict[str, list[dict[str, Any]]] = {}
+    for row in rows:
+        typ = row.get("type")
+        typ_name = str(typ.get("name") if isinstance(typ, Mapping) else typ or "")
+        inp = row.get("input") if isinstance(row.get("input"), Mapping) else {}
+        key = str(inp.get("_dedup_key") or "") or compute_dedup_key(
+            ns, str(row.get("taskQueue") or ""), typ_name, inp
+        )
+        groups.setdefault(key, []).append(row)
+    out_groups: list[dict[str, Any]] = []
+    canceled: list[str] = []
+    for key, members in groups.items():
+        if len(members) < 2:
+            continue
+        members.sort(key=lambda m: (str(m.get("startTime") or ""), str(m.get("id"))))
+        keep, extra = members[0], members[1:]
+        out_groups.append(
+            {
+                "dedup_key": key,
+                "keep": keep.get("id"),
+                "duplicates": [m.get("id") for m in extra],
+                "taskQueue": keep.get("taskQueue"),
+                "command": str((keep.get("input") or {}).get("command") or "")[:160],
+            }
+        )
+        if cancel:
+            for m in extra:
+                cancel_activity(
+                    client,
+                    str(m.get("id")),
+                    run_id=str(m.get("runId") or m.get("id")),
+                    reason=f"{reason} ({keep.get('id')})",
+                    namespace=ns,
+                )
+                canceled.append(str(m.get("id")))
+    return {
+        "active": len(rows),
+        "groups": out_groups,
+        "duplicates": sum(len(g["duplicates"]) for g in out_groups),
+        "canceled": canceled,
+        "next_action": (
+            "none"
+            if not out_groups
+            else ("done" if cancel else "run `hanzo-research jobs dupes --apply` to cancel the newer copies")
+        ),
+    }
 
 
 def _format_dedup_attachment(

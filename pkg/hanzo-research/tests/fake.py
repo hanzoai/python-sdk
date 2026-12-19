@@ -518,6 +518,7 @@ class Fake:
                             "status": st,
                             "state": st,
                             "input": job["input"],
+                            "startTime": job.get("startTime", ""),
                         }
                     )
                 return ok({"activities": rows, "nextCursor": ""})
@@ -565,6 +566,7 @@ class Fake:
                     "startToCloseTimeout": b.get("startToCloseTimeout"),
                     "requestId": b.get("requestId"),
                     "polls": 0,
+                    "startTime": f"2026-11-23T00:00:{len(self.workflow_jobs):02d}Z",
                     "deferCount": 0,
                     "lastBusyReason": "",
                     "notBefore": "",
@@ -582,6 +584,13 @@ class Fake:
                         "state": "ACTIVITY_TASK_STATE_SCHEDULED",
                     }
                 )
+            if len(segs) == 5 and segs[1] == "activities" and segs[4] == "cancel" and method == "POST":
+                ns, jid, rid = segs[0], segs[2], segs[3]
+                job = self.workflow_jobs.get((ns, jid))
+                if not job or job["runId"] != rid:
+                    raise Problem(404, "activity not found")
+                job["forced_status"] = "ACTIVITY_TASK_STATE_CANCELED"
+                return ok({"execution": {"workflowId": jid, "runId": rid}, "status": "ACTIVITY_TASK_STATE_CANCELED"})
             if len(segs) == 5 and segs[1] == "activities" and segs[4] == "release" and method == "POST":
                 ns, jid = segs[0], segs[2]
                 job = self.workflow_jobs.get((ns, jid))
