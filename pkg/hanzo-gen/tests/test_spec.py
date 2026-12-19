@@ -170,7 +170,7 @@ def test_manifests_and_grading() -> None:
             got = [{"id": t.id, "maxSteps": t.max_steps, "timeoutSecs": t.timeout_secs, "sealed": t.sealed, "expectedStdout": t.expected_stdout, "verifierFiles": list(t.verifier_files)} for t in suite.parse(c["raw"], "fx")]
             assert got == c["tasks"], c["name"]
     for c in f["grade"]:
-        assert suite.grade(c["code"], c["stdout"], c["stderr"], c["expected_stdout"]) == (c["passed"], c["summary"]), c
+        assert suite.grade(c["code"], c["stdout"], c["stderr"], c["expected_stdout"], c["marker"]) == (c["passed"], c["summary"]), c
     assert f["builtin"]["max_steps"] == budget.DEFAULT_MAX_STEPS
 
 
