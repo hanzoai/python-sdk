@@ -131,6 +131,37 @@ class Research:
         """
         return self._write({"benchmarks": benchmarks, "studies": studies, "runs": runs, "papers": papers})
 
+    def record_run(
+        self,
+        run: Run | Mapping[str, Any],
+        *,
+        evidence_refs: Sequence[str] | None = None,
+    ) -> Batch:
+        """File a single run at `POST /v1/research/runs`, optionally attaching `evidence_refs`."""
+        payload = dict(dump(run))
+        if evidence_refs is not None:
+            payload["evidence_refs"] = [str(ref) for ref in evidence_refs]
+        return self._write({"runs": [payload]})["runs"]
+
+    def register_expected_runs(
+        self,
+        study_id: str,
+        expected_runs: Sequence[Mapping[str, Any]],
+        *,
+        project: str | None = None,
+    ) -> dict[str, Any]:
+        """Register the expected run matrix for a study upfront (`POST /v1/research/studies/{id}/expected-runs`)."""
+        from urllib.parse import quote
+
+        if not study_id:
+            raise ValueError("study_id must be non-empty")
+        body: dict[str, Any] = {
+            "study_id": study_id,
+            "expected_runs": [dict(r) for r in expected_runs],
+            "project": project or self.project,
+        }
+        return self.http.post(f"/v1/research/studies/{quote(study_id, safe='')}/expected-runs", body)
+
     def _write(self, batches: Mapping[str, Iterable[Any]]) -> dict[str, Batch]:
         out = {}
         for key, rows in batches.items():
@@ -639,6 +670,30 @@ class Research:
             start_to_close_timeout=start_to_close_timeout,
             request_id=request_id,
             identity=identity,
+        )
+
+    def dispatch_fleet_job(
+        self,
+        payload: Mapping[str, Any],
+        *,
+        target: str | None = None,
+        activity_type: str = "research.bench",
+        namespace: str = "gpu-jobs",
+        idempotency_key: str | None = None,
+        when_idle_only: bool = True,
+        max_compute_seconds: int | None = None,
+        **kwargs: Any,
+    ) -> dict[str, Any]:
+        """Dispatch a fleet job via `/v1/workflow/namespaces/gpu-jobs/activities`."""
+        return self.dispatch_task(
+            payload,
+            target=target,
+            activity_type=activity_type,
+            namespace=namespace,
+            idempotency_key=idempotency_key,
+            when_idle_only=when_idle_only,
+            max_compute_seconds=max_compute_seconds,
+            **kwargs,
         )
 
     def list_activities(

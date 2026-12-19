@@ -1,0 +1,55 @@
+[project]
+name = "hanzo-wsp"
+version = "0.1.0"
+description = "Sub-second Weight-Space Primitives (WSP), Surgical 1-by-1 Autopilot, and RecursiveSI v1 SDK — Python parity for native Rust `gen wsp`."
+readme = "README.md"
+license = "Apache-2.0"
+authors = [{ name = "Hanzo AI", email = "dev@hanzo.ai" }]
+requires-python = ">=3.10"
+dependencies = []
+keywords = [
+    "hanzo",
+    "wsp",
+    "weight-space",
+    "neural-edit",
+    "autopilot",
+    "recursive-si",
+    "mechanistic-interpretability",
+    "science",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Typing :: Typed",
+]
+
+[project.optional-dependencies]
+numpy = ["numpy>=1.24"]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+hanzo-wsp = "hanzo_wsp.cli:main"
+
+[project.urls]
+Homepage = "https://hanzo.ai"
+Repository = "https://github.com/hanzoai/python-sdk"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["hanzo_wsp"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

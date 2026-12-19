@@ -32,6 +32,7 @@ __all__ = [
     "planned_looks",
     "stable_order",
     "student_t_ci95",
+    "wilson_ci95",
     "student_t_one_sided_p",
     "paired_comparison",
     "beta_binomial_e_value",
@@ -130,6 +131,37 @@ def student_t_ci95(samples: Sequence[float]) -> dict[str, Any]:
         "lo": mean - ci,
         "hi": mean + ci,
         "cv_pct": cv,
+    }
+
+
+def wilson_ci95(
+    successes: int,
+    total: int,
+    *,
+    z: float = 1.959963984540054,
+) -> dict[str, Any]:
+    """Exact Wilson score 95% confidence interval for a binomial proportion."""
+    if total < 0:
+        raise ValueError("total must be >= 0")
+    if successes < 0 or successes > total:
+        raise ValueError(f"successes ({successes}) must be in [0, {total}]")
+    if total == 0:
+        return {"successes": 0, "total": 0, "rate": 0.0, "lo": 0.0, "hi": 1.0, "half_width": 0.5, "z": z}
+    p = successes / total
+    z2 = z * z
+    denom = 1.0 + z2 / total
+    center = (p + z2 / (2.0 * total)) / denom
+    margin = (z * math.sqrt((p * (1.0 - p) + z2 / (4.0 * total)) / total)) / denom
+    lo = max(0.0, center - margin)
+    hi = min(1.0, center + margin)
+    return {
+        "successes": successes,
+        "total": total,
+        "rate": p,
+        "lo": lo,
+        "hi": hi,
+        "half_width": 0.5 * (hi - lo),
+        "z": z,
     }
 
 

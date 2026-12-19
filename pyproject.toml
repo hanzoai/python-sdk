@@ -253,6 +253,7 @@ exclude = [
     "pkg/hanzo-tools-vcs",
     "pkg/hanzo-tools-vector",
     "pkg/hanzo-web3",
+    "pkg/hanzo-wsp",
     # Non-production code
     "bin",
     "examples",
@@ -486,6 +487,7 @@ exclude = [
     "pkg/hanzo-network/",
     "pkg/hanzo-dev/",
     "pkg/hanzo/",
+    "pkg/hanzo-wsp/",
     # Non-production code
     "bin/",
     "examples/",
