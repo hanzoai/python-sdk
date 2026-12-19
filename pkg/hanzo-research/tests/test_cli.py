@@ -365,3 +365,37 @@ def test_schedule_create_is_idempotent_and_jobs_cli_inspects_queue(cli, server):
     c_get, one_job, err_get = cli("jobs", "get", "--id", disp["id"])
     assert c_get == 0, err_get
     assert one_job["id"] == disp["id"]
+
+
+def test_jobs_dupes_finds_and_cancels_newer_copies_and_cancel_resolves_run_id(cli, server):
+    # Two identical jobs that slipped in before dedup existed (forced distinct ids).
+    ids = []
+    for _ in range(2):
+        code, out, err = cli("dispatch", "--target", "dgx", "--force-new", "--command", "make test")
+        assert code == 0, err
+        server.fake.workflow_jobs[("gpu-jobs", out["id"])]["forced_status"] = "ACTIVITY_TASK_STATE_SCHEDULED"
+        ids.append(out["id"])
+    code, other, err = cli("dispatch", "--target", "dgx", "--command", "make lint")
+    assert code == 0, err
+    server.fake.workflow_jobs[("gpu-jobs", other["id"])]["forced_status"] = "ACTIVITY_TASK_STATE_SCHEDULED"
+
+    code, report, err = cli("jobs", "dupes", "--target", "dgx")
+    assert code == 0, err
+    assert report["duplicates"] == 1
+    assert report["groups"][0]["keep"] == ids[0]
+    assert report["groups"][0]["duplicates"] == [ids[1]]
+    assert report["canceled"] == []
+
+    code, applied, err = cli("jobs", "dupes", "--target", "dgx", "--apply")
+    assert code == 0, err
+    assert applied["canceled"] == [ids[1]]
+    assert server.fake.workflow_jobs[("gpu-jobs", ids[1])]["forced_status"] == "ACTIVITY_TASK_STATE_CANCELED"
+    assert server.fake.workflow_jobs[("gpu-jobs", ids[0])]["forced_status"] == "ACTIVITY_TASK_STATE_SCHEDULED"
+
+    # A schedule-spawned run has a run id distinct from its activity id; cancel resolves it.
+    server.fake.workflow_jobs[("gpu-jobs", other["id"])]["runId"] = "sched-run-7"
+    code, canceled, err = cli("jobs", "cancel", "--id", other["id"], "--reason", "stale")
+    assert code == 0, err
+    assert canceled["canceled"] is True
+    assert canceled["runId"] == "sched-run-7"
+    assert server.fake.workflow_jobs[("gpu-jobs", other["id"])]["forced_status"] == "ACTIVITY_TASK_STATE_CANCELED"
