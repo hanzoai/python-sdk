@@ -225,9 +225,17 @@ def main(argv: Iterable[str] | None = None) -> int:
     s.add_argument("--min-memory-gb", type=float, help="minimum memory in GiB")
     s.add_argument("--namespace", default="gpu-jobs", help="hanzoai/tasks namespace (default gpu-jobs)")
     s.add_argument("--fanout", action="store_true", help="fan out across all matching linked machines")
-    s.add_argument("--allow-when-busy", action="store_true", help="run even when machine reports busy")
+    s.add_argument("--allow-when-busy", action="store_true", default=None, help="run even when machine reports busy")
+    s.add_argument("--max-compute-seconds", type=int, help="worker compute budget in seconds (1..86400)")
+    s.add_argument("--request-id", help="idempotency key for a single targeted dispatch")
     s.add_argument("--wait", action="store_true", help="wait for dispatched tasks to reach a terminal state")
-    s.add_argument("--timeout-sec", type=float, default=600.0, help="wait timeout in seconds")
+    s.add_argument("--timeout-sec", type=float, default=600.0, help="client wait only in seconds, independent of --max-compute-seconds")
+
+    s = sub.add_parser("jobs", help="inspect managed workflow activities")
+    s.add_argument("action", choices=("list", "describe"))
+    s.add_argument("--namespace", default="gpu-jobs")
+    s.add_argument("--id", dest="job_id", help="activity id")
+    s.add_argument("--run-id", help="run id (defaults to activity id)")
 
     s = sub.add_parser("schedule", help="manage recurring native hanzoai/tasks schedules")
     s.add_argument("action", choices=("create", "list", "describe", "trigger", "pause", "resume", "delete"))
@@ -379,66 +387,51 @@ def run(a: argparse.Namespace) -> Any:
         )
 
     r = Research(base=a.base, project=a.project, org=a.org, repo=".")
-    if a.cmd == "machines":
-        return [
-            m.dump()
-            for m in r.list_machines(
-                only_online=not a.include_offline,
-                capability=a.capability,
-                backend=a.backend,
-                exclude_busy=a.exclude_busy,
-            )
-        ]
+    if a.cmd in ("machines", "jobs"):
+        from .managed import managed_action
+
+        if a.cmd == "machines":
+            return managed_action(r, action="machines", include_offline=a.include_offline,
+                                  capability=a.capability, backend=a.backend, exclude_busy=a.exclude_busy)
+        return managed_action(r, action="jobs", subaction=a.action, namespace=a.namespace,
+                              id=a.job_id, run_id=a.run_id)
     if a.cmd == "dispatch":
+        from .managed import dispatch, prepare_dispatch
         from .tasks import parse_targets
 
-        try:
-            parsed_cmd = json.loads(a.command)
-            if isinstance(parsed_cmd, dict):
-                payload: Any = parsed_cmd
-            elif isinstance(parsed_cmd, list):
-                payload = {"command": parsed_cmd}
-            else:
-                payload = {"command": a.command}
-        except ValueError:
-            payload = {"command": a.command}
-        when_idle_only = not a.allow_when_busy
         targets = parse_targets(a.target)
         if a.fanout or not targets or len(targets) > 1 or targets[0].lower() == "any":
+            if a.request_id is not None:
+                raise ValueError("--request-id requires a single explicit worker")
+            payload = prepare_dispatch(
+                a.command, backend=a.backend, max_compute_seconds=a.max_compute_seconds,
+                allow_when_busy=a.allow_when_busy, wait=a.wait, timeout_sec=a.timeout_sec,
+            )
             return r.orchestrate_across_machines(
                 payload,
                 target=targets if (targets and targets[0].lower() != "any") else None,
                 capability=a.capability or None,
-                backend=a.backend,
+                backend=payload.get("required_backend"),
                 activity_type=a.activity_type,
                 fanout=a.fanout,
                 wait=a.wait,
-                when_idle_only=when_idle_only,
+                when_idle_only=payload["when_idle_only"],
                 min_memory_gb=a.min_memory_gb,
                 namespace=a.namespace,
                 timeout_sec=a.timeout_sec,
             )
-        dispatched = r.dispatch_task(
-            payload,
-            target=targets[0],
-            activity_type=a.activity_type,
-            when_idle_only=when_idle_only,
-            required_backend=a.backend,
-            min_memory_gb=a.min_memory_gb,
-            namespace=a.namespace,
+        return dispatch(
+            r, target=targets[0], command=a.command, activity_type=a.activity_type,
+            allow_when_busy=a.allow_when_busy, backend=a.backend, min_memory_gb=a.min_memory_gb,
+            namespace=a.namespace, max_compute_seconds=a.max_compute_seconds,
+            request_id=a.request_id, wait=a.wait, timeout_sec=a.timeout_sec,
         )
-        if a.wait:
-            return r.wait_gpu_job(
-                str(dispatched["id"]),
-                run_id=str(dispatched.get("runId") or dispatched["id"]),
-                namespace=a.namespace,
-                timeout_sec=a.timeout_sec,
-            )
-        return dispatched
     if a.cmd == "schedule":
         act = a.action
-        if act == "list":
-            return r.list_schedules(namespace=a.namespace)
+        if act in ("list", "describe"):
+            from .managed import managed_action
+
+            return managed_action(r, action="schedule", subaction=act, namespace=a.namespace, id=a.schedule_id)
         if not a.schedule_id:
             raise ValueError(f"schedule {act} requires --id")
         if act == "create":
@@ -459,8 +452,6 @@ def run(a: argparse.Namespace) -> Any:
                 note=a.note,
                 namespace=a.namespace,
             )
-        if act == "describe":
-            return r.describe_schedule(a.schedule_id, namespace=a.namespace)
         if act == "trigger":
             return r.trigger_schedule(a.schedule_id, request_id=a.request_id, namespace=a.namespace)
         if act == "pause":

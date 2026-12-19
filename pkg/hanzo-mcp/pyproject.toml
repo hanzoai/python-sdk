@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hanzo-mcp"
-version = "0.15.21"
+version = "0.15.22"
 description = "The Zen of Hanzo MCP: One server to rule them all. The ultimate MCP that orchestrates all others."
 readme = "README.md"
 requires-python = ">=3.12"
@@ -29,6 +29,7 @@ dependencies = [
     "typing-extensions>=4.13.0",
     # Unified async I/O (aiofiles + uvloop auto-installed on Linux/macOS, graceful fallback)
     "hanzo-async>=0.1.3",
+    "hanzo-research>=0.4.1",
     "uvloop>=0.22.1; sys_platform != 'win32'",
     # Hanzo tool infrastructure (all tools)
     "hanzo-tools>=0.3.9",        # 0.3.9: a cloud refusal carries its body and headers, send() returns headers
@@ -144,6 +145,9 @@ hanzo_mcp = ["py.typed"]
 
 [tool.basedpyright]
 include = ["hanzo_mcp"]
+
+[tool.uv.sources]
+hanzo-research = { path = "../hanzo-research", editable = true }
 
 [tool.pytest.ini_options]
 # Configuration for pytest

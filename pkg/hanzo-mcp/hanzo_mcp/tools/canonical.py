@@ -8,6 +8,7 @@ Hanzo Cloud credential resolution (`HANZO_API_KEY`, `HANZO_USER_KEY`,
 
 from __future__ import annotations
 
+import asyncio
 import json
 import math
 import os
@@ -21,7 +22,7 @@ from pathlib import Path
 from typing import Annotated, Any, Optional, final, override
 
 from mcp.server.fastmcp import Context as MCPContext
-from pydantic import Field
+from pydantic import Field, StrictBool, StrictFloat, StrictInt
 
 from hanzo_mcp.tools.common.base import BaseTool
 
@@ -752,7 +753,11 @@ class ResearchTool(BaseTool):
     @property
     @override
     def description(self) -> str:
-        return "Hanzo Science & Research (/v1/research): studies, runs, start, status, ledger, artifacts, search."
+        return (
+            "Hanzo Research: studies, runs, start, status, ledger, artifacts, search, machines, "
+            "schedule/jobs (subaction list or describe), dispatch (one target worker, research.bench or research.tick). "
+            "max_compute_seconds limits worker compute. timeout_sec controls waiting only."
+        )
 
     @override
     async def call(self, ctx: MCPContext, **params: Any) -> str:
@@ -762,6 +767,13 @@ class ResearchTool(BaseTool):
             return _err("research", action, "HANZO_API_KEY required")
         base = (os.environ.get("RESEARCH_BASE") or resolve_hanzo_api_base()).rstrip("/").removesuffix("/v1")
         try:
+            if action in ("machines", "schedule", "jobs", "dispatch"):
+                from hanzo_research import Research
+                from hanzo_research.managed import managed_action
+
+                client = Research(base=base, api_key=tok, org=params.get("org") or os.getenv("HANZO_ORG"), repo=".")
+                result = await asyncio.to_thread(managed_action, client, **{**params, "action": action})
+                return _ok("research", action, result)
             if action in ("studies", "runs"):
                 q = {k: params[k] for k in ("org", "study", "benchmark", "status") if params.get(k)}
                 qs = f"?{urllib.parse.urlencode(q)}" if q else ""
@@ -799,10 +811,43 @@ class ResearchTool(BaseTool):
             id: str = "",
             org: str = "",
             benchmark: str = "",
-            payload: dict[str, Any] = {},
+            payload: dict[str, Any] | None = None,
+            subaction: str = "list",
+            namespace: str = "gpu-jobs",
+            run_id: str | None = None,
+            target: str | None = None,
+            command: str | None = None,
+            body: dict[str, Any] | None = None,
+            backend: str | None = None,
+            required_backend: str | None = None,
+            activity_type: str = "research.bench",
+            max_compute_seconds: StrictInt | None = None,
+            min_memory_gb: StrictFloat | StrictInt | None = None,
+            study_id: str | None = None,
+            candidate_id: str | None = None,
+            project: str | None = None,
+            sync_cloud: StrictBool | None = None,
+            wait: StrictBool = False,
+            timeout_sec: StrictFloat | StrictInt = 600.0,
+            request_id: str | None = None,
+            when_idle_only: StrictBool | None = None,
+            allow_when_busy: StrictBool | None = None,
+            capability: str | None = None,
+            include_offline: StrictBool = False,
+            exclude_busy: StrictBool = False,
             ctx: MCPContext = None,
         ) -> str:
-            return await inst.call(ctx, action=action, query=query or None, id=id or None, org=org or None, benchmark=benchmark or None, payload=payload or None)
+            return await inst.call(
+                ctx, action=action, query=query or None, id=id or None, org=org or None,
+                benchmark=benchmark or None, payload=payload, subaction=subaction, namespace=namespace,
+                run_id=run_id, target=target, command=command, body=body, backend=backend,
+                required_backend=required_backend, activity_type=activity_type, max_compute_seconds=max_compute_seconds,
+                wait=wait, timeout_sec=timeout_sec, request_id=request_id, when_idle_only=when_idle_only,
+                min_memory_gb=min_memory_gb, study_id=study_id, candidate_id=candidate_id,
+                project=project, sync_cloud=sync_cloud,
+                allow_when_busy=allow_when_busy, capability=capability, include_offline=include_offline,
+                exclude_busy=exclude_busy,
+            )
 
 
 # ── 7. SkillsTool (`skills`) ───────────────────────────────────────────────

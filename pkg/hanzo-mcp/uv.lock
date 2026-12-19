@@ -1287,12 +1287,13 @@ wheels = [
 
 [[package]]
 name = "hanzo-mcp"
-version = "0.15.21"
+version = "0.15.22"
 source = { editable = "." }
 dependencies = [
     { name = "fastmcp" },
     { name = "hanzo-async" },
     { name = "hanzo-persona" },
+    { name = "hanzo-research" },
     { name = "hanzo-tools" },
     { name = "hanzo-tools-agent" },
     { name = "hanzo-tools-api" },
@@ -1385,6 +1386,7 @@ requires-dist = [
     { name = "hanzo-async", specifier = ">=0.1.3" },
     { name = "hanzo-mcp", extras = ["repl", "ide"], marker = "extra == 'interactive'" },
     { name = "hanzo-persona", specifier = ">=1.0.0" },
+    { name = "hanzo-research", editable = "../hanzo-research" },
     { name = "hanzo-tools", specifier = ">=0.3.9" },
     { name = "hanzo-tools-agent", specifier = ">=0.3.1" },
     { name = "hanzo-tools-api", specifier = ">=0.3.2" },
@@ -1485,6 +1487,25 @@ sdist = { url = "https://files.pythonhosted.org/packages/f4/15/15ecb8b1825d614ad
 wheels = [
     { url = "https://files.pythonhosted.org/packages/50/c7/53bdab3e003e839a7d574c8532d686c60642e85818ea861926a08b0f7822/hanzo_persona-1.0.0-py3-none-any.whl", hash = "sha256:e3c5e2d214d79af5f6dc728fdef35c7cad180ff8d3bcc6ba9fca30cbba96b068", size = 14857, upload-time = "2025-12-26T18:46:36.731Z" },
 ]
+
+[[package]]
+name = "hanzo-research"
+version = "0.4.1"
+source = { editable = "../hanzo-research" }
+dependencies = [
+    { name = "hanzo-login" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "pytest" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "hanzo-login", specifier = ">=0.1.0" }]
+
+[package.metadata.requires-dev]
+dev = [{ name = "pytest", specifier = ">=8" }]
 
 [[package]]
 name = "hanzo-tools"
