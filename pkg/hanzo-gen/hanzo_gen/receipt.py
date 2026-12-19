@@ -6,7 +6,7 @@ Mirrors ``src/embedded/minimal/eval/sealed.rs``; ``spec/fixtures/receipt.json`` 
 
 from __future__ import annotations
 
-from typing import Any, Iterable, Mapping
+from typing import Any, Mapping, Iterable
 
 from .suite import Task
 
@@ -37,6 +37,22 @@ def check_infra_rate(infra: int, total: int) -> None:
     """Refuse a run whose infra errors are more than 5% of its tasks."""
     if total > 0 and infra * 1000 > total * MAX_INFRA_PER_MILLE:
         raise ValueError(f"{infra} of {total} tasks never reached the model (infra errors, more than {MAX_INFRA_PER_MILLE // 10}%)")
+
+
+def check_contention_rate(contended: int, total: int) -> None:
+    """Refuse a run whose contended samples (a busy host, or one that could not be measured) are more than 5% of its tasks."""
+    if total > 0 and contended * 1000 > total * MAX_INFRA_PER_MILLE:
+        raise ValueError(f"{contended} of {total} tasks ran on a contended or unmeasured host (more than {MAX_INFRA_PER_MILLE // 10}%)")
+
+
+def scored(outcome_: str, invalidated: bool) -> bool:
+    """Counts toward a rate: the model answered and the host was quiet."""
+    return outcome_ != "infra_error" and not invalidated
+
+
+def sample_trainable(run_trainable: bool, invalidated: bool, outcome_: str) -> bool:
+    """A sample is trainable only if the run may feed training, its host was quiet, and the model answered."""
+    return run_trainable and not invalidated and outcome_ != "infra_error"
 
 
 def request_id(headers: list[tuple[str, str]], body: Mapping[str, Any]) -> str | None:

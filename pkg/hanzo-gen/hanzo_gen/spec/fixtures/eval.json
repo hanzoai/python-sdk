@@ -9,15 +9,17 @@
           "id": "a",
           "maxSteps": 100,
           "timeoutSecs": 60,
-          "sealed": false,
-          "expectedStdout": null
+          "sealed": true,
+          "expectedStdout": null,
+          "verifierFiles": []
         },
         {
           "id": "b",
           "maxSteps": 50,
           "timeoutSecs": 45,
           "sealed": true,
-          "expectedStdout": "OK"
+          "expectedStdout": "OK",
+          "verifierFiles": []
         }
       ]
     },
@@ -29,15 +31,17 @@
           "id": "a",
           "maxSteps": 100,
           "timeoutSecs": 60,
-          "sealed": false,
-          "expectedStdout": null
+          "sealed": true,
+          "expectedStdout": null,
+          "verifierFiles": []
         },
         {
           "id": "b",
           "maxSteps": 50,
           "timeoutSecs": 45,
           "sealed": true,
-          "expectedStdout": "OK"
+          "expectedStdout": "OK",
+          "verifierFiles": []
         }
       ]
     },
@@ -49,15 +53,17 @@
           "id": "a",
           "maxSteps": 100,
           "timeoutSecs": 60,
-          "sealed": false,
-          "expectedStdout": null
+          "sealed": true,
+          "expectedStdout": null,
+          "verifierFiles": []
         },
         {
           "id": "b",
           "maxSteps": 50,
           "timeoutSecs": 45,
           "sealed": true,
-          "expectedStdout": "OK"
+          "expectedStdout": "OK",
+          "verifierFiles": []
         }
       ]
     },
@@ -69,15 +75,17 @@
           "id": "a",
           "maxSteps": 100,
           "timeoutSecs": 60,
-          "sealed": false,
-          "expectedStdout": null
+          "sealed": true,
+          "expectedStdout": null,
+          "verifierFiles": []
         },
         {
           "id": "b",
           "maxSteps": 50,
           "timeoutSecs": 45,
           "sealed": true,
-          "expectedStdout": "OK"
+          "expectedStdout": "OK",
+          "verifierFiles": []
         }
       ]
     },
@@ -90,7 +98,8 @@
           "maxSteps": 50,
           "timeoutSecs": 45,
           "sealed": true,
-          "expectedStdout": "OK"
+          "expectedStdout": "OK",
+          "verifierFiles": []
         }
       ]
     },
@@ -102,8 +111,9 @@
           "id": "a",
           "maxSteps": 100,
           "timeoutSecs": 60,
-          "sealed": false,
-          "expectedStdout": null
+          "sealed": true,
+          "expectedStdout": null,
+          "verifierFiles": []
         }
       ]
     },
@@ -115,8 +125,9 @@
           "id": "u",
           "maxSteps": 100,
           "timeoutSecs": 60,
-          "sealed": false,
-          "expectedStdout": null
+          "sealed": true,
+          "expectedStdout": null,
+          "verifierFiles": []
         }
       ]
     },
@@ -128,10 +139,90 @@
           "id": "m",
           "maxSteps": 1000,
           "timeoutSecs": 60,
-          "sealed": false,
-          "expectedStdout": null
+          "sealed": true,
+          "expectedStdout": null,
+          "verifierFiles": []
         }
       ]
+    },
+    {
+      "name": "a task is sealed unless it says otherwise",
+      "raw": "[{\"id\": \"s1\", \"title\": \"Task s1\", \"category\": \"c\", \"prompt\": \"do s1\", \"verifyCommand\": \"true\"}, {\"id\": \"s2\", \"title\": \"Task s2\", \"category\": \"c\", \"prompt\": \"do s2\", \"verifyCommand\": \"true\", \"sealed\": false}]",
+      "tasks": [
+        {
+          "id": "s1",
+          "maxSteps": 100,
+          "timeoutSecs": 60,
+          "sealed": true,
+          "expectedStdout": null,
+          "verifierFiles": []
+        },
+        {
+          "id": "s2",
+          "maxSteps": 100,
+          "timeoutSecs": 60,
+          "sealed": false,
+          "expectedStdout": null,
+          "verifierFiles": []
+        }
+      ]
+    },
+    {
+      "name": "verifier files restored from setup files",
+      "raw": "[{\"id\": \"v\", \"title\": \"Task v\", \"category\": \"c\", \"prompt\": \"do v\", \"verifyCommand\": \"true\", \"setupFiles\": {\"check.py\": \"print(1)\", \"dir/data.csv\": \"a,b\"}, \"verifierFiles\": [\"check.py\", \"dir/data.csv\"]}]",
+      "tasks": [
+        {
+          "id": "v",
+          "maxSteps": 100,
+          "timeoutSecs": 60,
+          "sealed": true,
+          "expectedStdout": null,
+          "verifierFiles": [
+            "check.py",
+            "dir/data.csv"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a verifier file that is not a setup file",
+      "raw": "[{\"id\": \"v\", \"title\": \"Task v\", \"category\": \"c\", \"prompt\": \"do v\", \"verifyCommand\": \"true\", \"setupFiles\": {\"a\": \"x\"}, \"verifierFiles\": [\"b\"]}]",
+      "tasks": null
+    },
+    {
+      "name": "a verifier file with no setup files",
+      "raw": "[{\"id\": \"v\", \"title\": \"Task v\", \"category\": \"c\", \"prompt\": \"do v\", \"verifyCommand\": \"true\", \"verifierFiles\": [\"check.py\"]}]",
+      "tasks": null
+    },
+    {
+      "name": "a setup file outside the workspace",
+      "raw": "[{\"id\": \"v\", \"title\": \"Task v\", \"category\": \"c\", \"prompt\": \"do v\", \"verifyCommand\": \"true\", \"setupFiles\": {\"../x\": \"y\"}}]",
+      "tasks": null
+    },
+    {
+      "name": "an absolute setup file",
+      "raw": "[{\"id\": \"v\", \"title\": \"Task v\", \"category\": \"c\", \"prompt\": \"do v\", \"verifyCommand\": \"true\", \"setupFiles\": {\"/etc/passwd\": \"y\"}}]",
+      "tasks": null
+    },
+    {
+      "name": "a setup file that climbs and returns",
+      "raw": "[{\"id\": \"v\", \"title\": \"Task v\", \"category\": \"c\", \"prompt\": \"do v\", \"verifyCommand\": \"true\", \"setupFiles\": {\"a/../../b\": \"y\"}}]",
+      "tasks": null
+    },
+    {
+      "name": "a setup file with no name",
+      "raw": "[{\"id\": \"v\", \"title\": \"Task v\", \"category\": \"c\", \"prompt\": \"do v\", \"verifyCommand\": \"true\", \"setupFiles\": {\"\": \"y\"}}]",
+      "tasks": null
+    },
+    {
+      "name": "verifierFiles not a list",
+      "raw": "[{\"id\": \"v\", \"title\": \"Task v\", \"category\": \"c\", \"prompt\": \"do v\", \"verifyCommand\": \"true\", \"setupFiles\": {\"a\": \"x\"}, \"verifierFiles\": \"a\"}]",
+      "tasks": null
+    },
+    {
+      "name": "verifierFiles with a non-string",
+      "raw": "[{\"id\": \"v\", \"title\": \"Task v\", \"category\": \"c\", \"prompt\": \"do v\", \"verifyCommand\": \"true\", \"setupFiles\": {\"a\": \"x\"}, \"verifierFiles\": [1]}]",
+      "tasks": null
     },
     {
       "name": "empty array",

@@ -11,6 +11,11 @@ HARD_MAX_STEPS = 1000
 DEFAULT_MAX_COST_USD = 20.0
 DEFAULT_MAX_WALL_SECS = 1800
 DEFAULT_MAX_REPEAT_FAILURES = 5
+DEFAULT_MAX_TOKENS = 2_000_000
+HARD_MAX_WALL_SECS = 86_400
+DEFAULT_RUN_MAX_COST_USD = 200.0
+DEFAULT_RUN_MAX_TOKENS = 50_000_000
+DEFAULT_RUN_MAX_WALL_SECS = 6 * 3600
 
 
 def effective(configured: int) -> int:
@@ -55,14 +60,64 @@ def wall_exceeded(elapsed_secs: int, cap_secs: int | None) -> str | None:
     return f"wall-clock ceiling exceeded: {elapsed_secs}s > max {cap_secs}s" if elapsed_secs > cap_secs else None
 
 
+def tokens_exceeded(used: int, cap: int | None) -> str | None:
+    """The abort message when a turn used more than ``cap`` tokens, input and output together; the
+    bound on a route that reports no cost, where the spend cap can never trip."""
+    if cap is None:
+        return None
+    return f"token ceiling exceeded: {used} > max {cap}" if used > cap else None
+
+
+def check_wall(secs: int, what: str) -> int:
+    """Fail closed on a wall-clock override outside ``1..=HARD_MAX_WALL_SECS``."""
+    if not 1 <= secs <= HARD_MAX_WALL_SECS:
+        raise ValueError(f"{what} must be between 1 and {HARD_MAX_WALL_SECS} seconds, got {secs} (default {DEFAULT_MAX_WALL_SECS})")
+    return secs
+
+
+def check_usd(usd: float, what: str) -> float:
+    """Fail closed on a spend ceiling that is not a positive, finite number of dollars."""
+    if not (usd == usd and abs(usd) != float("inf")) or usd <= 0.0:
+        raise ValueError(f"{what} must be a positive number of dollars, got {usd}")
+    return usd
+
+
+def default_run_caps() -> dict[str, float | int | None]:
+    return {"max_cost_usd": DEFAULT_RUN_MAX_COST_USD, "max_tokens": DEFAULT_RUN_MAX_TOKENS, "max_wall_secs": DEFAULT_RUN_MAX_WALL_SECS}
+
+
+def run_exceeded(spent_usd: float, tokens: int, elapsed_secs: int, caps: dict[str, float | int | None]) -> str | None:
+    """The abort message when a whole run has gone past a ceiling: spend (known costs only), tokens,
+    or wall clock, in that order."""
+    message = (
+        cost_exceeded(spent_usd, caps.get("max_cost_usd"))
+        or tokens_exceeded(tokens, caps.get("max_tokens"))
+        or wall_exceeded(elapsed_secs, caps.get("max_wall_secs"))
+    )
+    return f"run {message}" if message else None
+
+
+def normalise_command(command: str) -> str:
+    """A command with its whitespace collapsed, a trailing ``;`` or ``&`` and a trailing ``# comment``
+    dropped: what two attempts at the same thing have in common when only the spelling changed."""
+    text = command.strip()
+    i = text.find(" #")
+    if i >= 0:
+        text = text[:i].rstrip()
+    text = text.rstrip(";&").rstrip()
+    return " ".join(text.split())
+
+
 class RepeatGuard:
-    """Counts identical consecutive failing commands; a success or a different command resets it."""
+    """Counts identical consecutive failing commands, compared as ``normalise_command`` spells them;
+    a success or a different command resets it."""
 
     def __init__(self) -> None:
         self.last: str | None = None
         self.count = 0
 
     def observe(self, command: str, failed: bool) -> None:
+        command = normalise_command(command)
         if not failed:
             self.last, self.count = None, 0
         elif self.last == command:

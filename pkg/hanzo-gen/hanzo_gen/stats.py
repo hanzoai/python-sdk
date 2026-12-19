@@ -60,10 +60,12 @@ def paired_mcnemar(pairs: Sequence[tuple[bool, bool]]) -> dict[str, Any]:
 
 
 MIN_PAIRED_ITEMS = 20
+MIN_DISCORDANT_PAIRS = 6
 
 
 class ComparisonRefused(ValueError):
-    """A comparison that is not labelled: ``code`` is ``self_paired``, ``too_few_items`` or ``baseline_zero``."""
+    """A comparison that is not labelled: ``code`` is ``self_paired``, ``too_few_items``, ``baseline_zero``
+    or ``too_few_discordant``."""
 
     def __init__(self, code: str) -> None:
         super().__init__(f"comparison refused: {code}")
@@ -73,14 +75,17 @@ class ComparisonRefused(ValueError):
 def compare(pairs: Sequence[tuple[bool, bool, bool]]) -> dict[str, Any]:
     """Labelled paired McNemar over ``(baseline, candidate, same_run)``, or ``ComparisonRefused``.
 
-    A run paired with itself, fewer than ``MIN_PAIRED_ITEMS`` items, and a baseline that passes
-    nothing (a floor, not a model) are refused, in that order."""
-    if pairs and all(same for _, _, same in pairs):
+    Any pair that is one run read twice (the two rows share a model call), fewer than ``MIN_PAIRED_ITEMS``
+    items, a baseline that passes nothing (a floor, not a model) and fewer than ``MIN_DISCORDANT_PAIRS``
+    pairs on which the arms differ are refused, in that order."""
+    if any(same for _, _, same in pairs):
         raise ComparisonRefused("self_paired")
     if len(pairs) < MIN_PAIRED_ITEMS:
         raise ComparisonRefused("too_few_items")
     if not any(base for base, _, _ in pairs):
         raise ComparisonRefused("baseline_zero")
+    if sum(1 for base, cand, _ in pairs if base != cand) < MIN_DISCORDANT_PAIRS:
+        raise ComparisonRefused("too_few_discordant")
     return paired_mcnemar([(base, cand) for base, cand, _ in pairs])
 
 

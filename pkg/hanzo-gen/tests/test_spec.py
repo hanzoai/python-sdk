@@ -6,8 +6,7 @@ import json
 from typing import Any
 
 import pytest
-
-from hanzo_gen import autopilot, budget, identity, receipt, retry, rsi, spec, split, sse, stats, suite
+from hanzo_gen import rsi, sse, spec, retry, split, stats, suite, budget, receipt, identity, autopilot
 
 TOL = 1e-9
 
@@ -24,6 +23,15 @@ def test_the_vendored_spec_is_the_pinned_one() -> None:
     assert spec.digest() == spec.PINNED_DIGEST
     assert (spec.ROOT / "DIGEST").read_text().strip() == spec.PINNED_DIGEST
     assert (spec.ROOT / "ORIGIN").read_text().strip(), "ORIGIN names the gen commit the copy was taken from"
+
+
+def test_the_validator_applies_pattern_and_not() -> None:
+    sch = {"type": ["string", "null"], "pattern": "^[0-9a-f]{4}$", "not": {"const": "0000"}}
+    assert spec.check("ab12", sch) == [] and spec.check(None, sch) == []
+    for bad in ("AB12", "ab1", "ab123", "zz12", "0000", ""):
+        assert spec.check(bad, sch), bad
+    with pytest.raises(ValueError):
+        spec.check("x", {"pattern": "^(a|b)$"})
 
 
 def test_the_validator_applies_conditionals() -> None:
@@ -69,7 +77,7 @@ def test_efficiency_and_attribution() -> None:
 
 def test_comparisons_are_refused() -> None:
     f = fx("stats")
-    assert stats.MIN_PAIRED_ITEMS == f["min_paired_items"]
+    assert (stats.MIN_PAIRED_ITEMS, stats.MIN_DISCORDANT_PAIRS) == (f["min_paired_items"], f["min_discordant_pairs"])
     for c in f["compare"]:
         pairs = [(p["baseline"], p["candidate"], p["same_run"]) for p in c["pairs"]]
         if c["refused"] is None:
@@ -101,6 +109,19 @@ def test_caps() -> None:
     assert (budget.DEFAULT_MAX_COST_USD, budget.DEFAULT_MAX_WALL_SECS, budget.DEFAULT_MAX_REPEAT_FAILURES) == (caps["default_max_cost_usd"], caps["default_max_wall_secs"], caps["default_max_repeat_failures"])
     assert all(budget.cost_exceeded(c["spent"], c["cap"]) == c["message"] for c in caps["cost"])
     assert all(budget.wall_exceeded(c["elapsed_secs"], c["cap_secs"]) == c["message"] for c in caps["wall"])
+    assert budget.DEFAULT_MAX_TOKENS == caps["default_max_tokens"] and budget.HARD_MAX_WALL_SECS == caps["hard_max_wall_secs"]
+    assert all(budget.tokens_exceeded(c["used"], c["cap"]) == c["message"] for c in caps["tokens"])
+    for kind, check, key in (("check_wall", budget.check_wall, "secs"), ("check_usd", budget.check_usd, "usd")):
+        for c in caps[kind]:
+            if c["ok"]:
+                check(c[key], "v")
+            else:
+                with pytest.raises(ValueError):
+                    check(c[key], "v")
+    assert all(budget.normalise_command(c["command"]) == c["normalised"] for c in caps["normalise"])
+    run = caps["run"]
+    assert budget.default_run_caps() == {"max_cost_usd": run["default_max_cost_usd"], "max_tokens": run["default_max_tokens"], "max_wall_secs": run["default_max_wall_secs"]}
+    assert all(budget.run_exceeded(c["spent_usd"], c["tokens"], c["elapsed_secs"], c["caps"]) == c["message"] for c in run["cases"])
     for c in caps["repeat"]:
         g = budget.RepeatGuard()
         for s in c["sequence"]:
@@ -141,7 +162,7 @@ def test_manifests_and_grading() -> None:
             with pytest.raises(ValueError):
                 suite.parse(c["raw"], "fx")
         else:
-            got = [{"id": t.id, "maxSteps": t.max_steps, "timeoutSecs": t.timeout_secs, "sealed": t.sealed, "expectedStdout": t.expected_stdout} for t in suite.parse(c["raw"], "fx")]
+            got = [{"id": t.id, "maxSteps": t.max_steps, "timeoutSecs": t.timeout_secs, "sealed": t.sealed, "expectedStdout": t.expected_stdout, "verifierFiles": list(t.verifier_files)} for t in suite.parse(c["raw"], "fx")]
             assert got == c["tasks"], c["name"]
     for c in f["grade"]:
         assert suite.grade(c["code"], c["stdout"], c["stderr"], c["expected_stdout"]) == (c["passed"], c["summary"]), c
@@ -163,6 +184,15 @@ def test_sealed_rows_provenance_and_schema() -> None:
         else:
             with pytest.raises(ValueError):
                 receipt.check_infra_rate(c["infra"], c["total"])
+    for c in f["contention_rate"]:
+        if c["ok"]:
+            receipt.check_contention_rate(c["contended"], c["total"])
+        else:
+            with pytest.raises(ValueError):
+                receipt.check_contention_rate(c["contended"], c["total"])
+    for c in f["sample"]:
+        assert receipt.scored(c["outcome"], c["invalidated"]) == c["scored"], c
+        assert receipt.sample_trainable(c["run_trainable"], c["invalidated"], c["outcome"]) == c["trainable"], c
     assert all(receipt.request_id([tuple(h) for h in c["headers"]], c["body"]) == c["expect"] for c in f["request_id"])
     sch = spec.schema("eval-receipt")
     assert all(spec.check(i, sch) == [] for i in f["schema"]["receipt_valid"])
@@ -173,6 +203,7 @@ def test_sealed_rows_provenance_and_schema() -> None:
 def test_split() -> None:
     f = fx("split")
     assert all(split.assign(c["item_id"], c["seed"], c["report_per_mille"]) == c["expect"] for c in f["assign"])
+    assert all(split.normalise(c["prompt"]) == c["normalised"] for c in f["normalise"])
     es = lambda items: [split.Entry.of(i["id"], i["family"], i["prompt"]) for i in items]  # noqa: E731
     for c in f["disjoint"]:
         if c["error"] is None:
@@ -201,12 +232,13 @@ def test_rsi_vocabulary_sandbox_and_checkpoint() -> None:
         else:
             with pytest.raises(ValueError):
                 rsi.validate_sandbox(c["runtime"])
-    for c in f["checkpoint"]:
-        if c["ok"]:
-            rsi.validate_checkpoint(c["sha"])
-        else:
-            with pytest.raises(ValueError):
-                rsi.validate_checkpoint(c["sha"])
+    for kind, validate in (("checkpoint", rsi.validate_checkpoint), ("harness", rsi.validate_harness)):
+        for c in f[kind]:
+            if c["ok"]:
+                validate(c["sha"])
+            else:
+                with pytest.raises(ValueError):
+                    validate(c["sha"])
 
 
 def test_rsi_seal_and_schemas() -> None:
@@ -221,17 +253,20 @@ def test_rsi_seal_and_schemas() -> None:
     assert all(spec.check(o, spec.schema("rsi-outcome")) == [] for o in s["outcomes"])
     assert spec.check(sealed, spec.schema("rsi-seal")) == []
     assert spec.check({**s["outcomes"][0], "model_calls": 0}, spec.schema("rsi-outcome"))
+    busy = {**s["outcomes"][2], "host_contention": {"invalidated": True, "detail": "x"}}
+    assert s["outcomes"][2]["trainable"] and spec.check(busy, spec.schema("rsi-outcome"))
+    assert spec.check({**s["outcomes"][4], "trainable": True}, spec.schema("rsi-outcome"))
 
 
 def test_rsi_analysis() -> None:
     a = fx("rsi")["analyze"]
     got = rsi.analyze(a["tracks"], a["arms"], a["outcomes"])
     assert len(got["summaries"]) == len(a["expect"])
-    for s, w in zip(got["summaries"], a["expect"]):
+    for s, w in zip(got["summaries"], a["expect"], strict=True):
         assert (s["track"], s["arm"]) == (w["track"], w["arm"])
         assert (s["wilson_95"]["passes"], s["wilson_95"]["total"]) == (w["passes"], w["total"])
         assert close(s["wilson_95"]["lower"], w["lower"]) and close(s["wilson_95"]["upper"], w["upper"])
-        assert (s["infra_errors"], s["comparison_refused"]) == (w["infra_errors"], w["comparison_refused"])
+        assert (s["infra_errors"], s["contended"], s["comparison_refused"]) == (w["infra_errors"], w["contended"], w["comparison_refused"])
         m = s["mcnemar_vs_baseline"]
         assert (m is None) == (w["b"] is None)
         if m:
@@ -239,8 +274,9 @@ def test_rsi_analysis() -> None:
         assert (s["efficiency"]["total_usd"] is None) == (w["total_usd"] is None)
         assert (s["efficiency"]["usd_per_pp"] is None) == (w["usd_per_pp"] is None)
     assert got["per_track_attribution"] == {} and got["global_attribution"] is None
+    needles = {"no_model_call": "no model call behind it", "infra_rate": "never reached the model", "contended_rate": "contended or unmeasured host", "duplicate_outcome": "more than one outcome"}
     for c in fx("rsi")["analyze_refused"]:
-        with pytest.raises(ValueError, match="no model call behind it" if c["error"] == "no_model_call" else "never reached the model"):
+        with pytest.raises(ValueError, match=needles[c["error"]]):
             rsi.analyze(["RSI-Code"], ["frozen_baseline", "rag"], c["outcomes"])
 
 

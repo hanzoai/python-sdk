@@ -131,7 +131,7 @@
       "base_model_sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
     },
     {
-      "name": "a loaded model may be asked for",
+      "name": "the served model may be asked for",
       "identity": {
         "model_id": "zen7-35b",
         "loaded_models": [
@@ -147,6 +147,25 @@
       "ok": true,
       "build": "1.7.110@abcdef0",
       "base_model_sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+    },
+    {
+      "name": "another loaded model is not the served one",
+      "identity": {
+        "model_id": "zen7-35b",
+        "loaded_models": [
+          "zen7-35b",
+          "zen7-9b"
+        ],
+        "base_model_sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "tokenizer_sha256": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+        "engine_version": "1.7.110",
+        "git_rev": "abcdef0"
+      },
+      "expected_sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+      "requested_model": "zen7-9b",
+      "ok": false,
+      "build": null,
+      "base_model_sha256": null
     },
     {
       "name": "an engine's own id is accepted",

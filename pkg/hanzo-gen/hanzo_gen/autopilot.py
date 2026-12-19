@@ -5,11 +5,11 @@ Mirrors ``src/autopilot/{cache,engine,decontam}.rs``; ``spec/fixtures/autopilot.
 
 from __future__ import annotations
 
-import hashlib
 import math
 import struct
-from dataclasses import dataclass
+import hashlib
 from typing import Any, Mapping, Sequence
+from dataclasses import dataclass
 
 PROTOCOL = "surgical-1by1-autopilot-v1"
 DEFAULT_NGRAM_SIZE = 13

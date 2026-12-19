@@ -6,10 +6,10 @@ Mirrors ``judge_response`` and its helpers in ``src/embedded/minimal/store.rs``;
 
 from __future__ import annotations
 
-import json
 import re
-from dataclasses import dataclass
+import json
 from typing import Any, Sequence
+from dataclasses import dataclass
 
 from .sse import SseError, reassemble
 

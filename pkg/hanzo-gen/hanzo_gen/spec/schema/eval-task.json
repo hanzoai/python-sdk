@@ -1,20 +1,64 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Hanzo Gen eval task",
-  "description": "One task of a suite manifest (a JSON array, a single task, {\"tasks\": [...]}, or JSONL). Unknown fields are ignored. maxSteps defaults to 100 and may not exceed 1000. A sealed task is test-set content: its receipt row is redacted, its receipt is private and trainable:false.",
+  "description": "One task of a suite manifest (a JSON array, a single task, {\"tasks\": [...]}, or JSONL). Unknown fields are ignored. maxSteps defaults to 100 and may not exceed 1000. setupFiles and every verifierFiles entry are paths inside the workspace (relative, no `..`). verifierFiles names the setupFiles the grader may not trust the workspace for: before verifyCommand runs they are put back from the setup text, on a copy of the workspace outside the one the model wrote in. sealed defaults to true: a sealed task is test-set content, its receipt row is redacted, its receipt is private and trainable:false, and it is measured only on a verified engine. A task is shared in plaintext only when it says \"sealed\": false.",
   "type": "object",
-  "required": ["id", "title", "category", "prompt", "verifyCommand"],
+  "required": [
+    "id",
+    "title",
+    "category",
+    "prompt",
+    "verifyCommand"
+  ],
   "properties": {
-    "id": { "type": "string", "minLength": 1 },
-    "title": { "type": "string" },
-    "category": { "type": "string" },
-    "prompt": { "type": "string" },
-    "setupFiles": { "type": "object" },
-    "setupScript": { "type": ["string", "null"] },
-    "verifyCommand": { "type": "string" },
-    "expectedStdout": { "type": ["string", "null"] },
-    "timeoutSecs": { "type": "integer", "minimum": 0 },
-    "maxSteps": { "type": "integer", "minimum": 1 },
-    "sealed": { "type": "boolean" }
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "title": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string"
+    },
+    "prompt": {
+      "type": "string"
+    },
+    "setupFiles": {
+      "type": "object"
+    },
+    "setupScript": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "verifyCommand": {
+      "type": "string"
+    },
+    "expectedStdout": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "timeoutSecs": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "maxSteps": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "sealed": {
+      "type": "boolean"
+    },
+    "verifierFiles": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
   }
 }

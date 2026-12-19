@@ -7,8 +7,8 @@ Mirrors ``parse_suite`` in ``src/embedded/minimal/eval/suites.rs`` and ``grade``
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass, field
 from typing import Any
+from dataclasses import field, dataclass
 
 from . import budget
 
@@ -29,7 +29,8 @@ class Task:
     expected_stdout: str | None = None
     timeout_secs: int = DEFAULT_TIMEOUT_SECS
     max_steps: int = budget.DEFAULT_MAX_STEPS
-    sealed: bool = False
+    sealed: bool = True
+    verifier_files: tuple[str, ...] = ()
 
 
 def _need(raw: dict[str, Any], key: str, kind: type, default: Any = ...) -> Any:
@@ -61,6 +62,9 @@ def task(raw: Any) -> Task:
     max_steps = _need(raw, "maxSteps", int, budget.DEFAULT_MAX_STEPS)
     if max_steps > _U32:
         raise ValueError("field `maxSteps` must be an unsigned integer")
+    verifier_files = _need(raw, "verifierFiles", list, [])
+    if not all(isinstance(f, str) for f in verifier_files):
+        raise ValueError("`verifierFiles` must be a list of strings")
     return Task(
         id=_need(raw, "id", str),
         title=_need(raw, "title", str),
@@ -72,8 +76,26 @@ def task(raw: Any) -> Task:
         expected_stdout=expected,
         timeout_secs=_need(raw, "timeoutSecs", int, DEFAULT_TIMEOUT_SECS),
         max_steps=max_steps,
-        sealed=_need(raw, "sealed", bool, False),
+        sealed=_need(raw, "sealed", bool, True),
+        verifier_files=tuple(verifier_files),
     )
+
+
+def is_contained(rel: str) -> bool:
+    """A relative path with no ``..`` and no leading ``.``: what a setup file or a verifier file may be called."""
+    parts = rel.split("/")
+    return bool(rel) and not rel.startswith("/") and ".." not in parts and parts[0] != "."
+
+
+def check_task(t: Task, origin: str) -> None:
+    """Steps within the ceiling, setup files inside the workspace, and every verifier file one the setup text can restore."""
+    budget.check(t.max_steps, f"task `{t.id}` maxSteps")
+    for key in t.setup_files:
+        if not is_contained(key):
+            raise ValueError(f"suite `{origin}` task `{t.id}` has setup file `{key}` outside the workspace")
+    for rel in t.verifier_files:
+        if rel not in t.setup_files:
+            raise ValueError(f"suite `{origin}` task `{t.id}` names verifier file `{rel}` that is not one of its setup files")
 
 
 def _reject(name: str) -> Any:
@@ -82,7 +104,9 @@ def _reject(name: str) -> Any:
 
 def parse(raw: str, origin: str = "suite") -> list[Task]:
     """A JSON array, a single task, ``{"tasks": [...]}``, or JSONL; then the manifest rules:
-    at least one task, every id non-empty and unique, every ``maxSteps`` within the hard ceiling."""
+    at least one task, every id non-empty and unique, every ``maxSteps`` within the hard ceiling, every
+    setup file inside the workspace and every verifier file one of the setup files. A task is sealed
+    unless it says ``"sealed": false``."""
     text = raw.strip()
     if text.startswith("["):
         entries = json.loads(text, parse_constant=_reject)
@@ -107,7 +131,7 @@ def parse(raw: str, origin: str = "suite") -> list[Task]:
         if t.id in seen:
             raise ValueError(f"suite `{origin}` repeats task id `{t.id}`")
         seen.add(t.id)
-        budget.check(t.max_steps, f"task `{t.id}` maxSteps")
+        check_task(t, origin)
     return tasks
 
 

@@ -762,6 +762,282 @@
           }
         ],
         "message": null
+      },
+      {
+        "name": "spellings of one command trip it",
+        "cap": 5,
+        "sequence": [
+          {
+            "command": "make test",
+            "failed": true
+          },
+          {
+            "command": "make  test ;",
+            "failed": true
+          },
+          {
+            "command": "make test # retry",
+            "failed": true
+          },
+          {
+            "command": " make test&",
+            "failed": true
+          },
+          {
+            "command": "make test",
+            "failed": true
+          }
+        ],
+        "message": "loop abort: the same command failed 5 times in a row"
+      },
+      {
+        "name": "a different argument is a different command",
+        "cap": 5,
+        "sequence": [
+          {
+            "command": "make a",
+            "failed": true
+          },
+          {
+            "command": "make a",
+            "failed": true
+          },
+          {
+            "command": "make a",
+            "failed": true
+          },
+          {
+            "command": "make b",
+            "failed": true
+          },
+          {
+            "command": "make b",
+            "failed": true
+          },
+          {
+            "command": "make b",
+            "failed": true
+          }
+        ],
+        "message": null
+      }
+    ],
+    "default_max_tokens": 2000000,
+    "tokens": [
+      {
+        "used": 0,
+        "cap": 100,
+        "message": null
+      },
+      {
+        "used": 100,
+        "cap": 100,
+        "message": null
+      },
+      {
+        "used": 101,
+        "cap": 100,
+        "message": "token ceiling exceeded: 101 > max 100"
+      },
+      {
+        "used": 1000000000,
+        "cap": null,
+        "message": null
+      },
+      {
+        "used": 3000000,
+        "cap": 2000000,
+        "message": "token ceiling exceeded: 3000000 > max 2000000"
+      }
+    ],
+    "hard_max_wall_secs": 86400,
+    "check_wall": [
+      {
+        "secs": 0,
+        "ok": false
+      },
+      {
+        "secs": 1,
+        "ok": true
+      },
+      {
+        "secs": 1800,
+        "ok": true
+      },
+      {
+        "secs": 86400,
+        "ok": true
+      },
+      {
+        "secs": 86401,
+        "ok": false
+      }
+    ],
+    "check_usd": [
+      {
+        "usd": 0.01,
+        "ok": true
+      },
+      {
+        "usd": 20.0,
+        "ok": true
+      },
+      {
+        "usd": 0.0,
+        "ok": false
+      },
+      {
+        "usd": -1.0,
+        "ok": false
+      }
+    ],
+    "run": {
+      "default_max_cost_usd": 200.0,
+      "default_max_tokens": 50000000,
+      "default_max_wall_secs": 21600,
+      "cases": [
+        {
+          "name": "within every default",
+          "spent_usd": 10.0,
+          "tokens": 1000,
+          "elapsed_secs": 60,
+          "caps": {
+            "max_cost_usd": 200.0,
+            "max_tokens": 50000000,
+            "max_wall_secs": 21600
+          },
+          "message": null
+        },
+        {
+          "name": "exactly the spend cap",
+          "spent_usd": 200.0,
+          "tokens": 0,
+          "elapsed_secs": 0,
+          "caps": {
+            "max_cost_usd": 200.0,
+            "max_tokens": 50000000,
+            "max_wall_secs": 21600
+          },
+          "message": null
+        },
+        {
+          "name": "over the spend cap",
+          "spent_usd": 200.5,
+          "tokens": 0,
+          "elapsed_secs": 0,
+          "caps": {
+            "max_cost_usd": 200.0,
+            "max_tokens": 50000000,
+            "max_wall_secs": 21600
+          },
+          "message": "run budget ceiling exceeded: cost $200.5000 > max $200.0000"
+        },
+        {
+          "name": "over the token cap",
+          "spent_usd": 0.0,
+          "tokens": 50000001,
+          "elapsed_secs": 0,
+          "caps": {
+            "max_cost_usd": 200.0,
+            "max_tokens": 50000000,
+            "max_wall_secs": 21600
+          },
+          "message": "run token ceiling exceeded: 50000001 > max 50000000"
+        },
+        {
+          "name": "over the wall cap",
+          "spent_usd": 0.0,
+          "tokens": 0,
+          "elapsed_secs": 21601,
+          "caps": {
+            "max_cost_usd": 200.0,
+            "max_tokens": 50000000,
+            "max_wall_secs": 21600
+          },
+          "message": "run wall-clock ceiling exceeded: 21601s > max 21600s"
+        },
+        {
+          "name": "spend is checked before tokens and wall",
+          "spent_usd": 300.0,
+          "tokens": 60000000,
+          "elapsed_secs": 99999,
+          "caps": {
+            "max_cost_usd": 200.0,
+            "max_tokens": 50000000,
+            "max_wall_secs": 21600
+          },
+          "message": "run budget ceiling exceeded: cost $300.0000 > max $200.0000"
+        },
+        {
+          "name": "no caps",
+          "spent_usd": 1000000000.0,
+          "tokens": 1000000000000,
+          "elapsed_secs": 10000000,
+          "caps": {
+            "max_cost_usd": null,
+            "max_tokens": null,
+            "max_wall_secs": null
+          },
+          "message": null
+        },
+        {
+          "name": "a route that reports no cost is bounded by tokens",
+          "spent_usd": 0.0,
+          "tokens": 3000,
+          "elapsed_secs": 0,
+          "caps": {
+            "max_cost_usd": 1.0,
+            "max_tokens": 2500,
+            "max_wall_secs": null
+          },
+          "message": "run token ceiling exceeded: 3000 > max 2500"
+        }
+      ]
+    },
+    "normalise": [
+      {
+        "command": "make",
+        "normalised": "make"
+      },
+      {
+        "command": "  make   test  ",
+        "normalised": "make test"
+      },
+      {
+        "command": "make test;",
+        "normalised": "make test"
+      },
+      {
+        "command": "make test &",
+        "normalised": "make test"
+      },
+      {
+        "command": "make test # again",
+        "normalised": "make test"
+      },
+      {
+        "command": "make test ; &",
+        "normalised": "make test ;"
+      },
+      {
+        "command": "echo a;b",
+        "normalised": "echo a;b"
+      },
+      {
+        "command": "cargo build #quiet",
+        "normalised": "cargo build"
+      },
+      {
+        "command": "a#b",
+        "normalised": "a#b"
+      },
+      {
+        "command": "",
+        "normalised": ""
+      },
+      {
+        "command": "make\t test",
+        "normalised": "make test"
       }
     ]
   }

@@ -1,6 +1,6 @@
 {
   "name": "split",
-  "note": "assign() takes the item id or, to keep a family on one side, the family",
+  "note": "assign() takes the item id or, to keep a family on one side, the family; a prompt is compared as normalise() reads it",
   "assign": [
     {
       "item_id": "q-001",
@@ -171,6 +171,36 @@
       "expect": "report"
     }
   ],
+  "normalise": [
+    {
+      "prompt": "Hello  World",
+      "normalised": "hello world"
+    },
+    {
+      "prompt": "Task 12: add 7 and 345",
+      "normalised": "task #: add # and #"
+    },
+    {
+      "prompt": "  A\tB\nC ",
+      "normalised": "a b c"
+    },
+    {
+      "prompt": "É",
+      "normalised": "É"
+    },
+    {
+      "prompt": "x1y22z",
+      "normalised": "x#y#z"
+    },
+    {
+      "prompt": "",
+      "normalised": ""
+    },
+    {
+      "prompt": "Solve the  TASK",
+      "normalised": "solve the task"
+    }
+  ],
   "disjoint": [
     {
       "name": "disjoint",
@@ -178,24 +208,24 @@
         {
           "id": "a",
           "family": "f1",
-          "prompt": "p1"
+          "prompt": "alpha"
         },
         {
           "id": "b",
           "family": "f2",
-          "prompt": "p2"
+          "prompt": "bravo"
         }
       ],
       "report": [
         {
           "id": "c",
           "family": "f3",
-          "prompt": "p3"
+          "prompt": "charlie"
         },
         {
           "id": "d",
           "family": "f4",
-          "prompt": "p4"
+          "prompt": "delta"
         }
       ],
       "error": null
@@ -207,7 +237,7 @@
         {
           "id": "c",
           "family": "f3",
-          "prompt": "p3"
+          "prompt": "charlie"
         }
       ],
       "error": null
@@ -218,19 +248,19 @@
         {
           "id": "a",
           "family": "f1",
-          "prompt": "p1"
+          "prompt": "alpha"
         }
       ],
       "report": [
         {
           "id": "c",
           "family": "f3",
-          "prompt": "p3"
+          "prompt": "charlie"
         },
         {
           "id": "d",
           "family": "f3",
-          "prompt": "p4"
+          "prompt": "delta"
         }
       ],
       "error": null
@@ -241,7 +271,7 @@
         {
           "id": "a",
           "family": "f1",
-          "prompt": "p1"
+          "prompt": "alpha"
         }
       ],
       "report": [],
@@ -253,7 +283,7 @@
         {
           "id": "a",
           "family": "f1",
-          "prompt": "p1"
+          "prompt": "alpha"
         }
       ],
       "report": [
@@ -271,14 +301,14 @@
         {
           "id": "a",
           "family": "f1",
-          "prompt": "p1"
+          "prompt": "alpha"
         }
       ],
       "report": [
         {
           "id": "z",
           "family": "f1",
-          "prompt": "p9"
+          "prompt": "india"
         }
       ],
       "error": "shared_family"
@@ -289,14 +319,14 @@
         {
           "id": "a",
           "family": "f1",
-          "prompt": "p1"
+          "prompt": "alpha"
         }
       ],
       "report": [
         {
           "id": "z",
           "family": "f9",
-          "prompt": "p1"
+          "prompt": "alpha"
         }
       ],
       "error": "shared_digest"
@@ -307,14 +337,14 @@
         {
           "id": "a",
           "family": "f1",
-          "prompt": "p1"
+          "prompt": "alpha"
         }
       ],
       "report": [
         {
           "id": "a",
           "family": "f1",
-          "prompt": "p1"
+          "prompt": "alpha"
         }
       ],
       "error": "shared_id"
@@ -325,14 +355,14 @@
         {
           "id": "a",
           "family": "f1",
-          "prompt": "p1"
+          "prompt": "alpha"
         }
       ],
       "report": [
         {
           "id": "z",
           "family": "f1",
-          "prompt": "p1"
+          "prompt": "alpha"
         }
       ],
       "error": "shared_family"
@@ -343,14 +373,14 @@
         {
           "id": "a",
           "family": "f1",
-          "prompt": "p1"
+          "prompt": "alpha"
         }
       ],
       "report": [
         {
           "id": "z",
           "family": "",
-          "prompt": "p9"
+          "prompt": "india"
         }
       ],
       "error": "missing_family"
@@ -361,14 +391,14 @@
         {
           "id": "a",
           "family": "  ",
-          "prompt": "p1"
+          "prompt": "alpha"
         }
       ],
       "report": [
         {
           "id": "z",
           "family": "f2",
-          "prompt": "p9"
+          "prompt": "india"
         }
       ],
       "error": "missing_family"
@@ -379,11 +409,119 @@
         {
           "id": "a",
           "family": "",
-          "prompt": "p1"
+          "prompt": "alpha"
         }
       ],
       "report": [],
       "error": "empty_report"
+    },
+    {
+      "name": "case and spacing do not make a different prompt",
+      "select": [
+        {
+          "id": "a",
+          "family": "f1",
+          "prompt": "Solve the  TASK"
+        }
+      ],
+      "report": [
+        {
+          "id": "z",
+          "family": "f9",
+          "prompt": "solve\nthe task "
+        }
+      ],
+      "error": "shared_digest"
+    },
+    {
+      "name": "a different number is the same prompt",
+      "select": [
+        {
+          "id": "a",
+          "family": "f1",
+          "prompt": "Compute 12 plus 7"
+        }
+      ],
+      "report": [
+        {
+          "id": "z",
+          "family": "f9",
+          "prompt": "compute 99 plus 1000"
+        }
+      ],
+      "error": "shared_digest"
+    },
+    {
+      "name": "a light rewording is a near duplicate",
+      "select": [
+        {
+          "id": "a",
+          "family": "f1",
+          "prompt": "write a function that reads a csv file of daily temperatures computes the rolling seven day average and prints the three hottest weeks together with their dates in ascending order of date"
+        }
+      ],
+      "report": [
+        {
+          "id": "z",
+          "family": "f9",
+          "prompt": "write a function that reads a csv file of daily temperatures computes the rolling seven day average and prints the three coldest weeks together with their dates in ascending order of date"
+        }
+      ],
+      "error": "shared_near_duplicate"
+    },
+    {
+      "name": "an unrelated prompt of the same length is fine",
+      "select": [
+        {
+          "id": "a",
+          "family": "f1",
+          "prompt": "write a function that reads a csv file of daily temperatures computes the rolling seven day average and prints the three hottest weeks together with their dates in ascending order of date"
+        }
+      ],
+      "report": [
+        {
+          "id": "z",
+          "family": "f9",
+          "prompt": "parse an rfc three three nine nine timestamp into seconds since the epoch and reject any value whose offset is not a whole number of minutes or whose year is before nineteen seventy"
+        }
+      ],
+      "error": null
+    },
+    {
+      "name": "a rewording of half the prompt is not a copy",
+      "select": [
+        {
+          "id": "a",
+          "family": "f1",
+          "prompt": "write a function that reads a csv file of daily temperatures computes the rolling seven day average and prints the three hottest weeks together with their dates in ascending order of date"
+        }
+      ],
+      "report": [
+        {
+          "id": "z",
+          "family": "f9",
+          "prompt": "write a function that reads a csv file of daily temperatures computes the rolling seven day parse an rfc three three nine nine timestamp into seconds since the epoch and reject any"
+        }
+      ],
+      "error": null
+    },
+    {
+      "name": "an exact copy is reported as an exact copy",
+      "select": [
+        {
+          "id": "a",
+          "family": "f1",
+          "prompt": "write a function that reads a csv file of daily temperatures computes the rolling seven day average and prints the three hottest weeks together with their dates in ascending order of date"
+        }
+      ],
+      "report": [
+        {
+          "id": "z",
+          "family": "f9",
+          "prompt": "write a function that reads a csv file of daily temperatures computes the rolling seven day average and prints the three hottest weeks together with their dates in ascending order of date"
+        }
+      ],
+      "error": "shared_digest"
     }
   ]
 }

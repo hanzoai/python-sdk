@@ -8,14 +8,15 @@ pin the value below, so editing a fixture, or syncing a new copy, fails until th
 
 from __future__ import annotations
 
-import hashlib
+import re
 import json
-from pathlib import Path
+import hashlib
 from typing import Any
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent / "spec"
 
-PINNED_DIGEST = "98be50ed518b96db4b9f92c4ed6ff5035e14ed0f6a3bb7c5a12a6aadbe7d470f"
+PINNED_DIGEST = "fac778744050463864065f284e6b3ea1c4d71e8c0a353de231cd0e51e11e09cd"
 
 
 def digest(root: Path = ROOT) -> str:
@@ -52,10 +53,22 @@ def _is(value: Any, kind: str) -> bool:
     raise ValueError(f"unsupported schema type `{kind}`")
 
 
+_PATTERN = re.compile(r"\^\[([^\]]+)\]\{(\d+)\}\$")
+
+
+def _pattern_matches(pattern: str, value: str) -> bool:
+    """``^[<class>]{<n>}$``: exactly ``n`` characters from the class; the one pattern form the spec uses."""
+    shape = _PATTERN.fullmatch(pattern)
+    if shape is None:
+        raise ValueError(f"unsupported schema pattern `{pattern}`")
+    return re.fullmatch(f"[{shape.group(1)}]{{{shape.group(2)}}}", value) is not None
+
+
 def check(instance: Any, sch: dict[str, Any], at: str = "$") -> list[str]:
     """The violations of ``instance`` against the subset of JSON Schema the spec uses:
     ``type``, ``const``, ``enum``, ``required``, ``properties``, ``additionalProperties: false``,
-    ``items``, ``minimum``, ``minLength``, ``maxLength``, ``minItems``, ``allOf`` and ``if``/``then``/``else``."""
+    ``items``, ``minimum``, ``minLength``, ``maxLength``, ``minItems``, ``pattern``, ``not``, ``allOf`` and
+    ``if``/``then``/``else``. ``pattern`` is the one form ``^[<class>]{<n>}$``; any other is an error."""
     bad: list[str] = []
     if "type" in sch:
         kinds = sch["type"] if isinstance(sch["type"], list) else [sch["type"]]
@@ -72,6 +85,8 @@ def check(instance: Any, sch: dict[str, Any], at: str = "$") -> list[str]:
             bad.append(f"{at}: shorter than {sch['minLength']}")
         if len(instance) > sch.get("maxLength", len(instance)):
             bad.append(f"{at}: longer than {sch['maxLength']}")
+        if "pattern" in sch and not _pattern_matches(sch["pattern"], instance):
+            bad.append(f"{at}: does not match {sch['pattern']}")
     if isinstance(instance, dict):
         props = sch.get("properties", {})
         bad += [f"{at}.{k}: required" for k in sch.get("required", []) if k not in instance]
@@ -86,6 +101,8 @@ def check(instance: Any, sch: dict[str, Any], at: str = "$") -> list[str]:
         if "items" in sch:
             for i, item in enumerate(instance):
                 bad += check(item, sch["items"], f"{at}[{i}]")
+    if "not" in sch and not check(instance, sch["not"], at):
+        bad.append(f"{at}: matches what the schema forbids")
     for sub in sch.get("allOf", []):
         bad += check(instance, sub, at)
     if "if" in sch:

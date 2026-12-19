@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "RecursiveSI v1 item outcome",
-  "description": "One item run under one arm of one track. split says which side of the selection/report split the item was on; only report outcomes reach the statistics, every outcome is sealed. A scored outcome (no infra_error) names the model calls behind it: at least one, with the id each returned. infra_error marks an item the model never answered; it is neither a pass nor a fail. A null cost is unknown, never zero.",
+  "description": "One item run under one arm of one track. split says which side of the selection/report split the item was on; only report outcomes reach the statistics, every outcome is sealed. A scored outcome (no infra_error) names the model calls behind it: at least one, with the id each returned. infra_error marks an item the model never answered; it is neither a pass nor a fail, and is never trainable. host_contention.invalidated marks an item run on a busy or unmeasured host: it is counted apart and not scored. engine_build is the `<engine_version>@<git_rev>` that answered. A null cost or token count is unknown, never zero.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -14,7 +14,10 @@
     "request_ids",
     "usd_cost_micros",
     "watt_hours_micros",
-    "output_digest"
+    "tokens",
+    "engine_build",
+    "host_contention",
+    "trainable"
   ],
   "properties": {
     "item_id": {
@@ -64,9 +67,6 @@
       ],
       "minimum": 0
     },
-    "output_digest": {
-      "type": "string"
-    },
     "infra_error": {
       "type": "string",
       "minLength": 1
@@ -81,6 +81,35 @@
         "type": "string",
         "minLength": 1
       }
+    },
+    "tokens": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "engine_build": {
+      "type": "string"
+    },
+    "host_contention": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "invalidated",
+        "detail"
+      ],
+      "properties": {
+        "invalidated": {
+          "type": "boolean"
+        },
+        "detail": {
+          "type": "string"
+        }
+      }
+    },
+    "trainable": {
+      "type": "boolean"
     }
   },
   "allOf": [
@@ -90,6 +119,13 @@
           "infra_error"
         ]
       },
+      "then": {
+        "properties": {
+          "trainable": {
+            "const": false
+          }
+        }
+      },
       "else": {
         "properties": {
           "model_calls": {
@@ -97,6 +133,29 @@
           },
           "request_ids": {
             "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "trainable"
+        ],
+        "properties": {
+          "trainable": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "host_contention": {
+            "properties": {
+              "invalidated": {
+                "const": false
+              }
+            }
           }
         }
       }

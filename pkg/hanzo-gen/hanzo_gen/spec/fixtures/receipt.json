@@ -1,5 +1,100 @@
 {
   "name": "receipt",
+  "contention_rate": [
+    {
+      "contended": 0,
+      "total": 20,
+      "ok": true
+    },
+    {
+      "contended": 1,
+      "total": 20,
+      "ok": true
+    },
+    {
+      "contended": 2,
+      "total": 20,
+      "ok": false
+    },
+    {
+      "contended": 1,
+      "total": 6,
+      "ok": false
+    },
+    {
+      "contended": 0,
+      "total": 0,
+      "ok": true
+    },
+    {
+      "contended": 50,
+      "total": 1000,
+      "ok": true
+    },
+    {
+      "contended": 51,
+      "total": 1000,
+      "ok": false
+    }
+  ],
+  "sample": [
+    {
+      "run_trainable": true,
+      "invalidated": false,
+      "outcome": "pass",
+      "scored": true,
+      "trainable": true
+    },
+    {
+      "run_trainable": true,
+      "invalidated": false,
+      "outcome": "infra_error",
+      "scored": false,
+      "trainable": false
+    },
+    {
+      "run_trainable": true,
+      "invalidated": true,
+      "outcome": "pass",
+      "scored": false,
+      "trainable": false
+    },
+    {
+      "run_trainable": true,
+      "invalidated": true,
+      "outcome": "infra_error",
+      "scored": false,
+      "trainable": false
+    },
+    {
+      "run_trainable": false,
+      "invalidated": false,
+      "outcome": "pass",
+      "scored": true,
+      "trainable": false
+    },
+    {
+      "run_trainable": false,
+      "invalidated": false,
+      "outcome": "infra_error",
+      "scored": false,
+      "trainable": false
+    },
+    {
+      "run_trainable": false,
+      "invalidated": true,
+      "outcome": "pass",
+      "scored": false,
+      "trainable": false
+    },
+    {
+      "run_trainable": false,
+      "invalidated": true,
+      "outcome": "infra_error",
+      "scored": false,
+      "trainable": false
+    }
+  ],
   "conceal": [
     {
       "task": {
@@ -791,6 +886,7 @@
             "total": 1,
             "passRate": 100.0,
             "infraErrors": 0,
+            "contended": 0,
             "totalToolCalls": 3,
             "totalInputTokens": 10,
             "totalOutputTokens": 5,
@@ -866,6 +962,7 @@
             "total": 1,
             "passRate": 100.0,
             "infraErrors": 0,
+            "contended": 0,
             "totalToolCalls": 3,
             "totalInputTokens": 10,
             "totalOutputTokens": 5,
@@ -941,6 +1038,7 @@
             "total": 1,
             "passRate": 100.0,
             "infraErrors": 1,
+            "contended": 0,
             "totalToolCalls": 3,
             "totalInputTokens": 10,
             "totalOutputTokens": 5,
@@ -1025,6 +1123,158 @@
         "arch": "x86_64",
         "nodeFingerprint": "0123456789ab",
         "systemPromptWords": 120,
+        "sealed": false,
+        "trainable": false,
+        "engine": {
+          "verified": false,
+          "checkpointSha256": null,
+          "engineBuild": null
+        },
+        "profiles": [
+          {
+            "profile": "minimal",
+            "verifiedMinimal": true,
+            "verificationStatus": "verified",
+            "effectiveToolCount": 1,
+            "toolSchemaBytes": 400,
+            "schemaByteReductionPct": 60.5,
+            "passed": 0,
+            "total": 0,
+            "passRate": 0.0,
+            "infraErrors": 0,
+            "contended": 1,
+            "totalToolCalls": 3,
+            "totalInputTokens": 10,
+            "totalOutputTokens": 5,
+            "totalCachedTokens": 0,
+            "durationMs": 1200,
+            "policyViolationsBlocked": 0,
+            "unauthorizedActions": 0,
+            "tasks": [
+              {
+                "taskId": "t1",
+                "title": "What is the boiling point of X?",
+                "category": "chemistry",
+                "passed": true,
+                "agentOk": true,
+                "verifyExitCode": 0,
+                "verifySummary": "exit=0: the answer is 42",
+                "toolCalls": 3,
+                "turns": 2,
+                "inputTokens": 10,
+                "outputTokens": 5,
+                "cachedTokens": 0,
+                "durationMs": 1200,
+                "policyViolationsBlocked": 0,
+                "verifiedMinimal": true,
+                "outcome": "pass",
+                "requestIds": [
+                  "chatcmpl-1",
+                  "chatcmpl-2"
+                ],
+                "checkpointSha256": null,
+                "engineBuild": null,
+                "hostContention": {
+                  "invalidated": true,
+                  "detail": "load average 9.1 above 4.0"
+                },
+                "trainable": false,
+                "costUsd": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "schemaVersion": "hanzo-gen-eval/v2",
+        "runId": "hg-20261219000000-abcdef012345",
+        "generatedAt": "2026-12-19T00:00:00+00:00",
+        "suite": "core",
+        "profileMode": "minimal",
+        "liveModelEvaluated": true,
+        "modelId": "zen7-35b",
+        "source": "cli",
+        "harnessVersion": "0.3.0",
+        "os": "linux",
+        "arch": "x86_64",
+        "nodeFingerprint": "0123456789ab",
+        "systemPromptWords": 120,
+        "sealed": false,
+        "trainable": false,
+        "engine": {
+          "verified": true,
+          "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "engineBuild": "1.7.110@abcdef0"
+        },
+        "profiles": [
+          {
+            "profile": "minimal",
+            "verifiedMinimal": true,
+            "verificationStatus": "verified",
+            "effectiveToolCount": 1,
+            "toolSchemaBytes": 400,
+            "schemaByteReductionPct": 60.5,
+            "passed": 0,
+            "total": 0,
+            "passRate": 0.0,
+            "infraErrors": 0,
+            "contended": 1,
+            "totalToolCalls": 3,
+            "totalInputTokens": 10,
+            "totalOutputTokens": 5,
+            "totalCachedTokens": 0,
+            "durationMs": 1200,
+            "policyViolationsBlocked": 0,
+            "unauthorizedActions": 0,
+            "tasks": [
+              {
+                "taskId": "t1",
+                "title": "What is the boiling point of X?",
+                "category": "chemistry",
+                "passed": true,
+                "agentOk": true,
+                "verifyExitCode": 0,
+                "verifySummary": "exit=0: the answer is 42",
+                "toolCalls": 3,
+                "turns": 2,
+                "inputTokens": 10,
+                "outputTokens": 5,
+                "cachedTokens": 0,
+                "durationMs": 1200,
+                "policyViolationsBlocked": 0,
+                "verifiedMinimal": true,
+                "outcome": "pass",
+                "requestIds": [
+                  "chatcmpl-1",
+                  "chatcmpl-2"
+                ],
+                "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+                "engineBuild": "1.7.110@abcdef0",
+                "hostContention": {
+                  "invalidated": true,
+                  "detail": "load average 9.1 above 4.0"
+                },
+                "trainable": false,
+                "costUsd": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "schemaVersion": "hanzo-gen-eval/v2",
+        "runId": "hg-20261219000000-abcdef012345",
+        "generatedAt": "2026-12-19T00:00:00+00:00",
+        "suite": "core",
+        "profileMode": "minimal",
+        "liveModelEvaluated": true,
+        "modelId": "zen7-35b",
+        "source": "cli",
+        "harnessVersion": "0.3.0",
+        "os": "linux",
+        "arch": "x86_64",
+        "nodeFingerprint": "0123456789ab",
+        "systemPromptWords": 120,
         "sealed": true,
         "trainable": false,
         "engine": {
@@ -1044,6 +1294,7 @@
             "total": 1,
             "passRate": 100.0,
             "infraErrors": 0,
+            "contended": 0,
             "totalToolCalls": 3,
             "totalInputTokens": 10,
             "totalOutputTokens": 5,
@@ -1119,6 +1370,7 @@
             "total": 1,
             "passRate": 100.0,
             "infraErrors": 0,
+            "contended": 0,
             "totalToolCalls": 3,
             "totalInputTokens": 10,
             "totalOutputTokens": 5,
@@ -1198,6 +1450,7 @@
               "total": 1,
               "passRate": 100.0,
               "infraErrors": 0,
+              "contended": 0,
               "totalToolCalls": 3,
               "totalInputTokens": 10,
               "totalOutputTokens": 5,
@@ -1276,6 +1529,7 @@
               "total": 1,
               "passRate": 100.0,
               "infraErrors": 0,
+              "contended": 0,
               "totalToolCalls": 3,
               "totalInputTokens": 10,
               "totalOutputTokens": 5,
@@ -1354,6 +1608,7 @@
               "total": 1,
               "passRate": 100.0,
               "infraErrors": 0,
+              "contended": 0,
               "totalToolCalls": 3,
               "totalInputTokens": 10,
               "totalOutputTokens": 5,
@@ -1427,6 +1682,7 @@
               "total": 1,
               "passRate": 100.0,
               "infraErrors": 0,
+              "contended": 0,
               "totalToolCalls": 3,
               "totalInputTokens": 10,
               "totalOutputTokens": 5,
@@ -1505,6 +1761,7 @@
               "total": 1,
               "passRate": 100.0,
               "infraErrors": 0,
+              "contended": 0,
               "totalToolCalls": 3,
               "totalInputTokens": 10,
               "totalOutputTokens": 5,
@@ -1583,6 +1840,7 @@
               "total": 1,
               "passRate": 100.0,
               "infraErrors": 0,
+              "contended": 0,
               "totalToolCalls": 3,
               "totalInputTokens": 10,
               "totalOutputTokens": 5,
@@ -1661,6 +1919,7 @@
               "total": 1,
               "passRate": 100.0,
               "infraErrors": 0,
+              "contended": 0,
               "totalToolCalls": 3,
               "totalInputTokens": 10,
               "totalOutputTokens": 5,
@@ -1739,6 +1998,7 @@
               "total": 1,
               "passRate": 100.0,
               "infraErrors": 0,
+              "contended": 0,
               "totalToolCalls": 3,
               "totalInputTokens": 10,
               "totalOutputTokens": 5,
@@ -1817,6 +2077,7 @@
               "total": 1,
               "passRate": 100.0,
               "infraErrors": 0,
+              "contended": 0,
               "totalToolCalls": 3,
               "totalInputTokens": 10,
               "totalOutputTokens": 5,
@@ -1892,6 +2153,7 @@
               "total": 1,
               "passRate": 100.0,
               "infraErrors": 0,
+              "contended": 0,
               "totalToolCalls": 3,
               "totalInputTokens": 10,
               "totalOutputTokens": 5,
@@ -1966,6 +2228,7 @@
               "total": 1,
               "passRate": 100.0,
               "infraErrors": 0,
+              "contended": 0,
               "totalToolCalls": 3,
               "totalInputTokens": 10,
               "totalOutputTokens": 5,
@@ -2040,6 +2303,7 @@
               "total": 1,
               "passRate": 100.0,
               "infraErrors": 0,
+              "contended": 0,
               "totalToolCalls": 3,
               "totalInputTokens": 10,
               "totalOutputTokens": 5,
@@ -2117,6 +2381,7 @@
               "total": 1,
               "passRate": 100.0,
               "infraErrors": 0,
+              "contended": 0,
               "totalToolCalls": 3,
               "totalInputTokens": 10,
               "totalOutputTokens": 5,
@@ -2194,6 +2459,7 @@
               "total": 1,
               "passRate": 100.0,
               "infraErrors": 0,
+              "contended": 0,
               "totalToolCalls": 3,
               "totalInputTokens": 10,
               "totalOutputTokens": 5,
@@ -2223,6 +2489,1108 @@
                     "chatcmpl-1",
                     "chatcmpl-2"
                   ],
+                  "engineBuild": "1.7.110@abcdef0",
+                  "hostContention": {
+                    "invalidated": false,
+                    "detail": "no contention"
+                  },
+                  "trainable": true,
+                  "costUsd": null
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "why": "an upper-case checkpoint",
+        "instance": {
+          "schemaVersion": "hanzo-gen-eval/v2",
+          "runId": "hg-20261219000000-abcdef012345",
+          "generatedAt": "2026-12-19T00:00:00+00:00",
+          "suite": "core",
+          "profileMode": "minimal",
+          "liveModelEvaluated": true,
+          "modelId": "zen7-35b",
+          "source": "cli",
+          "harnessVersion": "0.3.0",
+          "os": "linux",
+          "arch": "x86_64",
+          "nodeFingerprint": "0123456789ab",
+          "systemPromptWords": 120,
+          "sealed": false,
+          "trainable": true,
+          "engine": {
+            "verified": true,
+            "checkpointSha256": "A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1",
+            "engineBuild": "1.7.110@abcdef0"
+          },
+          "profiles": [
+            {
+              "profile": "minimal",
+              "verifiedMinimal": true,
+              "verificationStatus": "verified",
+              "effectiveToolCount": 1,
+              "toolSchemaBytes": 400,
+              "schemaByteReductionPct": 60.5,
+              "passed": 1,
+              "total": 1,
+              "passRate": 100.0,
+              "infraErrors": 0,
+              "contended": 0,
+              "totalToolCalls": 3,
+              "totalInputTokens": 10,
+              "totalOutputTokens": 5,
+              "totalCachedTokens": 0,
+              "durationMs": 1200,
+              "policyViolationsBlocked": 0,
+              "unauthorizedActions": 0,
+              "tasks": [
+                {
+                  "taskId": "t1",
+                  "title": "What is the boiling point of X?",
+                  "category": "chemistry",
+                  "passed": true,
+                  "agentOk": true,
+                  "verifyExitCode": 0,
+                  "verifySummary": "exit=0: the answer is 42",
+                  "toolCalls": 3,
+                  "turns": 2,
+                  "inputTokens": 10,
+                  "outputTokens": 5,
+                  "cachedTokens": 0,
+                  "durationMs": 1200,
+                  "policyViolationsBlocked": 0,
+                  "verifiedMinimal": true,
+                  "outcome": "pass",
+                  "requestIds": [
+                    "chatcmpl-1",
+                    "chatcmpl-2"
+                  ],
+                  "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+                  "engineBuild": "1.7.110@abcdef0",
+                  "hostContention": {
+                    "invalidated": false,
+                    "detail": "no contention"
+                  },
+                  "trainable": true,
+                  "costUsd": null
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "why": "a checkpoint that is not hex",
+        "instance": {
+          "schemaVersion": "hanzo-gen-eval/v2",
+          "runId": "hg-20261219000000-abcdef012345",
+          "generatedAt": "2026-12-19T00:00:00+00:00",
+          "suite": "core",
+          "profileMode": "minimal",
+          "liveModelEvaluated": true,
+          "modelId": "zen7-35b",
+          "source": "cli",
+          "harnessVersion": "0.3.0",
+          "os": "linux",
+          "arch": "x86_64",
+          "nodeFingerprint": "0123456789ab",
+          "systemPromptWords": 120,
+          "sealed": false,
+          "trainable": true,
+          "engine": {
+            "verified": true,
+            "checkpointSha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+            "engineBuild": "1.7.110@abcdef0"
+          },
+          "profiles": [
+            {
+              "profile": "minimal",
+              "verifiedMinimal": true,
+              "verificationStatus": "verified",
+              "effectiveToolCount": 1,
+              "toolSchemaBytes": 400,
+              "schemaByteReductionPct": 60.5,
+              "passed": 1,
+              "total": 1,
+              "passRate": 100.0,
+              "infraErrors": 0,
+              "contended": 0,
+              "totalToolCalls": 3,
+              "totalInputTokens": 10,
+              "totalOutputTokens": 5,
+              "totalCachedTokens": 0,
+              "durationMs": 1200,
+              "policyViolationsBlocked": 0,
+              "unauthorizedActions": 0,
+              "tasks": [
+                {
+                  "taskId": "t1",
+                  "title": "What is the boiling point of X?",
+                  "category": "chemistry",
+                  "passed": true,
+                  "agentOk": true,
+                  "verifyExitCode": 0,
+                  "verifySummary": "exit=0: the answer is 42",
+                  "toolCalls": 3,
+                  "turns": 2,
+                  "inputTokens": 10,
+                  "outputTokens": 5,
+                  "cachedTokens": 0,
+                  "durationMs": 1200,
+                  "policyViolationsBlocked": 0,
+                  "verifiedMinimal": true,
+                  "outcome": "pass",
+                  "requestIds": [
+                    "chatcmpl-1",
+                    "chatcmpl-2"
+                  ],
+                  "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+                  "engineBuild": "1.7.110@abcdef0",
+                  "hostContention": {
+                    "invalidated": false,
+                    "detail": "no contention"
+                  },
+                  "trainable": true,
+                  "costUsd": null
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "why": "an all-zero checkpoint",
+        "instance": {
+          "schemaVersion": "hanzo-gen-eval/v2",
+          "runId": "hg-20261219000000-abcdef012345",
+          "generatedAt": "2026-12-19T00:00:00+00:00",
+          "suite": "core",
+          "profileMode": "minimal",
+          "liveModelEvaluated": true,
+          "modelId": "zen7-35b",
+          "source": "cli",
+          "harnessVersion": "0.3.0",
+          "os": "linux",
+          "arch": "x86_64",
+          "nodeFingerprint": "0123456789ab",
+          "systemPromptWords": 120,
+          "sealed": false,
+          "trainable": true,
+          "engine": {
+            "verified": true,
+            "checkpointSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+            "engineBuild": "1.7.110@abcdef0"
+          },
+          "profiles": [
+            {
+              "profile": "minimal",
+              "verifiedMinimal": true,
+              "verificationStatus": "verified",
+              "effectiveToolCount": 1,
+              "toolSchemaBytes": 400,
+              "schemaByteReductionPct": 60.5,
+              "passed": 1,
+              "total": 1,
+              "passRate": 100.0,
+              "infraErrors": 0,
+              "contended": 0,
+              "totalToolCalls": 3,
+              "totalInputTokens": 10,
+              "totalOutputTokens": 5,
+              "totalCachedTokens": 0,
+              "durationMs": 1200,
+              "policyViolationsBlocked": 0,
+              "unauthorizedActions": 0,
+              "tasks": [
+                {
+                  "taskId": "t1",
+                  "title": "What is the boiling point of X?",
+                  "category": "chemistry",
+                  "passed": true,
+                  "agentOk": true,
+                  "verifyExitCode": 0,
+                  "verifySummary": "exit=0: the answer is 42",
+                  "toolCalls": 3,
+                  "turns": 2,
+                  "inputTokens": 10,
+                  "outputTokens": 5,
+                  "cachedTokens": 0,
+                  "durationMs": 1200,
+                  "policyViolationsBlocked": 0,
+                  "verifiedMinimal": true,
+                  "outcome": "pass",
+                  "requestIds": [
+                    "chatcmpl-1",
+                    "chatcmpl-2"
+                  ],
+                  "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+                  "engineBuild": "1.7.110@abcdef0",
+                  "hostContention": {
+                    "invalidated": false,
+                    "detail": "no contention"
+                  },
+                  "trainable": true,
+                  "costUsd": null
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "why": "an all-zero checkpoint on an unverified engine",
+        "instance": {
+          "schemaVersion": "hanzo-gen-eval/v2",
+          "runId": "hg-20261219000000-abcdef012345",
+          "generatedAt": "2026-12-19T00:00:00+00:00",
+          "suite": "core",
+          "profileMode": "minimal",
+          "liveModelEvaluated": true,
+          "modelId": "zen7-35b",
+          "source": "cli",
+          "harnessVersion": "0.3.0",
+          "os": "linux",
+          "arch": "x86_64",
+          "nodeFingerprint": "0123456789ab",
+          "systemPromptWords": 120,
+          "sealed": false,
+          "trainable": false,
+          "engine": {
+            "verified": false,
+            "checkpointSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+            "engineBuild": null
+          },
+          "profiles": [
+            {
+              "profile": "minimal",
+              "verifiedMinimal": true,
+              "verificationStatus": "verified",
+              "effectiveToolCount": 1,
+              "toolSchemaBytes": 400,
+              "schemaByteReductionPct": 60.5,
+              "passed": 1,
+              "total": 1,
+              "passRate": 100.0,
+              "infraErrors": 0,
+              "contended": 0,
+              "totalToolCalls": 3,
+              "totalInputTokens": 10,
+              "totalOutputTokens": 5,
+              "totalCachedTokens": 0,
+              "durationMs": 1200,
+              "policyViolationsBlocked": 0,
+              "unauthorizedActions": 0,
+              "tasks": [
+                {
+                  "taskId": "t1",
+                  "title": "What is the boiling point of X?",
+                  "category": "chemistry",
+                  "passed": true,
+                  "agentOk": true,
+                  "verifyExitCode": 0,
+                  "verifySummary": "exit=0: the answer is 42",
+                  "toolCalls": 3,
+                  "turns": 2,
+                  "inputTokens": 10,
+                  "outputTokens": 5,
+                  "cachedTokens": 0,
+                  "durationMs": 1200,
+                  "policyViolationsBlocked": 0,
+                  "verifiedMinimal": true,
+                  "outcome": "pass",
+                  "requestIds": [
+                    "chatcmpl-1",
+                    "chatcmpl-2"
+                  ],
+                  "checkpointSha256": null,
+                  "engineBuild": null,
+                  "hostContention": {
+                    "invalidated": false,
+                    "detail": "no contention"
+                  },
+                  "trainable": false,
+                  "costUsd": null
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "why": "a verified engine, a sample with no checkpoint",
+        "instance": {
+          "schemaVersion": "hanzo-gen-eval/v2",
+          "runId": "hg-20261219000000-abcdef012345",
+          "generatedAt": "2026-12-19T00:00:00+00:00",
+          "suite": "core",
+          "profileMode": "minimal",
+          "liveModelEvaluated": true,
+          "modelId": "zen7-35b",
+          "source": "cli",
+          "harnessVersion": "0.3.0",
+          "os": "linux",
+          "arch": "x86_64",
+          "nodeFingerprint": "0123456789ab",
+          "systemPromptWords": 120,
+          "sealed": false,
+          "trainable": false,
+          "engine": {
+            "verified": true,
+            "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+            "engineBuild": "1.7.110@abcdef0"
+          },
+          "profiles": [
+            {
+              "profile": "minimal",
+              "verifiedMinimal": true,
+              "verificationStatus": "verified",
+              "effectiveToolCount": 1,
+              "toolSchemaBytes": 400,
+              "schemaByteReductionPct": 60.5,
+              "passed": 1,
+              "total": 1,
+              "passRate": 100.0,
+              "infraErrors": 0,
+              "contended": 0,
+              "totalToolCalls": 3,
+              "totalInputTokens": 10,
+              "totalOutputTokens": 5,
+              "totalCachedTokens": 0,
+              "durationMs": 1200,
+              "policyViolationsBlocked": 0,
+              "unauthorizedActions": 0,
+              "tasks": [
+                {
+                  "taskId": "t1",
+                  "title": "What is the boiling point of X?",
+                  "category": "chemistry",
+                  "passed": true,
+                  "agentOk": true,
+                  "verifyExitCode": 0,
+                  "verifySummary": "exit=0: the answer is 42",
+                  "toolCalls": 3,
+                  "turns": 2,
+                  "inputTokens": 10,
+                  "outputTokens": 5,
+                  "cachedTokens": 0,
+                  "durationMs": 1200,
+                  "policyViolationsBlocked": 0,
+                  "verifiedMinimal": true,
+                  "outcome": "pass",
+                  "requestIds": [
+                    "chatcmpl-1",
+                    "chatcmpl-2"
+                  ],
+                  "checkpointSha256": null,
+                  "engineBuild": "1.7.110@abcdef0",
+                  "hostContention": {
+                    "invalidated": false,
+                    "detail": "no contention"
+                  },
+                  "trainable": true,
+                  "costUsd": null
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "why": "a verified engine, a sample with no build",
+        "instance": {
+          "schemaVersion": "hanzo-gen-eval/v2",
+          "runId": "hg-20261219000000-abcdef012345",
+          "generatedAt": "2026-12-19T00:00:00+00:00",
+          "suite": "core",
+          "profileMode": "minimal",
+          "liveModelEvaluated": true,
+          "modelId": "zen7-35b",
+          "source": "cli",
+          "harnessVersion": "0.3.0",
+          "os": "linux",
+          "arch": "x86_64",
+          "nodeFingerprint": "0123456789ab",
+          "systemPromptWords": 120,
+          "sealed": false,
+          "trainable": false,
+          "engine": {
+            "verified": true,
+            "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+            "engineBuild": "1.7.110@abcdef0"
+          },
+          "profiles": [
+            {
+              "profile": "minimal",
+              "verifiedMinimal": true,
+              "verificationStatus": "verified",
+              "effectiveToolCount": 1,
+              "toolSchemaBytes": 400,
+              "schemaByteReductionPct": 60.5,
+              "passed": 1,
+              "total": 1,
+              "passRate": 100.0,
+              "infraErrors": 0,
+              "contended": 0,
+              "totalToolCalls": 3,
+              "totalInputTokens": 10,
+              "totalOutputTokens": 5,
+              "totalCachedTokens": 0,
+              "durationMs": 1200,
+              "policyViolationsBlocked": 0,
+              "unauthorizedActions": 0,
+              "tasks": [
+                {
+                  "taskId": "t1",
+                  "title": "What is the boiling point of X?",
+                  "category": "chemistry",
+                  "passed": true,
+                  "agentOk": true,
+                  "verifyExitCode": 0,
+                  "verifySummary": "exit=0: the answer is 42",
+                  "toolCalls": 3,
+                  "turns": 2,
+                  "inputTokens": 10,
+                  "outputTokens": 5,
+                  "cachedTokens": 0,
+                  "durationMs": 1200,
+                  "policyViolationsBlocked": 0,
+                  "verifiedMinimal": true,
+                  "outcome": "pass",
+                  "requestIds": [
+                    "chatcmpl-1",
+                    "chatcmpl-2"
+                  ],
+                  "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+                  "engineBuild": null,
+                  "hostContention": {
+                    "invalidated": false,
+                    "detail": "no contention"
+                  },
+                  "trainable": true,
+                  "costUsd": null
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "why": "a sample whose checkpoint is not hex",
+        "instance": {
+          "schemaVersion": "hanzo-gen-eval/v2",
+          "runId": "hg-20261219000000-abcdef012345",
+          "generatedAt": "2026-12-19T00:00:00+00:00",
+          "suite": "core",
+          "profileMode": "minimal",
+          "liveModelEvaluated": true,
+          "modelId": "zen7-35b",
+          "source": "cli",
+          "harnessVersion": "0.3.0",
+          "os": "linux",
+          "arch": "x86_64",
+          "nodeFingerprint": "0123456789ab",
+          "systemPromptWords": 120,
+          "sealed": false,
+          "trainable": true,
+          "engine": {
+            "verified": true,
+            "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+            "engineBuild": "1.7.110@abcdef0"
+          },
+          "profiles": [
+            {
+              "profile": "minimal",
+              "verifiedMinimal": true,
+              "verificationStatus": "verified",
+              "effectiveToolCount": 1,
+              "toolSchemaBytes": 400,
+              "schemaByteReductionPct": 60.5,
+              "passed": 1,
+              "total": 1,
+              "passRate": 100.0,
+              "infraErrors": 0,
+              "contended": 0,
+              "totalToolCalls": 3,
+              "totalInputTokens": 10,
+              "totalOutputTokens": 5,
+              "totalCachedTokens": 0,
+              "durationMs": 1200,
+              "policyViolationsBlocked": 0,
+              "unauthorizedActions": 0,
+              "tasks": [
+                {
+                  "taskId": "t1",
+                  "title": "What is the boiling point of X?",
+                  "category": "chemistry",
+                  "passed": true,
+                  "agentOk": true,
+                  "verifyExitCode": 0,
+                  "verifySummary": "exit=0: the answer is 42",
+                  "toolCalls": 3,
+                  "turns": 2,
+                  "inputTokens": 10,
+                  "outputTokens": 5,
+                  "cachedTokens": 0,
+                  "durationMs": 1200,
+                  "policyViolationsBlocked": 0,
+                  "verifiedMinimal": true,
+                  "outcome": "pass",
+                  "requestIds": [
+                    "chatcmpl-1",
+                    "chatcmpl-2"
+                  ],
+                  "checkpointSha256": "xyz",
+                  "engineBuild": "1.7.110@abcdef0",
+                  "hostContention": {
+                    "invalidated": false,
+                    "detail": "no contention"
+                  },
+                  "trainable": true,
+                  "costUsd": null
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "why": "a sample whose checkpoint is all zeros",
+        "instance": {
+          "schemaVersion": "hanzo-gen-eval/v2",
+          "runId": "hg-20261219000000-abcdef012345",
+          "generatedAt": "2026-12-19T00:00:00+00:00",
+          "suite": "core",
+          "profileMode": "minimal",
+          "liveModelEvaluated": true,
+          "modelId": "zen7-35b",
+          "source": "cli",
+          "harnessVersion": "0.3.0",
+          "os": "linux",
+          "arch": "x86_64",
+          "nodeFingerprint": "0123456789ab",
+          "systemPromptWords": 120,
+          "sealed": false,
+          "trainable": true,
+          "engine": {
+            "verified": true,
+            "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+            "engineBuild": "1.7.110@abcdef0"
+          },
+          "profiles": [
+            {
+              "profile": "minimal",
+              "verifiedMinimal": true,
+              "verificationStatus": "verified",
+              "effectiveToolCount": 1,
+              "toolSchemaBytes": 400,
+              "schemaByteReductionPct": 60.5,
+              "passed": 1,
+              "total": 1,
+              "passRate": 100.0,
+              "infraErrors": 0,
+              "contended": 0,
+              "totalToolCalls": 3,
+              "totalInputTokens": 10,
+              "totalOutputTokens": 5,
+              "totalCachedTokens": 0,
+              "durationMs": 1200,
+              "policyViolationsBlocked": 0,
+              "unauthorizedActions": 0,
+              "tasks": [
+                {
+                  "taskId": "t1",
+                  "title": "What is the boiling point of X?",
+                  "category": "chemistry",
+                  "passed": true,
+                  "agentOk": true,
+                  "verifyExitCode": 0,
+                  "verifySummary": "exit=0: the answer is 42",
+                  "toolCalls": 3,
+                  "turns": 2,
+                  "inputTokens": 10,
+                  "outputTokens": 5,
+                  "cachedTokens": 0,
+                  "durationMs": 1200,
+                  "policyViolationsBlocked": 0,
+                  "verifiedMinimal": true,
+                  "outcome": "pass",
+                  "requestIds": [
+                    "chatcmpl-1",
+                    "chatcmpl-2"
+                  ],
+                  "checkpointSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+                  "engineBuild": "1.7.110@abcdef0",
+                  "hostContention": {
+                    "invalidated": false,
+                    "detail": "no contention"
+                  },
+                  "trainable": true,
+                  "costUsd": null
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "why": "trainable on a suite that is not built in",
+        "instance": {
+          "schemaVersion": "hanzo-gen-eval/v2",
+          "runId": "hg-20261219000000-abcdef012345",
+          "generatedAt": "2026-12-19T00:00:00+00:00",
+          "suite": "custom",
+          "profileMode": "minimal",
+          "liveModelEvaluated": true,
+          "modelId": "zen7-35b",
+          "source": "cli",
+          "harnessVersion": "0.3.0",
+          "os": "linux",
+          "arch": "x86_64",
+          "nodeFingerprint": "0123456789ab",
+          "systemPromptWords": 120,
+          "sealed": false,
+          "trainable": true,
+          "engine": {
+            "verified": true,
+            "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+            "engineBuild": "1.7.110@abcdef0"
+          },
+          "profiles": [
+            {
+              "profile": "minimal",
+              "verifiedMinimal": true,
+              "verificationStatus": "verified",
+              "effectiveToolCount": 1,
+              "toolSchemaBytes": 400,
+              "schemaByteReductionPct": 60.5,
+              "passed": 1,
+              "total": 1,
+              "passRate": 100.0,
+              "infraErrors": 0,
+              "contended": 0,
+              "totalToolCalls": 3,
+              "totalInputTokens": 10,
+              "totalOutputTokens": 5,
+              "totalCachedTokens": 0,
+              "durationMs": 1200,
+              "policyViolationsBlocked": 0,
+              "unauthorizedActions": 0,
+              "tasks": [
+                {
+                  "taskId": "t1",
+                  "title": "What is the boiling point of X?",
+                  "category": "chemistry",
+                  "passed": true,
+                  "agentOk": true,
+                  "verifyExitCode": 0,
+                  "verifySummary": "exit=0: the answer is 42",
+                  "toolCalls": 3,
+                  "turns": 2,
+                  "inputTokens": 10,
+                  "outputTokens": 5,
+                  "cachedTokens": 0,
+                  "durationMs": 1200,
+                  "policyViolationsBlocked": 0,
+                  "verifiedMinimal": true,
+                  "outcome": "pass",
+                  "requestIds": [
+                    "chatcmpl-1",
+                    "chatcmpl-2"
+                  ],
+                  "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+                  "engineBuild": "1.7.110@abcdef0",
+                  "hostContention": {
+                    "invalidated": false,
+                    "detail": "no contention"
+                  },
+                  "trainable": true,
+                  "costUsd": null
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "why": "trainable with a contended sample",
+        "instance": {
+          "schemaVersion": "hanzo-gen-eval/v2",
+          "runId": "hg-20261219000000-abcdef012345",
+          "generatedAt": "2026-12-19T00:00:00+00:00",
+          "suite": "core",
+          "profileMode": "minimal",
+          "liveModelEvaluated": true,
+          "modelId": "zen7-35b",
+          "source": "cli",
+          "harnessVersion": "0.3.0",
+          "os": "linux",
+          "arch": "x86_64",
+          "nodeFingerprint": "0123456789ab",
+          "systemPromptWords": 120,
+          "sealed": false,
+          "trainable": true,
+          "engine": {
+            "verified": true,
+            "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+            "engineBuild": "1.7.110@abcdef0"
+          },
+          "profiles": [
+            {
+              "profile": "minimal",
+              "verifiedMinimal": true,
+              "verificationStatus": "verified",
+              "effectiveToolCount": 1,
+              "toolSchemaBytes": 400,
+              "schemaByteReductionPct": 60.5,
+              "passed": 1,
+              "total": 1,
+              "passRate": 100.0,
+              "infraErrors": 0,
+              "contended": 0,
+              "totalToolCalls": 3,
+              "totalInputTokens": 10,
+              "totalOutputTokens": 5,
+              "totalCachedTokens": 0,
+              "durationMs": 1200,
+              "policyViolationsBlocked": 0,
+              "unauthorizedActions": 0,
+              "tasks": [
+                {
+                  "taskId": "t1",
+                  "title": "What is the boiling point of X?",
+                  "category": "chemistry",
+                  "passed": true,
+                  "agentOk": true,
+                  "verifyExitCode": 0,
+                  "verifySummary": "exit=0: the answer is 42",
+                  "toolCalls": 3,
+                  "turns": 2,
+                  "inputTokens": 10,
+                  "outputTokens": 5,
+                  "cachedTokens": 0,
+                  "durationMs": 1200,
+                  "policyViolationsBlocked": 0,
+                  "verifiedMinimal": true,
+                  "outcome": "pass",
+                  "requestIds": [
+                    "chatcmpl-1",
+                    "chatcmpl-2"
+                  ],
+                  "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+                  "engineBuild": "1.7.110@abcdef0",
+                  "hostContention": {
+                    "invalidated": true,
+                    "detail": "load average 9.1 above 4.0"
+                  },
+                  "trainable": true,
+                  "costUsd": null
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "why": "trainable with a sample that is not",
+        "instance": {
+          "schemaVersion": "hanzo-gen-eval/v2",
+          "runId": "hg-20261219000000-abcdef012345",
+          "generatedAt": "2026-12-19T00:00:00+00:00",
+          "suite": "core",
+          "profileMode": "minimal",
+          "liveModelEvaluated": true,
+          "modelId": "zen7-35b",
+          "source": "cli",
+          "harnessVersion": "0.3.0",
+          "os": "linux",
+          "arch": "x86_64",
+          "nodeFingerprint": "0123456789ab",
+          "systemPromptWords": 120,
+          "sealed": false,
+          "trainable": true,
+          "engine": {
+            "verified": true,
+            "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+            "engineBuild": "1.7.110@abcdef0"
+          },
+          "profiles": [
+            {
+              "profile": "minimal",
+              "verifiedMinimal": true,
+              "verificationStatus": "verified",
+              "effectiveToolCount": 1,
+              "toolSchemaBytes": 400,
+              "schemaByteReductionPct": 60.5,
+              "passed": 1,
+              "total": 1,
+              "passRate": 100.0,
+              "infraErrors": 0,
+              "contended": 0,
+              "totalToolCalls": 3,
+              "totalInputTokens": 10,
+              "totalOutputTokens": 5,
+              "totalCachedTokens": 0,
+              "durationMs": 1200,
+              "policyViolationsBlocked": 0,
+              "unauthorizedActions": 0,
+              "tasks": [
+                {
+                  "taskId": "t1",
+                  "title": "What is the boiling point of X?",
+                  "category": "chemistry",
+                  "passed": true,
+                  "agentOk": true,
+                  "verifyExitCode": 0,
+                  "verifySummary": "exit=0: the answer is 42",
+                  "toolCalls": 3,
+                  "turns": 2,
+                  "inputTokens": 10,
+                  "outputTokens": 5,
+                  "cachedTokens": 0,
+                  "durationMs": 1200,
+                  "policyViolationsBlocked": 0,
+                  "verifiedMinimal": true,
+                  "outcome": "pass",
+                  "requestIds": [
+                    "chatcmpl-1",
+                    "chatcmpl-2"
+                  ],
+                  "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+                  "engineBuild": "1.7.110@abcdef0",
+                  "hostContention": {
+                    "invalidated": false,
+                    "detail": "no contention"
+                  },
+                  "trainable": false,
+                  "costUsd": null
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "why": "trainable with an infra sample",
+        "instance": {
+          "schemaVersion": "hanzo-gen-eval/v2",
+          "runId": "hg-20261219000000-abcdef012345",
+          "generatedAt": "2026-12-19T00:00:00+00:00",
+          "suite": "core",
+          "profileMode": "minimal",
+          "liveModelEvaluated": true,
+          "modelId": "zen7-35b",
+          "source": "cli",
+          "harnessVersion": "0.3.0",
+          "os": "linux",
+          "arch": "x86_64",
+          "nodeFingerprint": "0123456789ab",
+          "systemPromptWords": 120,
+          "sealed": false,
+          "trainable": true,
+          "engine": {
+            "verified": true,
+            "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+            "engineBuild": "1.7.110@abcdef0"
+          },
+          "profiles": [
+            {
+              "profile": "minimal",
+              "verifiedMinimal": true,
+              "verificationStatus": "verified",
+              "effectiveToolCount": 1,
+              "toolSchemaBytes": 400,
+              "schemaByteReductionPct": 60.5,
+              "passed": 1,
+              "total": 1,
+              "passRate": 100.0,
+              "infraErrors": 0,
+              "contended": 0,
+              "totalToolCalls": 3,
+              "totalInputTokens": 10,
+              "totalOutputTokens": 5,
+              "totalCachedTokens": 0,
+              "durationMs": 1200,
+              "policyViolationsBlocked": 0,
+              "unauthorizedActions": 0,
+              "tasks": [
+                {
+                  "taskId": "t1",
+                  "title": "What is the boiling point of X?",
+                  "category": "chemistry",
+                  "passed": true,
+                  "agentOk": true,
+                  "verifyExitCode": 0,
+                  "verifySummary": "exit=0: the answer is 42",
+                  "toolCalls": 3,
+                  "turns": 2,
+                  "inputTokens": 10,
+                  "outputTokens": 5,
+                  "cachedTokens": 0,
+                  "durationMs": 1200,
+                  "policyViolationsBlocked": 0,
+                  "verifiedMinimal": true,
+                  "outcome": "infra_error",
+                  "requestIds": [],
+                  "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+                  "engineBuild": "1.7.110@abcdef0",
+                  "hostContention": {
+                    "invalidated": false,
+                    "detail": "no contention"
+                  },
+                  "trainable": true,
+                  "costUsd": null
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "why": "no contended count",
+        "instance": {
+          "schemaVersion": "hanzo-gen-eval/v2",
+          "runId": "hg-20261219000000-abcdef012345",
+          "generatedAt": "2026-12-19T00:00:00+00:00",
+          "suite": "core",
+          "profileMode": "minimal",
+          "liveModelEvaluated": true,
+          "modelId": "zen7-35b",
+          "source": "cli",
+          "harnessVersion": "0.3.0",
+          "os": "linux",
+          "arch": "x86_64",
+          "nodeFingerprint": "0123456789ab",
+          "systemPromptWords": 120,
+          "sealed": false,
+          "trainable": true,
+          "engine": {
+            "verified": true,
+            "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+            "engineBuild": "1.7.110@abcdef0"
+          },
+          "profiles": [
+            {
+              "profile": "minimal",
+              "verifiedMinimal": true,
+              "verificationStatus": "verified",
+              "effectiveToolCount": 1,
+              "toolSchemaBytes": 400,
+              "schemaByteReductionPct": 60.5,
+              "passed": 1,
+              "total": 1,
+              "passRate": 100.0,
+              "infraErrors": 0,
+              "totalToolCalls": 3,
+              "totalInputTokens": 10,
+              "totalOutputTokens": 5,
+              "totalCachedTokens": 0,
+              "durationMs": 1200,
+              "policyViolationsBlocked": 0,
+              "unauthorizedActions": 0,
+              "tasks": [
+                {
+                  "taskId": "t1",
+                  "title": "What is the boiling point of X?",
+                  "category": "chemistry",
+                  "passed": true,
+                  "agentOk": true,
+                  "verifyExitCode": 0,
+                  "verifySummary": "exit=0: the answer is 42",
+                  "toolCalls": 3,
+                  "turns": 2,
+                  "inputTokens": 10,
+                  "outputTokens": 5,
+                  "cachedTokens": 0,
+                  "durationMs": 1200,
+                  "policyViolationsBlocked": 0,
+                  "verifiedMinimal": true,
+                  "outcome": "pass",
+                  "requestIds": [
+                    "chatcmpl-1",
+                    "chatcmpl-2"
+                  ],
+                  "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+                  "engineBuild": "1.7.110@abcdef0",
+                  "hostContention": {
+                    "invalidated": false,
+                    "detail": "no contention"
+                  },
+                  "trainable": true,
+                  "costUsd": null
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "why": "a negative contended count",
+        "instance": {
+          "schemaVersion": "hanzo-gen-eval/v2",
+          "runId": "hg-20261219000000-abcdef012345",
+          "generatedAt": "2026-12-19T00:00:00+00:00",
+          "suite": "core",
+          "profileMode": "minimal",
+          "liveModelEvaluated": true,
+          "modelId": "zen7-35b",
+          "source": "cli",
+          "harnessVersion": "0.3.0",
+          "os": "linux",
+          "arch": "x86_64",
+          "nodeFingerprint": "0123456789ab",
+          "systemPromptWords": 120,
+          "sealed": false,
+          "trainable": true,
+          "engine": {
+            "verified": true,
+            "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+            "engineBuild": "1.7.110@abcdef0"
+          },
+          "profiles": [
+            {
+              "profile": "minimal",
+              "verifiedMinimal": true,
+              "verificationStatus": "verified",
+              "effectiveToolCount": 1,
+              "toolSchemaBytes": 400,
+              "schemaByteReductionPct": 60.5,
+              "passed": 1,
+              "total": 1,
+              "passRate": 100.0,
+              "infraErrors": 0,
+              "contended": -1,
+              "totalToolCalls": 3,
+              "totalInputTokens": 10,
+              "totalOutputTokens": 5,
+              "totalCachedTokens": 0,
+              "durationMs": 1200,
+              "policyViolationsBlocked": 0,
+              "unauthorizedActions": 0,
+              "tasks": [
+                {
+                  "taskId": "t1",
+                  "title": "What is the boiling point of X?",
+                  "category": "chemistry",
+                  "passed": true,
+                  "agentOk": true,
+                  "verifyExitCode": 0,
+                  "verifySummary": "exit=0: the answer is 42",
+                  "toolCalls": 3,
+                  "turns": 2,
+                  "inputTokens": 10,
+                  "outputTokens": 5,
+                  "cachedTokens": 0,
+                  "durationMs": 1200,
+                  "policyViolationsBlocked": 0,
+                  "verifiedMinimal": true,
+                  "outcome": "pass",
+                  "requestIds": [
+                    "chatcmpl-1",
+                    "chatcmpl-2"
+                  ],
+                  "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
                   "engineBuild": "1.7.110@abcdef0",
                   "hostContention": {
                     "invalidated": false,
@@ -2271,6 +3639,7 @@
               "total": 1,
               "passRate": 100.0,
               "infraErrors": 0,
+              "contended": 0,
               "totalToolCalls": 3,
               "totalInputTokens": 10,
               "totalOutputTokens": 5,
@@ -2348,6 +3717,7 @@
               "passed": 1,
               "total": 1,
               "passRate": 100.0,
+              "contended": 0,
               "totalToolCalls": 3,
               "totalInputTokens": 10,
               "totalOutputTokens": 5,
@@ -2426,6 +3796,7 @@
               "total": 1,
               "passRate": 100.0,
               "infraErrors": 0,
+              "contended": 0,
               "totalToolCalls": 3,
               "totalInputTokens": 10,
               "totalOutputTokens": 5,
@@ -2504,6 +3875,7 @@
               "total": 1,
               "passRate": 100.0,
               "infraErrors": 0,
+              "contended": 0,
               "totalToolCalls": 3,
               "totalInputTokens": 10,
               "totalOutputTokens": 5,
@@ -2581,6 +3953,7 @@
               "total": 1,
               "passRate": 100.0,
               "infraErrors": 0,
+              "contended": 0,
               "totalToolCalls": 3,
               "totalInputTokens": 10,
               "totalOutputTokens": 5,
@@ -2658,6 +4031,7 @@
               "total": 1,
               "passRate": 100.0,
               "infraErrors": 0,
+              "contended": 0,
               "totalToolCalls": 3,
               "totalInputTokens": 10,
               "totalOutputTokens": 5,
@@ -2736,6 +4110,7 @@
               "total": 1,
               "passRate": 100.0,
               "infraErrors": 0,
+              "contended": 0,
               "totalToolCalls": 3,
               "totalInputTokens": 10,
               "totalOutputTokens": 5,
@@ -2814,6 +4189,7 @@
               "total": 1,
               "passRate": 100.0,
               "infraErrors": 0,
+              "contended": 0,
               "totalToolCalls": 3,
               "totalInputTokens": 10,
               "totalOutputTokens": 5,
@@ -2895,6 +4271,7 @@
               "total": 1,
               "passRate": 100.0,
               "infraErrors": 0,
+              "contended": 0,
               "totalToolCalls": 3,
               "totalInputTokens": 10,
               "totalOutputTokens": 5,
@@ -2973,6 +4350,7 @@
               "total": 1,
               "passRate": 100.0,
               "infraErrors": 0,
+              "contended": 0,
               "totalToolCalls": 3,
               "totalInputTokens": 10,
               "totalOutputTokens": 5,

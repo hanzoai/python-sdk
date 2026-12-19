@@ -6,8 +6,8 @@ Mirrors ``verify_real_identity_digests`` in ``src/learning/verify.rs``;
 
 from __future__ import annotations
 
-import hashlib
 import string
+import hashlib
 
 
 def is_valid_sha256_hex(s: str) -> bool:
@@ -36,7 +36,7 @@ def verify_real_identity_digests(base_model_sha256: str | None, tokenizer_sha256
 
 def pin(identity: dict, expected_sha256: str, requested_model: str | None = None) -> dict[str, str]:
     """The pin a run holds an engine to (``learning::engine_identity::pin``): the engine must serve
-    exactly ``expected_sha256``, name a build, and have loaded any model asked for. Never an alias."""
+    exactly ``expected_sha256``, name a build, and be serving the model asked for. Never an alias, never another loaded model."""
     if not is_valid_sha256_hex(expected_sha256):
         raise ValueError(f"the pinned checkpoint `{expected_sha256}` is not a 64-hex SHA-256")
     verify_real_identity_digests(identity.get("base_model_sha256"), identity.get("tokenizer_sha256"), identity["model_id"])
@@ -44,8 +44,8 @@ def pin(identity: dict, expected_sha256: str, requested_model: str | None = None
     if actual.lower() != expected_sha256.lower():
         raise ValueError("checkpoint mismatch: the engine serves a different checkpoint than the run is pinned to")
     if requested_model and requested_model.strip():
-        if requested_model != identity["model_id"] and requested_model not in identity.get("loaded_models", []):
-            raise ValueError(f"model `{requested_model}` is not loaded on the engine; an alias is never substituted")
+        if requested_model != identity["model_id"]:
+            raise ValueError(f"model `{requested_model}` was asked for but the engine reports `{identity['model_id']}`; an alias or another loaded model is never substituted")
     version, rev = (identity.get("engine_version") or "").strip(), (identity.get("git_rev") or "").strip()
     if not version or not rev:
         raise ValueError("engine reports no build (engine_version and git_rev are both required)")

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "RecursiveSI v1 anti-tamper seal",
-  "description": "SHA-256 over the run header and over every outcome (length-prefixed fields, outcomes sorted by track, arm, item id in declaration order); see spec/fixtures/rsi.json for golden values.",
+  "description": "SHA-256 over the run header and over every outcome (length-prefixed fields, outcomes sorted by track, arm, item id in declaration order); see spec/fixtures/rsi.json for golden values. The checkpoint and the harness are real SHA-256 digests, never a placeholder.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -26,11 +26,17 @@
     },
     "checkpoint_sha256": {
       "type": "string",
-      "minLength": 64,
-      "maxLength": 64
+      "pattern": "^[0-9a-fA-F]{64}$",
+      "not": {
+        "const": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
     },
     "harness_sha256": {
-      "type": "string"
+      "type": "string",
+      "pattern": "^[0-9a-fA-F]{64}$",
+      "not": {
+        "const": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
     },
     "sandbox_runtime": {
       "enum": [

@@ -7,12 +7,11 @@ the rest but never counted, so nothing reported was chosen on.
 
 from __future__ import annotations
 
-import hashlib
 import struct
+import hashlib
 from typing import Any, Mapping, Sequence
 
-from . import split as splits
-from . import stats
+from . import split as splits, stats
 
 SPEC_VERSION = "RecursiveSI-v1"
 
@@ -63,7 +62,7 @@ def outcomes_digest(outcomes: Sequence[Mapping[str, Any]]) -> str:
     ordered = sorted(outcomes, key=lambda o: (TRACKS.index(o["track"]), ARMS.index(o["arm"]), o["item_id"].encode("utf-8")))
     h = bytearray()
     for o in ordered:
-        for s in (o["track"], o["arm"], o["item_id"], o.get("split", splits.REPORT), o["output_digest"]):
+        for s in (o["track"], o["arm"], o["item_id"], o.get("split", splits.REPORT), o["engine_build"], o["host_contention"]["detail"]):
             _field(h, s)
         h += bytes([1 if o["passed"] else 0])
         err = o.get("infra_error")
@@ -75,7 +74,8 @@ def outcomes_digest(outcomes: Sequence[Mapping[str, Any]]) -> str:
         h += struct.pack("<I", o["model_calls"]) + struct.pack("<Q", len(o["request_ids"]))
         for rid in o["request_ids"]:
             _field(h, rid)
-        for v in (o["usd_cost_micros"], o["watt_hours_micros"]):
+        h += bytes([1 if o["host_contention"]["invalidated"] else 0, 1 if o["trainable"] else 0])
+        for v in (o["usd_cost_micros"], o["watt_hours_micros"], o["tokens"]):
             h += b"\x00" if v is None else b"\x01" + struct.pack("<Q", v)
     return hashlib.sha256(bytes(h)).hexdigest()
 
@@ -113,37 +113,65 @@ def verify_seal(sealed: Mapping[str, str], outcomes: Sequence[Mapping[str, Any]]
 MAX_INFRA_PER_MILLE = 50
 
 
+def infra(o: Mapping[str, Any]) -> bool:
+    """The model never answered (not: the host was busy)."""
+    return o.get("infra_error") is not None
+
+
 def scored(o: Mapping[str, Any]) -> bool:
-    return o.get("infra_error") is None
+    """The model answered and the host was quiet."""
+    return not infra(o) and not o["host_contention"]["invalidated"]
 
 
 def check_evidence(o: Mapping[str, Any]) -> None:
-    """A scored outcome must carry the model call behind it."""
-    if scored(o) and (o["model_calls"] == 0 or not o["request_ids"]):
+    """An outcome that claims a result must carry the model call behind it."""
+    if not infra(o) and (o["model_calls"] == 0 or not o["request_ids"]):
         raise ValueError(f"outcome for item `{o['item_id']}` has no model call behind it; refusing to count it")
 
 
-def validate_checkpoint(sha: str) -> None:
+def validate_digest(what: str, sha: str) -> None:
+    """The checkpoint or the harness: a real 64-hex SHA-256, never a placeholder or all zeros."""
     if len(sha) != 64 or any(c not in "0123456789abcdefABCDEF" for c in sha) or set(sha) == {"0"}:
-        raise ValueError(f"checkpoint_sha256 `{sha}` is not a real 64-hex SHA-256")
+        raise ValueError(f"{what} `{sha}` is not a real 64-hex SHA-256")
+
+
+def validate_checkpoint(sha: str) -> None:
+    validate_digest("checkpoint_sha256", sha)
+
+
+def validate_harness(sha: str) -> None:
+    validate_digest("harness_sha256", sha)
 
 
 def analyze(tracks: Sequence[str], arms: Sequence[str], outcomes: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
-    """Summaries, per-track and global attribution. Only scored ``report`` outcomes are counted;
-    infra errors are counted apart and, above 5% of the reported items, refuse the run."""
+    """Summaries, per-track and global attribution. Only scored ``report`` outcomes are counted; infra
+    errors and contended items are counted apart and each, above 5% of the reported items, refuses the
+    run. Two outcomes for one item are refused."""
+    seen: set[tuple[str, str, str]] = set()
     for o in outcomes:
         check_evidence(o)
+        key = (o["track"], o["arm"], o["item_id"])
+        if key in seen:
+            raise ValueError(f"item `{o['item_id']}` has more than one outcome for {o['track']} / {o['arm']}; refusing to pick one")
+        seen.add(key)
     reported = [o for o in outcomes if o.get("split", splits.REPORT) == splits.REPORT]
-    infra = sum(1 for o in reported if not scored(o))
-    if infra * 1000 > len(reported) * MAX_INFRA_PER_MILLE:
-        raise ValueError(f"{infra} of {len(reported)} reported items never reached the model (infra errors, more than 5%)")
+    n_infra = sum(1 for o in reported if infra(o))
+    n_contended = sum(1 for o in reported if not infra(o) and o["host_contention"]["invalidated"])
+    if n_infra * 1000 > len(reported) * MAX_INFRA_PER_MILLE:
+        raise ValueError(f"{n_infra} of {len(reported)} reported items never reached the model (infra errors, more than 5%)")
+    if n_contended * 1000 > len(reported) * MAX_INFRA_PER_MILLE:
+        raise ValueError(f"{n_contended} of {len(reported)} reported items ran on a contended or unmeasured host (more than 5%)")
     by: dict[tuple[str, str], dict[str, Mapping[str, Any]]] = {}
     infra_by: dict[tuple[str, str], int] = {}
+    contended_by: dict[tuple[str, str], int] = {}
     for o in reported:
+        cell = (o["track"], o["arm"])
         if scored(o):
-            by.setdefault((o["track"], o["arm"]), {})[o["item_id"]] = o
+            by.setdefault(cell, {})[o["item_id"]] = o
+        elif infra(o):
+            infra_by[cell] = infra_by.get(cell, 0) + 1
         else:
-            infra_by[(o["track"], o["arm"])] = infra_by.get((o["track"], o["arm"]), 0) + 1
+            contended_by[cell] = contended_by.get(cell, 0) + 1
 
     def spend(items: Sequence[Mapping[str, Any]]) -> tuple[float | None, float | None]:
         usd = [o["usd_cost_micros"] for o in items]
@@ -166,7 +194,7 @@ def analyze(tracks: Sequence[str], arms: Sequence[str], outcomes: Sequence[Mappi
             wilson = stats.wilson_ci_95(passes, len(items))
             mcnemar, refused = None, None
             if arm != "frozen_baseline":
-                pairs = [(base[i]["passed"], o["passed"], base[i]["request_ids"] == o["request_ids"]) for i, o in items.items() if base and i in base]
+                pairs = [(base[i]["passed"], o["passed"], bool(set(base[i]["request_ids"]) & set(o["request_ids"]))) for i, o in items.items() if base and i in base]
                 try:
                     mcnemar = stats.compare(pairs)
                 except stats.ComparisonRefused as e:
@@ -186,6 +214,7 @@ def analyze(tracks: Sequence[str], arms: Sequence[str], outcomes: Sequence[Mappi
                     "mcnemar_vs_baseline": mcnemar,
                     "comparison_refused": refused,
                     "infra_errors": infra_by.get((track, arm), 0),
+                    "contended": contended_by.get((track, arm), 0),
                     "efficiency": stats.compute_efficiency(arm_usd, arm_kwh, base_usd, base_kwh, mcnemar["delta_pp"] if mcnemar else 0.0),
                 }
             )

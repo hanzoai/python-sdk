@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Hanzo Gen eval receipt",
-  "description": "What `hanzo eval run --json` prints. sealed: a task of the suite is test-set content, so no row below carries its text or verifier output and the receipt is never shared in plaintext. engine: what the run measured; verified means the checkpoint was read from the engine's own port, never a gateway alias or a mock. trainable: only a live, verified run of a built-in suite with no sealed task. A sample that was scored (pass or fail) names the model call behind it; an infra_error is neither a pass nor a fail and is left out of every rate.",
+  "description": "What `hanzo eval run --json` prints. sealed: a task of the suite is test-set content (every task of a suite read from a file is, unless it says otherwise), so no row below carries its text or verifier output and the receipt is never shared in plaintext. engine: what the run measured; verified means the checkpoint was read from the engine's own port, never a gateway alias or a mock, and every sample names that checkpoint and build. trainable: only a live, verified run of a built-in suite (core, quick) with no sealed task, in which every sample was scored and trainable and none ran on a contended host. A sample that was scored (pass or fail) names the model call behind it; an infra_error is neither a pass nor a fail and is left out of every rate; a contended sample (host busy or unmeasured) is likewise left out of passed, total and passRate and counted in contended.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -97,6 +97,7 @@
           "total",
           "passRate",
           "infraErrors",
+          "contended",
           "totalToolCalls",
           "totalInputTokens",
           "totalOutputTokens",
@@ -274,7 +275,11 @@
                   "type": [
                     "string",
                     "null"
-                  ]
+                  ],
+                  "pattern": "^[0-9a-f]{64}$",
+                  "not": {
+                    "const": "0000000000000000000000000000000000000000000000000000000000000000"
+                  }
                 },
                 "engineBuild": {
                   "type": [
@@ -338,6 +343,10 @@
           "infraErrors": {
             "type": "integer",
             "minimum": 0
+          },
+          "contended": {
+            "type": "integer",
+            "minimum": 0
           }
         }
       }
@@ -358,7 +367,11 @@
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "pattern": "^[0-9a-f]{64}$",
+          "not": {
+            "const": "0000000000000000000000000000000000000000000000000000000000000000"
+          }
         },
         "engineBuild": {
           "type": [
@@ -393,13 +406,30 @@
           "engine": {
             "properties": {
               "checkpointSha256": {
-                "type": "string",
-                "minLength": 64,
-                "maxLength": 64
+                "type": "string"
               },
               "engineBuild": {
                 "type": "string",
                 "minLength": 1
+              }
+            }
+          },
+          "profiles": {
+            "items": {
+              "properties": {
+                "tasks": {
+                  "items": {
+                    "properties": {
+                      "checkpointSha256": {
+                        "type": "string"
+                      },
+                      "engineBuild": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                }
               }
             }
           }
@@ -429,6 +459,40 @@
             "properties": {
               "verified": {
                 "const": true
+              }
+            }
+          },
+          "suite": {
+            "enum": [
+              "core",
+              "quick"
+            ]
+          },
+          "profiles": {
+            "items": {
+              "properties": {
+                "tasks": {
+                  "items": {
+                    "properties": {
+                      "trainable": {
+                        "const": true
+                      },
+                      "outcome": {
+                        "enum": [
+                          "pass",
+                          "fail"
+                        ]
+                      },
+                      "hostContention": {
+                        "properties": {
+                          "invalidated": {
+                            "const": false
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
               }
             }
           }

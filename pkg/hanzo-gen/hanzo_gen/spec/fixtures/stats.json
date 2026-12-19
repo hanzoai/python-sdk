@@ -376,6 +376,7 @@
     }
   ],
   "min_paired_items": 20,
+  "min_discordant_pairs": 6,
   "compare": [
     {
       "name": "labelled",
@@ -895,139 +896,161 @@
       "mcnemar": null
     },
     {
-      "name": "one row differs, so not self-paired",
+      "name": "one pair that shares a model call",
       "pairs": [
         {
           "baseline": true,
           "candidate": true,
-          "same_run": true
+          "same_run": false
         },
         {
           "baseline": true,
           "candidate": true,
-          "same_run": true
+          "same_run": false
         },
         {
           "baseline": true,
           "candidate": true,
-          "same_run": true
+          "same_run": false
         },
         {
           "baseline": true,
           "candidate": true,
-          "same_run": true
+          "same_run": false
         },
         {
           "baseline": true,
           "candidate": true,
-          "same_run": true
+          "same_run": false
         },
         {
           "baseline": true,
           "candidate": true,
-          "same_run": true
+          "same_run": false
         },
         {
           "baseline": true,
           "candidate": true,
-          "same_run": true
+          "same_run": false
         },
         {
           "baseline": true,
           "candidate": true,
-          "same_run": true
+          "same_run": false
         },
         {
           "baseline": true,
           "candidate": true,
-          "same_run": true
+          "same_run": false
         },
         {
           "baseline": true,
           "candidate": true,
-          "same_run": true
+          "same_run": false
         },
         {
           "baseline": true,
           "candidate": true,
-          "same_run": true
+          "same_run": false
         },
         {
           "baseline": true,
           "candidate": true,
-          "same_run": true
+          "same_run": false
         },
         {
-          "baseline": false,
+          "baseline": true,
           "candidate": false,
-          "same_run": true
+          "same_run": false
         },
         {
-          "baseline": false,
+          "baseline": true,
           "candidate": false,
-          "same_run": true
+          "same_run": false
         },
         {
-          "baseline": false,
+          "baseline": true,
           "candidate": false,
-          "same_run": true
-        },
-        {
-          "baseline": false,
-          "candidate": false,
-          "same_run": true
-        },
-        {
-          "baseline": false,
-          "candidate": false,
-          "same_run": true
-        },
-        {
-          "baseline": false,
-          "candidate": false,
-          "same_run": true
-        },
-        {
-          "baseline": false,
-          "candidate": false,
-          "same_run": true
-        },
-        {
-          "baseline": false,
-          "candidate": false,
-          "same_run": true
-        },
-        {
-          "baseline": false,
-          "candidate": false,
-          "same_run": true
-        },
-        {
-          "baseline": false,
-          "candidate": false,
-          "same_run": true
-        },
-        {
-          "baseline": false,
-          "candidate": false,
-          "same_run": true
+          "same_run": false
         },
         {
           "baseline": false,
           "candidate": true,
           "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": true,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": true,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": true
         }
       ],
-      "refused": null,
-      "mcnemar": {
-        "n11": 12,
-        "baseline_only_b": 0,
-        "candidate_only_c": 1,
-        "n00": 11,
-        "chi2_corrected": 0.0,
-        "exact_p_value": 1.0,
-        "delta_pp": 4.1666666666666625
-      }
+      "refused": "self_paired",
+      "mcnemar": null
     },
     {
       "name": "baseline passes nothing",
@@ -1337,6 +1360,572 @@
         "exact_p_value": 0.0004882812500000003,
         "delta_pp": -50.0
       }
+    },
+    {
+      "name": "the arms agree on every item",
+      "pairs": [
+        {
+          "baseline": true,
+          "candidate": true,
+          "same_run": false
+        },
+        {
+          "baseline": true,
+          "candidate": true,
+          "same_run": false
+        },
+        {
+          "baseline": true,
+          "candidate": true,
+          "same_run": false
+        },
+        {
+          "baseline": true,
+          "candidate": true,
+          "same_run": false
+        },
+        {
+          "baseline": true,
+          "candidate": true,
+          "same_run": false
+        },
+        {
+          "baseline": true,
+          "candidate": true,
+          "same_run": false
+        },
+        {
+          "baseline": true,
+          "candidate": true,
+          "same_run": false
+        },
+        {
+          "baseline": true,
+          "candidate": true,
+          "same_run": false
+        },
+        {
+          "baseline": true,
+          "candidate": true,
+          "same_run": false
+        },
+        {
+          "baseline": true,
+          "candidate": true,
+          "same_run": false
+        },
+        {
+          "baseline": true,
+          "candidate": true,
+          "same_run": false
+        },
+        {
+          "baseline": true,
+          "candidate": true,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        }
+      ],
+      "refused": "too_few_discordant",
+      "mcnemar": null
+    },
+    {
+      "name": "one discordant pair short",
+      "pairs": [
+        {
+          "baseline": true,
+          "candidate": true,
+          "same_run": false
+        },
+        {
+          "baseline": true,
+          "candidate": true,
+          "same_run": false
+        },
+        {
+          "baseline": true,
+          "candidate": true,
+          "same_run": false
+        },
+        {
+          "baseline": true,
+          "candidate": true,
+          "same_run": false
+        },
+        {
+          "baseline": true,
+          "candidate": true,
+          "same_run": false
+        },
+        {
+          "baseline": true,
+          "candidate": true,
+          "same_run": false
+        },
+        {
+          "baseline": true,
+          "candidate": true,
+          "same_run": false
+        },
+        {
+          "baseline": true,
+          "candidate": true,
+          "same_run": false
+        },
+        {
+          "baseline": true,
+          "candidate": true,
+          "same_run": false
+        },
+        {
+          "baseline": true,
+          "candidate": true,
+          "same_run": false
+        },
+        {
+          "baseline": true,
+          "candidate": true,
+          "same_run": false
+        },
+        {
+          "baseline": true,
+          "candidate": true,
+          "same_run": false
+        },
+        {
+          "baseline": true,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": true,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": true,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": true,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": true,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        }
+      ],
+      "refused": "too_few_discordant",
+      "mcnemar": null
+    },
+    {
+      "name": "exactly the minimum of discordant pairs",
+      "pairs": [
+        {
+          "baseline": true,
+          "candidate": true,
+          "same_run": false
+        },
+        {
+          "baseline": true,
+          "candidate": true,
+          "same_run": false
+        },
+        {
+          "baseline": true,
+          "candidate": true,
+          "same_run": false
+        },
+        {
+          "baseline": true,
+          "candidate": true,
+          "same_run": false
+        },
+        {
+          "baseline": true,
+          "candidate": true,
+          "same_run": false
+        },
+        {
+          "baseline": true,
+          "candidate": true,
+          "same_run": false
+        },
+        {
+          "baseline": true,
+          "candidate": true,
+          "same_run": false
+        },
+        {
+          "baseline": true,
+          "candidate": true,
+          "same_run": false
+        },
+        {
+          "baseline": true,
+          "candidate": true,
+          "same_run": false
+        },
+        {
+          "baseline": true,
+          "candidate": true,
+          "same_run": false
+        },
+        {
+          "baseline": true,
+          "candidate": true,
+          "same_run": false
+        },
+        {
+          "baseline": true,
+          "candidate": true,
+          "same_run": false
+        },
+        {
+          "baseline": true,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": true,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": true,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": true,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": true,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": true,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        }
+      ],
+      "refused": null,
+      "mcnemar": {
+        "n11": 12,
+        "baseline_only_b": 3,
+        "candidate_only_c": 3,
+        "n00": 12,
+        "chi2_corrected": 0.0,
+        "exact_p_value": 1.0,
+        "delta_pp": 0.0
+      }
+    },
+    {
+      "name": "baseline zero is checked before discordance",
+      "pairs": [
+        {
+          "baseline": false,
+          "candidate": true,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": true,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": true,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        },
+        {
+          "baseline": false,
+          "candidate": false,
+          "same_run": false
+        }
+      ],
+      "refused": "baseline_zero",
+      "mcnemar": null
     }
   ]
 }
