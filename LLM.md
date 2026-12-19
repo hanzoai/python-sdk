@@ -526,6 +526,39 @@ Never cut a root version by hand.
 **Commit with `LEFTHOOK=0`.** The global hook falls through to `uv run lefthook -h`, which
 re-locks `uv.lock` with the local uv and syncs a `.venv` on every checkout and commit.
 
+## hanzo-gen — the Python conformance sketch of the Rust harness
+
+`pkg/hanzo-gen` (`import hanzo_gen`) is a stdlib-only sketch of the harness kernels in
+hanzoai/gen, the authoritative Rust crate behind the `hanzo` CLI. Users run `hanzo`
+(`hanzo eval`, `hanzo gen`, `hanzo dev`); nothing here runs a model. What is mirrored:
+step budget and run caps (`budget`), SSE reassembly and the retry judge (`sse`, `retry`),
+eval manifests and grading (`suite`), sealed receipts, sample provenance and trainable
+(`receipt`), Wilson, exact McNemar and comparison refusals (`stats`), the select/report
+split by family (`split`), RecursiveSI vocabulary, seal and analysis (`rsi`), the autopilot
+cache key and decontamination (`autopilot`), the checkpoint pin and identity gate
+(`identity`). Not mirrored: the turn loop, tool dispatch, the live RSI executor, the WSP
+primitive numerics.
+
+The contract is hanzoai/gen `spec/`, vendored byte for byte under
+`pkg/hanzo-gen/hanzo_gen/spec/`. `spec/ORIGIN` names the gen commit it came from and
+`PINNED_DIGEST` in `hanzo_gen/spec.py` pins it (SHA-256 over `"<sha256>  <path>\n"` for
+every file but `DIGEST` and `ORIGIN`, sorted by path); `tests/test_spec.py` fails when
+either moves alone. To take a new spec: copy gen's `spec/` over, write the gen commit to
+`ORIGIN`, set the pin to `spec.digest()`, make the tests pass. Never edit a vendored
+fixture here; change it in gen.
+
+Tests: `cd pkg/hanzo-gen && uv run --no-project --with pytest pytest`. The package is
+standalone (not a uv workspace member), like `hanzo-wsp`.
+
+`hanzo_wsp.recursive_si` and `hanzo_wsp.autopilot` are older sketches and DIVERGE from
+the Rust crate: six arms named `A0_BASE`..`A5_FULL_RECURSIVE` against gen's six named
+arms, a different attribution formula, `local-sandbox` allowed as a sandbox, an HMAC
+`VerifierSeal` against gen's `AntiTamperSeal`, a 7-tuple `canonical_digest` cache key
+against gen's length-prefixed SHA-256, and different decontamination tokenization. They
+are not touched; take `hanzo_gen` for anything that must agree with the `hanzo` CLI.
+`hanzo_research.testing` has its own `wilson_ci95` and `paired_mcnemar` (fields `lo`/`hi`);
+it was not run against the fixtures.
+
 ## Key entry points
 - `pkg/hanzoai/` — the client (`ApiClient`, `Configuration`, `*Api`) under `cloud/`, plus
   seven hand-written modules beside it (`config`, `mcp`, `protocols`, `session`, `zap`, …).
