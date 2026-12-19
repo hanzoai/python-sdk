@@ -63,15 +63,22 @@ def paired_mcnemar(pairs: Sequence[tuple[bool, bool]]) -> dict[str, Any]:
 
 
 def _paired_difference_ci(n11: int, b: int, c: int, n00: int) -> tuple[float, float]:
-    """Newcombe (1998, method 10) 95% interval for ``p_candidate - p_baseline``, as fractions. It has width
-    when no pair disagrees, which a Wald interval would not."""
+    """Newcombe (1998, method 10, corrected phi) 95% interval for ``p_candidate - p_baseline``, as fractions. It has
+    width when no pair disagrees, which a Wald interval would not."""
     n = n11 + b + c + n00
     if n == 0:
         return -1.0, 1.0
     p_base, p_cand = (n11 + b) / n, (n11 + c) / n
     base, cand = wilson_ci_95(n11 + b, n), wilson_ci_95(n11 + c, n)
-    margins = (n11 + b) * (c + n00) * (n11 + c) * (b + n00)
-    phi = (n11 * n00 - b * c) / math.sqrt(margins) if margins > 0 else 0.0
+    margins = float(n11 + b) * (c + n00) * (n11 + c) * (b + n00)
+    if margins > 0:
+        # Newcombe's corrected phi: the continuity correction takes n/2 off a positive ad - bc, and a
+        # product that does not pass n/2 counts as none, so a table with no disagreement keeps a width.
+        prod = n11 * n00 - b * c
+        corrected = prod - n / 2 if prod > n / 2 else (0.0 if prod >= 0 else float(prod))
+        phi = corrected / math.sqrt(margins)
+    else:
+        phi = 0.0
     diff = p_cand - p_base
     lower_gap = max((p_cand - cand["lower"]) ** 2 + (base["upper"] - p_base) ** 2 - 2.0 * phi * (p_cand - cand["lower"]) * (base["upper"] - p_base), 0.0)
     upper_gap = max((cand["upper"] - p_cand) ** 2 + (p_base - base["lower"]) ** 2 - 2.0 * phi * (cand["upper"] - p_cand) * (p_base - base["lower"]), 0.0)

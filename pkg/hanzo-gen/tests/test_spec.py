@@ -62,6 +62,16 @@ def test_mcnemar() -> None:
         assert all(close(got[k], c[k]) for k in ("chi2_corrected", "exact_p_value", "delta_pp", "delta_pp_lower", "delta_pp_upper")), c
 
 
+def test_an_interval_over_arms_that_agree_on_every_item_has_width() -> None:
+    got = stats.paired_mcnemar([(True, True)] * 12 + [(False, False)] * 12)
+    assert abs(got["delta_pp_upper"] - 7.58) < 0.01 and abs(got["delta_pp_lower"] + 7.58) < 0.01, got
+
+
+def test_an_interval_over_two_hundred_thousand_pairs_is_whole() -> None:
+    got = stats.paired_mcnemar([(True, True)] * 100000 + [(True, False)] * 3 + [(False, True)] * 3 + [(False, False)] * 100000)
+    assert got["delta_pp_lower"] < 0.0 < got["delta_pp_upper"] and got["delta_pp_upper"] < 1.0, got
+
+
 def test_efficiency_and_attribution() -> None:
     for c in fx("stats")["efficiency"]:
         got = stats.compute_efficiency(c["arm_usd"], c["arm_kwh"], c["baseline_usd"], c["baseline_kwh"], c["delta_pp"])

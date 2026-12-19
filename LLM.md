@@ -534,7 +534,7 @@ hanzoai/gen, the authoritative Rust crate behind the `hanzo` CLI. Users run `han
 step budget, run caps and their hard ceilings (`budget`), SSE reassembly and the retry judge
 (`sse`, `retry`), eval manifests, `graderFiles` and grading with the per-run marker
 (`suite`), sealed receipts, sample provenance and trainable, which needs a confined run
-(`receipt`), Wilson, exact McNemar with its Newcombe interval, comparison refusals and
+(`receipt`), Wilson, exact McNemar with its Newcombe interval (method 10, corrected phi, so 12/0/0/12 has width), comparison refusals and
 `inconclusive` comparisons (`stats`), the select/report
 split by family (`split`), RecursiveSI vocabulary, seal and analysis (`rsi`), the autopilot
 cache key and decontamination (`autopilot`), the checkpoint pin and identity gate
