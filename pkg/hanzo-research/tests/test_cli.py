@@ -117,3 +117,251 @@ def test_dispatch_separates_worker_budget_and_client_wait_timeout(cli, server):
     assert post_reqs, server.fake.requests
     assert post_reqs[-1]["body"]["input"]["max_compute_seconds"] == 900
     assert post_reqs[-1]["body"]["startToCloseTimeout"] == "900s"
+
+
+def test_dispatch_prevents_inflight_duplicates_and_normalizes_whitespace(cli, server):
+    code1, out1, err1 = cli(
+        "dispatch",
+        "--target",
+        "dgx",
+        "--backend",
+        "CUDA",
+        "--max-compute-seconds",
+        "900",
+        "--sandbox",
+        "workspace",
+        "--study",
+        "methods-cross-agent-science-v1",
+        "--hypothesis",
+        "sha256:abc",
+        "--command",
+        "echo   hello   world  ",
+    )
+    assert code1 == 0, err1
+    assert out1["deduplicated"] is False
+    assert out1["existing"] is False
+    assert out1["input"]["sandbox"] == "workspace"
+    assert out1["input"]["study_id"] == "methods-cross-agent-science-v1"
+    assert out1["input"]["hypothesis_id"] == "sha256:abc"
+    jid = out1["id"]
+    server.fake.workflow_jobs[("gpu-jobs", jid)]["forced_status"] = "ACTIVITY_TASK_STATE_STARTED"
+
+    # Second call with cosmetic whitespace differences must attach to the existing in-flight job, not POST again.
+    posts_before = len([q for q in server.fake.requests if q["method"] == "POST" and "/activities" in q["path"]])
+    code2, out2, err2 = cli(
+        "dispatch",
+        "--target",
+        "dgx",
+        "--backend",
+        "CUDA",
+        "--max-compute-seconds",
+        "900",
+        "--sandbox",
+        "workspace",
+        "--study",
+        "methods-cross-agent-science-v1",
+        "--hypothesis",
+        "sha256:abc",
+        "--command",
+        "echo hello world",
+    )
+    assert code2 == 0, err2
+    posts_after = len([q for q in server.fake.requests if q["method"] == "POST" and "/activities" in q["path"]])
+    assert posts_after == posts_before, "duplicate POST must be prevented"
+    assert out2["deduplicated"] is True
+    assert out2["existing"] is True
+    assert out2["dedup_reason"] == "attached_to_inflight_activity"
+    assert out2["id"] == jid
+
+    # Dry-run sees the active duplicate with zero side effects.
+    code3, out3, err3 = cli(
+        "dispatch",
+        "--target",
+        "dgx",
+        "--backend",
+        "CUDA",
+        "--max-compute-seconds",
+        "900",
+        "--sandbox",
+        "workspace",
+        "--study",
+        "methods-cross-agent-science-v1",
+        "--hypothesis",
+        "sha256:abc",
+        "--dry-run",
+        "--command",
+        "echo hello world",
+    )
+    assert code3 == 0, err3
+    assert out3["dry_run"] is True
+    assert out3["would_dispatch"] is False
+    assert out3["deduplicated"] is True
+    assert out3["id"] == jid
+
+    # Once generation 1 completes, a non-keyed rerun advances cleanly to -g2.
+    server.fake.workflow_jobs[("gpu-jobs", jid)]["forced_status"] = "ACTIVITY_TASK_STATE_COMPLETED"
+    code4, out4, err4 = cli(
+        "dispatch",
+        "--target",
+        "dgx",
+        "--backend",
+        "CUDA",
+        "--max-compute-seconds",
+        "900",
+        "--sandbox",
+        "workspace",
+        "--study",
+        "methods-cross-agent-science-v1",
+        "--hypothesis",
+        "sha256:abc",
+        "--command",
+        "echo hello world",
+    )
+    assert code4 == 0, err4
+    assert out4["deduplicated"] is False
+    assert out4["id"] == f"{jid}-g2"
+
+    # --force-new intentionally bypasses active dedup when requested.
+    server.fake.workflow_jobs[("gpu-jobs", out4["id"])]["forced_status"] = "ACTIVITY_TASK_STATE_STARTED"
+    code5, out5, err5 = cli(
+        "dispatch",
+        "--target",
+        "dgx",
+        "--backend",
+        "CUDA",
+        "--max-compute-seconds",
+        "900",
+        "--sandbox",
+        "workspace",
+        "--study",
+        "methods-cross-agent-science-v1",
+        "--hypothesis",
+        "sha256:abc",
+        "--force-new",
+        "--command",
+        "echo hello world",
+    )
+    assert code5 == 0, err5
+    assert out5["deduplicated"] is False
+    assert out5["id"] != out4["id"]
+
+
+def test_dispatch_explicit_idempotency_key_reuses_completed_and_retries_failed(cli, server):
+    code1, out1, err1 = cli(
+        "dispatch",
+        "--target",
+        "dgx",
+        "--idempotency-key",
+        "hyp-19237-hanzod-unit",
+        "--command",
+        "cargo test -p hanzod --bin hanzod",
+    )
+    assert code1 == 0, err1
+    assert out1["deduplicated"] is False
+    assert out1["id"].startswith("idem-")
+    jid = out1["id"]
+
+    # Mark COMPLETED -> second call with same key must reuse completed result even with --wait.
+    server.fake.workflow_jobs[("gpu-jobs", jid)]["forced_status"] = "ACTIVITY_TASK_STATE_COMPLETED"
+    posts_before = len([q for q in server.fake.requests if q["method"] == "POST" and "/activities" in q["path"]])
+    code2, out2, err2 = cli(
+        "dispatch",
+        "--target",
+        "dgx",
+        "--key",
+        "hyp-19237-hanzod-unit",
+        "--wait",
+        "--command",
+        "cargo test -p hanzod --bin hanzod",
+    )
+    assert code2 == 0, err2
+    posts_after = len([q for q in server.fake.requests if q["method"] == "POST" and "/activities" in q["path"]])
+    assert posts_after == posts_before
+    assert out2["deduplicated"] is True
+    assert out2["dedup_reason"] == "reused_completed_idempotent_result"
+    assert out2["id"] == jid
+
+    # Mark FAILED -> retry with same key advances cleanly to -r2 so a failed run never bricks the key.
+    server.fake.workflow_jobs[("gpu-jobs", jid)]["forced_status"] = "ACTIVITY_TASK_STATE_FAILED"
+    code3, out3, err3 = cli(
+        "dispatch",
+        "--target",
+        "dgx",
+        "--key",
+        "hyp-19237-hanzod-unit",
+        "--command",
+        "cargo test -p hanzod --bin hanzod",
+    )
+    assert code3 == 0, err3
+    assert out3["deduplicated"] is False
+    assert out3["id"] == f"{jid}-r2"
+
+
+def test_schedule_create_is_idempotent_and_jobs_cli_inspects_queue(cli, server):
+    code1, out1, err1 = cli(
+        "schedule",
+        "create",
+        "--id",
+        "zen7-idem-sched",
+        "--interval",
+        "2h",
+        "--target",
+        "dgx",
+        "--max-compute-seconds",
+        "900",
+        "--command",
+        "echo tick",
+    )
+    assert code1 == 0, err1
+    assert out1["deduplicated"] is False
+
+    # Re-creating identical schedule is a safe no-op returning deduplicated=True.
+    posts_before = len([q for q in server.fake.requests if q["method"] == "POST" and "/schedules" in q["path"]])
+    code2, out2, err2 = cli(
+        "schedule",
+        "create",
+        "--id",
+        "zen7-idem-sched",
+        "--interval",
+        "2h",
+        "--target",
+        "dgx",
+        "--max-compute-seconds",
+        "900",
+        "--command",
+        "echo   tick ",
+    )
+    assert code2 == 0, err2
+    posts_after = len([q for q in server.fake.requests if q["method"] == "POST" and "/schedules" in q["path"]])
+    assert posts_after == posts_before
+    assert out2["deduplicated"] is True
+    assert out2["already_exists"] is True
+
+    # Conflicting spec fails loudly with actionable remediation.
+    code3, _, err3 = cli(
+        "schedule",
+        "create",
+        "--id",
+        "zen7-idem-sched",
+        "--interval",
+        "1h",
+        "--target",
+        "dgx",
+        "--max-compute-seconds",
+        "900",
+        "--command",
+        "echo tick",
+    )
+    assert code3 == 1
+    assert "already exists" in err3 and "schedule delete" in err3
+
+    # `jobs list --active` and `jobs get --id` work cleanly.
+    c_disp, disp, _ = cli("dispatch", "--target", "dgx", "--command", "echo queued")
+    assert c_disp == 0
+    server.fake.workflow_jobs[("gpu-jobs", disp["id"])]["forced_status"] = "ACTIVITY_TASK_STATE_SCHEDULED"
+    c_list, jobs_out, err_list = cli("jobs", "list", "--active", "--target", "dgx")
+    assert c_list == 0, err_list
+    assert any(j["id"] == disp["id"] for j in jobs_out)
+    c_get, one_job, err_get = cli("jobs", "get", "--id", disp["id"])
+    assert c_get == 0, err_get
+    assert one_job["id"] == disp["id"]

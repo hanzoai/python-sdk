@@ -496,11 +496,57 @@ class Fake:
                 if not pres:
                     raise Problem(404, "presence activity not found")
                 return ok(pres)
+            if len(segs) == 2 and segs[1] == "activities" and method == "GET":
+                ns = segs[0]
+                rows = []
+                for (j_ns, jid), job in sorted(self.workflow_jobs.items()):
+                    if j_ns != ns:
+                        continue
+                    st = job.get("forced_status") or (
+                        "ACTIVITY_TASK_STATE_COMPLETED"
+                        if (job.get("sse_completed") or jid in self.instant_complete_jobs or job["polls"] >= 2)
+                        else ("ACTIVITY_TASK_STATE_STARTED" if job["polls"] >= 1 else "ACTIVITY_TASK_STATE_SCHEDULED")
+                    )
+                    rows.append(
+                        {
+                            "id": jid,
+                            "activityId": jid,
+                            "runId": job["runId"],
+                            "execution": {"workflowId": jid, "runId": job["runId"]},
+                            "type": {"name": job["type"]},
+                            "taskQueue": job["taskQueue"],
+                            "status": st,
+                            "state": st,
+                            "input": job["input"],
+                        }
+                    )
+                return ok({"activities": rows, "nextCursor": ""})
             if len(segs) == 2 and segs[1] == "activities" and method == "POST":
                 b = body or {}
                 ns = segs[0]
                 jid = str(b.get("activityId") or b.get("id") or "job-1")
                 rid = str(b.get("runId") or jid)
+                req_id = b.get("requestId")
+                existing = self.workflow_jobs.get((ns, jid))
+                if existing is not None and req_id and existing.get("requestId") == req_id:
+                    st = existing.get("forced_status") or (
+                        "ACTIVITY_TASK_STATE_COMPLETED"
+                        if (existing.get("sse_completed") or jid in self.instant_complete_jobs or existing["polls"] >= 2)
+                        else "ACTIVITY_TASK_STATE_SCHEDULED"
+                    )
+                    return ok(
+                        {
+                            "id": jid,
+                            "activityId": jid,
+                            "runId": existing["runId"],
+                            "execution": {"workflowId": jid, "runId": existing["runId"]},
+                            "type": existing["type"],
+                            "taskQueue": existing["taskQueue"],
+                            "input": existing["input"],
+                            "status": st,
+                            "state": st,
+                        }
+                    )
                 act_type = (
                     (b.get("activityType") or {}).get("name")
                     if isinstance(b.get("activityType"), dict)
@@ -564,7 +610,9 @@ class Fake:
                     raise Problem(404, "activity not found")
                 job["polls"] += 1
                 p_idx = job["polls"]
-                if job.get("sse_completed") or jid in self.instant_complete_jobs:
+                if job.get("forced_status"):
+                    state = str(job["forced_status"])
+                elif job.get("sse_completed") or jid in self.instant_complete_jobs:
                     state = "ACTIVITY_TASK_STATE_COMPLETED"
                 elif job["taskQueue"] in self.busy_defer_queues:
                     # Simulate STARTED -> SCHEDULED (busy deferral) -> STARTED -> COMPLETED

@@ -17,7 +17,7 @@ import urllib.error
 from urllib.parse import quote
 
 from . import canonical, wire
-from .errors import Denied, Error
+from .errors import Denied, Error, Invalid, Missing
 from .wire import Wire
 
 if TYPE_CHECKING:
@@ -29,6 +29,9 @@ __all__ = [
     "infer_machine_backends",
     "parse_targets",
     "resolve_task_queue",
+    "compute_dedup_key",
+    "list_activities",
+    "describe_activity",
     "list_machines",
     "dispatch_task",
     "wait_gpu_job",
@@ -58,6 +61,24 @@ _TERMINAL_ACTIVITY_STATES = {
     "ACTIVITY_TASK_STATE_CANCELED",
     "ACTIVITY_TASK_STATE_TIMED_OUT",
 }
+_FAILED_ACTIVITY_STATES = {
+    "ACTIVITY_TASK_STATE_FAILED",
+    "ACTIVITY_TASK_STATE_CANCELED",
+    "ACTIVITY_TASK_STATE_TIMED_OUT",
+}
+_VOLATILE_DEDUP_KEYS = {
+    "_attempt",
+    "_dedup_key",
+    "submitted_at",
+    "created_at",
+    "request_id",
+    "requestId",
+    "trace_id",
+    "traceId",
+    "client_wait_timeout_seconds",
+    "nonce",
+}
+_MAX_IDEMPOTENT_SLOTS = 64
 _TERMINAL_SSE_EVENTS = {
     "activity.completed",
     "activity.failed",
@@ -425,6 +446,205 @@ def _lookup_machine_status_map(client: Research) -> dict[str, str]:
     return status_map
 
 
+def _normalize_command_for_dedup(cmd: Any) -> Any:
+    """Normalize cosmetic whitespace in shell commands so identical jobs share one dedup key."""
+    if isinstance(cmd, str):
+        lines = [line.rstrip() for line in cmd.strip().splitlines()]
+        if len(lines) <= 1:
+            return " ".join(cmd.strip().split())
+        return "\n".join(lines).strip()
+    if isinstance(cmd, list):
+        return [str(part).strip() if isinstance(part, str) else part for part in cmd]
+    return cmd
+
+
+def _normalize_input_for_dedup(payload: Mapping[str, Any]) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    for k, v in payload.items():
+        if k in _VOLATILE_DEDUP_KEYS:
+            continue
+        if k == "command":
+            out[k] = _normalize_command_for_dedup(v)
+        else:
+            out[k] = v
+    return out
+
+
+def compute_dedup_key(
+    namespace: str,
+    task_queue: str,
+    activity_type: str,
+    payload: Mapping[str, Any],
+    *,
+    idempotency_key: str | None = None,
+) -> str:
+    """Compute a deterministic SHA-256 deduplication key for a queued task."""
+    explicit = (idempotency_key or "").strip()
+    if explicit:
+        seed = canonical.canonicalize(
+            {
+                "namespace": namespace,
+                "taskQueue": task_queue,
+                "activityType": activity_type,
+                "idempotencyKey": explicit,
+            }
+        )
+    else:
+        seed = canonical.canonicalize(
+            {
+                "namespace": namespace,
+                "taskQueue": task_queue,
+                "activityType": activity_type,
+                "input": _normalize_input_for_dedup(payload),
+            }
+        )
+    return hashlib.sha256(seed).hexdigest()
+
+
+def _probe_activity_if_exists(client: Research, ns: str, job_id: str, run_id: str | None = None) -> dict[str, Any] | None:
+    """O(1) direct point lookup of an activity; returns None on 404 or unsupported probe."""
+    try:
+        return _describe_activity(client, ns, job_id, run_id or job_id)
+    except Missing:
+        return None
+    except Error as err:
+        if getattr(err, "status", 0) in (404, 405, 501):
+            return None
+        raise
+
+
+def describe_activity(
+    client: Research,
+    job_id: str,
+    *,
+    run_id: str | None = None,
+    namespace: str = "gpu-jobs",
+) -> dict[str, Any]:
+    """Read one activity's live status and result by ID (`GET /v1/workflow/namespaces/<ns>/activities/<id>/<run_id>`)."""
+    ns = (namespace or "").strip() or "gpu-jobs"
+    aid = job_id.strip()
+    if not aid:
+        raise ValueError("job_id is required")
+    return _describe_activity(client, ns, aid, (run_id or aid).strip())
+
+
+def list_activities(
+    client: Research,
+    *,
+    namespace: str = "gpu-jobs",
+    active_only: bool = False,
+    target: str | None = None,
+    limit: int = 50,
+    max_pages: int = 10,
+) -> list[dict[str, Any]]:
+    """List activities in `/v1/workflow/namespaces/<ns>/activities` with optional active/target filtering."""
+    ns = quote((namespace or "").strip() or "gpu-jobs", safe="")
+    want_queue = resolve_task_queue(target) if (target and target.strip() and target.strip().lower() != "any") else None
+    cap = max(1, int(limit))
+    results: list[dict[str, Any]] = []
+    cursor = ""
+    for _ in range(max(1, int(max_pages))):
+        q = f"?pageSize=100&cursor={quote(cursor, safe='')}" if cursor else "?pageSize=100"
+        resp = client.http.get(f"/v1/workflow/namespaces/{ns}/activities{q}")
+        if not isinstance(resp, Mapping):
+            break
+        rows = resp.get("activities") or resp.get("data") or []
+        for raw in rows:
+            if not isinstance(raw, Mapping):
+                continue
+            st = str(raw.get("status") or raw.get("state") or "")
+            if active_only and st in _TERMINAL_ACTIVITY_STATES:
+                continue
+            tq = str(raw.get("taskQueue") or raw.get("task_queue") or "")
+            if want_queue and tq != want_queue:
+                continue
+            exec_ref = raw.get("execution") if isinstance(raw.get("execution"), Mapping) else {}
+            aid = str(exec_ref.get("workflowId") or raw.get("activityId") or raw.get("id") or "")
+            rid = str(exec_ref.get("runId") or raw.get("runId") or aid)
+            row = dict(raw)
+            row.setdefault("id", aid)
+            row.setdefault("activityId", aid)
+            row.setdefault("runId", rid)
+            if st:
+                row.setdefault("status", st)
+            results.append(row)
+            if len(results) >= cap:
+                return results
+        cursor = str(resp.get("nextCursor") or resp.get("nextPageToken") or "").strip()
+        if not cursor:
+            break
+    return results
+
+
+def _format_dedup_attachment(
+    existing: Mapping[str, Any],
+    *,
+    queue: str,
+    machine_name: str,
+    m_status: str,
+    sched_to_close: str,
+    dedup_key: str,
+    dedup_reason: str,
+    worker_budget_secs: int | None,
+    client_wait_timeout_seconds: float | None,
+) -> dict[str, Any]:
+    out = dict(existing)
+    exec_ref = out.get("execution") if isinstance(out.get("execution"), Mapping) else {}
+    resolved_id = str(exec_ref.get("workflowId") or out.get("activityId") or out.get("id") or "")
+    resolved_run = str(exec_ref.get("runId") or out.get("runId") or resolved_id)
+    out["id"] = resolved_id
+    out["activityId"] = resolved_id
+    out["activity_id"] = resolved_id
+    out["runId"] = resolved_run
+    out["run_id"] = resolved_run
+    out.setdefault("taskQueue", queue)
+    out.setdefault("task_queue", queue)
+    out.setdefault("machine", machine_name)
+    out.setdefault("machine_status", m_status)
+    out.setdefault("scheduleToCloseTimeout", sched_to_close)
+    out["deduplicated"] = True
+    out["existing"] = True
+    out["dedup_key"] = dedup_key
+    out["dedup_reason"] = dedup_reason
+    out["worker_budget_seconds"] = worker_budget_secs
+    out["client_wait_timeout_seconds"] = (
+        float(client_wait_timeout_seconds) if client_wait_timeout_seconds is not None else None
+    )
+    if dedup_reason == "reused_completed_idempotent_result":
+        out["next_action"] = (
+            "idempotency key already completed — reusing cached result (pass --force-new to intentionally rerun)"
+        )
+    else:
+        out["next_action"] = (
+            "identical job is already in flight — attached to existing job (pass --wait to await completion, or --force-new to spawn a parallel copy)"
+        )
+    return out
+
+
+def _resolve_idempotent_slot(
+    client: Research,
+    ns: str,
+    base_id: str,
+    *,
+    strict_idempotent: bool,
+    suffix_prefix: str,
+) -> tuple[str, dict[str, Any] | None, str]:
+    """Find an active/completed duplicate or the next deterministic free slot in O(1) lookups."""
+    for gen in range(1, _MAX_IDEMPOTENT_SLOTS + 1):
+        slot = base_id if gen == 1 else f"{base_id}-{suffix_prefix}{gen}"
+        existing = _probe_activity_if_exists(client, ns, slot, slot)
+        if existing is None:
+            return slot, None, ""
+        st = str(existing.get("status") or existing.get("state") or "")
+        if st not in _TERMINAL_ACTIVITY_STATES:
+            return slot, existing, "attached_to_inflight_activity"
+        if strict_idempotent and st == "ACTIVITY_TASK_STATE_COMPLETED":
+            return slot, existing, "reused_completed_idempotent_result"
+        # Terminal prior slot (completed on non-strict rerun, or failed/canceled/timed_out retry):
+        # advance deterministically to the next slot so concurrent submitters still converge atomically.
+    return f"{base_id}-{int(time.time() * 1000)}", None, ""
+
+
 def dispatch_task(
     client: Research,
     payload: Mapping[str, Any],
@@ -436,6 +656,12 @@ def dispatch_task(
     min_memory_gb: float | None = None,
     max_compute_seconds: int | None = None,
     client_wait_timeout_seconds: float | None = None,
+    sandbox: str | None = None,
+    study_id: str | None = None,
+    hypothesis_id: str | None = None,
+    idempotency_key: str | None = None,
+    force_new: bool = False,
+    dry_run: bool = False,
     job_id: str | None = None,
     run_id: str | None = None,
     namespace: str = "gpu-jobs",
@@ -447,7 +673,16 @@ def dispatch_task(
     identity: str = "",
     machine_status_hint: str | None = None,
 ) -> dict[str, Any]:
-    """Dispatch a durable, busy-aware standalone activity to `hanzoai/tasks` (never rejects offline targets)."""
+    """Dispatch a durable, busy-aware, idempotent standalone activity to `hanzoai/tasks`.
+
+    Duplicate prevention is ON by default:
+    - Without `idempotency_key`: prevents concurrent duplicates of the same normalized payload
+      on the same queue via deterministic slot IDs (`job-<hash>`) + server-side `aidem/` locking.
+      Once a run reaches a terminal state, a subsequent dispatch advances cleanly to `-g2`, etc.
+    - With `idempotency_key`: strict across-time idempotency (`idem-<hash>`) — attaches if active,
+      reuses the completed result if `COMPLETED`, and advances to `-r2` only if prior attempt failed.
+    - Pass `force_new=True` to intentionally opt out and spawn a fresh parallel job.
+    """
     ns = (namespace or "").strip() or "gpu-jobs"
     raw_target = (target or "").strip()
     is_targeted = bool(raw_target and raw_target.lower() != "any" and raw_target != "gpu-jobs")
@@ -473,6 +708,12 @@ def dispatch_task(
         enriched_input["required_backend"] = required_backend.strip().upper()
     if min_memory_gb is not None:
         enriched_input["min_memory_gb"] = float(min_memory_gb)
+    if sandbox and sandbox.strip():
+        enriched_input["sandbox"] = sandbox.strip()
+    if study_id and study_id.strip():
+        enriched_input["study_id"] = study_id.strip()
+    if hypothesis_id and hypothesis_id.strip():
+        enriched_input["hypothesis_id"] = hypothesis_id.strip()
     if max_compute_seconds is not None:
         if int(max_compute_seconds) <= 0:
             raise ValueError("max_compute_seconds must be > 0")
@@ -486,19 +727,102 @@ def dispatch_task(
     else:
         resolved_start_to_close = "1800s"
 
-    canon_seed = canonical.canonicalize(
-        {
-            "namespace": ns,
-            "taskQueue": queue,
-            "activityType": act_type,
-            "jobId": (job_id or "").strip(),
-            "input": enriched_input,
-        }
-    )
-    seed_hex = hashlib.sha256(canon_seed).hexdigest()
-    jid = (job_id or "").strip() or f"job-{int(time.time() * 1000)}-{seed_hex[:12]}"
-    rid = (run_id or "").strip() or jid
-    req_id = (request_id or "").strip() or f"req-{seed_hex[:24]}"
+    explicit_idem = (idempotency_key or str(enriched_input.get("idempotency_key") or "")).strip() or None
+    explicit_jid = (job_id or "").strip()
+    dedup_key = compute_dedup_key(ns, queue, act_type, enriched_input, idempotency_key=explicit_idem)
+    enriched_input["_dedup_key"] = dedup_key
+
+    if force_new:
+        jid = explicit_jid or f"job-{int(time.time() * 1000)}-{dedup_key[:12]}"
+        rid = (run_id or "").strip() or jid
+        req_id = (request_id or "").strip() or f"req-{jid}"
+        if dry_run:
+            return {
+                "dry_run": True,
+                "would_dispatch": True,
+                "deduplicated": False,
+                "existing": False,
+                "id": jid,
+                "activityId": jid,
+                "runId": rid,
+                "taskQueue": queue,
+                "machine": machine_name,
+                "machine_status": m_status,
+                "dedup_key": dedup_key,
+                "worker_budget_seconds": worker_budget_secs,
+                "input": enriched_input,
+            }
+    else:
+        if explicit_jid:
+            base_id = explicit_jid
+            strict = bool(explicit_idem)
+            suffix_prefix = "r" if strict else "g"
+        elif explicit_idem:
+            base_id = f"idem-{dedup_key[:16]}"
+            strict = True
+            suffix_prefix = "r"
+        else:
+            base_id = f"job-{dedup_key[:16]}"
+            strict = False
+            suffix_prefix = "g"
+
+        resolved_slot, existing, reason = _resolve_idempotent_slot(
+            client,
+            ns,
+            base_id,
+            strict_idempotent=strict,
+            suffix_prefix=suffix_prefix,
+        )
+        if existing is not None:
+            attached = _format_dedup_attachment(
+                existing,
+                queue=queue,
+                machine_name=machine_name,
+                m_status=m_status,
+                sched_to_close=sched_to_close,
+                dedup_key=dedup_key,
+                dedup_reason=reason,
+                worker_budget_secs=worker_budget_secs,
+                client_wait_timeout_seconds=client_wait_timeout_seconds,
+            )
+            if dry_run:
+                return {
+                    "dry_run": True,
+                    "would_dispatch": False,
+                    "deduplicated": True,
+                    "existing": True,
+                    "dedup_key": dedup_key,
+                    "dedup_reason": reason,
+                    "id": attached["id"],
+                    "runId": attached["runId"],
+                    "status": attached.get("status"),
+                    "taskQueue": queue,
+                    "machine": machine_name,
+                    "existing_job": attached,
+                }
+            return attached
+
+        jid = resolved_slot
+        rid = (run_id or "").strip() or jid
+        # Deterministic (ActivityID, RequestID) aligns directly with hanzoai/tasks's
+        # atomic `aidem/{ns}/{ActivityID}/{RequestID}` key so simultaneous racers converge.
+        req_id = (request_id or "").strip() or f"req-{jid}"
+        if dry_run:
+            return {
+                "dry_run": True,
+                "would_dispatch": True,
+                "deduplicated": False,
+                "existing": False,
+                "id": jid,
+                "activityId": jid,
+                "runId": rid,
+                "taskQueue": queue,
+                "machine": machine_name,
+                "machine_status": m_status,
+                "dedup_key": dedup_key,
+                "worker_budget_seconds": worker_budget_secs,
+                "input": enriched_input,
+            }
 
     body: dict[str, Any] = {
         "id": jid,
@@ -534,6 +858,9 @@ def dispatch_task(
     out.setdefault("scheduleToCloseTimeout", sched_to_close)
     out.setdefault("requestId", req_id)
     out.setdefault("input", enriched_input)
+    out.setdefault("deduplicated", False)
+    out.setdefault("existing", False)
+    out["dedup_key"] = dedup_key
     out["worker_budget_seconds"] = worker_budget_secs
     out["client_wait_timeout_seconds"] = (
         float(client_wait_timeout_seconds) if client_wait_timeout_seconds is not None else None
@@ -795,6 +1122,12 @@ def orchestrate_across_machines(
     when_idle_only: bool = True,
     min_memory_gb: float | None = None,
     max_compute_seconds: int | None = None,
+    sandbox: str | None = None,
+    study_id: str | None = None,
+    hypothesis_id: str | None = None,
+    idempotency_key: str | None = None,
+    force_new: bool = False,
+    dry_run: bool = False,
     namespace: str = "gpu-jobs",
     timeout_sec: float = 600.0,
     poll_interval_sec: float = 2.0,
@@ -832,12 +1165,15 @@ def orchestrate_across_machines(
                         min_memory_gb=min_memory_gb,
                         max_compute_seconds=max_compute_seconds,
                         client_wait_timeout_seconds=timeout_sec if wait else None,
+                        sandbox=sandbox,
+                        study_id=study_id,
+                        hypothesis_id=hypothesis_id,
+                        idempotency_key=idempotency_key,
+                        force_new=force_new,
+                        dry_run=dry_run,
                         job_id=jid,
                         namespace=namespace,
                         schedule_to_close_timeout="72h",
-                        request_id=(
-                            f"target-{idx}-{clean_t}-{hashlib.sha256(canonical.canonicalize(payload)).hexdigest()[:16]}"
-                        ),
                         machine_status_hint=m_state,
                     )
                 )
@@ -872,11 +1208,14 @@ def orchestrate_across_machines(
                             min_memory_gb=min_memory_gb,
                             max_compute_seconds=max_compute_seconds,
                             client_wait_timeout_seconds=timeout_sec if wait else None,
+                            sandbox=sandbox,
+                            study_id=study_id,
+                            hypothesis_id=hypothesis_id,
+                            idempotency_key=idempotency_key,
+                            force_new=force_new,
+                            dry_run=dry_run,
                             job_id=jid,
                             namespace=namespace,
-                            request_id=(
-                                f"fanout-{idx}-{t_id}-{hashlib.sha256(canonical.canonicalize(payload)).hexdigest()[:16]}"
-                            ),
                             machine_status_hint="online" if t_id != "any" else "online",
                         )
                     )
@@ -903,17 +1242,27 @@ def orchestrate_across_machines(
                         min_memory_gb=min_memory_gb,
                         max_compute_seconds=max_compute_seconds,
                         client_wait_timeout_seconds=timeout_sec if wait else None,
+                        sandbox=sandbox,
+                        study_id=study_id,
+                        hypothesis_id=hypothesis_id,
+                        idempotency_key=idempotency_key,
+                        force_new=force_new,
+                        dry_run=dry_run,
                         job_id=explicit_id,
                         namespace=namespace,
                         machine_status_hint="online" if chosen_target != "any" else "queued_until_online",
                     )
                 )
 
-    if not wait:
+    if not wait or dry_run:
         return dispatched
 
     completed: list[dict[str, Any]] = []
     for d in dispatched:
+        st_existing = str(d.get("status") or d.get("state") or "")
+        if d.get("deduplicated") and st_existing in _TERMINAL_ACTIVITY_STATES:
+            completed.append(d)
+            continue
         res = wait_gpu_job(
             client,
             str(d["id"]),
@@ -924,6 +1273,11 @@ def orchestrate_across_machines(
         )
         res["worker_budget_seconds"] = d.get("worker_budget_seconds")
         res["client_wait_timeout_seconds"] = float(timeout_sec)
+        res["deduplicated"] = bool(d.get("deduplicated", False))
+        res["existing"] = bool(d.get("existing", False))
+        res["dedup_key"] = d.get("dedup_key")
+        if d.get("dedup_reason"):
+            res["dedup_reason"] = d["dedup_reason"]
         completed.append(res)
     return completed
 
@@ -1059,8 +1413,58 @@ def create_schedule(
         "action": action,
         "state": {"paused": bool(paused), "note": note},
     }
+    try:
+        existing_sch = describe_schedule(client, sid, namespace=ns)
+    except Missing:
+        existing_sch = None
+    except Error as err:
+        if getattr(err, "status", 0) in (404, 405, 501):
+            existing_sch = None
+        else:
+            raise
+    if isinstance(existing_sch, Mapping) and existing_sch.get("scheduleId") == sid:
+        ex_act = existing_sch.get("action") if isinstance(existing_sch.get("action"), Mapping) else {}
+        ex_inp = ex_act.get("input") if isinstance(ex_act.get("input"), Mapping) else {}
+        ex_spec = existing_sch.get("spec") if isinstance(existing_sch.get("spec"), Mapping) else {}
+        ex_type = (
+            ex_act.get("activityType", {}).get("name")
+            if isinstance(ex_act.get("activityType"), Mapping)
+            else ""
+        )
+        mismatches: list[str] = []
+        if ex_act.get("taskQueue") != action["taskQueue"]:
+            mismatches.append(f"taskQueue ({ex_act.get('taskQueue')!r} != {action['taskQueue']!r})")
+        if ex_spec != spec:
+            mismatches.append(f"spec ({ex_spec!r} != {spec!r})")
+        if ex_type != (activity_type.strip() if activity_type else ""):
+            mismatches.append(f"activityType ({ex_type!r} != {activity_type!r})")
+        if _normalize_command_for_dedup(ex_inp.get("command")) != _normalize_command_for_dedup(act_input.get("command")):
+            mismatches.append("command differs")
+        if ex_inp.get("max_compute_seconds") != act_input.get("max_compute_seconds"):
+            mismatches.append(
+                f"max_compute_seconds ({ex_inp.get('max_compute_seconds')!r} != {act_input.get('max_compute_seconds')!r})"
+            )
+        if bool(ex_inp.get("when_idle_only", True)) != bool(act_input.get("when_idle_only", True)):
+            mismatches.append("when_idle_only differs")
+        if not mismatches:
+            out = dict(existing_sch)
+            out["deduplicated"] = True
+            out["already_exists"] = True
+            out["dedup_reason"] = "identical_schedule_already_exists"
+            return out
+        raise Invalid(
+            f"schedule {sid!r} already exists in {ns!r} with different config ({', '.join(mismatches)}); "
+            f"delete it first (`hanzo-research schedule delete --namespace {ns} --id {sid}`) or choose a new --id",
+            409,
+            "POST",
+            f"/v1/workflow/namespaces/{ns}/schedules",
+            existing_sch,
+        )
     resp = client.http.post(f"/v1/workflow/namespaces/{quote(ns, safe='')}/schedules", body)
-    return dict(resp) if isinstance(resp, Mapping) else body
+    out = dict(resp) if isinstance(resp, Mapping) else body
+    out.setdefault("deduplicated", False)
+    out.setdefault("already_exists", False)
+    return out
 
 
 def list_schedules(client: Research, *, namespace: str = "gpu-jobs") -> list[dict[str, Any]]:
