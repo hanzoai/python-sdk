@@ -518,6 +518,7 @@ members = [
     "pkg/hanzo-tools-ui",
     "pkg/hanzo-tools-browser",
     "pkg/hanzo-cli",
+    "pkg/hanzo-gen",
     "pkg/hanzo-iam",
     "pkg/hanzo-kms",
     "pkg/hanzo-tools-s3",

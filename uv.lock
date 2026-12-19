@@ -10,6 +10,7 @@ resolution-markers = [
 [manifest]
 members = [
     "hanzo-cli",
+    "hanzo-gen",
     "hanzo-iam",
     "hanzo-kms",
     "hanzo-login",
@@ -1344,6 +1345,20 @@ wheels = [
 ]
 
 [[package]]
+name = "hanzo-gen"
+version = "0.1.0"
+source = { editable = "pkg/hanzo-gen" }
+
+[package.optional-dependencies]
+dev = [
+    { name = "pytest" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "pytest", marker = "extra == 'dev'", specifier = ">=8.0" }]
+provides-extras = ["dev"]
+
+[[package]]
 name = "hanzo-iam"
 version = "1.30.2"
 source = { editable = "pkg/hanzo-iam" }
@@ -2270,7 +2285,7 @@ wheels = [
 
 [[package]]
 name = "hanzoai"
-version = "8.5.1485"
+version = "8.5.1486"
 source = { editable = "." }
 dependencies = [
     { name = "pydantic" },

@@ -540,15 +540,25 @@ cache key and decontamination (`autopilot`), the checkpoint pin and identity gat
 primitive numerics.
 
 The contract is hanzoai/gen `spec/`, vendored byte for byte under
-`pkg/hanzo-gen/hanzo_gen/spec/`. `spec/ORIGIN` names the gen commit it came from and
-`PINNED_DIGEST` in `hanzo_gen/spec.py` pins it (SHA-256 over `"<sha256>  <path>\n"` for
-every file but `DIGEST` and `ORIGIN`, sorted by path); `tests/test_spec.py` fails when
-either moves alone. To take a new spec: copy gen's `spec/` over, write the gen commit to
-`ORIGIN`, set the pin to `spec.digest()`, make the tests pass. Never edit a vendored
-fixture here; change it in gen.
+`pkg/hanzo-gen/hanzo_gen/spec/`. `spec/ORIGIN` names the gen commit it came from
+(`hanzoai/gen <40 hex>`) and `PINNED_DIGEST` in `hanzo_gen/spec.py` pins it (SHA-256 over
+`"<sha256>  <path>\n"` for every file but `DIGEST` and `ORIGIN`, sorted by path);
+`tests/test_spec.py` fails when either moves alone, and the `hanzo-gen` step in `hanzo.yml`
+runs `check_origin.py`, which fetches `spec/DIGEST` at the ORIGIN commit from
+raw.githubusercontent.com and fails unless it equals the vendored digest. To take a new
+spec: copy gen's `spec/` over, write the gen commit to `ORIGIN` (a commit that is on
+GitHub, or the check cannot read it), set the pin to `spec.digest()`, make the tests pass.
+If gen squash-merges, `ORIGIN` moves to the commit on main. Never edit a vendored fixture
+here; change it in gen. The validator in `spec.py` mirrors gen's keyword list (`pattern`
+only as `^[class]{n}$`, `not`, `allOf`, `if/then/else`); a schema keyword it does not
+know raises.
 
-Tests: `cd pkg/hanzo-gen && uv run --no-project --with pytest pytest`. The package is
-standalone (not a uv workspace member), like `hanzo-wsp`.
+Tests: `cd pkg/hanzo-gen && uv run --no-project --python 3.12 --with pytest pytest -q`.
+The package is a uv workspace member and has a CI step, but it is NOT on the PyPI publish
+list: `hanzo.yml` `pypi:` is `pkg/*` minus `pkg/hanzo-gen` (the publish lane takes shell
+globs and has no exclusion, so `hanzo-g*` is split), and `tests/test_origin.py` expands
+that list and fails if it publishes the package. Taking it off the exclusion is the
+owner's call, not a refactor.
 
 `hanzo_wsp.recursive_si` and `hanzo_wsp.autopilot` are older sketches and DIVERGE from
 the Rust crate: six arms named `A0_BASE`..`A5_FULL_RECURSIVE` against gen's six named

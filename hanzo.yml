@@ -17,7 +17,21 @@
 # A `v*` tag releases whatever moved (twine skips the versions already on the
 # index); `hanzo-mcp-v1.2.3` releases that one. hanzoai/ci reads the name out of
 # each pyproject, so the tag and the distribution cannot disagree.
-pypi: [., pkg/*]
+#
+# pkg/hanzo-gen is the Python sketch of hanzoai/gen's harness and is not published
+# until the owner decides it is. The publish lane expands each entry as a shell glob
+# and offers no exclusion, so the globs below are `pkg/*` minus that one directory:
+# `hanzo-g*` is split into the names that are not `hanzo-gen` itself.
+# pkg/hanzo-gen/tests/test_origin.py expands this list and fails if it publishes it.
+pypi:
+  - .
+  - "pkg/[!h]*"
+  - pkg/hanzo
+  - pkg/hanzoai
+  - "pkg/hanzo-[!g]*"
+  - "pkg/hanzo-g[!e]*"
+  - "pkg/hanzo-ge[!n]*"
+  - "pkg/hanzo-gen?*"
 
 test:
   - name: cloud-client
@@ -236,6 +250,20 @@ test:
           print("FAIL", h, file=sys.stderr)
       sys.exit(1 if hits else 0)
       '
+
+  - name: hanzo-gen
+    # The Python sketch of hanzoai/gen's harness passes the shared spec/ fixtures, and
+    # the copy of spec/ it carries is the one gen published at the commit its ORIGIN
+    # names (hanzoai/gen is authoritative; this only reads its DIGEST).
+    run: |
+      set -e
+      if command -v uv >/dev/null 2>&1; then UV=uv; else
+        curl -fsSL https://astral.sh/uv/install.sh | sh
+        UV="$HOME/.local/bin/uv"
+      fi
+      cd pkg/hanzo-gen
+      "$UV" run --no-project --python 3.12 --with pytest pytest -q
+      "$UV" run --no-project --python 3.12 python check_origin.py
 
   - name: examples
     # The canonical flows, imported against the client that was just generated.
