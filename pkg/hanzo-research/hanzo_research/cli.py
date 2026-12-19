@@ -259,14 +259,20 @@ def main(argv: Iterable[str] | None = None) -> int:
         help="client wait timeout in seconds when --wait is set (does NOT set worker compute budget; use --max-compute-seconds)",
     )
 
-    s = sub.add_parser("jobs", help="inspect queued, active, and recent tasks in hanzoai/tasks")
-    s.add_argument("action", choices=("list", "get"))
+    s = sub.add_parser("jobs", help="inspect, deduplicate, and cancel queued/running tasks in hanzoai/tasks")
+    s.add_argument("action", choices=("list", "get", "dupes", "cancel"))
     s.add_argument("--namespace", default="gpu-jobs", help="hanzoai/tasks namespace (default gpu-jobs)")
-    s.add_argument("--id", dest="job_id", help="job/activity id (for `jobs get`)")
-    s.add_argument("--run-id", help="optional run id (defaults to --id)")
+    s.add_argument("--id", dest="job_id", help="job/activity id (for `jobs get` / `jobs cancel`)")
+    s.add_argument("--run-id", help="optional run id (resolved from the queue when omitted)")
     s.add_argument("--active", action="store_true", help="show only non-terminal (queued/running) jobs")
-    s.add_argument("--target", help="filter by target machine id (e.g. dgx)")
+    s.add_argument("--target", "--gpu", dest="target", help="filter by target machine id (e.g. dgx)")
     s.add_argument("--limit", type=int, default=20, help="maximum jobs to return (default 20)")
+    s.add_argument("--reason", default="", help="audit reason recorded on cancel")
+    s.add_argument(
+        "--apply",
+        action="store_true",
+        help="with `jobs dupes`: cancel every duplicate, keeping the oldest job of each group",
+    )
 
     s = sub.add_parser("schedule", help="manage recurring native hanzoai/tasks schedules")
     s.add_argument("action", choices=("create", "list", "describe", "trigger", "pause", "resume", "delete"))
@@ -511,8 +517,17 @@ def run(a: argparse.Namespace) -> Any:
                 target=a.target,
                 limit=a.limit,
             )
+        if a.action == "dupes":
+            return r.find_duplicate_activities(
+                namespace=a.namespace,
+                target=a.target,
+                cancel=a.apply,
+                reason=a.reason or "duplicate of an older identical active job",
+            )
         if not a.job_id:
-            raise ValueError("jobs get requires --id")
+            raise ValueError(f"jobs {a.action} requires --id")
+        if a.action == "cancel":
+            return r.cancel_activity(a.job_id, run_id=a.run_id, reason=a.reason, namespace=a.namespace)
         return r.describe_activity(a.job_id, run_id=a.run_id, namespace=a.namespace)
     if a.cmd == "schedule":
         act = a.action

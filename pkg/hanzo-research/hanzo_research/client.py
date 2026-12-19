@@ -727,6 +727,34 @@ class Research:
 
         return _tasks.describe_activity(self, job_id, run_id=run_id, namespace=namespace)
 
+    def cancel_activity(
+        self,
+        job_id: str,
+        *,
+        run_id: str | None = None,
+        reason: str = "",
+        namespace: str = "gpu-jobs",
+    ) -> dict[str, Any]:
+        """Cancel a queued or running activity by ID (run id resolved when omitted)."""
+        from . import tasks as _tasks
+
+        return _tasks.cancel_activity(self, job_id, run_id=run_id, reason=reason, namespace=namespace)
+
+    def find_duplicate_activities(
+        self,
+        *,
+        namespace: str = "gpu-jobs",
+        target: str | None = None,
+        cancel: bool = False,
+        reason: str = "duplicate of an older identical active job",
+    ) -> dict[str, Any]:
+        """Group identical active activities; with `cancel=True`, cancel all but the oldest of each group."""
+        from . import tasks as _tasks
+
+        return _tasks.find_duplicate_activities(
+            self, namespace=namespace, target=target, cancel=cancel, reason=reason
+        )
+
     def submit_gpu_job(
         self,
         payload: Mapping[str, Any],
