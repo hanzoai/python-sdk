@@ -216,18 +216,57 @@ def main(argv: Iterable[str] | None = None) -> int:
     s.add_argument("--include-offline", action="store_true", help="include offline machines")
     s.add_argument("--exclude-busy", action="store_true", help="exclude currently busy machines")
 
-    s = sub.add_parser("dispatch", help="dispatch or fan-out busy-aware tasks across linked machines via hanzoai/tasks")
-    s.add_argument("--command", required=True, help="command or JSON task payload to execute")
+    s = sub.add_parser("dispatch", help="dispatch or fan-out busy-aware, idempotent tasks across linked machines via hanzoai/tasks")
+    s.add_argument("--command", required=True, help="shell command or JSON task payload to execute")
     s.add_argument("--type", dest="activity_type", default="research.bench", help="activity type (default research.bench)")
     s.add_argument("--target", help="target machine id (e.g. dgx) or 'any' (default: orchestrate best idle / fanout)")
     s.add_argument("--capability", default="research.bench", help="capability filter for orchestration")
     s.add_argument("--backend", help="required backend (CUDA, METAL, ROCM, VULKAN, CPU)")
     s.add_argument("--min-memory-gb", type=float, help="minimum memory in GiB")
+    s.add_argument(
+        "--max-compute-seconds",
+        type=int,
+        help="worker compute budget in seconds enforced inside the job (HIP-1403 §2.2; distinct from --timeout-sec client wait)",
+    )
+    s.add_argument("--sandbox", help="execution sandbox mode (e.g. workspace, vm, auto) without hand-escaping JSON")
+    s.add_argument("--study", dest="study_id", help="HIP-1403 study id to attach to the queued job")
+    s.add_argument("--hypothesis", dest="hypothesis_id", help="HIP-1403 pre-registered hypothesis id to attach to the queued job")
+    s.add_argument(
+        "--idempotency-key",
+        "--key",
+        dest="idempotency_key",
+        help="explicit idempotency key: attaches if in-flight and reuses result if already completed (never runs twice)",
+    )
+    s.add_argument("--job-id", help="optional explicit activity/job id")
+    s.add_argument(
+        "--force-new",
+        action="store_true",
+        help="bypass automatic duplicate detection and intentionally spawn a fresh parallel job",
+    )
+    s.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="check target resolution and active/completed duplicates without dispatching",
+    )
     s.add_argument("--namespace", default="gpu-jobs", help="hanzoai/tasks namespace (default gpu-jobs)")
     s.add_argument("--fanout", action="store_true", help="fan out across all matching linked machines")
     s.add_argument("--allow-when-busy", action="store_true", help="run even when machine reports busy")
     s.add_argument("--wait", action="store_true", help="wait for dispatched tasks to reach a terminal state")
-    s.add_argument("--timeout-sec", type=float, default=600.0, help="wait timeout in seconds")
+    s.add_argument(
+        "--timeout-sec",
+        type=float,
+        default=600.0,
+        help="client wait timeout in seconds when --wait is set (does NOT set worker compute budget; use --max-compute-seconds)",
+    )
+
+    s = sub.add_parser("jobs", help="inspect queued, active, and recent tasks in hanzoai/tasks")
+    s.add_argument("action", choices=("list", "get"))
+    s.add_argument("--namespace", default="gpu-jobs", help="hanzoai/tasks namespace (default gpu-jobs)")
+    s.add_argument("--id", dest="job_id", help="job/activity id (for `jobs get`)")
+    s.add_argument("--run-id", help="optional run id (defaults to --id)")
+    s.add_argument("--active", action="store_true", help="show only non-terminal (queued/running) jobs")
+    s.add_argument("--target", help="filter by target machine id (e.g. dgx)")
+    s.add_argument("--limit", type=int, default=20, help="maximum jobs to return (default 20)")
 
     s = sub.add_parser("schedule", help="manage recurring native hanzoai/tasks schedules")
     s.add_argument("action", choices=("create", "list", "describe", "trigger", "pause", "resume", "delete"))
@@ -415,6 +454,13 @@ def run(a: argparse.Namespace) -> Any:
                 wait=a.wait,
                 when_idle_only=when_idle_only,
                 min_memory_gb=a.min_memory_gb,
+                max_compute_seconds=a.max_compute_seconds,
+                sandbox=a.sandbox,
+                study_id=a.study_id,
+                hypothesis_id=a.hypothesis_id,
+                idempotency_key=a.idempotency_key,
+                force_new=a.force_new,
+                dry_run=a.dry_run,
                 namespace=a.namespace,
                 timeout_sec=a.timeout_sec,
             )
@@ -425,16 +471,49 @@ def run(a: argparse.Namespace) -> Any:
             when_idle_only=when_idle_only,
             required_backend=a.backend,
             min_memory_gb=a.min_memory_gb,
+            max_compute_seconds=a.max_compute_seconds,
+            client_wait_timeout_seconds=a.timeout_sec if a.wait else None,
+            sandbox=a.sandbox,
+            study_id=a.study_id,
+            hypothesis_id=a.hypothesis_id,
+            idempotency_key=a.idempotency_key,
+            force_new=a.force_new,
+            dry_run=a.dry_run,
+            job_id=a.job_id,
             namespace=a.namespace,
         )
-        if a.wait:
-            return r.wait_gpu_job(
+        if a.wait and not a.dry_run:
+            from .tasks import _TERMINAL_ACTIVITY_STATES
+
+            st_existing = str(dispatched.get("status") or dispatched.get("state") or "")
+            if dispatched.get("deduplicated") and st_existing in _TERMINAL_ACTIVITY_STATES:
+                return dispatched
+            waited = r.wait_gpu_job(
                 str(dispatched["id"]),
                 run_id=str(dispatched.get("runId") or dispatched["id"]),
                 namespace=a.namespace,
                 timeout_sec=a.timeout_sec,
             )
+            waited["worker_budget_seconds"] = dispatched.get("worker_budget_seconds")
+            waited["client_wait_timeout_seconds"] = float(a.timeout_sec)
+            waited["deduplicated"] = bool(dispatched.get("deduplicated", False))
+            waited["existing"] = bool(dispatched.get("existing", False))
+            waited["dedup_key"] = dispatched.get("dedup_key")
+            if dispatched.get("dedup_reason"):
+                waited["dedup_reason"] = dispatched["dedup_reason"]
+            return waited
         return dispatched
+    if a.cmd == "jobs":
+        if a.action == "list":
+            return r.list_activities(
+                namespace=a.namespace,
+                active_only=a.active,
+                target=a.target,
+                limit=a.limit,
+            )
+        if not a.job_id:
+            raise ValueError("jobs get requires --id")
+        return r.describe_activity(a.job_id, run_id=a.run_id, namespace=a.namespace)
     if a.cmd == "schedule":
         act = a.action
         if act == "list":

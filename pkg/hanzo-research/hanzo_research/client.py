@@ -595,16 +595,24 @@ class Research:
         when_idle_only: bool = True,
         required_backend: str | None = None,
         min_memory_gb: float | None = None,
+        max_compute_seconds: int | None = None,
+        client_wait_timeout_seconds: float | None = None,
+        sandbox: str | None = None,
+        study_id: str | None = None,
+        hypothesis_id: str | None = None,
+        idempotency_key: str | None = None,
+        force_new: bool = False,
+        dry_run: bool = False,
         job_id: str | None = None,
         run_id: str | None = None,
         namespace: str = "gpu-jobs",
         retry_policy: Mapping[str, Any] | None = None,
         heartbeat_timeout: str = "60s",
-        start_to_close_timeout: str = "1800s",
+        start_to_close_timeout: str | None = None,
         request_id: str | None = None,
         identity: str = "",
     ) -> dict[str, Any]:
-        """Dispatch a busy-aware standalone activity to `hanzoai/tasks` (`/v1/workflow/namespaces/<ns>/activities`)."""
+        """Dispatch a busy-aware, idempotent standalone activity to `hanzoai/tasks` (`/v1/workflow/namespaces/<ns>/activities`)."""
         from . import tasks as _tasks
 
         return _tasks.dispatch_task(
@@ -615,6 +623,14 @@ class Research:
             when_idle_only=when_idle_only,
             required_backend=required_backend,
             min_memory_gb=min_memory_gb,
+            max_compute_seconds=max_compute_seconds,
+            client_wait_timeout_seconds=client_wait_timeout_seconds,
+            sandbox=sandbox,
+            study_id=study_id,
+            hypothesis_id=hypothesis_id,
+            idempotency_key=idempotency_key,
+            force_new=force_new,
+            dry_run=dry_run,
             job_id=job_id,
             run_id=run_id,
             namespace=namespace,
@@ -624,6 +640,37 @@ class Research:
             request_id=request_id,
             identity=identity,
         )
+
+    def list_activities(
+        self,
+        *,
+        namespace: str = "gpu-jobs",
+        active_only: bool = False,
+        target: str | None = None,
+        limit: int = 50,
+    ) -> list[dict[str, Any]]:
+        """List activities in `/v1/workflow/namespaces/<ns>/activities`."""
+        from . import tasks as _tasks
+
+        return _tasks.list_activities(
+            self,
+            namespace=namespace,
+            active_only=active_only,
+            target=target,
+            limit=limit,
+        )
+
+    def describe_activity(
+        self,
+        job_id: str,
+        *,
+        run_id: str | None = None,
+        namespace: str = "gpu-jobs",
+    ) -> dict[str, Any]:
+        """Read one activity's live status and result by ID."""
+        from . import tasks as _tasks
+
+        return _tasks.describe_activity(self, job_id, run_id=run_id, namespace=namespace)
 
     def submit_gpu_job(
         self,
@@ -721,6 +768,13 @@ class Research:
         wait: bool = False,
         when_idle_only: bool = True,
         min_memory_gb: float | None = None,
+        max_compute_seconds: int | None = None,
+        sandbox: str | None = None,
+        study_id: str | None = None,
+        hypothesis_id: str | None = None,
+        idempotency_key: str | None = None,
+        force_new: bool = False,
+        dry_run: bool = False,
         namespace: str = "gpu-jobs",
         timeout_sec: float = 600.0,
         poll_interval_sec: float = 2.0,
@@ -739,6 +793,13 @@ class Research:
             wait=wait,
             when_idle_only=when_idle_only,
             min_memory_gb=min_memory_gb,
+            max_compute_seconds=max_compute_seconds,
+            sandbox=sandbox,
+            study_id=study_id,
+            hypothesis_id=hypothesis_id,
+            idempotency_key=idempotency_key,
+            force_new=force_new,
+            dry_run=dry_run,
             namespace=namespace,
             timeout_sec=timeout_sec,
             poll_interval_sec=poll_interval_sec,
