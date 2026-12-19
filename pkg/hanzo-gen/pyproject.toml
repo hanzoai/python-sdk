@@ -1,0 +1,28 @@
+[project]
+name = "hanzo-gen"
+version = "0.1.0"
+description = "Python conformance sketch of the hanzoai/gen harness kernels: step budget, retry and SSE, eval suites and grading, sealed receipts, the selection/report split, RecursiveSI seals, decontamination. Rust is authoritative; this passes the same spec."
+readme = "README.md"
+license = "Apache-2.0"
+authors = [{ name = "Hanzo AI", email = "dev@hanzo.ai" }]
+requires-python = ">=3.10"
+dependencies = []
+keywords = ["hanzo", "gen", "harness", "eval", "conformance"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.urls]
+Homepage = "https://hanzo.ai"
+Repository = "https://github.com/hanzoai/python-sdk"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["hanzo_gen"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

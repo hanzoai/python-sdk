@@ -1,0 +1,389 @@
+{
+  "name": "split",
+  "note": "assign() takes the item id or, to keep a family on one side, the family",
+  "assign": [
+    {
+      "item_id": "q-001",
+      "seed": 0,
+      "report_per_mille": 500,
+      "expect": "select"
+    },
+    {
+      "item_id": "q-001",
+      "seed": 42,
+      "report_per_mille": 300,
+      "expect": "select"
+    },
+    {
+      "item_id": "q-001",
+      "seed": 7,
+      "report_per_mille": 0,
+      "expect": "select"
+    },
+    {
+      "item_id": "q-001",
+      "seed": 7,
+      "report_per_mille": 1000,
+      "expect": "report"
+    },
+    {
+      "item_id": "q-002",
+      "seed": 0,
+      "report_per_mille": 500,
+      "expect": "report"
+    },
+    {
+      "item_id": "q-002",
+      "seed": 42,
+      "report_per_mille": 300,
+      "expect": "report"
+    },
+    {
+      "item_id": "q-002",
+      "seed": 7,
+      "report_per_mille": 0,
+      "expect": "select"
+    },
+    {
+      "item_id": "q-002",
+      "seed": 7,
+      "report_per_mille": 1000,
+      "expect": "report"
+    },
+    {
+      "item_id": "q-003",
+      "seed": 0,
+      "report_per_mille": 500,
+      "expect": "report"
+    },
+    {
+      "item_id": "q-003",
+      "seed": 42,
+      "report_per_mille": 300,
+      "expect": "select"
+    },
+    {
+      "item_id": "q-003",
+      "seed": 7,
+      "report_per_mille": 0,
+      "expect": "select"
+    },
+    {
+      "item_id": "q-003",
+      "seed": 7,
+      "report_per_mille": 1000,
+      "expect": "report"
+    },
+    {
+      "item_id": "gpqa_diamond_0007",
+      "seed": 0,
+      "report_per_mille": 500,
+      "expect": "report"
+    },
+    {
+      "item_id": "gpqa_diamond_0007",
+      "seed": 42,
+      "report_per_mille": 300,
+      "expect": "select"
+    },
+    {
+      "item_id": "gpqa_diamond_0007",
+      "seed": 7,
+      "report_per_mille": 0,
+      "expect": "select"
+    },
+    {
+      "item_id": "gpqa_diamond_0007",
+      "seed": 7,
+      "report_per_mille": 1000,
+      "expect": "report"
+    },
+    {
+      "item_id": "é-ünï",
+      "seed": 0,
+      "report_per_mille": 500,
+      "expect": "report"
+    },
+    {
+      "item_id": "é-ünï",
+      "seed": 42,
+      "report_per_mille": 300,
+      "expect": "select"
+    },
+    {
+      "item_id": "é-ünï",
+      "seed": 7,
+      "report_per_mille": 0,
+      "expect": "select"
+    },
+    {
+      "item_id": "é-ünï",
+      "seed": 7,
+      "report_per_mille": 1000,
+      "expect": "report"
+    },
+    {
+      "item_id": "x",
+      "seed": 0,
+      "report_per_mille": 500,
+      "expect": "report"
+    },
+    {
+      "item_id": "x",
+      "seed": 42,
+      "report_per_mille": 300,
+      "expect": "select"
+    },
+    {
+      "item_id": "x",
+      "seed": 7,
+      "report_per_mille": 0,
+      "expect": "select"
+    },
+    {
+      "item_id": "x",
+      "seed": 7,
+      "report_per_mille": 1000,
+      "expect": "report"
+    },
+    {
+      "item_id": "",
+      "seed": 0,
+      "report_per_mille": 500,
+      "expect": "select"
+    },
+    {
+      "item_id": "",
+      "seed": 42,
+      "report_per_mille": 300,
+      "expect": "select"
+    },
+    {
+      "item_id": "",
+      "seed": 7,
+      "report_per_mille": 0,
+      "expect": "select"
+    },
+    {
+      "item_id": "",
+      "seed": 7,
+      "report_per_mille": 1000,
+      "expect": "report"
+    }
+  ],
+  "disjoint": [
+    {
+      "name": "disjoint",
+      "select": [
+        {
+          "id": "a",
+          "family": "f1",
+          "prompt": "p1"
+        },
+        {
+          "id": "b",
+          "family": "f2",
+          "prompt": "p2"
+        }
+      ],
+      "report": [
+        {
+          "id": "c",
+          "family": "f3",
+          "prompt": "p3"
+        },
+        {
+          "id": "d",
+          "family": "f4",
+          "prompt": "p4"
+        }
+      ],
+      "error": null
+    },
+    {
+      "name": "no select side is fine",
+      "select": [],
+      "report": [
+        {
+          "id": "c",
+          "family": "f3",
+          "prompt": "p3"
+        }
+      ],
+      "error": null
+    },
+    {
+      "name": "families within the report side may repeat",
+      "select": [
+        {
+          "id": "a",
+          "family": "f1",
+          "prompt": "p1"
+        }
+      ],
+      "report": [
+        {
+          "id": "c",
+          "family": "f3",
+          "prompt": "p3"
+        },
+        {
+          "id": "d",
+          "family": "f3",
+          "prompt": "p4"
+        }
+      ],
+      "error": null
+    },
+    {
+      "name": "empty report",
+      "select": [
+        {
+          "id": "a",
+          "family": "f1",
+          "prompt": "p1"
+        }
+      ],
+      "report": [],
+      "error": "empty_report"
+    },
+    {
+      "name": "shared id",
+      "select": [
+        {
+          "id": "a",
+          "family": "f1",
+          "prompt": "p1"
+        }
+      ],
+      "report": [
+        {
+          "id": "a",
+          "family": "f2",
+          "prompt": "other"
+        }
+      ],
+      "error": "shared_id"
+    },
+    {
+      "name": "shared family under another id and prompt",
+      "select": [
+        {
+          "id": "a",
+          "family": "f1",
+          "prompt": "p1"
+        }
+      ],
+      "report": [
+        {
+          "id": "z",
+          "family": "f1",
+          "prompt": "p9"
+        }
+      ],
+      "error": "shared_family"
+    },
+    {
+      "name": "shared prompt under another id and family",
+      "select": [
+        {
+          "id": "a",
+          "family": "f1",
+          "prompt": "p1"
+        }
+      ],
+      "report": [
+        {
+          "id": "z",
+          "family": "f9",
+          "prompt": "p1"
+        }
+      ],
+      "error": "shared_digest"
+    },
+    {
+      "name": "id checked before family and prompt",
+      "select": [
+        {
+          "id": "a",
+          "family": "f1",
+          "prompt": "p1"
+        }
+      ],
+      "report": [
+        {
+          "id": "a",
+          "family": "f1",
+          "prompt": "p1"
+        }
+      ],
+      "error": "shared_id"
+    },
+    {
+      "name": "family checked before prompt",
+      "select": [
+        {
+          "id": "a",
+          "family": "f1",
+          "prompt": "p1"
+        }
+      ],
+      "report": [
+        {
+          "id": "z",
+          "family": "f1",
+          "prompt": "p1"
+        }
+      ],
+      "error": "shared_family"
+    },
+    {
+      "name": "an item with no family on the report side",
+      "select": [
+        {
+          "id": "a",
+          "family": "f1",
+          "prompt": "p1"
+        }
+      ],
+      "report": [
+        {
+          "id": "z",
+          "family": "",
+          "prompt": "p9"
+        }
+      ],
+      "error": "missing_family"
+    },
+    {
+      "name": "an item with a blank family on the select side",
+      "select": [
+        {
+          "id": "a",
+          "family": "  ",
+          "prompt": "p1"
+        }
+      ],
+      "report": [
+        {
+          "id": "z",
+          "family": "f2",
+          "prompt": "p9"
+        }
+      ],
+      "error": "missing_family"
+    },
+    {
+      "name": "empty report is checked before families",
+      "select": [
+        {
+          "id": "a",
+          "family": "",
+          "prompt": "p1"
+        }
+      ],
+      "report": [],
+      "error": "empty_report"
+    }
+  ]
+}

@@ -1,0 +1,768 @@
+{
+  "name": "steps",
+  "default_max_steps": 100,
+  "hard_max_steps": 1000,
+  "effective": [
+    {
+      "configured": 0,
+      "effective": 1
+    },
+    {
+      "configured": 1,
+      "effective": 1
+    },
+    {
+      "configured": 50,
+      "effective": 50
+    },
+    {
+      "configured": 100,
+      "effective": 100
+    },
+    {
+      "configured": 1000,
+      "effective": 1000
+    },
+    {
+      "configured": 1001,
+      "effective": 1000
+    },
+    {
+      "configured": 5000,
+      "effective": 1000
+    }
+  ],
+  "exceeded": [
+    {
+      "step": 1,
+      "ceiling": 100,
+      "exceeded": false
+    },
+    {
+      "step": 100,
+      "ceiling": 100,
+      "exceeded": false
+    },
+    {
+      "step": 101,
+      "ceiling": 100,
+      "exceeded": true
+    },
+    {
+      "step": 1000,
+      "ceiling": 5000,
+      "exceeded": false
+    },
+    {
+      "step": 1001,
+      "ceiling": 5000,
+      "exceeded": true
+    },
+    {
+      "step": 1,
+      "ceiling": 0,
+      "exceeded": false
+    },
+    {
+      "step": 2,
+      "ceiling": 0,
+      "exceeded": true
+    },
+    {
+      "step": 1,
+      "ceiling": 1,
+      "exceeded": false
+    },
+    {
+      "step": 2,
+      "ceiling": 1,
+      "exceeded": true
+    }
+  ],
+  "warning": [
+    {
+      "step": 1,
+      "ceiling": 100,
+      "warning": null
+    },
+    {
+      "step": 79,
+      "ceiling": 100,
+      "warning": null
+    },
+    {
+      "step": 80,
+      "ceiling": 100,
+      "warning": "20 step(s) remaining before step ceiling (100); wrap up and verify final output"
+    },
+    {
+      "step": 99,
+      "ceiling": 100,
+      "warning": "1 step(s) remaining before step ceiling (100); wrap up and verify final output"
+    },
+    {
+      "step": 100,
+      "ceiling": 100,
+      "warning": null
+    },
+    {
+      "step": 101,
+      "ceiling": 100,
+      "warning": null
+    },
+    {
+      "step": 4,
+      "ceiling": 10,
+      "warning": null
+    },
+    {
+      "step": 5,
+      "ceiling": 10,
+      "warning": "5 step(s) remaining before step ceiling (10); wrap up and verify final output"
+    },
+    {
+      "step": 9,
+      "ceiling": 10,
+      "warning": "1 step(s) remaining before step ceiling (10); wrap up and verify final output"
+    },
+    {
+      "step": 10,
+      "ceiling": 10,
+      "warning": null
+    },
+    {
+      "step": 0,
+      "ceiling": 1,
+      "warning": null
+    },
+    {
+      "step": 1,
+      "ceiling": 1,
+      "warning": null
+    },
+    {
+      "step": 10,
+      "ceiling": 30,
+      "warning": null
+    },
+    {
+      "step": 15,
+      "ceiling": 30,
+      "warning": "15 step(s) remaining before step ceiling (30); wrap up and verify final output"
+    },
+    {
+      "step": 29,
+      "ceiling": 30,
+      "warning": "1 step(s) remaining before step ceiling (30); wrap up and verify final output"
+    },
+    {
+      "step": 980,
+      "ceiling": 2000,
+      "warning": "20 step(s) remaining before step ceiling (1000); wrap up and verify final output"
+    },
+    {
+      "step": 979,
+      "ceiling": 2000,
+      "warning": null
+    },
+    {
+      "step": 0,
+      "ceiling": 2,
+      "warning": null
+    },
+    {
+      "step": 1,
+      "ceiling": 2,
+      "warning": "1 step(s) remaining before step ceiling (2); wrap up and verify final output"
+    }
+  ],
+  "check": [
+    {
+      "value": 0,
+      "ok": false
+    },
+    {
+      "value": 1,
+      "ok": true
+    },
+    {
+      "value": 100,
+      "ok": true
+    },
+    {
+      "value": 1000,
+      "ok": true
+    },
+    {
+      "value": 1001,
+      "ok": false
+    },
+    {
+      "value": 5000,
+      "ok": false
+    }
+  ],
+  "caps": {
+    "default_max_cost_usd": 20.0,
+    "default_max_wall_secs": 1800,
+    "default_max_repeat_failures": 5,
+    "cost": [
+      {
+        "spent": 0.0,
+        "cap": 20.0,
+        "message": null
+      },
+      {
+        "spent": 20.0,
+        "cap": 20.0,
+        "message": null
+      },
+      {
+        "spent": 20.0001,
+        "cap": 20.0,
+        "message": "budget ceiling exceeded: cost $20.0001 > max $20.0000"
+      },
+      {
+        "spent": 50.0,
+        "cap": null,
+        "message": null
+      },
+      {
+        "spent": null,
+        "cap": 20.0,
+        "message": null
+      },
+      {
+        "spent": null,
+        "cap": null,
+        "message": null
+      },
+      {
+        "spent": 1.5,
+        "cap": 1.0,
+        "message": "budget ceiling exceeded: cost $1.5000 > max $1.0000"
+      }
+    ],
+    "wall": [
+      {
+        "elapsed_secs": 0,
+        "cap_secs": 1800,
+        "message": null
+      },
+      {
+        "elapsed_secs": 1800,
+        "cap_secs": 1800,
+        "message": null
+      },
+      {
+        "elapsed_secs": 1801,
+        "cap_secs": 1800,
+        "message": "wall-clock ceiling exceeded: 1801s > max 1800s"
+      },
+      {
+        "elapsed_secs": 99999,
+        "cap_secs": null,
+        "message": null
+      },
+      {
+        "elapsed_secs": 5,
+        "cap_secs": 4,
+        "message": "wall-clock ceiling exceeded: 5s > max 4s"
+      }
+    ],
+    "repeat": [
+      {
+        "name": "five identical failures trip it",
+        "cap": 5,
+        "sequence": [
+          {
+            "command": "make",
+            "failed": true
+          },
+          {
+            "command": "make",
+            "failed": true
+          },
+          {
+            "command": "make",
+            "failed": true
+          },
+          {
+            "command": "make",
+            "failed": true
+          },
+          {
+            "command": "make",
+            "failed": true
+          }
+        ],
+        "message": "loop abort: the same command failed 5 times in a row"
+      },
+      {
+        "name": "four do not",
+        "cap": 5,
+        "sequence": [
+          {
+            "command": "make",
+            "failed": true
+          },
+          {
+            "command": "make",
+            "failed": true
+          },
+          {
+            "command": "make",
+            "failed": true
+          },
+          {
+            "command": "make",
+            "failed": true
+          }
+        ],
+        "message": null
+      },
+      {
+        "name": "a success resets",
+        "cap": 5,
+        "sequence": [
+          {
+            "command": "make",
+            "failed": true
+          },
+          {
+            "command": "make",
+            "failed": true
+          },
+          {
+            "command": "make",
+            "failed": true
+          },
+          {
+            "command": "make",
+            "failed": true
+          },
+          {
+            "command": "make",
+            "failed": false
+          },
+          {
+            "command": "make",
+            "failed": true
+          },
+          {
+            "command": "make",
+            "failed": true
+          },
+          {
+            "command": "make",
+            "failed": true
+          },
+          {
+            "command": "make",
+            "failed": true
+          }
+        ],
+        "message": null
+      },
+      {
+        "name": "a different command resets",
+        "cap": 5,
+        "sequence": [
+          {
+            "command": "make",
+            "failed": true
+          },
+          {
+            "command": "make",
+            "failed": true
+          },
+          {
+            "command": "make",
+            "failed": true
+          },
+          {
+            "command": "make",
+            "failed": true
+          },
+          {
+            "command": "make test",
+            "failed": true
+          },
+          {
+            "command": "make",
+            "failed": true
+          },
+          {
+            "command": "make",
+            "failed": true
+          },
+          {
+            "command": "make",
+            "failed": true
+          },
+          {
+            "command": "make",
+            "failed": true
+          }
+        ],
+        "message": null
+      },
+      {
+        "name": "a cap of one",
+        "cap": 1,
+        "sequence": [
+          {
+            "command": "x",
+            "failed": true
+          }
+        ],
+        "message": "loop abort: the same command failed 1 times in a row"
+      },
+      {
+        "name": "a cap of zero behaves as one",
+        "cap": 0,
+        "sequence": [
+          {
+            "command": "x",
+            "failed": true
+          }
+        ],
+        "message": "loop abort: the same command failed 1 times in a row"
+      },
+      {
+        "name": "no cap",
+        "cap": null,
+        "sequence": [
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          }
+        ],
+        "message": null
+      },
+      {
+        "name": "failures of different commands never trip",
+        "cap": 5,
+        "sequence": [
+          {
+            "command": "c0",
+            "failed": true
+          },
+          {
+            "command": "c1",
+            "failed": true
+          },
+          {
+            "command": "c2",
+            "failed": true
+          },
+          {
+            "command": "c3",
+            "failed": true
+          },
+          {
+            "command": "c4",
+            "failed": true
+          },
+          {
+            "command": "c5",
+            "failed": true
+          },
+          {
+            "command": "c6",
+            "failed": true
+          },
+          {
+            "command": "c7",
+            "failed": true
+          },
+          {
+            "command": "c8",
+            "failed": true
+          },
+          {
+            "command": "c9",
+            "failed": true
+          },
+          {
+            "command": "c10",
+            "failed": true
+          },
+          {
+            "command": "c11",
+            "failed": true
+          },
+          {
+            "command": "c12",
+            "failed": true
+          },
+          {
+            "command": "c13",
+            "failed": true
+          },
+          {
+            "command": "c14",
+            "failed": true
+          },
+          {
+            "command": "c15",
+            "failed": true
+          },
+          {
+            "command": "c16",
+            "failed": true
+          },
+          {
+            "command": "c17",
+            "failed": true
+          },
+          {
+            "command": "c18",
+            "failed": true
+          },
+          {
+            "command": "c19",
+            "failed": true
+          },
+          {
+            "command": "c20",
+            "failed": true
+          },
+          {
+            "command": "c21",
+            "failed": true
+          },
+          {
+            "command": "c22",
+            "failed": true
+          },
+          {
+            "command": "c23",
+            "failed": true
+          },
+          {
+            "command": "c24",
+            "failed": true
+          },
+          {
+            "command": "c25",
+            "failed": true
+          },
+          {
+            "command": "c26",
+            "failed": true
+          },
+          {
+            "command": "c27",
+            "failed": true
+          },
+          {
+            "command": "c28",
+            "failed": true
+          },
+          {
+            "command": "c29",
+            "failed": true
+          }
+        ],
+        "message": null
+      }
+    ]
+  }
+}

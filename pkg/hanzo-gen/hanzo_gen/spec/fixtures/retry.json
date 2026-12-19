@@ -1,0 +1,393 @@
+{
+  "name": "retry",
+  "backoffs_ms": [
+    500,
+    1000,
+    2000,
+    4000
+  ],
+  "status": [
+    {
+      "code": 200,
+      "retryable": false
+    },
+    {
+      "code": 400,
+      "retryable": false
+    },
+    {
+      "code": 401,
+      "retryable": false
+    },
+    {
+      "code": 403,
+      "retryable": false
+    },
+    {
+      "code": 404,
+      "retryable": false
+    },
+    {
+      "code": 408,
+      "retryable": false
+    },
+    {
+      "code": 429,
+      "retryable": true
+    },
+    {
+      "code": 500,
+      "retryable": true
+    },
+    {
+      "code": 501,
+      "retryable": false
+    },
+    {
+      "code": 502,
+      "retryable": true
+    },
+    {
+      "code": 503,
+      "retryable": true
+    },
+    {
+      "code": 504,
+      "retryable": true
+    },
+    {
+      "code": 505,
+      "retryable": false
+    }
+  ],
+  "embedded_failure": [
+    {
+      "body": "{\"error\":{\"code\":\"503\"}}",
+      "status": 503
+    },
+    {
+      "body": "{\"status\":503,\"detail\":\"mount unavailable\"}",
+      "status": 503
+    },
+    {
+      "body": "{\"status\":403,\"error\":{\"code\":503}}",
+      "status": 403
+    },
+    {
+      "body": "{\"choices\":[]}",
+      "status": null
+    },
+    {
+      "body": "{\"error\":{\"code\":503},\"usage\":{\"total_tokens\":1}}",
+      "status": null
+    },
+    {
+      "body": "{\"choices\":[{\"message\":{}}],\"error\":{\"code\":503}}",
+      "status": null
+    },
+    {
+      "body": "{\"error\":{\"code\":66039}}",
+      "status": null
+    },
+    {
+      "body": "<html>502 Bad Gateway</html>",
+      "status": null
+    },
+    {
+      "body": "{\"error\":null}",
+      "status": null
+    },
+    {
+      "body": "{\"detail\":\"no code here\"}",
+      "status": null
+    },
+    {
+      "body": "{\"error\":{\"status\":\"429\"}}",
+      "status": 429
+    },
+    {
+      "body": "{\"error\":{\"code\":200}}",
+      "status": null
+    },
+    {
+      "body": "{\"output\":\"x\",\"error\":{\"code\":500}}",
+      "status": null
+    },
+    {
+      "body": "{\"status\":\"+502\",\"error\":{\"message\":\"x\"}}",
+      "status": 502
+    },
+    {
+      "body": "{\"error\":{\"code\":503.0}}",
+      "status": null
+    },
+    {
+      "body": "{\"error\":{\"code\":\" 503\"}}",
+      "status": null
+    },
+    {
+      "body": "{\"error\":{\"code\":true}}",
+      "status": null
+    },
+    {
+      "body": "{\"usage\":null,\"error\":{\"code\":504}}",
+      "status": 504
+    },
+    {
+      "body": "[1,2]",
+      "status": null
+    },
+    {
+      "body": "{\"choices\":null,\"error\":{\"code\":500}}",
+      "status": 500
+    },
+    {
+      "body": "{\"choices\":\"x\",\"error\":{\"code\":500}}",
+      "status": null
+    }
+  ],
+  "malformed": [
+    {
+      "code": 200,
+      "body": "",
+      "malformed": true
+    },
+    {
+      "code": 200,
+      "body": "   \n  ",
+      "malformed": true
+    },
+    {
+      "code": 200,
+      "body": "{\"choices\":[",
+      "malformed": true
+    },
+    {
+      "code": 200,
+      "body": "<html>502 Bad Gateway</html>",
+      "malformed": true
+    },
+    {
+      "code": 200,
+      "body": "{\"choices\":[]}",
+      "malformed": false
+    },
+    {
+      "code": 200,
+      "body": "null",
+      "malformed": false
+    },
+    {
+      "code": 204,
+      "body": "",
+      "malformed": true
+    },
+    {
+      "code": 400,
+      "body": "bad request",
+      "malformed": false
+    },
+    {
+      "code": 401,
+      "body": "",
+      "malformed": false
+    },
+    {
+      "code": 301,
+      "body": "",
+      "malformed": false
+    },
+    {
+      "code": 200,
+      "body": "NaN",
+      "malformed": true
+    }
+  ],
+  "judge": [
+    {
+      "name": "ok json",
+      "status": 200,
+      "headers": [],
+      "body": "{\"choices\":[{\"message\":{\"content\":\"ok\"}}]}",
+      "transient": false,
+      "reply": {
+        "code": 200,
+        "body": "{\"choices\":[{\"message\":{\"content\":\"ok\"}}]}"
+      }
+    },
+    {
+      "name": "503",
+      "status": 503,
+      "headers": [],
+      "body": "upstream down",
+      "transient": true,
+      "reply": {
+        "code": 503,
+        "body": "upstream down"
+      }
+    },
+    {
+      "name": "429",
+      "status": 429,
+      "headers": [],
+      "body": "slow down",
+      "transient": true,
+      "reply": {
+        "code": 429,
+        "body": "slow down"
+      }
+    },
+    {
+      "name": "400 is final",
+      "status": 400,
+      "headers": [],
+      "body": "bad",
+      "transient": false,
+      "reply": {
+        "code": 400,
+        "body": "bad"
+      }
+    },
+    {
+      "name": "503 inside a 200",
+      "status": 200,
+      "headers": [],
+      "body": "{\"status\":503,\"detail\":\"mount unavailable\"}",
+      "transient": true,
+      "reply": {
+        "code": 503,
+        "body": "{\"status\":503,\"detail\":\"mount unavailable\"}"
+      }
+    },
+    {
+      "name": "403 inside a 200 is final",
+      "status": 200,
+      "headers": [],
+      "body": "{\"error\":{\"code\":403}}",
+      "transient": false,
+      "reply": {
+        "code": 403,
+        "body": "{\"error\":{\"code\":403}}"
+      }
+    },
+    {
+      "name": "empty 200",
+      "status": 200,
+      "headers": [],
+      "body": "",
+      "transient": true,
+      "reply": {
+        "code": 200,
+        "body": ""
+      }
+    },
+    {
+      "name": "truncated 200",
+      "status": 200,
+      "headers": [],
+      "body": "{\"choices\":[",
+      "transient": true,
+      "reply": {
+        "code": 200,
+        "body": "{\"choices\":["
+      }
+    },
+    {
+      "name": "complete sse by header",
+      "status": 200,
+      "headers": [
+        [
+          "Content-Type",
+          "text/event-stream; charset=utf-8"
+        ]
+      ],
+      "body": "data: {\"id\":\"c1\",\"model\":\"m\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"Hi\"}}]}\n\ndata: {\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}]}\n\ndata: [DONE]\n\n",
+      "transient": false,
+      "reply": {
+        "code": 200,
+        "body_json": {
+          "id": "c1",
+          "object": "chat.completion",
+          "model": "m",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "Hi"
+              },
+              "finish_reason": "stop"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "complete sse by body",
+      "status": 200,
+      "headers": [],
+      "body": "data: {\"id\":\"c1\",\"model\":\"m\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"Hi\"}}]}\n\ndata: {\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}]}\n\ndata: [DONE]\n\n",
+      "transient": false,
+      "reply": {
+        "code": 200,
+        "body_json": {
+          "id": "c1",
+          "object": "chat.completion",
+          "model": "m",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "Hi"
+              },
+              "finish_reason": "stop"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "truncated sse",
+      "status": 200,
+      "headers": [
+        [
+          "content-type",
+          "text/event-stream"
+        ]
+      ],
+      "body": "data: {\"id\":\"c1\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"Hi\"}}]}\n\n",
+      "transient": true,
+      "reply": null
+    },
+    {
+      "name": "keepalive-only sse",
+      "status": 200,
+      "headers": [
+        [
+          "content-type",
+          "text/event-stream"
+        ]
+      ],
+      "body": ": keep-alive\n\n",
+      "transient": true,
+      "reply": null
+    },
+    {
+      "name": "sse on a 500 is a 500",
+      "status": 500,
+      "headers": [
+        [
+          "content-type",
+          "text/event-stream"
+        ]
+      ],
+      "body": "data: {\"id\":\"c1\",\"model\":\"m\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"Hi\"}}]}\n\ndata: {\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}]}\n\ndata: [DONE]\n\n",
+      "transient": true,
+      "reply": {
+        "code": 500,
+        "body": "data: {\"id\":\"c1\",\"model\":\"m\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"Hi\"}}]}\n\ndata: {\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}]}\n\ndata: [DONE]\n\n"
+      }
+    }
+  ]
+}

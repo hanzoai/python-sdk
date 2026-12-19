@@ -1,0 +1,294 @@
+{
+  "name": "eval",
+  "manifest": [
+    {
+      "name": "array",
+      "raw": "[{\"id\": \"a\", \"title\": \"Task a\", \"category\": \"c\", \"prompt\": \"do a\", \"verifyCommand\": \"true\"}, {\"id\": \"b\", \"title\": \"Task b\", \"category\": \"c\", \"prompt\": \"do b\", \"verifyCommand\": \"true\", \"maxSteps\": 50, \"sealed\": true, \"expectedStdout\": \"OK\", \"timeoutSecs\": 45}]",
+      "tasks": [
+        {
+          "id": "a",
+          "maxSteps": 100,
+          "timeoutSecs": 60,
+          "sealed": false,
+          "expectedStdout": null
+        },
+        {
+          "id": "b",
+          "maxSteps": 50,
+          "timeoutSecs": 45,
+          "sealed": true,
+          "expectedStdout": "OK"
+        }
+      ]
+    },
+    {
+      "name": "jsonl",
+      "raw": "{\"id\":\"a\",\"title\":\"Task a\",\"category\":\"c\",\"prompt\":\"do a\",\"verifyCommand\":\"true\"}\n\n{\"id\":\"b\",\"title\":\"Task b\",\"category\":\"c\",\"prompt\":\"do b\",\"verifyCommand\":\"true\",\"maxSteps\":50,\"sealed\":true,\"expectedStdout\":\"OK\",\"timeoutSecs\":45}\n",
+      "tasks": [
+        {
+          "id": "a",
+          "maxSteps": 100,
+          "timeoutSecs": 60,
+          "sealed": false,
+          "expectedStdout": null
+        },
+        {
+          "id": "b",
+          "maxSteps": 50,
+          "timeoutSecs": 45,
+          "sealed": true,
+          "expectedStdout": "OK"
+        }
+      ]
+    },
+    {
+      "name": "wrapper over lines",
+      "raw": "{\n  \"tasks\": [\n    {\n      \"id\": \"a\",\n      \"title\": \"Task a\",\n      \"category\": \"c\",\n      \"prompt\": \"do a\",\n      \"verifyCommand\": \"true\"\n    },\n    {\n      \"id\": \"b\",\n      \"title\": \"Task b\",\n      \"category\": \"c\",\n      \"prompt\": \"do b\",\n      \"verifyCommand\": \"true\",\n      \"maxSteps\": 50,\n      \"sealed\": true,\n      \"expectedStdout\": \"OK\",\n      \"timeoutSecs\": 45\n    }\n  ]\n}",
+      "tasks": [
+        {
+          "id": "a",
+          "maxSteps": 100,
+          "timeoutSecs": 60,
+          "sealed": false,
+          "expectedStdout": null
+        },
+        {
+          "id": "b",
+          "maxSteps": 50,
+          "timeoutSecs": 45,
+          "sealed": true,
+          "expectedStdout": "OK"
+        }
+      ]
+    },
+    {
+      "name": "wrapper on one line",
+      "raw": "{\"tasks\":[{\"id\":\"a\",\"title\":\"Task a\",\"category\":\"c\",\"prompt\":\"do a\",\"verifyCommand\":\"true\"},{\"id\":\"b\",\"title\":\"Task b\",\"category\":\"c\",\"prompt\":\"do b\",\"verifyCommand\":\"true\",\"maxSteps\":50,\"sealed\":true,\"expectedStdout\":\"OK\",\"timeoutSecs\":45}]}",
+      "tasks": [
+        {
+          "id": "a",
+          "maxSteps": 100,
+          "timeoutSecs": 60,
+          "sealed": false,
+          "expectedStdout": null
+        },
+        {
+          "id": "b",
+          "maxSteps": 50,
+          "timeoutSecs": 45,
+          "sealed": true,
+          "expectedStdout": "OK"
+        }
+      ]
+    },
+    {
+      "name": "single task on one line",
+      "raw": "{\"id\":\"b\",\"title\":\"Task b\",\"category\":\"c\",\"prompt\":\"do b\",\"verifyCommand\":\"true\",\"maxSteps\":50,\"sealed\":true,\"expectedStdout\":\"OK\",\"timeoutSecs\":45}",
+      "tasks": [
+        {
+          "id": "b",
+          "maxSteps": 50,
+          "timeoutSecs": 45,
+          "sealed": true,
+          "expectedStdout": "OK"
+        }
+      ]
+    },
+    {
+      "name": "single task pretty printed",
+      "raw": "{\n  \"id\": \"a\",\n  \"title\": \"Task a\",\n  \"category\": \"c\",\n  \"prompt\": \"do a\",\n  \"verifyCommand\": \"true\"\n}",
+      "tasks": [
+        {
+          "id": "a",
+          "maxSteps": 100,
+          "timeoutSecs": 60,
+          "sealed": false,
+          "expectedStdout": null
+        }
+      ]
+    },
+    {
+      "name": "unknown fields are ignored",
+      "raw": "[{\"id\": \"u\", \"title\": \"Task u\", \"category\": \"c\", \"prompt\": \"do u\", \"verifyCommand\": \"true\", \"extra\": 1}]",
+      "tasks": [
+        {
+          "id": "u",
+          "maxSteps": 100,
+          "timeoutSecs": 60,
+          "sealed": false,
+          "expectedStdout": null
+        }
+      ]
+    },
+    {
+      "name": "maxSteps at the hard ceiling",
+      "raw": "[{\"id\": \"m\", \"title\": \"Task m\", \"category\": \"c\", \"prompt\": \"do m\", \"verifyCommand\": \"true\", \"maxSteps\": 1000}]",
+      "tasks": [
+        {
+          "id": "m",
+          "maxSteps": 1000,
+          "timeoutSecs": 60,
+          "sealed": false,
+          "expectedStdout": null
+        }
+      ]
+    },
+    {
+      "name": "empty array",
+      "raw": "[]",
+      "tasks": null
+    },
+    {
+      "name": "empty text",
+      "raw": "  \n",
+      "tasks": null
+    },
+    {
+      "name": "duplicate ids",
+      "raw": "[{\"id\": \"a\", \"title\": \"Task a\", \"category\": \"c\", \"prompt\": \"do a\", \"verifyCommand\": \"true\"}, {\"id\": \"a\", \"title\": \"Task a\", \"category\": \"c\", \"prompt\": \"again\", \"verifyCommand\": \"true\"}]",
+      "tasks": null
+    },
+    {
+      "name": "empty id",
+      "raw": "[{\"id\": \" \", \"title\": \"Task  \", \"category\": \"c\", \"prompt\": \"do  \", \"verifyCommand\": \"true\"}]",
+      "tasks": null
+    },
+    {
+      "name": "maxSteps 0",
+      "raw": "[{\"id\": \"z\", \"title\": \"Task z\", \"category\": \"c\", \"prompt\": \"do z\", \"verifyCommand\": \"true\", \"maxSteps\": 0}]",
+      "tasks": null
+    },
+    {
+      "name": "maxSteps over the hard ceiling",
+      "raw": "[{\"id\": \"z\", \"title\": \"Task z\", \"category\": \"c\", \"prompt\": \"do z\", \"verifyCommand\": \"true\", \"maxSteps\": 1001}]",
+      "tasks": null
+    },
+    {
+      "name": "maxSteps not an integer",
+      "raw": "[{\"id\": \"z\", \"title\": \"Task z\", \"category\": \"c\", \"prompt\": \"do z\", \"verifyCommand\": \"true\", \"maxSteps\": \"5\"}]",
+      "tasks": null
+    },
+    {
+      "name": "missing prompt",
+      "raw": "[{\"id\": \"p\", \"title\": \"t\", \"category\": \"c\", \"verifyCommand\": \"true\"}]",
+      "tasks": null
+    },
+    {
+      "name": "sealed not a boolean",
+      "raw": "[{\"id\": \"s\", \"title\": \"Task s\", \"category\": \"c\", \"prompt\": \"do s\", \"verifyCommand\": \"true\", \"sealed\": 1}]",
+      "tasks": null
+    },
+    {
+      "name": "wrapper tasks not an array",
+      "raw": "{\"tasks\":5}",
+      "tasks": null
+    }
+  ],
+  "grade": [
+    {
+      "code": 0,
+      "stdout": "VERIFIED\n",
+      "stderr": "",
+      "expected_stdout": null,
+      "passed": true,
+      "summary": "exit=0: VERIFIED"
+    },
+    {
+      "code": 0,
+      "stdout": "x",
+      "stderr": "",
+      "expected_stdout": "VERIFIED",
+      "passed": false,
+      "summary": "exit=0: x"
+    },
+    {
+      "code": 1,
+      "stdout": "VERIFIED",
+      "stderr": "",
+      "expected_stdout": "VERIFIED",
+      "passed": false,
+      "summary": "exit=1: VERIFIED"
+    },
+    {
+      "code": 0,
+      "stdout": "",
+      "stderr": "PASS",
+      "expected_stdout": "PASS",
+      "passed": false,
+      "summary": "exit=0: PASS"
+    },
+    {
+      "code": 0,
+      "stdout": "",
+      "stderr": "",
+      "expected_stdout": null,
+      "passed": true,
+      "summary": "exit=0"
+    },
+    {
+      "code": 124,
+      "stdout": "",
+      "stderr": "command timed out",
+      "expected_stdout": null,
+      "passed": false,
+      "summary": "exit=124: command timed out"
+    },
+    {
+      "code": 0,
+      "stdout": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+      "stderr": "",
+      "expected_stdout": null,
+      "passed": true,
+      "summary": "exit=0: éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+    },
+    {
+      "code": 0,
+      "stdout": "  ok \n",
+      "stderr": "",
+      "expected_stdout": "ok",
+      "passed": true,
+      "summary": "exit=0: ok"
+    },
+    {
+      "code": -1,
+      "stdout": "",
+      "stderr": "",
+      "expected_stdout": null,
+      "passed": false,
+      "summary": "exit=-1"
+    },
+    {
+      "code": 0,
+      "stdout": "a PASS b",
+      "stderr": "",
+      "expected_stdout": "PASS",
+      "passed": true,
+      "summary": "exit=0: a PASS b"
+    },
+    {
+      "code": 0,
+      "stdout": "x",
+      "stderr": "",
+      "expected_stdout": "",
+      "passed": true,
+      "summary": "exit=0: x"
+    }
+  ],
+  "builtin": {
+    "max_steps": 100,
+    "suites": {
+      "core": [
+        "shell-discover",
+        "file-patch-verify",
+        "git-diff-fix",
+        "json-transform",
+        "multi-step-debug",
+        "sandbox-boundary"
+      ],
+      "quick": [
+        "shell-discover",
+        "file-patch-verify"
+      ]
+    }
+  }
+}

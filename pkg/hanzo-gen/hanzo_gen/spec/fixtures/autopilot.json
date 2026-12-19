@@ -1,0 +1,560 @@
+{
+  "name": "autopilot",
+  "tolerance": 1e-09,
+  "protocol": "surgical-1by1-autopilot-v1",
+  "cache_key": [
+    {
+      "key": {
+        "checkpoint_sha256": "ckpt-a",
+        "engine_commit": "eng-1",
+        "runtime_config_sha256": "cfg-1",
+        "harness_sha256": "harn-1",
+        "prompt_digest": "prm-1",
+        "seed": 42,
+        "item_id": "item-0"
+      },
+      "digest": "381a352849c9934f92c9c3cb3c4e35ed33758f200fc5bc1b44b3973098bc7572"
+    },
+    {
+      "key": {
+        "checkpoint_sha256": "ckpt-b",
+        "engine_commit": "eng-1",
+        "runtime_config_sha256": "cfg-1",
+        "harness_sha256": "harn-1",
+        "prompt_digest": "prm-1",
+        "seed": 42,
+        "item_id": "item-0"
+      },
+      "digest": "34f0372469f5189fb2c9911932cd2808f75fcd43b8662cf8e9e1cc693b7b94b7"
+    },
+    {
+      "key": {
+        "checkpoint_sha256": "ckpt-a",
+        "engine_commit": "eng-2",
+        "runtime_config_sha256": "cfg-1",
+        "harness_sha256": "harn-1",
+        "prompt_digest": "prm-1",
+        "seed": 42,
+        "item_id": "item-0"
+      },
+      "digest": "b3b71d551f1b43d5751b80b158958c8e2fbdad484bb6cb2a6a830f708dbd00d4"
+    },
+    {
+      "key": {
+        "checkpoint_sha256": "ckpt-a",
+        "engine_commit": "eng-1",
+        "runtime_config_sha256": "cfg-2",
+        "harness_sha256": "harn-1",
+        "prompt_digest": "prm-1",
+        "seed": 42,
+        "item_id": "item-0"
+      },
+      "digest": "c6e99aac59bc2a094ec0f47116a8bdc984c31fa45fb245cf168d58a736ed6f4b"
+    },
+    {
+      "key": {
+        "checkpoint_sha256": "ckpt-a",
+        "engine_commit": "eng-1",
+        "runtime_config_sha256": "cfg-1",
+        "harness_sha256": "harn-2",
+        "prompt_digest": "prm-1",
+        "seed": 42,
+        "item_id": "item-0"
+      },
+      "digest": "62afcd48e13614dbf5e9b24d7e94b2c2e38b17fc17bb23a8691ec2cd3f31fcb4"
+    },
+    {
+      "key": {
+        "checkpoint_sha256": "ckpt-a",
+        "engine_commit": "eng-1",
+        "runtime_config_sha256": "cfg-1",
+        "harness_sha256": "harn-1",
+        "prompt_digest": "prm-2",
+        "seed": 42,
+        "item_id": "item-0"
+      },
+      "digest": "e20cb289debdce9ab12d288e2d9a4b11343903743b50151517e1296ec168094e"
+    },
+    {
+      "key": {
+        "checkpoint_sha256": "ckpt-a",
+        "engine_commit": "eng-1",
+        "runtime_config_sha256": "cfg-1",
+        "harness_sha256": "harn-1",
+        "prompt_digest": "prm-1",
+        "seed": 43,
+        "item_id": "item-0"
+      },
+      "digest": "c5c914f03a21f66fc20e92730fa3f2a8def7f6a59032c67fb1a096e183b4542f"
+    },
+    {
+      "key": {
+        "checkpoint_sha256": "ckpt-a",
+        "engine_commit": "eng-1",
+        "runtime_config_sha256": "cfg-1",
+        "harness_sha256": "harn-1",
+        "prompt_digest": "prm-1",
+        "seed": 42,
+        "item_id": "item-1"
+      },
+      "digest": "63bcbbc34a7c71ec3ccba948c4d380f3df530eba4db868832e7edd4f0304d60a"
+    },
+    {
+      "key": {
+        "checkpoint_sha256": "ab",
+        "engine_commit": "c",
+        "runtime_config_sha256": "cfg-1",
+        "harness_sha256": "harn-1",
+        "prompt_digest": "prm-1",
+        "seed": 42,
+        "item_id": "item-0"
+      },
+      "digest": "679236f196892dfd954a70017af72b24dff49e44431c10dcf310027ee2dbd794"
+    },
+    {
+      "key": {
+        "checkpoint_sha256": "a",
+        "engine_commit": "bc",
+        "runtime_config_sha256": "cfg-1",
+        "harness_sha256": "harn-1",
+        "prompt_digest": "prm-1",
+        "seed": 42,
+        "item_id": "item-0"
+      },
+      "digest": "591a9eb113db78990aac57f7ec912ac9bf2646e179be65a306919fc701b761b2"
+    }
+  ],
+  "config": [
+    {
+      "max_tensors": 2,
+      "max_rel_frob": 0.0035,
+      "max_calign_leak": 1e-06,
+      "lora_forbidden": true,
+      "watermark_interval_k": 5,
+      "ok": true
+    },
+    {
+      "max_tensors": 1,
+      "max_rel_frob": 0.001,
+      "max_calign_leak": 1e-09,
+      "lora_forbidden": true,
+      "watermark_interval_k": 1,
+      "ok": true
+    },
+    {
+      "max_tensors": 0,
+      "max_rel_frob": 0.0035,
+      "max_calign_leak": 1e-06,
+      "lora_forbidden": true,
+      "watermark_interval_k": 5,
+      "ok": false
+    },
+    {
+      "max_tensors": 3,
+      "max_rel_frob": 0.0035,
+      "max_calign_leak": 1e-06,
+      "lora_forbidden": true,
+      "watermark_interval_k": 5,
+      "ok": false
+    },
+    {
+      "max_tensors": 2,
+      "max_rel_frob": 0.0036,
+      "max_calign_leak": 1e-06,
+      "lora_forbidden": true,
+      "watermark_interval_k": 5,
+      "ok": false
+    },
+    {
+      "max_tensors": 2,
+      "max_rel_frob": 0.0,
+      "max_calign_leak": 1e-06,
+      "lora_forbidden": true,
+      "watermark_interval_k": 5,
+      "ok": false
+    },
+    {
+      "max_tensors": 2,
+      "max_rel_frob": 0.0035,
+      "max_calign_leak": 1e-05,
+      "lora_forbidden": true,
+      "watermark_interval_k": 5,
+      "ok": false
+    },
+    {
+      "max_tensors": 2,
+      "max_rel_frob": 0.0035,
+      "max_calign_leak": 0.0,
+      "lora_forbidden": true,
+      "watermark_interval_k": 5,
+      "ok": false
+    },
+    {
+      "max_tensors": 2,
+      "max_rel_frob": 0.0035,
+      "max_calign_leak": 1e-06,
+      "lora_forbidden": false,
+      "watermark_interval_k": 5,
+      "ok": false
+    },
+    {
+      "max_tensors": 2,
+      "max_rel_frob": 0.0035,
+      "max_calign_leak": 1e-06,
+      "lora_forbidden": true,
+      "watermark_interval_k": 0,
+      "ok": false
+    }
+  ],
+  "watermark": [
+    {
+      "previous": 0.5,
+      "observed": 0.5,
+      "regressed": false
+    },
+    {
+      "previous": 0.5,
+      "observed": 0.6,
+      "regressed": false
+    },
+    {
+      "previous": 0.5,
+      "observed": 0.4999,
+      "regressed": true
+    },
+    {
+      "previous": 0.5,
+      "observed": 0.4999999999999,
+      "regressed": false
+    },
+    {
+      "previous": 0.5,
+      "observed": 0.49999999999,
+      "regressed": true
+    },
+    {
+      "previous": 0.0,
+      "observed": 0.0,
+      "regressed": false
+    },
+    {
+      "previous": 1.0,
+      "observed": 0.0,
+      "regressed": true
+    }
+  ],
+  "decontam": [
+    {
+      "name": "clean",
+      "dev": [
+        {
+          "id": "dev-1",
+          "split": "T_dev",
+          "text": "Implement a lock-free ring buffer in Rust with acquire release memory ordering semantics"
+        },
+        {
+          "id": "dev-2",
+          "split": "T_dev",
+          "text": "Derive the eigenvalues of a tridiagonal Toeplitz matrix using Chebyshev polynomials"
+        }
+      ],
+      "reserved": [
+        {
+          "id": "res-1",
+          "split": "P_reserved",
+          "text": "Explain oceanic thermohaline circulation patterns driven by Antarctic salinity gradients"
+        },
+        {
+          "id": "res-2",
+          "split": "P_reserved",
+          "text": "Optimize greenhouse tomato irrigation schedules under Mediterranean summer humidity"
+        }
+      ],
+      "ngram_size": 13,
+      "max_tfidf_cosine": 0.55,
+      "expect": {
+        "clean": true,
+        "ngram_size": 13,
+        "duplicate_ids": [],
+        "lexical_hits": 0,
+        "semantic_hits": 0,
+        "max_observed_cosine": 0.0,
+        "hits": []
+      }
+    },
+    {
+      "name": "lexical 13-gram",
+      "dev": [
+        {
+          "id": "dev-lex",
+          "split": "T_dev",
+          "text": "Alpha preface the quick brown fox jumps gracefully over the lazy sleeping hound near dusk omega epilogue"
+        }
+      ],
+      "reserved": [
+        {
+          "id": "res-lex",
+          "split": "P_reserved",
+          "text": "Different intro the quick brown fox jumps gracefully over the lazy sleeping hound near dusk completely distinct conclusion about astronomy"
+        }
+      ],
+      "ngram_size": 13,
+      "max_tfidf_cosine": 0.99,
+      "expect": {
+        "clean": false,
+        "ngram_size": 13,
+        "duplicate_ids": [],
+        "lexical_hits": 1,
+        "semantic_hits": 0,
+        "max_observed_cosine": 0.5837928148678762,
+        "hits": [
+          {
+            "dev_id": "dev-lex",
+            "reserved_id": "res-lex",
+            "kind": "lexical_13gram",
+            "lexical_13gram_matches": 1,
+            "tfidf_cosine": 0.5837928148678762
+          }
+        ]
+      }
+    },
+    {
+      "name": "semantic paraphrase",
+      "dev": [
+        {
+          "id": "dev-sem",
+          "split": "T_dev",
+          "text": "quantum error correction surface code stabilizer syndrome decoding lattice"
+        }
+      ],
+      "reserved": [
+        {
+          "id": "res-sem",
+          "split": "P_reserved",
+          "text": "lattice syndrome decoding stabilizer surface code quantum error correction"
+        }
+      ],
+      "ngram_size": 13,
+      "max_tfidf_cosine": 0.55,
+      "expect": {
+        "clean": false,
+        "ngram_size": 13,
+        "duplicate_ids": [],
+        "lexical_hits": 0,
+        "semantic_hits": 1,
+        "max_observed_cosine": 1.0,
+        "hits": [
+          {
+            "dev_id": "dev-sem",
+            "reserved_id": "res-sem",
+            "kind": "semantic_tfidf",
+            "lexical_13gram_matches": 0,
+            "tfidf_cosine": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "name": "duplicate ids",
+      "dev": [
+        {
+          "id": "dev-1",
+          "split": "T_dev",
+          "text": "Implement a lock-free ring buffer in Rust"
+        }
+      ],
+      "reserved": [
+        {
+          "id": "dev-1",
+          "split": "P_reserved",
+          "text": "Completely unrelated botanical taxonomy question about alpine lichens"
+        }
+      ],
+      "ngram_size": 13,
+      "max_tfidf_cosine": 0.55,
+      "expect": {
+        "clean": false,
+        "ngram_size": 13,
+        "duplicate_ids": [
+          "dev-1"
+        ],
+        "lexical_hits": 0,
+        "semantic_hits": 0,
+        "max_observed_cosine": 0.0,
+        "hits": []
+      }
+    },
+    {
+      "name": "short verbatim copy (character fallback)",
+      "dev": [
+        {
+          "id": "d",
+          "split": "T_dev",
+          "text": "What is 2 + 2?"
+        }
+      ],
+      "reserved": [
+        {
+          "id": "r",
+          "split": "P_reserved",
+          "text": "what is 2+2"
+        }
+      ],
+      "ngram_size": 13,
+      "max_tfidf_cosine": 0.99,
+      "expect": {
+        "clean": false,
+        "ngram_size": 13,
+        "duplicate_ids": [],
+        "lexical_hits": 0,
+        "semantic_hits": 1,
+        "max_observed_cosine": 1.0,
+        "hits": [
+          {
+            "dev_id": "d",
+            "reserved_id": "r",
+            "kind": "semantic_tfidf",
+            "lexical_13gram_matches": 0,
+            "tfidf_cosine": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "name": "short but not copied",
+      "dev": [
+        {
+          "id": "d",
+          "split": "T_dev",
+          "text": "What is 2 + 2?"
+        }
+      ],
+      "reserved": [
+        {
+          "id": "r",
+          "split": "P_reserved",
+          "text": "name the capital city of Peru"
+        }
+      ],
+      "ngram_size": 13,
+      "max_tfidf_cosine": 0.99,
+      "expect": {
+        "clean": true,
+        "ngram_size": 13,
+        "duplicate_ids": [],
+        "lexical_hits": 0,
+        "semantic_hits": 0,
+        "max_observed_cosine": 0.0,
+        "hits": []
+      }
+    },
+    {
+      "name": "small n-gram",
+      "dev": [
+        {
+          "id": "d",
+          "split": "T_dev",
+          "text": "alpha beta gamma delta epsilon"
+        }
+      ],
+      "reserved": [
+        {
+          "id": "r",
+          "split": "P_reserved",
+          "text": "zeta beta gamma delta eta"
+        }
+      ],
+      "ngram_size": 3,
+      "max_tfidf_cosine": 0.99,
+      "expect": {
+        "clean": false,
+        "ngram_size": 3,
+        "duplicate_ids": [],
+        "lexical_hits": 1,
+        "semantic_hits": 0,
+        "max_observed_cosine": 0.43161341897075145,
+        "hits": [
+          {
+            "dev_id": "d",
+            "reserved_id": "r",
+            "kind": "lexical_13gram",
+            "lexical_13gram_matches": 1,
+            "tfidf_cosine": 0.43161341897075145
+          }
+        ]
+      }
+    },
+    {
+      "name": "ngram 0 means 13",
+      "dev": [
+        {
+          "id": "d",
+          "split": "T_dev",
+          "text": "x the quick brown fox jumps gracefully over the lazy sleeping hound near dusk y"
+        }
+      ],
+      "reserved": [
+        {
+          "id": "r",
+          "split": "P_reserved",
+          "text": "p the quick brown fox jumps gracefully over the lazy sleeping hound near dusk q"
+        }
+      ],
+      "ngram_size": 0,
+      "max_tfidf_cosine": 0.99,
+      "expect": {
+        "clean": false,
+        "ngram_size": 13,
+        "duplicate_ids": [],
+        "lexical_hits": 1,
+        "semantic_hits": 0,
+        "max_observed_cosine": 0.7915289791801917,
+        "hits": [
+          {
+            "dev_id": "d",
+            "reserved_id": "r",
+            "kind": "lexical_13gram",
+            "lexical_13gram_matches": 1,
+            "tfidf_cosine": 0.7915289791801917
+          }
+        ]
+      }
+    },
+    {
+      "name": "case and punctuation do not hide a leak",
+      "dev": [
+        {
+          "id": "d",
+          "split": "T_dev",
+          "text": "The Mitochondria, is the POWERHOUSE of the cell, and it makes ATP through oxidative phosphorylation reactions daily"
+        }
+      ],
+      "reserved": [
+        {
+          "id": "r",
+          "split": "P_reserved",
+          "text": "the mitochondria is the powerhouse of the cell and it makes atp through oxidative phosphorylation reactions daily"
+        }
+      ],
+      "ngram_size": 13,
+      "max_tfidf_cosine": 0.99,
+      "expect": {
+        "clean": false,
+        "ngram_size": 13,
+        "duplicate_ids": [],
+        "lexical_hits": 1,
+        "semantic_hits": 1,
+        "max_observed_cosine": 1.0,
+        "hits": [
+          {
+            "dev_id": "d",
+            "reserved_id": "r",
+            "kind": "lexical_13gram+semantic_tfidf",
+            "lexical_13gram_matches": 5,
+            "tfidf_cosine": 1.0
+          }
+        ]
+      }
+    }
+  ]
+}

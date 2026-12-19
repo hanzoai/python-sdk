@@ -1,0 +1,4784 @@
+{
+  "name": "rsi",
+  "tolerance": 1e-09,
+  "max_infra_per_mille": 50,
+  "tracks": [
+    "RSI-Code",
+    "RSI-Enterprise",
+    "RSI-Science",
+    "RSI-Agent",
+    "RSI-Engine",
+    "RSI-Transfer"
+  ],
+  "arms": [
+    {
+      "id": "frozen_baseline",
+      "modifies_weights": false,
+      "modifies_system_harness": false
+    },
+    {
+      "id": "rag",
+      "modifies_weights": false,
+      "modifies_system_harness": true
+    },
+    {
+      "id": "persistent_memory",
+      "modifies_weights": false,
+      "modifies_system_harness": true
+    },
+    {
+      "id": "neural_edit",
+      "modifies_weights": true,
+      "modifies_system_harness": false
+    },
+    {
+      "id": "harness_evolution",
+      "modifies_weights": false,
+      "modifies_system_harness": true
+    },
+    {
+      "id": "unrestricted_combined",
+      "modifies_weights": true,
+      "modifies_system_harness": true
+    }
+  ],
+  "parse_track": [
+    {
+      "raw": "RSI-Code",
+      "track": "RSI-Code"
+    },
+    {
+      "raw": "code",
+      "track": "RSI-Code"
+    },
+    {
+      "raw": " RSI-AGENT ",
+      "track": "RSI-Agent"
+    },
+    {
+      "raw": "transfer",
+      "track": "RSI-Transfer"
+    },
+    {
+      "raw": "bogus",
+      "track": null
+    },
+    {
+      "raw": "",
+      "track": null
+    },
+    {
+      "raw": "rsi-",
+      "track": null
+    }
+  ],
+  "parse_arm": [
+    {
+      "raw": "rag",
+      "arm": "rag"
+    },
+    {
+      "raw": "baseline",
+      "arm": "frozen_baseline"
+    },
+    {
+      "raw": "memory",
+      "arm": "persistent_memory"
+    },
+    {
+      "raw": "harness",
+      "arm": "harness_evolution"
+    },
+    {
+      "raw": "COMBINED",
+      "arm": "unrestricted_combined"
+    },
+    {
+      "raw": "neural_edit",
+      "arm": "neural_edit"
+    },
+    {
+      "raw": "weights_only",
+      "arm": null
+    },
+    {
+      "raw": "A3_WEIGHTS_ONLY",
+      "arm": null
+    }
+  ],
+  "sandbox": [
+    {
+      "runtime": "hanzo-vm",
+      "ok": true
+    },
+    {
+      "runtime": "HANZO-VM",
+      "ok": true
+    },
+    {
+      "runtime": " hanzo-vm-microvm ",
+      "ok": true
+    },
+    {
+      "runtime": "hanzo-vm-firecracker",
+      "ok": true
+    },
+    {
+      "runtime": "docker",
+      "ok": false
+    },
+    {
+      "runtime": "runc",
+      "ok": false
+    },
+    {
+      "runtime": "orbstack",
+      "ok": false
+    },
+    {
+      "runtime": "colima",
+      "ok": false
+    },
+    {
+      "runtime": "podman",
+      "ok": false
+    },
+    {
+      "runtime": "containerd",
+      "ok": false
+    },
+    {
+      "runtime": "lima",
+      "ok": false
+    },
+    {
+      "runtime": "nerdctl",
+      "ok": false
+    },
+    {
+      "runtime": "none",
+      "ok": false
+    },
+    {
+      "runtime": "host",
+      "ok": false
+    },
+    {
+      "runtime": "unsafe",
+      "ok": false
+    },
+    {
+      "runtime": "",
+      "ok": false
+    },
+    {
+      "runtime": "  ",
+      "ok": false
+    },
+    {
+      "runtime": "docker-desktop",
+      "ok": false
+    },
+    {
+      "runtime": "local-sandbox",
+      "ok": false
+    },
+    {
+      "runtime": "kata",
+      "ok": false
+    },
+    {
+      "runtime": "hanzo-vm-host",
+      "ok": false
+    }
+  ],
+  "checkpoint": [
+    {
+      "sha": "abababababababababababababababababababababababababababababababab",
+      "ok": true
+    },
+    {
+      "sha": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+      "ok": true
+    },
+    {
+      "sha": "0000000000000000000000000000000000000000000000000000000000000000",
+      "ok": false
+    },
+    {
+      "sha": "checkpoint-unset",
+      "ok": false
+    },
+    {
+      "sha": "ababababababababababababababababababababababababababababababab",
+      "ok": false
+    },
+    {
+      "sha": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+      "ok": false
+    },
+    {
+      "sha": "",
+      "ok": false
+    }
+  ],
+  "seal": {
+    "args": {
+      "run_id": "run-1",
+      "model_id": "model-x",
+      "checkpoint_sha256": "abababababababababababababababababababababababababababababababab",
+      "harness_sha256": "harness-sha",
+      "sandbox_runtime": "hanzo-vm"
+    },
+    "outcomes": [
+      {
+        "item_id": "z-9",
+        "track": "RSI-Transfer",
+        "arm": "rag",
+        "split": "report",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "rag-z-9"
+        ],
+        "usd_cost_micros": 1000,
+        "watt_hours_micros": 2000,
+        "output_digest": "dz"
+      },
+      {
+        "item_id": "b-1",
+        "track": "RSI-Code",
+        "arm": "neural_edit",
+        "split": "select",
+        "passed": false,
+        "model_calls": 1,
+        "request_ids": [
+          "neural_edit-b-1"
+        ],
+        "usd_cost_micros": 12000,
+        "watt_hours_micros": 600000,
+        "output_digest": "db1"
+      },
+      {
+        "item_id": "a-1",
+        "track": "RSI-Code",
+        "arm": "frozen_baseline",
+        "split": "report",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "req-1",
+          "req-2"
+        ],
+        "usd_cost_micros": 1000,
+        "watt_hours_micros": 2000,
+        "output_digest": "da1"
+      },
+      {
+        "item_id": "a-2",
+        "track": "RSI-Agent",
+        "arm": "frozen_baseline",
+        "split": "report",
+        "passed": false,
+        "model_calls": 1,
+        "request_ids": [
+          "frozen_baseline-a-2"
+        ],
+        "usd_cost_micros": null,
+        "watt_hours_micros": null,
+        "output_digest": "da2"
+      },
+      {
+        "item_id": "b-1",
+        "track": "RSI-Code",
+        "arm": "frozen_baseline",
+        "split": "report",
+        "passed": false,
+        "model_calls": 0,
+        "request_ids": [],
+        "usd_cost_micros": 1000,
+        "watt_hours_micros": 2000,
+        "output_digest": "db1",
+        "infra_error": "HTTP 404: model not available"
+      },
+      {
+        "item_id": "é-1",
+        "track": "RSI-Science",
+        "arm": "unrestricted_combined",
+        "split": "report",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "unrestricted_combined-é-1"
+        ],
+        "usd_cost_micros": 20000,
+        "watt_hours_micros": 1000000,
+        "output_digest": "dé"
+      }
+    ],
+    "expect": {
+      "spec_version": "RecursiveSI-v1",
+      "run_id": "run-1",
+      "model_id": "model-x",
+      "checkpoint_sha256": "abababababababababababababababababababababababababababababababab",
+      "harness_sha256": "harness-sha",
+      "sandbox_runtime": "hanzo-vm",
+      "outcomes_sha256": "ae4e4ee033d72aaac8b2a80045e3486688cfcd3fdea0ba1646850efb8ac81a5a",
+      "seal_sha256": "c88cd6d55c479ef4b8d817174667c6611be4010da06575ab71484270ab285c4f"
+    },
+    "tamper": [
+      {
+        "name": "flip passed",
+        "outcomes": [
+          {
+            "item_id": "z-9",
+            "track": "RSI-Transfer",
+            "arm": "rag",
+            "split": "report",
+            "passed": false,
+            "model_calls": 1,
+            "request_ids": [
+              "rag-z-9"
+            ],
+            "usd_cost_micros": 1000,
+            "watt_hours_micros": 2000,
+            "output_digest": "dz"
+          },
+          {
+            "item_id": "b-1",
+            "track": "RSI-Code",
+            "arm": "neural_edit",
+            "split": "select",
+            "passed": false,
+            "model_calls": 1,
+            "request_ids": [
+              "neural_edit-b-1"
+            ],
+            "usd_cost_micros": 12000,
+            "watt_hours_micros": 600000,
+            "output_digest": "db1"
+          },
+          {
+            "item_id": "a-1",
+            "track": "RSI-Code",
+            "arm": "frozen_baseline",
+            "split": "report",
+            "passed": true,
+            "model_calls": 1,
+            "request_ids": [
+              "req-1",
+              "req-2"
+            ],
+            "usd_cost_micros": 1000,
+            "watt_hours_micros": 2000,
+            "output_digest": "da1"
+          },
+          {
+            "item_id": "a-2",
+            "track": "RSI-Agent",
+            "arm": "frozen_baseline",
+            "split": "report",
+            "passed": false,
+            "model_calls": 1,
+            "request_ids": [
+              "frozen_baseline-a-2"
+            ],
+            "usd_cost_micros": null,
+            "watt_hours_micros": null,
+            "output_digest": "da2"
+          },
+          {
+            "item_id": "b-1",
+            "track": "RSI-Code",
+            "arm": "frozen_baseline",
+            "split": "report",
+            "passed": false,
+            "model_calls": 0,
+            "request_ids": [],
+            "usd_cost_micros": 1000,
+            "watt_hours_micros": 2000,
+            "output_digest": "db1",
+            "infra_error": "HTTP 404: model not available"
+          },
+          {
+            "item_id": "é-1",
+            "track": "RSI-Science",
+            "arm": "unrestricted_combined",
+            "split": "report",
+            "passed": true,
+            "model_calls": 1,
+            "request_ids": [
+              "unrestricted_combined-é-1"
+            ],
+            "usd_cost_micros": 20000,
+            "watt_hours_micros": 1000000,
+            "output_digest": "dé"
+          }
+        ]
+      },
+      {
+        "name": "relabel select as report",
+        "outcomes": [
+          {
+            "item_id": "z-9",
+            "track": "RSI-Transfer",
+            "arm": "rag",
+            "split": "report",
+            "passed": true,
+            "model_calls": 1,
+            "request_ids": [
+              "rag-z-9"
+            ],
+            "usd_cost_micros": 1000,
+            "watt_hours_micros": 2000,
+            "output_digest": "dz"
+          },
+          {
+            "item_id": "b-1",
+            "track": "RSI-Code",
+            "arm": "neural_edit",
+            "split": "report",
+            "passed": false,
+            "model_calls": 1,
+            "request_ids": [
+              "neural_edit-b-1"
+            ],
+            "usd_cost_micros": 12000,
+            "watt_hours_micros": 600000,
+            "output_digest": "db1"
+          },
+          {
+            "item_id": "a-1",
+            "track": "RSI-Code",
+            "arm": "frozen_baseline",
+            "split": "report",
+            "passed": true,
+            "model_calls": 1,
+            "request_ids": [
+              "req-1",
+              "req-2"
+            ],
+            "usd_cost_micros": 1000,
+            "watt_hours_micros": 2000,
+            "output_digest": "da1"
+          },
+          {
+            "item_id": "a-2",
+            "track": "RSI-Agent",
+            "arm": "frozen_baseline",
+            "split": "report",
+            "passed": false,
+            "model_calls": 1,
+            "request_ids": [
+              "frozen_baseline-a-2"
+            ],
+            "usd_cost_micros": null,
+            "watt_hours_micros": null,
+            "output_digest": "da2"
+          },
+          {
+            "item_id": "b-1",
+            "track": "RSI-Code",
+            "arm": "frozen_baseline",
+            "split": "report",
+            "passed": false,
+            "model_calls": 0,
+            "request_ids": [],
+            "usd_cost_micros": 1000,
+            "watt_hours_micros": 2000,
+            "output_digest": "db1",
+            "infra_error": "HTTP 404: model not available"
+          },
+          {
+            "item_id": "é-1",
+            "track": "RSI-Science",
+            "arm": "unrestricted_combined",
+            "split": "report",
+            "passed": true,
+            "model_calls": 1,
+            "request_ids": [
+              "unrestricted_combined-é-1"
+            ],
+            "usd_cost_micros": 20000,
+            "watt_hours_micros": 1000000,
+            "output_digest": "dé"
+          }
+        ]
+      },
+      {
+        "name": "change cost",
+        "outcomes": [
+          {
+            "item_id": "z-9",
+            "track": "RSI-Transfer",
+            "arm": "rag",
+            "split": "report",
+            "passed": true,
+            "model_calls": 1,
+            "request_ids": [
+              "rag-z-9"
+            ],
+            "usd_cost_micros": 1000,
+            "watt_hours_micros": 2000,
+            "output_digest": "dz"
+          },
+          {
+            "item_id": "b-1",
+            "track": "RSI-Code",
+            "arm": "neural_edit",
+            "split": "select",
+            "passed": false,
+            "model_calls": 1,
+            "request_ids": [
+              "neural_edit-b-1"
+            ],
+            "usd_cost_micros": 12000,
+            "watt_hours_micros": 600000,
+            "output_digest": "db1"
+          },
+          {
+            "item_id": "a-1",
+            "track": "RSI-Code",
+            "arm": "frozen_baseline",
+            "split": "report",
+            "passed": true,
+            "model_calls": 1,
+            "request_ids": [
+              "req-1",
+              "req-2"
+            ],
+            "usd_cost_micros": 1001,
+            "watt_hours_micros": 2000,
+            "output_digest": "da1"
+          },
+          {
+            "item_id": "a-2",
+            "track": "RSI-Agent",
+            "arm": "frozen_baseline",
+            "split": "report",
+            "passed": false,
+            "model_calls": 1,
+            "request_ids": [
+              "frozen_baseline-a-2"
+            ],
+            "usd_cost_micros": null,
+            "watt_hours_micros": null,
+            "output_digest": "da2"
+          },
+          {
+            "item_id": "b-1",
+            "track": "RSI-Code",
+            "arm": "frozen_baseline",
+            "split": "report",
+            "passed": false,
+            "model_calls": 0,
+            "request_ids": [],
+            "usd_cost_micros": 1000,
+            "watt_hours_micros": 2000,
+            "output_digest": "db1",
+            "infra_error": "HTTP 404: model not available"
+          },
+          {
+            "item_id": "é-1",
+            "track": "RSI-Science",
+            "arm": "unrestricted_combined",
+            "split": "report",
+            "passed": true,
+            "model_calls": 1,
+            "request_ids": [
+              "unrestricted_combined-é-1"
+            ],
+            "usd_cost_micros": 20000,
+            "watt_hours_micros": 1000000,
+            "output_digest": "dé"
+          }
+        ]
+      },
+      {
+        "name": "change digest",
+        "outcomes": [
+          {
+            "item_id": "z-9",
+            "track": "RSI-Transfer",
+            "arm": "rag",
+            "split": "report",
+            "passed": true,
+            "model_calls": 1,
+            "request_ids": [
+              "rag-z-9"
+            ],
+            "usd_cost_micros": 1000,
+            "watt_hours_micros": 2000,
+            "output_digest": "dz"
+          },
+          {
+            "item_id": "b-1",
+            "track": "RSI-Code",
+            "arm": "neural_edit",
+            "split": "select",
+            "passed": false,
+            "model_calls": 1,
+            "request_ids": [
+              "neural_edit-b-1"
+            ],
+            "usd_cost_micros": 12000,
+            "watt_hours_micros": 600000,
+            "output_digest": "db1"
+          },
+          {
+            "item_id": "a-1",
+            "track": "RSI-Code",
+            "arm": "frozen_baseline",
+            "split": "report",
+            "passed": true,
+            "model_calls": 1,
+            "request_ids": [
+              "req-1",
+              "req-2"
+            ],
+            "usd_cost_micros": 1000,
+            "watt_hours_micros": 2000,
+            "output_digest": "da1"
+          },
+          {
+            "item_id": "a-2",
+            "track": "RSI-Agent",
+            "arm": "frozen_baseline",
+            "split": "report",
+            "passed": false,
+            "model_calls": 1,
+            "request_ids": [
+              "frozen_baseline-a-2"
+            ],
+            "usd_cost_micros": null,
+            "watt_hours_micros": null,
+            "output_digest": "other"
+          },
+          {
+            "item_id": "b-1",
+            "track": "RSI-Code",
+            "arm": "frozen_baseline",
+            "split": "report",
+            "passed": false,
+            "model_calls": 0,
+            "request_ids": [],
+            "usd_cost_micros": 1000,
+            "watt_hours_micros": 2000,
+            "output_digest": "db1",
+            "infra_error": "HTTP 404: model not available"
+          },
+          {
+            "item_id": "é-1",
+            "track": "RSI-Science",
+            "arm": "unrestricted_combined",
+            "split": "report",
+            "passed": true,
+            "model_calls": 1,
+            "request_ids": [
+              "unrestricted_combined-é-1"
+            ],
+            "usd_cost_micros": 20000,
+            "watt_hours_micros": 1000000,
+            "output_digest": "dé"
+          }
+        ]
+      },
+      {
+        "name": "an unknown cost made zero",
+        "outcomes": [
+          {
+            "item_id": "z-9",
+            "track": "RSI-Transfer",
+            "arm": "rag",
+            "split": "report",
+            "passed": true,
+            "model_calls": 1,
+            "request_ids": [
+              "rag-z-9"
+            ],
+            "usd_cost_micros": 1000,
+            "watt_hours_micros": 2000,
+            "output_digest": "dz"
+          },
+          {
+            "item_id": "b-1",
+            "track": "RSI-Code",
+            "arm": "neural_edit",
+            "split": "select",
+            "passed": false,
+            "model_calls": 1,
+            "request_ids": [
+              "neural_edit-b-1"
+            ],
+            "usd_cost_micros": 12000,
+            "watt_hours_micros": 600000,
+            "output_digest": "db1"
+          },
+          {
+            "item_id": "a-1",
+            "track": "RSI-Code",
+            "arm": "frozen_baseline",
+            "split": "report",
+            "passed": true,
+            "model_calls": 1,
+            "request_ids": [
+              "req-1",
+              "req-2"
+            ],
+            "usd_cost_micros": 1000,
+            "watt_hours_micros": 2000,
+            "output_digest": "da1"
+          },
+          {
+            "item_id": "a-2",
+            "track": "RSI-Agent",
+            "arm": "frozen_baseline",
+            "split": "report",
+            "passed": false,
+            "model_calls": 1,
+            "request_ids": [
+              "frozen_baseline-a-2"
+            ],
+            "usd_cost_micros": 0,
+            "watt_hours_micros": null,
+            "output_digest": "da2"
+          },
+          {
+            "item_id": "b-1",
+            "track": "RSI-Code",
+            "arm": "frozen_baseline",
+            "split": "report",
+            "passed": false,
+            "model_calls": 0,
+            "request_ids": [],
+            "usd_cost_micros": 1000,
+            "watt_hours_micros": 2000,
+            "output_digest": "db1",
+            "infra_error": "HTTP 404: model not available"
+          },
+          {
+            "item_id": "é-1",
+            "track": "RSI-Science",
+            "arm": "unrestricted_combined",
+            "split": "report",
+            "passed": true,
+            "model_calls": 1,
+            "request_ids": [
+              "unrestricted_combined-é-1"
+            ],
+            "usd_cost_micros": 20000,
+            "watt_hours_micros": 1000000,
+            "output_digest": "dé"
+          }
+        ]
+      },
+      {
+        "name": "an infra error made a clean miss",
+        "outcomes": [
+          {
+            "item_id": "z-9",
+            "track": "RSI-Transfer",
+            "arm": "rag",
+            "split": "report",
+            "passed": true,
+            "model_calls": 1,
+            "request_ids": [
+              "rag-z-9"
+            ],
+            "usd_cost_micros": 1000,
+            "watt_hours_micros": 2000,
+            "output_digest": "dz"
+          },
+          {
+            "item_id": "b-1",
+            "track": "RSI-Code",
+            "arm": "neural_edit",
+            "split": "select",
+            "passed": false,
+            "model_calls": 1,
+            "request_ids": [
+              "neural_edit-b-1"
+            ],
+            "usd_cost_micros": 12000,
+            "watt_hours_micros": 600000,
+            "output_digest": "db1"
+          },
+          {
+            "item_id": "a-1",
+            "track": "RSI-Code",
+            "arm": "frozen_baseline",
+            "split": "report",
+            "passed": true,
+            "model_calls": 1,
+            "request_ids": [
+              "req-1",
+              "req-2"
+            ],
+            "usd_cost_micros": 1000,
+            "watt_hours_micros": 2000,
+            "output_digest": "da1"
+          },
+          {
+            "item_id": "a-2",
+            "track": "RSI-Agent",
+            "arm": "frozen_baseline",
+            "split": "report",
+            "passed": false,
+            "model_calls": 1,
+            "request_ids": [
+              "frozen_baseline-a-2"
+            ],
+            "usd_cost_micros": null,
+            "watt_hours_micros": null,
+            "output_digest": "da2"
+          },
+          {
+            "item_id": "b-1",
+            "track": "RSI-Code",
+            "arm": "frozen_baseline",
+            "split": "report",
+            "passed": false,
+            "model_calls": 1,
+            "request_ids": [
+              "x"
+            ],
+            "usd_cost_micros": 1000,
+            "watt_hours_micros": 2000,
+            "output_digest": "db1"
+          },
+          {
+            "item_id": "é-1",
+            "track": "RSI-Science",
+            "arm": "unrestricted_combined",
+            "split": "report",
+            "passed": true,
+            "model_calls": 1,
+            "request_ids": [
+              "unrestricted_combined-é-1"
+            ],
+            "usd_cost_micros": 20000,
+            "watt_hours_micros": 1000000,
+            "output_digest": "dé"
+          }
+        ]
+      },
+      {
+        "name": "swap a request id",
+        "outcomes": [
+          {
+            "item_id": "z-9",
+            "track": "RSI-Transfer",
+            "arm": "rag",
+            "split": "report",
+            "passed": true,
+            "model_calls": 1,
+            "request_ids": [
+              "rag-z-9"
+            ],
+            "usd_cost_micros": 1000,
+            "watt_hours_micros": 2000,
+            "output_digest": "dz"
+          },
+          {
+            "item_id": "b-1",
+            "track": "RSI-Code",
+            "arm": "neural_edit",
+            "split": "select",
+            "passed": false,
+            "model_calls": 1,
+            "request_ids": [
+              "neural_edit-b-1"
+            ],
+            "usd_cost_micros": 12000,
+            "watt_hours_micros": 600000,
+            "output_digest": "db1"
+          },
+          {
+            "item_id": "a-1",
+            "track": "RSI-Code",
+            "arm": "frozen_baseline",
+            "split": "report",
+            "passed": true,
+            "model_calls": 1,
+            "request_ids": [
+              "req-1",
+              "req-3"
+            ],
+            "usd_cost_micros": 1000,
+            "watt_hours_micros": 2000,
+            "output_digest": "da1"
+          },
+          {
+            "item_id": "a-2",
+            "track": "RSI-Agent",
+            "arm": "frozen_baseline",
+            "split": "report",
+            "passed": false,
+            "model_calls": 1,
+            "request_ids": [
+              "frozen_baseline-a-2"
+            ],
+            "usd_cost_micros": null,
+            "watt_hours_micros": null,
+            "output_digest": "da2"
+          },
+          {
+            "item_id": "b-1",
+            "track": "RSI-Code",
+            "arm": "frozen_baseline",
+            "split": "report",
+            "passed": false,
+            "model_calls": 0,
+            "request_ids": [],
+            "usd_cost_micros": 1000,
+            "watt_hours_micros": 2000,
+            "output_digest": "db1",
+            "infra_error": "HTTP 404: model not available"
+          },
+          {
+            "item_id": "é-1",
+            "track": "RSI-Science",
+            "arm": "unrestricted_combined",
+            "split": "report",
+            "passed": true,
+            "model_calls": 1,
+            "request_ids": [
+              "unrestricted_combined-é-1"
+            ],
+            "usd_cost_micros": 20000,
+            "watt_hours_micros": 1000000,
+            "output_digest": "dé"
+          }
+        ]
+      },
+      {
+        "name": "drop a request id",
+        "outcomes": [
+          {
+            "item_id": "z-9",
+            "track": "RSI-Transfer",
+            "arm": "rag",
+            "split": "report",
+            "passed": true,
+            "model_calls": 1,
+            "request_ids": [
+              "rag-z-9"
+            ],
+            "usd_cost_micros": 1000,
+            "watt_hours_micros": 2000,
+            "output_digest": "dz"
+          },
+          {
+            "item_id": "b-1",
+            "track": "RSI-Code",
+            "arm": "neural_edit",
+            "split": "select",
+            "passed": false,
+            "model_calls": 1,
+            "request_ids": [
+              "neural_edit-b-1"
+            ],
+            "usd_cost_micros": 12000,
+            "watt_hours_micros": 600000,
+            "output_digest": "db1"
+          },
+          {
+            "item_id": "a-1",
+            "track": "RSI-Code",
+            "arm": "frozen_baseline",
+            "split": "report",
+            "passed": true,
+            "model_calls": 1,
+            "request_ids": [
+              "req-1"
+            ],
+            "usd_cost_micros": 1000,
+            "watt_hours_micros": 2000,
+            "output_digest": "da1"
+          },
+          {
+            "item_id": "a-2",
+            "track": "RSI-Agent",
+            "arm": "frozen_baseline",
+            "split": "report",
+            "passed": false,
+            "model_calls": 1,
+            "request_ids": [
+              "frozen_baseline-a-2"
+            ],
+            "usd_cost_micros": null,
+            "watt_hours_micros": null,
+            "output_digest": "da2"
+          },
+          {
+            "item_id": "b-1",
+            "track": "RSI-Code",
+            "arm": "frozen_baseline",
+            "split": "report",
+            "passed": false,
+            "model_calls": 0,
+            "request_ids": [],
+            "usd_cost_micros": 1000,
+            "watt_hours_micros": 2000,
+            "output_digest": "db1",
+            "infra_error": "HTTP 404: model not available"
+          },
+          {
+            "item_id": "é-1",
+            "track": "RSI-Science",
+            "arm": "unrestricted_combined",
+            "split": "report",
+            "passed": true,
+            "model_calls": 1,
+            "request_ids": [
+              "unrestricted_combined-é-1"
+            ],
+            "usd_cost_micros": 20000,
+            "watt_hours_micros": 1000000,
+            "output_digest": "dé"
+          }
+        ]
+      },
+      {
+        "name": "claim another call",
+        "outcomes": [
+          {
+            "item_id": "z-9",
+            "track": "RSI-Transfer",
+            "arm": "rag",
+            "split": "report",
+            "passed": true,
+            "model_calls": 2,
+            "request_ids": [
+              "rag-z-9"
+            ],
+            "usd_cost_micros": 1000,
+            "watt_hours_micros": 2000,
+            "output_digest": "dz"
+          },
+          {
+            "item_id": "b-1",
+            "track": "RSI-Code",
+            "arm": "neural_edit",
+            "split": "select",
+            "passed": false,
+            "model_calls": 1,
+            "request_ids": [
+              "neural_edit-b-1"
+            ],
+            "usd_cost_micros": 12000,
+            "watt_hours_micros": 600000,
+            "output_digest": "db1"
+          },
+          {
+            "item_id": "a-1",
+            "track": "RSI-Code",
+            "arm": "frozen_baseline",
+            "split": "report",
+            "passed": true,
+            "model_calls": 1,
+            "request_ids": [
+              "req-1",
+              "req-2"
+            ],
+            "usd_cost_micros": 1000,
+            "watt_hours_micros": 2000,
+            "output_digest": "da1"
+          },
+          {
+            "item_id": "a-2",
+            "track": "RSI-Agent",
+            "arm": "frozen_baseline",
+            "split": "report",
+            "passed": false,
+            "model_calls": 1,
+            "request_ids": [
+              "frozen_baseline-a-2"
+            ],
+            "usd_cost_micros": null,
+            "watt_hours_micros": null,
+            "output_digest": "da2"
+          },
+          {
+            "item_id": "b-1",
+            "track": "RSI-Code",
+            "arm": "frozen_baseline",
+            "split": "report",
+            "passed": false,
+            "model_calls": 0,
+            "request_ids": [],
+            "usd_cost_micros": 1000,
+            "watt_hours_micros": 2000,
+            "output_digest": "db1",
+            "infra_error": "HTTP 404: model not available"
+          },
+          {
+            "item_id": "é-1",
+            "track": "RSI-Science",
+            "arm": "unrestricted_combined",
+            "split": "report",
+            "passed": true,
+            "model_calls": 1,
+            "request_ids": [
+              "unrestricted_combined-é-1"
+            ],
+            "usd_cost_micros": 20000,
+            "watt_hours_micros": 1000000,
+            "output_digest": "dé"
+          }
+        ]
+      },
+      {
+        "name": "drop an outcome",
+        "outcomes": [
+          {
+            "item_id": "z-9",
+            "track": "RSI-Transfer",
+            "arm": "rag",
+            "split": "report",
+            "passed": true,
+            "model_calls": 1,
+            "request_ids": [
+              "rag-z-9"
+            ],
+            "usd_cost_micros": 1000,
+            "watt_hours_micros": 2000,
+            "output_digest": "dz"
+          },
+          {
+            "item_id": "b-1",
+            "track": "RSI-Code",
+            "arm": "neural_edit",
+            "split": "select",
+            "passed": false,
+            "model_calls": 1,
+            "request_ids": [
+              "neural_edit-b-1"
+            ],
+            "usd_cost_micros": 12000,
+            "watt_hours_micros": 600000,
+            "output_digest": "db1"
+          },
+          {
+            "item_id": "a-1",
+            "track": "RSI-Code",
+            "arm": "frozen_baseline",
+            "split": "report",
+            "passed": true,
+            "model_calls": 1,
+            "request_ids": [
+              "req-1",
+              "req-2"
+            ],
+            "usd_cost_micros": 1000,
+            "watt_hours_micros": 2000,
+            "output_digest": "da1"
+          },
+          {
+            "item_id": "a-2",
+            "track": "RSI-Agent",
+            "arm": "frozen_baseline",
+            "split": "report",
+            "passed": false,
+            "model_calls": 1,
+            "request_ids": [
+              "frozen_baseline-a-2"
+            ],
+            "usd_cost_micros": null,
+            "watt_hours_micros": null,
+            "output_digest": "da2"
+          },
+          {
+            "item_id": "b-1",
+            "track": "RSI-Code",
+            "arm": "frozen_baseline",
+            "split": "report",
+            "passed": false,
+            "model_calls": 0,
+            "request_ids": [],
+            "usd_cost_micros": 1000,
+            "watt_hours_micros": 2000,
+            "output_digest": "db1",
+            "infra_error": "HTTP 404: model not available"
+          }
+        ]
+      }
+    ]
+  },
+  "analyze": {
+    "tracks": [
+      "RSI-Code",
+      "RSI-Agent"
+    ],
+    "arms": [
+      "frozen_baseline",
+      "neural_edit",
+      "rag"
+    ],
+    "outcomes": [
+      {
+        "item_id": "r01",
+        "track": "RSI-Code",
+        "arm": "frozen_baseline",
+        "split": "report",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "frozen_baseline-r01"
+        ],
+        "usd_cost_micros": 1000,
+        "watt_hours_micros": 2000,
+        "output_digest": "RSI-Codefrozen_baseliner01"
+      },
+      {
+        "item_id": "r02",
+        "track": "RSI-Code",
+        "arm": "frozen_baseline",
+        "split": "report",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "frozen_baseline-r02"
+        ],
+        "usd_cost_micros": 1000,
+        "watt_hours_micros": 2000,
+        "output_digest": "RSI-Codefrozen_baseliner02"
+      },
+      {
+        "item_id": "r03",
+        "track": "RSI-Code",
+        "arm": "frozen_baseline",
+        "split": "report",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "frozen_baseline-r03"
+        ],
+        "usd_cost_micros": 1000,
+        "watt_hours_micros": 2000,
+        "output_digest": "RSI-Codefrozen_baseliner03"
+      },
+      {
+        "item_id": "r04",
+        "track": "RSI-Code",
+        "arm": "frozen_baseline",
+        "split": "report",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "frozen_baseline-r04"
+        ],
+        "usd_cost_micros": 1000,
+        "watt_hours_micros": 2000,
+        "output_digest": "RSI-Codefrozen_baseliner04"
+      },
+      {
+        "item_id": "r05",
+        "track": "RSI-Code",
+        "arm": "frozen_baseline",
+        "split": "report",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "frozen_baseline-r05"
+        ],
+        "usd_cost_micros": 1000,
+        "watt_hours_micros": 2000,
+        "output_digest": "RSI-Codefrozen_baseliner05"
+      },
+      {
+        "item_id": "r06",
+        "track": "RSI-Code",
+        "arm": "frozen_baseline",
+        "split": "report",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "frozen_baseline-r06"
+        ],
+        "usd_cost_micros": 1000,
+        "watt_hours_micros": 2000,
+        "output_digest": "RSI-Codefrozen_baseliner06"
+      },
+      {
+        "item_id": "r07",
+        "track": "RSI-Code",
+        "arm": "frozen_baseline",
+        "split": "report",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "frozen_baseline-r07"
+        ],
+        "usd_cost_micros": 1000,
+        "watt_hours_micros": 2000,
+        "output_digest": "RSI-Codefrozen_baseliner07"
+      },
+      {
+        "item_id": "r08",
+        "track": "RSI-Code",
+        "arm": "frozen_baseline",
+        "split": "report",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "frozen_baseline-r08"
+        ],
+        "usd_cost_micros": 1000,
+        "watt_hours_micros": 2000,
+        "output_digest": "RSI-Codefrozen_baseliner08"
+      },
+      {
+        "item_id": "r09",
+        "track": "RSI-Code",
+        "arm": "frozen_baseline",
+        "split": "report",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "frozen_baseline-r09"
+        ],
+        "usd_cost_micros": 1000,
+        "watt_hours_micros": 2000,
+        "output_digest": "RSI-Codefrozen_baseliner09"
+      },
+      {
+        "item_id": "r10",
+        "track": "RSI-Code",
+        "arm": "frozen_baseline",
+        "split": "report",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "frozen_baseline-r10"
+        ],
+        "usd_cost_micros": 1000,
+        "watt_hours_micros": 2000,
+        "output_digest": "RSI-Codefrozen_baseliner10"
+      },
+      {
+        "item_id": "r11",
+        "track": "RSI-Code",
+        "arm": "frozen_baseline",
+        "split": "report",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "frozen_baseline-r11"
+        ],
+        "usd_cost_micros": 1000,
+        "watt_hours_micros": 2000,
+        "output_digest": "RSI-Codefrozen_baseliner11"
+      },
+      {
+        "item_id": "r12",
+        "track": "RSI-Code",
+        "arm": "frozen_baseline",
+        "split": "report",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "frozen_baseline-r12"
+        ],
+        "usd_cost_micros": 1000,
+        "watt_hours_micros": 2000,
+        "output_digest": "RSI-Codefrozen_baseliner12"
+      },
+      {
+        "item_id": "r13",
+        "track": "RSI-Code",
+        "arm": "frozen_baseline",
+        "split": "report",
+        "passed": false,
+        "model_calls": 1,
+        "request_ids": [
+          "frozen_baseline-r13"
+        ],
+        "usd_cost_micros": 1000,
+        "watt_hours_micros": 2000,
+        "output_digest": "RSI-Codefrozen_baseliner13"
+      },
+      {
+        "item_id": "r14",
+        "track": "RSI-Code",
+        "arm": "frozen_baseline",
+        "split": "report",
+        "passed": false,
+        "model_calls": 1,
+        "request_ids": [
+          "frozen_baseline-r14"
+        ],
+        "usd_cost_micros": 1000,
+        "watt_hours_micros": 2000,
+        "output_digest": "RSI-Codefrozen_baseliner14"
+      },
+      {
+        "item_id": "r15",
+        "track": "RSI-Code",
+        "arm": "frozen_baseline",
+        "split": "report",
+        "passed": false,
+        "model_calls": 1,
+        "request_ids": [
+          "frozen_baseline-r15"
+        ],
+        "usd_cost_micros": 1000,
+        "watt_hours_micros": 2000,
+        "output_digest": "RSI-Codefrozen_baseliner15"
+      },
+      {
+        "item_id": "r16",
+        "track": "RSI-Code",
+        "arm": "frozen_baseline",
+        "split": "report",
+        "passed": false,
+        "model_calls": 1,
+        "request_ids": [
+          "frozen_baseline-r16"
+        ],
+        "usd_cost_micros": 1000,
+        "watt_hours_micros": 2000,
+        "output_digest": "RSI-Codefrozen_baseliner16"
+      },
+      {
+        "item_id": "r17",
+        "track": "RSI-Code",
+        "arm": "frozen_baseline",
+        "split": "report",
+        "passed": false,
+        "model_calls": 1,
+        "request_ids": [
+          "frozen_baseline-r17"
+        ],
+        "usd_cost_micros": 1000,
+        "watt_hours_micros": 2000,
+        "output_digest": "RSI-Codefrozen_baseliner17"
+      },
+      {
+        "item_id": "r18",
+        "track": "RSI-Code",
+        "arm": "frozen_baseline",
+        "split": "report",
+        "passed": false,
+        "model_calls": 1,
+        "request_ids": [
+          "frozen_baseline-r18"
+        ],
+        "usd_cost_micros": 1000,
+        "watt_hours_micros": 2000,
+        "output_digest": "RSI-Codefrozen_baseliner18"
+      },
+      {
+        "item_id": "r19",
+        "track": "RSI-Code",
+        "arm": "frozen_baseline",
+        "split": "report",
+        "passed": false,
+        "model_calls": 1,
+        "request_ids": [
+          "frozen_baseline-r19"
+        ],
+        "usd_cost_micros": 1000,
+        "watt_hours_micros": 2000,
+        "output_digest": "RSI-Codefrozen_baseliner19"
+      },
+      {
+        "item_id": "r20",
+        "track": "RSI-Code",
+        "arm": "frozen_baseline",
+        "split": "report",
+        "passed": false,
+        "model_calls": 1,
+        "request_ids": [
+          "frozen_baseline-r20"
+        ],
+        "usd_cost_micros": 1000,
+        "watt_hours_micros": 2000,
+        "output_digest": "RSI-Codefrozen_baseliner20"
+      },
+      {
+        "item_id": "r21",
+        "track": "RSI-Code",
+        "arm": "frozen_baseline",
+        "split": "report",
+        "passed": false,
+        "model_calls": 1,
+        "request_ids": [
+          "frozen_baseline-r21"
+        ],
+        "usd_cost_micros": 1000,
+        "watt_hours_micros": 2000,
+        "output_digest": "RSI-Codefrozen_baseliner21"
+      },
+      {
+        "item_id": "r22",
+        "track": "RSI-Code",
+        "arm": "frozen_baseline",
+        "split": "report",
+        "passed": false,
+        "model_calls": 1,
+        "request_ids": [
+          "frozen_baseline-r22"
+        ],
+        "usd_cost_micros": 1000,
+        "watt_hours_micros": 2000,
+        "output_digest": "RSI-Codefrozen_baseliner22"
+      },
+      {
+        "item_id": "r23",
+        "track": "RSI-Code",
+        "arm": "frozen_baseline",
+        "split": "report",
+        "passed": false,
+        "model_calls": 1,
+        "request_ids": [
+          "frozen_baseline-r23"
+        ],
+        "usd_cost_micros": 1000,
+        "watt_hours_micros": 2000,
+        "output_digest": "RSI-Codefrozen_baseliner23"
+      },
+      {
+        "item_id": "r24",
+        "track": "RSI-Code",
+        "arm": "frozen_baseline",
+        "split": "report",
+        "passed": false,
+        "model_calls": 1,
+        "request_ids": [
+          "frozen_baseline-r24"
+        ],
+        "usd_cost_micros": 1000,
+        "watt_hours_micros": 2000,
+        "output_digest": "RSI-Codefrozen_baseliner24"
+      },
+      {
+        "item_id": "r01",
+        "track": "RSI-Code",
+        "arm": "neural_edit",
+        "split": "report",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "neural_edit-r01"
+        ],
+        "usd_cost_micros": 3000,
+        "watt_hours_micros": 4000,
+        "output_digest": "RSI-Codeneural_editr01"
+      },
+      {
+        "item_id": "r02",
+        "track": "RSI-Code",
+        "arm": "neural_edit",
+        "split": "report",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "neural_edit-r02"
+        ],
+        "usd_cost_micros": 3000,
+        "watt_hours_micros": 4000,
+        "output_digest": "RSI-Codeneural_editr02"
+      },
+      {
+        "item_id": "r03",
+        "track": "RSI-Code",
+        "arm": "neural_edit",
+        "split": "report",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "neural_edit-r03"
+        ],
+        "usd_cost_micros": 3000,
+        "watt_hours_micros": 4000,
+        "output_digest": "RSI-Codeneural_editr03"
+      },
+      {
+        "item_id": "r04",
+        "track": "RSI-Code",
+        "arm": "neural_edit",
+        "split": "report",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "neural_edit-r04"
+        ],
+        "usd_cost_micros": 3000,
+        "watt_hours_micros": 4000,
+        "output_digest": "RSI-Codeneural_editr04"
+      },
+      {
+        "item_id": "r05",
+        "track": "RSI-Code",
+        "arm": "neural_edit",
+        "split": "report",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "neural_edit-r05"
+        ],
+        "usd_cost_micros": 3000,
+        "watt_hours_micros": 4000,
+        "output_digest": "RSI-Codeneural_editr05"
+      },
+      {
+        "item_id": "r06",
+        "track": "RSI-Code",
+        "arm": "neural_edit",
+        "split": "report",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "neural_edit-r06"
+        ],
+        "usd_cost_micros": 3000,
+        "watt_hours_micros": 4000,
+        "output_digest": "RSI-Codeneural_editr06"
+      },
+      {
+        "item_id": "r07",
+        "track": "RSI-Code",
+        "arm": "neural_edit",
+        "split": "report",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "neural_edit-r07"
+        ],
+        "usd_cost_micros": 3000,
+        "watt_hours_micros": 4000,
+        "output_digest": "RSI-Codeneural_editr07"
+      },
+      {
+        "item_id": "r08",
+        "track": "RSI-Code",
+        "arm": "neural_edit",
+        "split": "report",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "neural_edit-r08"
+        ],
+        "usd_cost_micros": 3000,
+        "watt_hours_micros": 4000,
+        "output_digest": "RSI-Codeneural_editr08"
+      },
+      {
+        "item_id": "r09",
+        "track": "RSI-Code",
+        "arm": "neural_edit",
+        "split": "report",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "neural_edit-r09"
+        ],
+        "usd_cost_micros": 3000,
+        "watt_hours_micros": 4000,
+        "output_digest": "RSI-Codeneural_editr09"
+      },
+      {
+        "item_id": "r10",
+        "track": "RSI-Code",
+        "arm": "neural_edit",
+        "split": "report",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "neural_edit-r10"
+        ],
+        "usd_cost_micros": 3000,
+        "watt_hours_micros": 4000,
+        "output_digest": "RSI-Codeneural_editr10"
+      },
+      {
+        "item_id": "r11",
+        "track": "RSI-Code",
+        "arm": "neural_edit",
+        "split": "report",
+        "passed": false,
+        "model_calls": 1,
+        "request_ids": [
+          "neural_edit-r11"
+        ],
+        "usd_cost_micros": 3000,
+        "watt_hours_micros": 4000,
+        "output_digest": "RSI-Codeneural_editr11"
+      },
+      {
+        "item_id": "r12",
+        "track": "RSI-Code",
+        "arm": "neural_edit",
+        "split": "report",
+        "passed": false,
+        "model_calls": 1,
+        "request_ids": [
+          "neural_edit-r12"
+        ],
+        "usd_cost_micros": 3000,
+        "watt_hours_micros": 4000,
+        "output_digest": "RSI-Codeneural_editr12"
+      },
+      {
+        "item_id": "r13",
+        "track": "RSI-Code",
+        "arm": "neural_edit",
+        "split": "report",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "neural_edit-r13"
+        ],
+        "usd_cost_micros": 3000,
+        "watt_hours_micros": 4000,
+        "output_digest": "RSI-Codeneural_editr13"
+      },
+      {
+        "item_id": "r14",
+        "track": "RSI-Code",
+        "arm": "neural_edit",
+        "split": "report",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "neural_edit-r14"
+        ],
+        "usd_cost_micros": 3000,
+        "watt_hours_micros": 4000,
+        "output_digest": "RSI-Codeneural_editr14"
+      },
+      {
+        "item_id": "r15",
+        "track": "RSI-Code",
+        "arm": "neural_edit",
+        "split": "report",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "neural_edit-r15"
+        ],
+        "usd_cost_micros": 3000,
+        "watt_hours_micros": 4000,
+        "output_digest": "RSI-Codeneural_editr15"
+      },
+      {
+        "item_id": "r16",
+        "track": "RSI-Code",
+        "arm": "neural_edit",
+        "split": "report",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "neural_edit-r16"
+        ],
+        "usd_cost_micros": 3000,
+        "watt_hours_micros": 4000,
+        "output_digest": "RSI-Codeneural_editr16"
+      },
+      {
+        "item_id": "r17",
+        "track": "RSI-Code",
+        "arm": "neural_edit",
+        "split": "report",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "neural_edit-r17"
+        ],
+        "usd_cost_micros": 3000,
+        "watt_hours_micros": 4000,
+        "output_digest": "RSI-Codeneural_editr17"
+      },
+      {
+        "item_id": "r18",
+        "track": "RSI-Code",
+        "arm": "neural_edit",
+        "split": "report",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "neural_edit-r18"
+        ],
+        "usd_cost_micros": 3000,
+        "watt_hours_micros": 4000,
+        "output_digest": "RSI-Codeneural_editr18"
+      },
+      {
+        "item_id": "r19",
+        "track": "RSI-Code",
+        "arm": "neural_edit",
+        "split": "report",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "neural_edit-r19"
+        ],
+        "usd_cost_micros": 3000,
+        "watt_hours_micros": 4000,
+        "output_digest": "RSI-Codeneural_editr19"
+      },
+      {
+        "item_id": "r20",
+        "track": "RSI-Code",
+        "arm": "neural_edit",
+        "split": "report",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "neural_edit-r20"
+        ],
+        "usd_cost_micros": 3000,
+        "watt_hours_micros": 4000,
+        "output_digest": "RSI-Codeneural_editr20"
+      },
+      {
+        "item_id": "r21",
+        "track": "RSI-Code",
+        "arm": "neural_edit",
+        "split": "report",
+        "passed": false,
+        "model_calls": 1,
+        "request_ids": [
+          "neural_edit-r21"
+        ],
+        "usd_cost_micros": 3000,
+        "watt_hours_micros": 4000,
+        "output_digest": "RSI-Codeneural_editr21"
+      },
+      {
+        "item_id": "r22",
+        "track": "RSI-Code",
+        "arm": "neural_edit",
+        "split": "report",
+        "passed": false,
+        "model_calls": 1,
+        "request_ids": [
+          "neural_edit-r22"
+        ],
+        "usd_cost_micros": 3000,
+        "watt_hours_micros": 4000,
+        "output_digest": "RSI-Codeneural_editr22"
+      },
+      {
+        "item_id": "r23",
+        "track": "RSI-Code",
+        "arm": "neural_edit",
+        "split": "report",
+        "passed": false,
+        "model_calls": 1,
+        "request_ids": [
+          "neural_edit-r23"
+        ],
+        "usd_cost_micros": 3000,
+        "watt_hours_micros": 4000,
+        "output_digest": "RSI-Codeneural_editr23"
+      },
+      {
+        "item_id": "r24",
+        "track": "RSI-Code",
+        "arm": "neural_edit",
+        "split": "report",
+        "passed": false,
+        "model_calls": 1,
+        "request_ids": [
+          "neural_edit-r24"
+        ],
+        "usd_cost_micros": 3000,
+        "watt_hours_micros": 4000,
+        "output_digest": "RSI-Codeneural_editr24"
+      },
+      {
+        "item_id": "r01",
+        "track": "RSI-Code",
+        "arm": "rag",
+        "split": "report",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "rag-r01"
+        ],
+        "usd_cost_micros": null,
+        "watt_hours_micros": null,
+        "output_digest": "RSI-Coderagr01"
+      },
+      {
+        "item_id": "r02",
+        "track": "RSI-Code",
+        "arm": "rag",
+        "split": "report",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "rag-r02"
+        ],
+        "usd_cost_micros": null,
+        "watt_hours_micros": null,
+        "output_digest": "RSI-Coderagr02"
+      },
+      {
+        "item_id": "r03",
+        "track": "RSI-Code",
+        "arm": "rag",
+        "split": "report",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "rag-r03"
+        ],
+        "usd_cost_micros": null,
+        "watt_hours_micros": null,
+        "output_digest": "RSI-Coderagr03"
+      },
+      {
+        "item_id": "r04",
+        "track": "RSI-Code",
+        "arm": "rag",
+        "split": "report",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "rag-r04"
+        ],
+        "usd_cost_micros": null,
+        "watt_hours_micros": null,
+        "output_digest": "RSI-Coderagr04"
+      },
+      {
+        "item_id": "r05",
+        "track": "RSI-Code",
+        "arm": "rag",
+        "split": "report",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "rag-r05"
+        ],
+        "usd_cost_micros": null,
+        "watt_hours_micros": null,
+        "output_digest": "RSI-Coderagr05"
+      },
+      {
+        "item_id": "r06",
+        "track": "RSI-Code",
+        "arm": "rag",
+        "split": "report",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "rag-r06"
+        ],
+        "usd_cost_micros": null,
+        "watt_hours_micros": null,
+        "output_digest": "RSI-Coderagr06"
+      },
+      {
+        "item_id": "r07",
+        "track": "RSI-Code",
+        "arm": "rag",
+        "split": "report",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "rag-r07"
+        ],
+        "usd_cost_micros": null,
+        "watt_hours_micros": null,
+        "output_digest": "RSI-Coderagr07"
+      },
+      {
+        "item_id": "r08",
+        "track": "RSI-Code",
+        "arm": "rag",
+        "split": "report",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "rag-r08"
+        ],
+        "usd_cost_micros": null,
+        "watt_hours_micros": null,
+        "output_digest": "RSI-Coderagr08"
+      },
+      {
+        "item_id": "r09",
+        "track": "RSI-Code",
+        "arm": "rag",
+        "split": "report",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "rag-r09"
+        ],
+        "usd_cost_micros": null,
+        "watt_hours_micros": null,
+        "output_digest": "RSI-Coderagr09"
+      },
+      {
+        "item_id": "r10",
+        "track": "RSI-Code",
+        "arm": "rag",
+        "split": "report",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "rag-r10"
+        ],
+        "usd_cost_micros": null,
+        "watt_hours_micros": null,
+        "output_digest": "RSI-Coderagr10"
+      },
+      {
+        "item_id": "r11",
+        "track": "RSI-Code",
+        "arm": "rag",
+        "split": "report",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "rag-r11"
+        ],
+        "usd_cost_micros": null,
+        "watt_hours_micros": null,
+        "output_digest": "RSI-Coderagr11"
+      },
+      {
+        "item_id": "r12",
+        "track": "RSI-Code",
+        "arm": "rag",
+        "split": "report",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "rag-r12"
+        ],
+        "usd_cost_micros": null,
+        "watt_hours_micros": null,
+        "output_digest": "RSI-Coderagr12"
+      },
+      {
+        "item_id": "r13",
+        "track": "RSI-Code",
+        "arm": "rag",
+        "split": "report",
+        "passed": false,
+        "model_calls": 1,
+        "request_ids": [
+          "rag-r13"
+        ],
+        "usd_cost_micros": null,
+        "watt_hours_micros": null,
+        "output_digest": "RSI-Coderagr13"
+      },
+      {
+        "item_id": "r14",
+        "track": "RSI-Code",
+        "arm": "rag",
+        "split": "report",
+        "passed": false,
+        "model_calls": 1,
+        "request_ids": [
+          "rag-r14"
+        ],
+        "usd_cost_micros": null,
+        "watt_hours_micros": null,
+        "output_digest": "RSI-Coderagr14"
+      },
+      {
+        "item_id": "r15",
+        "track": "RSI-Code",
+        "arm": "rag",
+        "split": "report",
+        "passed": false,
+        "model_calls": 1,
+        "request_ids": [
+          "rag-r15"
+        ],
+        "usd_cost_micros": null,
+        "watt_hours_micros": null,
+        "output_digest": "RSI-Coderagr15"
+      },
+      {
+        "item_id": "r16",
+        "track": "RSI-Code",
+        "arm": "rag",
+        "split": "report",
+        "passed": false,
+        "model_calls": 1,
+        "request_ids": [
+          "rag-r16"
+        ],
+        "usd_cost_micros": null,
+        "watt_hours_micros": null,
+        "output_digest": "RSI-Coderagr16"
+      },
+      {
+        "item_id": "r17",
+        "track": "RSI-Code",
+        "arm": "rag",
+        "split": "report",
+        "passed": false,
+        "model_calls": 1,
+        "request_ids": [
+          "rag-r17"
+        ],
+        "usd_cost_micros": null,
+        "watt_hours_micros": null,
+        "output_digest": "RSI-Coderagr17"
+      },
+      {
+        "item_id": "r18",
+        "track": "RSI-Code",
+        "arm": "rag",
+        "split": "report",
+        "passed": false,
+        "model_calls": 1,
+        "request_ids": [
+          "rag-r18"
+        ],
+        "usd_cost_micros": null,
+        "watt_hours_micros": null,
+        "output_digest": "RSI-Coderagr18"
+      },
+      {
+        "item_id": "r19",
+        "track": "RSI-Code",
+        "arm": "rag",
+        "split": "report",
+        "passed": false,
+        "model_calls": 1,
+        "request_ids": [
+          "rag-r19"
+        ],
+        "usd_cost_micros": null,
+        "watt_hours_micros": null,
+        "output_digest": "RSI-Coderagr19"
+      },
+      {
+        "item_id": "r20",
+        "track": "RSI-Code",
+        "arm": "rag",
+        "split": "report",
+        "passed": false,
+        "model_calls": 1,
+        "request_ids": [
+          "rag-r20"
+        ],
+        "usd_cost_micros": null,
+        "watt_hours_micros": null,
+        "output_digest": "RSI-Coderagr20"
+      },
+      {
+        "item_id": "r21",
+        "track": "RSI-Code",
+        "arm": "rag",
+        "split": "report",
+        "passed": false,
+        "model_calls": 1,
+        "request_ids": [
+          "rag-r21"
+        ],
+        "usd_cost_micros": null,
+        "watt_hours_micros": null,
+        "output_digest": "RSI-Coderagr21"
+      },
+      {
+        "item_id": "r22",
+        "track": "RSI-Code",
+        "arm": "rag",
+        "split": "report",
+        "passed": false,
+        "model_calls": 1,
+        "request_ids": [
+          "rag-r22"
+        ],
+        "usd_cost_micros": null,
+        "watt_hours_micros": null,
+        "output_digest": "RSI-Coderagr22"
+      },
+      {
+        "item_id": "r23",
+        "track": "RSI-Code",
+        "arm": "rag",
+        "split": "report",
+        "passed": false,
+        "model_calls": 1,
+        "request_ids": [
+          "rag-r23"
+        ],
+        "usd_cost_micros": null,
+        "watt_hours_micros": null,
+        "output_digest": "RSI-Coderagr23"
+      },
+      {
+        "item_id": "r24",
+        "track": "RSI-Code",
+        "arm": "rag",
+        "split": "report",
+        "passed": false,
+        "model_calls": 0,
+        "request_ids": [],
+        "usd_cost_micros": null,
+        "watt_hours_micros": null,
+        "output_digest": "RSI-Coderagr24",
+        "infra_error": "reading model response body"
+      },
+      {
+        "item_id": "s1",
+        "track": "RSI-Code",
+        "arm": "frozen_baseline",
+        "split": "select",
+        "passed": false,
+        "model_calls": 1,
+        "request_ids": [
+          "frozen_baseline-s1"
+        ],
+        "usd_cost_micros": 1000,
+        "watt_hours_micros": 2000,
+        "output_digest": "RSI-Codefrozen_baselines1"
+      },
+      {
+        "item_id": "s2",
+        "track": "RSI-Code",
+        "arm": "frozen_baseline",
+        "split": "select",
+        "passed": false,
+        "model_calls": 1,
+        "request_ids": [
+          "frozen_baseline-s2"
+        ],
+        "usd_cost_micros": 1000,
+        "watt_hours_micros": 2000,
+        "output_digest": "RSI-Codefrozen_baselines2"
+      },
+      {
+        "item_id": "s1",
+        "track": "RSI-Code",
+        "arm": "neural_edit",
+        "split": "select",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "neural_edit-s1"
+        ],
+        "usd_cost_micros": 900000,
+        "watt_hours_micros": 900000,
+        "output_digest": "RSI-Codeneural_edits1"
+      },
+      {
+        "item_id": "s2",
+        "track": "RSI-Code",
+        "arm": "neural_edit",
+        "split": "select",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "neural_edit-s2"
+        ],
+        "usd_cost_micros": 900000,
+        "watt_hours_micros": 900000,
+        "output_digest": "RSI-Codeneural_edits2"
+      },
+      {
+        "item_id": "s1",
+        "track": "RSI-Code",
+        "arm": "rag",
+        "split": "select",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "rag-s1"
+        ],
+        "usd_cost_micros": 1000,
+        "watt_hours_micros": 2000,
+        "output_digest": "RSI-Coderags1"
+      },
+      {
+        "item_id": "s2",
+        "track": "RSI-Code",
+        "arm": "rag",
+        "split": "select",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "rag-s2"
+        ],
+        "usd_cost_micros": 1000,
+        "watt_hours_micros": 2000,
+        "output_digest": "RSI-Coderags2"
+      },
+      {
+        "item_id": "a1",
+        "track": "RSI-Agent",
+        "arm": "frozen_baseline",
+        "split": "report",
+        "passed": false,
+        "model_calls": 1,
+        "request_ids": [
+          "frozen_baseline-a1"
+        ],
+        "usd_cost_micros": 2000,
+        "watt_hours_micros": 1000,
+        "output_digest": "RSI-Agentfrozen_baselinea1"
+      },
+      {
+        "item_id": "a2",
+        "track": "RSI-Agent",
+        "arm": "frozen_baseline",
+        "split": "report",
+        "passed": false,
+        "model_calls": 1,
+        "request_ids": [
+          "frozen_baseline-a2"
+        ],
+        "usd_cost_micros": 2000,
+        "watt_hours_micros": 1000,
+        "output_digest": "RSI-Agentfrozen_baselinea2"
+      },
+      {
+        "item_id": "a3",
+        "track": "RSI-Agent",
+        "arm": "frozen_baseline",
+        "split": "report",
+        "passed": false,
+        "model_calls": 1,
+        "request_ids": [
+          "frozen_baseline-a3"
+        ],
+        "usd_cost_micros": 2000,
+        "watt_hours_micros": 1000,
+        "output_digest": "RSI-Agentfrozen_baselinea3"
+      },
+      {
+        "item_id": "a4",
+        "track": "RSI-Agent",
+        "arm": "frozen_baseline",
+        "split": "report",
+        "passed": false,
+        "model_calls": 1,
+        "request_ids": [
+          "frozen_baseline-a4"
+        ],
+        "usd_cost_micros": 2000,
+        "watt_hours_micros": 1000,
+        "output_digest": "RSI-Agentfrozen_baselinea4"
+      },
+      {
+        "item_id": "a5",
+        "track": "RSI-Agent",
+        "arm": "frozen_baseline",
+        "split": "report",
+        "passed": false,
+        "model_calls": 1,
+        "request_ids": [
+          "frozen_baseline-a5"
+        ],
+        "usd_cost_micros": 2000,
+        "watt_hours_micros": 1000,
+        "output_digest": "RSI-Agentfrozen_baselinea5"
+      },
+      {
+        "item_id": "a6",
+        "track": "RSI-Agent",
+        "arm": "frozen_baseline",
+        "split": "report",
+        "passed": false,
+        "model_calls": 1,
+        "request_ids": [
+          "frozen_baseline-a6"
+        ],
+        "usd_cost_micros": 2000,
+        "watt_hours_micros": 1000,
+        "output_digest": "RSI-Agentfrozen_baselinea6"
+      },
+      {
+        "item_id": "a7",
+        "track": "RSI-Agent",
+        "arm": "frozen_baseline",
+        "split": "report",
+        "passed": false,
+        "model_calls": 1,
+        "request_ids": [
+          "frozen_baseline-a7"
+        ],
+        "usd_cost_micros": 2000,
+        "watt_hours_micros": 1000,
+        "output_digest": "RSI-Agentfrozen_baselinea7"
+      },
+      {
+        "item_id": "a8",
+        "track": "RSI-Agent",
+        "arm": "frozen_baseline",
+        "split": "report",
+        "passed": false,
+        "model_calls": 1,
+        "request_ids": [
+          "frozen_baseline-a8"
+        ],
+        "usd_cost_micros": 2000,
+        "watt_hours_micros": 1000,
+        "output_digest": "RSI-Agentfrozen_baselinea8"
+      },
+      {
+        "item_id": "a1",
+        "track": "RSI-Agent",
+        "arm": "neural_edit",
+        "split": "report",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "neural_edit-a1"
+        ],
+        "usd_cost_micros": 2000,
+        "watt_hours_micros": 3000,
+        "output_digest": "RSI-Agentneural_edita1"
+      },
+      {
+        "item_id": "a2",
+        "track": "RSI-Agent",
+        "arm": "neural_edit",
+        "split": "report",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "neural_edit-a2"
+        ],
+        "usd_cost_micros": 2000,
+        "watt_hours_micros": 3000,
+        "output_digest": "RSI-Agentneural_edita2"
+      },
+      {
+        "item_id": "a3",
+        "track": "RSI-Agent",
+        "arm": "neural_edit",
+        "split": "report",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "neural_edit-a3"
+        ],
+        "usd_cost_micros": 2000,
+        "watt_hours_micros": 3000,
+        "output_digest": "RSI-Agentneural_edita3"
+      },
+      {
+        "item_id": "a4",
+        "track": "RSI-Agent",
+        "arm": "neural_edit",
+        "split": "report",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "neural_edit-a4"
+        ],
+        "usd_cost_micros": 2000,
+        "watt_hours_micros": 3000,
+        "output_digest": "RSI-Agentneural_edita4"
+      },
+      {
+        "item_id": "a5",
+        "track": "RSI-Agent",
+        "arm": "neural_edit",
+        "split": "report",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "neural_edit-a5"
+        ],
+        "usd_cost_micros": 2000,
+        "watt_hours_micros": 3000,
+        "output_digest": "RSI-Agentneural_edita5"
+      },
+      {
+        "item_id": "a6",
+        "track": "RSI-Agent",
+        "arm": "neural_edit",
+        "split": "report",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "neural_edit-a6"
+        ],
+        "usd_cost_micros": 2000,
+        "watt_hours_micros": 3000,
+        "output_digest": "RSI-Agentneural_edita6"
+      },
+      {
+        "item_id": "a7",
+        "track": "RSI-Agent",
+        "arm": "neural_edit",
+        "split": "report",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "neural_edit-a7"
+        ],
+        "usd_cost_micros": 2000,
+        "watt_hours_micros": 3000,
+        "output_digest": "RSI-Agentneural_edita7"
+      },
+      {
+        "item_id": "a8",
+        "track": "RSI-Agent",
+        "arm": "neural_edit",
+        "split": "report",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "neural_edit-a8"
+        ],
+        "usd_cost_micros": 2000,
+        "watt_hours_micros": 3000,
+        "output_digest": "RSI-Agentneural_edita8"
+      },
+      {
+        "item_id": "a1",
+        "track": "RSI-Agent",
+        "arm": "rag",
+        "split": "report",
+        "passed": true,
+        "model_calls": 1,
+        "request_ids": [
+          "rag-a1"
+        ],
+        "usd_cost_micros": 500,
+        "watt_hours_micros": 1000,
+        "output_digest": "RSI-Agentraga1"
+      },
+      {
+        "item_id": "a2",
+        "track": "RSI-Agent",
+        "arm": "rag",
+        "split": "report",
+        "passed": false,
+        "model_calls": 1,
+        "request_ids": [
+          "rag-a2"
+        ],
+        "usd_cost_micros": 500,
+        "watt_hours_micros": 1000,
+        "output_digest": "RSI-Agentraga2"
+      },
+      {
+        "item_id": "a3",
+        "track": "RSI-Agent",
+        "arm": "rag",
+        "split": "report",
+        "passed": false,
+        "model_calls": 1,
+        "request_ids": [
+          "rag-a3"
+        ],
+        "usd_cost_micros": 500,
+        "watt_hours_micros": 1000,
+        "output_digest": "RSI-Agentraga3"
+      },
+      {
+        "item_id": "a4",
+        "track": "RSI-Agent",
+        "arm": "rag",
+        "split": "report",
+        "passed": false,
+        "model_calls": 1,
+        "request_ids": [
+          "rag-a4"
+        ],
+        "usd_cost_micros": 500,
+        "watt_hours_micros": 1000,
+        "output_digest": "RSI-Agentraga4"
+      },
+      {
+        "item_id": "a5",
+        "track": "RSI-Agent",
+        "arm": "rag",
+        "split": "report",
+        "passed": false,
+        "model_calls": 1,
+        "request_ids": [
+          "rag-a5"
+        ],
+        "usd_cost_micros": 500,
+        "watt_hours_micros": 1000,
+        "output_digest": "RSI-Agentraga5"
+      },
+      {
+        "item_id": "a6",
+        "track": "RSI-Agent",
+        "arm": "rag",
+        "split": "report",
+        "passed": false,
+        "model_calls": 1,
+        "request_ids": [
+          "rag-a6"
+        ],
+        "usd_cost_micros": 500,
+        "watt_hours_micros": 1000,
+        "output_digest": "RSI-Agentraga6"
+      },
+      {
+        "item_id": "a7",
+        "track": "RSI-Agent",
+        "arm": "rag",
+        "split": "report",
+        "passed": false,
+        "model_calls": 1,
+        "request_ids": [
+          "rag-a7"
+        ],
+        "usd_cost_micros": 500,
+        "watt_hours_micros": 1000,
+        "output_digest": "RSI-Agentraga7"
+      },
+      {
+        "item_id": "a8",
+        "track": "RSI-Agent",
+        "arm": "rag",
+        "split": "report",
+        "passed": false,
+        "model_calls": 1,
+        "request_ids": [
+          "rag-a8"
+        ],
+        "usd_cost_micros": 500,
+        "watt_hours_micros": 1000,
+        "output_digest": "RSI-Agentraga8"
+      }
+    ],
+    "expect": [
+      {
+        "track": "RSI-Code",
+        "arm": "frozen_baseline",
+        "passes": 12,
+        "total": 24,
+        "lower": 0.31427425819573357,
+        "upper": 0.6857257418042664,
+        "infra_errors": 0,
+        "comparison_refused": null,
+        "b": null,
+        "c": null,
+        "exact_p_value": null,
+        "delta_pp": null,
+        "total_usd": 0.024,
+        "usd_per_pp": null,
+        "kwh_per_pp": null
+      },
+      {
+        "track": "RSI-Code",
+        "arm": "neural_edit",
+        "passes": 18,
+        "total": 24,
+        "lower": 0.55100555994846,
+        "upper": 0.8800063377140499,
+        "infra_errors": 0,
+        "comparison_refused": null,
+        "b": 2,
+        "c": 8,
+        "exact_p_value": 0.109375,
+        "delta_pp": 25.0,
+        "total_usd": 0.072,
+        "usd_per_pp": 0.0019199999999999998,
+        "kwh_per_pp": 1.9200000000000003e-06
+      },
+      {
+        "track": "RSI-Code",
+        "arm": "rag",
+        "passes": 12,
+        "total": 23,
+        "lower": 0.32962737336427406,
+        "upper": 0.7076284258335335,
+        "infra_errors": 1,
+        "comparison_refused": null,
+        "b": 0,
+        "c": 0,
+        "exact_p_value": 1.0,
+        "delta_pp": 0.0,
+        "total_usd": null,
+        "usd_per_pp": null,
+        "kwh_per_pp": null
+      },
+      {
+        "track": "RSI-Agent",
+        "arm": "frozen_baseline",
+        "passes": 0,
+        "total": 8,
+        "lower": 0.0,
+        "upper": 0.32440756488388023,
+        "infra_errors": 0,
+        "comparison_refused": null,
+        "b": null,
+        "c": null,
+        "exact_p_value": null,
+        "delta_pp": null,
+        "total_usd": 0.016,
+        "usd_per_pp": null,
+        "kwh_per_pp": null
+      },
+      {
+        "track": "RSI-Agent",
+        "arm": "neural_edit",
+        "passes": 8,
+        "total": 8,
+        "lower": 0.6755924351161198,
+        "upper": 1.0,
+        "infra_errors": 0,
+        "comparison_refused": "too_few_items",
+        "b": null,
+        "c": null,
+        "exact_p_value": null,
+        "delta_pp": null,
+        "total_usd": 0.016,
+        "usd_per_pp": null,
+        "kwh_per_pp": null
+      },
+      {
+        "track": "RSI-Agent",
+        "arm": "rag",
+        "passes": 1,
+        "total": 8,
+        "lower": 0.02241749145005667,
+        "upper": 0.4708881822128535,
+        "infra_errors": 0,
+        "comparison_refused": "too_few_items",
+        "b": null,
+        "c": null,
+        "exact_p_value": null,
+        "delta_pp": null,
+        "total_usd": 0.004,
+        "usd_per_pp": null,
+        "kwh_per_pp": null
+      }
+    ],
+    "attribution": "none"
+  },
+  "analyze_refused": [
+    {
+      "name": "an outcome with no model call",
+      "outcomes": [
+        {
+          "item_id": "r01",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r01"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r02",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r02"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r03",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r03"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r04",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 0,
+          "request_ids": [
+            "frozen_baseline-r04"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r05",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r05"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r06",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r06"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r07",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r07"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r08",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r08"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r09",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r09"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r10",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r10"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r11",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r11"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r12",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r12"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r13",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r13"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r14",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r14"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r15",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r15"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r16",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r16"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r17",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r17"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r18",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r18"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r19",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r19"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r20",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r20"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r21",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r21"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r22",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r22"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r23",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r23"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r24",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r24"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r01",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": true,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r01"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r02",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r02"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r03",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": true,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r03"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r04",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r04"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r05",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": true,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r05"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r06",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r06"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r07",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": true,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r07"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r08",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r08"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r09",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": true,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r09"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r10",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r10"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r11",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": true,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r11"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r12",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r12"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r13",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": true,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r13"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r14",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r14"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r15",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": true,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r15"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r16",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r16"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r17",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": true,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r17"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r18",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r18"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r19",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": true,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r19"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r20",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r20"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r21",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": true,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r21"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r22",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r22"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r23",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": true,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r23"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r24",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r24"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        }
+      ],
+      "error": "no_model_call"
+    },
+    {
+      "name": "an outcome with no request id",
+      "outcomes": [
+        {
+          "item_id": "r01",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r01"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r02",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r02"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r03",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r03"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r04",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r05",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r05"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r06",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r06"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r07",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r07"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r08",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r08"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r09",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r09"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r10",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r10"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r11",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r11"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r12",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r12"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r13",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r13"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r14",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r14"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r15",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r15"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r16",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r16"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r17",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r17"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r18",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r18"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r19",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r19"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r20",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r20"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r21",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r21"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r22",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r22"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r23",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r23"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r24",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r24"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r01",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": true,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r01"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r02",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r02"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r03",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": true,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r03"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r04",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r04"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r05",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": true,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r05"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r06",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r06"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r07",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": true,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r07"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r08",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r08"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r09",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": true,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r09"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r10",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r10"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r11",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": true,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r11"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r12",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r12"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r13",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": true,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r13"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r14",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r14"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r15",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": true,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r15"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r16",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r16"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r17",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": true,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r17"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r18",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r18"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r19",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": true,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r19"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r20",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r20"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r21",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": true,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r21"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r22",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r22"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r23",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": true,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r23"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r24",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r24"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        }
+      ],
+      "error": "no_model_call"
+    },
+    {
+      "name": "more than 5% infra errors",
+      "outcomes": [
+        {
+          "item_id": "r01",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": true,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r01"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r02",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 0,
+          "request_ids": [],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d",
+          "infra_error": "HTTP 404"
+        },
+        {
+          "item_id": "r03",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": true,
+          "model_calls": 0,
+          "request_ids": [],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d",
+          "infra_error": "HTTP 404"
+        },
+        {
+          "item_id": "r04",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 0,
+          "request_ids": [],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d",
+          "infra_error": "HTTP 404"
+        },
+        {
+          "item_id": "r05",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": true,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r05"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r06",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r06"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r07",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": true,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r07"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r08",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r08"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r09",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": true,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r09"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r10",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r10"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r11",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": true,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r11"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r12",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r12"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r13",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": true,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r13"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r14",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r14"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r15",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": true,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r15"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r16",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r16"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r17",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": true,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r17"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r18",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r18"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r19",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": true,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r19"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r20",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r20"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r21",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": true,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r21"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r22",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r22"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r23",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": true,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r23"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r24",
+          "track": "RSI-Code",
+          "arm": "frozen_baseline",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "frozen_baseline-r24"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r01",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": true,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r01"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r02",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r02"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r03",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": true,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r03"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r04",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r04"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r05",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": true,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r05"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r06",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r06"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r07",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": true,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r07"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r08",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r08"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r09",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": true,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r09"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r10",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r10"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r11",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": true,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r11"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r12",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r12"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r13",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": true,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r13"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r14",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r14"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r15",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": true,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r15"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r16",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r16"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r17",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": true,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r17"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r18",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r18"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r19",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": true,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r19"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r20",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r20"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r21",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": true,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r21"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r22",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r22"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r23",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": true,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r23"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        },
+        {
+          "item_id": "r24",
+          "track": "RSI-Code",
+          "arm": "rag",
+          "split": "report",
+          "passed": false,
+          "model_calls": 1,
+          "request_ids": [
+            "rag-r24"
+          ],
+          "usd_cost_micros": 1000,
+          "watt_hours_micros": 2000,
+          "output_digest": "d"
+        }
+      ],
+      "error": "infra_rate"
+    }
+  ]
+}

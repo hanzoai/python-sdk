@@ -1,0 +1,364 @@
+{
+  "name": "identity",
+  "cases": [
+    {
+      "name": "valid pair",
+      "base_model_sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+      "tokenizer_sha256": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+      "model": "zen7",
+      "ok": true
+    },
+    {
+      "name": "uppercase hex is valid",
+      "base_model_sha256": "A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1",
+      "tokenizer_sha256": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+      "model": "zen7",
+      "ok": true
+    },
+    {
+      "name": "missing base",
+      "base_model_sha256": null,
+      "tokenizer_sha256": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+      "model": "zen7",
+      "ok": false
+    },
+    {
+      "name": "missing tokenizer",
+      "base_model_sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+      "tokenizer_sha256": null,
+      "model": "zen7",
+      "ok": false
+    },
+    {
+      "name": "all-zero base",
+      "base_model_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "tokenizer_sha256": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+      "model": "zen7",
+      "ok": false
+    },
+    {
+      "name": "63 characters",
+      "base_model_sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a",
+      "tokenizer_sha256": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+      "model": "zen7",
+      "ok": false
+    },
+    {
+      "name": "not hex",
+      "base_model_sha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+      "tokenizer_sha256": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+      "model": "zen7",
+      "ok": false
+    },
+    {
+      "name": "base is sha256 of the name",
+      "base_model_sha256": "13ec42762ff4fdc43ba76229066ae19e20c96ab25249859d6b619cfcdaa5ccae",
+      "tokenizer_sha256": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+      "model": "zen7",
+      "ok": false
+    },
+    {
+      "name": "base is the v1 placeholder",
+      "base_model_sha256": "906864251132a862976476848059dcec7cb7e4b9403212a04db60e5f9224ef03",
+      "tokenizer_sha256": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+      "model": "zen7",
+      "ok": false
+    },
+    {
+      "name": "tokenizer is the placeholder",
+      "base_model_sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+      "tokenizer_sha256": "7439c221e11b04b2980d19ed627bb5acabc08709c5462816d81af769aad1149e",
+      "model": "zen7",
+      "ok": false
+    },
+    {
+      "name": "placeholder of another model is real",
+      "base_model_sha256": "13ec42762ff4fdc43ba76229066ae19e20c96ab25249859d6b619cfcdaa5ccae",
+      "tokenizer_sha256": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+      "model": "zen8",
+      "ok": true
+    },
+    {
+      "name": "equal digests",
+      "base_model_sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+      "tokenizer_sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+      "model": "zen7",
+      "ok": false
+    },
+    {
+      "name": "equal digests differing in case",
+      "base_model_sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+      "tokenizer_sha256": "A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1",
+      "model": "zen7",
+      "ok": false
+    }
+  ],
+  "pin": [
+    {
+      "name": "pinned and served",
+      "identity": {
+        "model_id": "zen7-35b",
+        "loaded_models": [
+          "zen7-35b"
+        ],
+        "base_model_sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "tokenizer_sha256": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+        "engine_version": "1.7.110",
+        "git_rev": "abcdef0"
+      },
+      "expected_sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+      "requested_model": null,
+      "ok": true,
+      "build": "1.7.110@abcdef0",
+      "base_model_sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+    },
+    {
+      "name": "the pin may differ in case",
+      "identity": {
+        "model_id": "zen7-35b",
+        "loaded_models": [
+          "zen7-35b"
+        ],
+        "base_model_sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "tokenizer_sha256": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+        "engine_version": "1.7.110",
+        "git_rev": "abcdef0"
+      },
+      "expected_sha256": "A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1",
+      "requested_model": null,
+      "ok": true,
+      "build": "1.7.110@abcdef0",
+      "base_model_sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+    },
+    {
+      "name": "a loaded model may be asked for",
+      "identity": {
+        "model_id": "zen7-35b",
+        "loaded_models": [
+          "zen7-35b"
+        ],
+        "base_model_sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "tokenizer_sha256": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+        "engine_version": "1.7.110",
+        "git_rev": "abcdef0"
+      },
+      "expected_sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+      "requested_model": "zen7-35b",
+      "ok": true,
+      "build": "1.7.110@abcdef0",
+      "base_model_sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+    },
+    {
+      "name": "an engine's own id is accepted",
+      "identity": {
+        "model_id": "zen7-35b",
+        "loaded_models": [],
+        "base_model_sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "tokenizer_sha256": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+        "engine_version": "1.7.110",
+        "git_rev": "abcdef0"
+      },
+      "expected_sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+      "requested_model": "zen7-35b",
+      "ok": true,
+      "build": "1.7.110@abcdef0",
+      "base_model_sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+    },
+    {
+      "name": "a blank model is no request",
+      "identity": {
+        "model_id": "zen7-35b",
+        "loaded_models": [
+          "zen7-35b"
+        ],
+        "base_model_sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "tokenizer_sha256": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+        "engine_version": "1.7.110",
+        "git_rev": "abcdef0"
+      },
+      "expected_sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+      "requested_model": " ",
+      "ok": true,
+      "build": "1.7.110@abcdef0",
+      "base_model_sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+    },
+    {
+      "name": "another checkpoint is served",
+      "identity": {
+        "model_id": "zen7-35b",
+        "loaded_models": [
+          "zen7-35b"
+        ],
+        "base_model_sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "tokenizer_sha256": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+        "engine_version": "1.7.110",
+        "git_rev": "abcdef0"
+      },
+      "expected_sha256": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+      "requested_model": null,
+      "ok": false,
+      "build": null,
+      "base_model_sha256": null
+    },
+    {
+      "name": "an alias is not a loaded model",
+      "identity": {
+        "model_id": "zen7-35b",
+        "loaded_models": [
+          "zen7-35b"
+        ],
+        "base_model_sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "tokenizer_sha256": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+        "engine_version": "1.7.110",
+        "git_rev": "abcdef0"
+      },
+      "expected_sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+      "requested_model": "zen7",
+      "ok": false,
+      "build": null,
+      "base_model_sha256": null
+    },
+    {
+      "name": "the engine reported no checkpoint",
+      "identity": {
+        "model_id": "zen7-35b",
+        "loaded_models": [
+          "zen7-35b"
+        ],
+        "base_model_sha256": null,
+        "tokenizer_sha256": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+        "engine_version": "1.7.110",
+        "git_rev": "abcdef0"
+      },
+      "expected_sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+      "requested_model": null,
+      "ok": false,
+      "build": null,
+      "base_model_sha256": null
+    },
+    {
+      "name": "the engine reported no tokenizer",
+      "identity": {
+        "model_id": "zen7-35b",
+        "loaded_models": [
+          "zen7-35b"
+        ],
+        "base_model_sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "tokenizer_sha256": null,
+        "engine_version": "1.7.110",
+        "git_rev": "abcdef0"
+      },
+      "expected_sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+      "requested_model": null,
+      "ok": false,
+      "build": null,
+      "base_model_sha256": null
+    },
+    {
+      "name": "a name-derived checkpoint",
+      "identity": {
+        "model_id": "zen7-35b",
+        "loaded_models": [
+          "zen7-35b"
+        ],
+        "base_model_sha256": "93931c2e5edc1b6e1d164afd178569bcaf0b102ed9098488ed1edc70f3d206e3",
+        "tokenizer_sha256": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+        "engine_version": "1.7.110",
+        "git_rev": "abcdef0"
+      },
+      "expected_sha256": "93931c2e5edc1b6e1d164afd178569bcaf0b102ed9098488ed1edc70f3d206e3",
+      "requested_model": null,
+      "ok": false,
+      "build": null,
+      "base_model_sha256": null
+    },
+    {
+      "name": "an all-zero pin",
+      "identity": {
+        "model_id": "zen7-35b",
+        "loaded_models": [
+          "zen7-35b"
+        ],
+        "base_model_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "tokenizer_sha256": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+        "engine_version": "1.7.110",
+        "git_rev": "abcdef0"
+      },
+      "expected_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "requested_model": null,
+      "ok": false,
+      "build": null,
+      "base_model_sha256": null
+    },
+    {
+      "name": "a pin that is not hex",
+      "identity": {
+        "model_id": "zen7-35b",
+        "loaded_models": [
+          "zen7-35b"
+        ],
+        "base_model_sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "tokenizer_sha256": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+        "engine_version": "1.7.110",
+        "git_rev": "abcdef0"
+      },
+      "expected_sha256": "zen7",
+      "requested_model": null,
+      "ok": false,
+      "build": null,
+      "base_model_sha256": null
+    },
+    {
+      "name": "no engine version",
+      "identity": {
+        "model_id": "zen7-35b",
+        "loaded_models": [
+          "zen7-35b"
+        ],
+        "base_model_sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "tokenizer_sha256": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+        "git_rev": "abcdef0"
+      },
+      "expected_sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+      "requested_model": null,
+      "ok": false,
+      "build": null,
+      "base_model_sha256": null
+    },
+    {
+      "name": "no git rev",
+      "identity": {
+        "model_id": "zen7-35b",
+        "loaded_models": [
+          "zen7-35b"
+        ],
+        "base_model_sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "tokenizer_sha256": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+        "engine_version": "1.7.110"
+      },
+      "expected_sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+      "requested_model": null,
+      "ok": false,
+      "build": null,
+      "base_model_sha256": null
+    },
+    {
+      "name": "a blank git rev",
+      "identity": {
+        "model_id": "zen7-35b",
+        "loaded_models": [
+          "zen7-35b"
+        ],
+        "base_model_sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "tokenizer_sha256": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+        "engine_version": "1.7.110",
+        "git_rev": " "
+      },
+      "expected_sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+      "requested_model": null,
+      "ok": false,
+      "build": null,
+      "base_model_sha256": null
+    }
+  ]
+}

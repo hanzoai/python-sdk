@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RecursiveSI v1 item outcome",
+  "description": "One item run under one arm of one track. split says which side of the selection/report split the item was on; only report outcomes reach the statistics, every outcome is sealed. A scored outcome (no infra_error) names the model calls behind it: at least one, with the id each returned. infra_error marks an item the model never answered; it is neither a pass nor a fail. A null cost is unknown, never zero.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "item_id",
+    "track",
+    "arm",
+    "split",
+    "passed",
+    "model_calls",
+    "request_ids",
+    "usd_cost_micros",
+    "watt_hours_micros",
+    "output_digest"
+  ],
+  "properties": {
+    "item_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "track": {
+      "enum": [
+        "RSI-Code",
+        "RSI-Enterprise",
+        "RSI-Science",
+        "RSI-Agent",
+        "RSI-Engine",
+        "RSI-Transfer"
+      ]
+    },
+    "arm": {
+      "enum": [
+        "frozen_baseline",
+        "rag",
+        "persistent_memory",
+        "neural_edit",
+        "harness_evolution",
+        "unrestricted_combined"
+      ]
+    },
+    "split": {
+      "enum": [
+        "select",
+        "report"
+      ]
+    },
+    "passed": {
+      "type": "boolean"
+    },
+    "usd_cost_micros": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "watt_hours_micros": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "output_digest": {
+      "type": "string"
+    },
+    "infra_error": {
+      "type": "string",
+      "minLength": 1
+    },
+    "model_calls": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "request_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "infra_error"
+        ]
+      },
+      "else": {
+        "properties": {
+          "model_calls": {
+            "minimum": 1
+          },
+          "request_ids": {
+            "minItems": 1
+          }
+        }
+      }
+    }
+  ]
+}
