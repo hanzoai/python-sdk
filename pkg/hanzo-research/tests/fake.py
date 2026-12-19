@@ -480,6 +480,30 @@ class Fake:
             raise Problem(403, "a validated principal is required")
         if path == "/v1/compute/fleet/workers" and method == "GET":
             return ok({"workers": list(self.fleet_workers)})
+        if path.startswith("/v1/compute/fleet/workers/") and method == "POST":
+            parts = path.removeprefix("/v1/compute/fleet/workers/").split("/")
+            if len(parts) == 2 and parts[1] in ("pause", "resume"):
+                return ok({"worker": parts[0], "paused": parts[1] == "pause", "reason": (body or {}).get("reason", "")})
+        if path == "/v1/compute/fleet/jobs" and method == "GET":
+            return ok({"jobs": []})
+        if path.startswith("/v1/compute/fleet/jobs/"):
+            parts = path.removeprefix("/v1/compute/fleet/jobs/").split("/")
+            if len(parts) == 1 and method == "GET":
+                return ok({"id": parts[0], "status": "queued", "priority": 50, "priorityTier": "p3"})
+            if len(parts) == 2 and method == "POST" and parts[1] in ("priority", "pause", "resume", "retry", "cancel"):
+                b = body or {}
+                return ok({"id": parts[0], "action": parts[1], **b})
+        if path == "/v1/research/missions":
+            if method == "GET":
+                return ok({"data": [], "total": 0})
+            if method == "POST":
+                return ok(body or {})
+        if path.startswith("/v1/research/missions/"):
+            parts = path.removeprefix("/v1/research/missions/").split("/")
+            if len(parts) == 2 and parts[1] == "tasks" and method == "GET":
+                return ok({"data": [], "total": 0})
+            if len(parts) == 4 and parts[1] == "tasks" and method == "POST":
+                return ok({"mission_id": parts[0], "id": parts[2], "action": parts[3], **(body or {})})
         if path == "/v1/agent/targets" and method == "GET":
             return ok({"targets": list(self.agent_targets)})
         if path == "/v1/workflow/namespaces" and method == "POST":

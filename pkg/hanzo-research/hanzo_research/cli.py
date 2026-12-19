@@ -239,6 +239,39 @@ def main(argv: Iterable[str] | None = None) -> int:
         help="client wait timeout in seconds when --wait is set (does NOT set worker compute budget; use --max-compute-seconds)",
     )
 
+    s = sub.add_parser("jobs", help="inspect and control queued/running GPU workloads")
+    s.add_argument(
+        "action",
+        choices=("list", "describe", "priority", "pause", "resume", "retry", "cancel", "drain", "undrain"),
+    )
+    s.add_argument("--id", dest="job_id", help="job id (or worker id for drain/undrain)")
+    s.add_argument("--run-id", help="explicit run id (defaults to --id)")
+    s.add_argument("--gpu", help="filter by gpu node id (list)")
+    s.add_argument("--status", help="filter by status (list)")
+    s.add_argument("--tier", choices=("p1", "p2", "p3", "p4"), help="target priority tier (priority)")
+    s.add_argument("--priority", type=int, help="target numeric priority 0..100 (priority)")
+    s.add_argument("--delta", type=int, help="relative tier step +1/-1 (priority)")
+    s.add_argument("--reason", default="", help="audit reason")
+
+    s = sub.add_parser("missions", help="browse and contribute to open Research Missions and Science Objects")
+    s.add_argument("action", choices=("list", "create", "tasks", "claim", "submit", "reproduce"))
+    s.add_argument("--id", dest="mission_id", help="mission id")
+    s.add_argument("--task-id", help="mission task id")
+    s.add_argument("--title", default="", help="mission or task title")
+    s.add_argument("--objective", default="", help="mission objective")
+    s.add_argument("--visibility", choices=("public", "org", "private"), default="", help="mission visibility")
+    s.add_argument("--status", default="", help="filter status")
+    s.add_argument("--hardware", default="", help="hardware tag (cuda, rocm, metal, cpu)")
+    s.add_argument("--node", default="", help="local machine node id claiming the task")
+    s.add_argument("--run-id", default="", help="verified run id for submit/reproduce")
+    s.add_argument("--weights-repo", default="", help="HF weights repo or local weights path")
+    s.add_argument("--weights-revision", default="", help="HF weights commit/revision")
+    s.add_argument("--base-model-sha256", default="", help="verified base checkpoint SHA-256")
+    s.add_argument("--engine-commit", default="", help="hanzoai/engine GitHub/Factory commit SHA")
+    s.add_argument("--harness-commit", default="", help="hanzoai/gen or harness commit SHA")
+    s.add_argument("--pr", dest="contributor_pr", default="", help="GitHub or Factory PR URL")
+    s.add_argument("--metrics", default="", help="JSON object of measured metrics (e.g. '{\"acc\":0.84}')")
+
     s = sub.add_parser("schedule", help="manage recurring native hanzoai/tasks schedules")
     s.add_argument("action", choices=("create", "list", "describe", "trigger", "pause", "resume", "delete"))
     s.add_argument("--namespace", default="gpu-jobs", help="hanzoai/tasks namespace (default gpu-jobs)")
@@ -451,6 +484,101 @@ def run(a: argparse.Namespace) -> Any:
             waited["client_wait_timeout_seconds"] = float(a.timeout_sec)
             return waited
         return dispatched
+    if a.cmd == "jobs":
+        act = a.action
+        if act == "list":
+            params: dict[str, Any] = {}
+            if a.gpu:
+                params["gpu"] = a.gpu
+            if a.status:
+                params["status"] = a.status
+            return r.http.get("/v1/compute/fleet/jobs", params or None)
+        if not a.job_id:
+            raise ValueError(f"jobs {act} requires --id")
+        if act == "describe":
+            return r.http.get(f"/v1/compute/fleet/jobs/{a.job_id}")
+        if act == "priority":
+            body: dict[str, Any] = {}
+            if a.run_id:
+                body["run"] = a.run_id
+            if a.tier:
+                body["tier"] = a.tier
+            if a.priority is not None:
+                body["priority"] = a.priority
+            if a.delta is not None:
+                body["delta"] = a.delta
+            if a.reason:
+                body["reason"] = a.reason
+            return r.http.post(f"/v1/compute/fleet/jobs/{a.job_id}/priority", body)
+        if act in ("pause", "resume", "retry", "cancel"):
+            body = {"reason": a.reason} if a.reason else {}
+            if a.run_id:
+                body["run"] = a.run_id
+            return r.http.post(f"/v1/compute/fleet/jobs/{a.job_id}/{act}", body)
+        verb = "pause" if act == "drain" else "resume"
+        return r.http.post(f"/v1/compute/fleet/workers/{a.job_id}/{verb}", {"reason": a.reason} if a.reason else {})
+    if a.cmd == "missions":
+        act = a.action
+        if act == "list":
+            params = {}
+            if a.mission_id:
+                params["id"] = a.mission_id
+            if a.visibility:
+                params["visibility"] = a.visibility
+            if a.status:
+                params["status"] = a.status
+            return r.http.get("/v1/research/missions", params or None)
+        if not a.mission_id:
+            raise ValueError(f"missions {act} requires --id")
+        if act == "create":
+            return r.http.post(
+                "/v1/research/missions",
+                {
+                    "id": a.mission_id,
+                    "title": a.title,
+                    "objective": a.objective,
+                    "visibility": a.visibility or "public",
+                    "weights_repo": a.weights_repo,
+                    "weights_revision": a.weights_revision,
+                    "base_model_sha256": a.base_model_sha256,
+                    "engine_commit": a.engine_commit,
+                    "harness_commit": a.harness_commit,
+                    "hardware_tags": [x.strip() for x in a.hardware.split(",") if x.strip()],
+                },
+            )
+        if act == "tasks":
+            params = {}
+            if a.status:
+                params["status"] = a.status
+            if a.hardware:
+                params["hardware"] = a.hardware
+            return r.http.get(f"/v1/research/missions/{a.mission_id}/tasks", params or None)
+        if not a.task_id:
+            raise ValueError(f"missions {act} requires --task-id")
+        if act == "claim":
+            return r.http.post(
+                f"/v1/research/missions/{a.mission_id}/tasks/{a.task_id}/claim",
+                {"node": a.node},
+            )
+        if act == "submit":
+            metrics = json.loads(a.metrics) if a.metrics else {}
+            return r.http.post(
+                f"/v1/research/missions/{a.mission_id}/tasks/{a.task_id}/submit",
+                {
+                    "run_id": a.run_id,
+                    "weights_revision": a.weights_revision,
+                    "base_model_sha256": a.base_model_sha256,
+                    "engine_commit": a.engine_commit,
+                    "harness_commit": a.harness_commit,
+                    "contributor_pr": a.contributor_pr,
+                    "hardware": a.hardware,
+                    "metrics": metrics,
+                },
+            )
+        return r.http.post(
+            f"/v1/research/missions/{a.mission_id}/tasks/{a.task_id}/reproduce",
+            {"run_id": a.run_id, "hardware": a.hardware},
+        )
     if a.cmd == "schedule":
         act = a.action
         if act == "list":
