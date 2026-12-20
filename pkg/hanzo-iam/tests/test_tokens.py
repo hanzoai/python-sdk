@@ -15,6 +15,7 @@ import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 
 import hanzo_iam.tokens as v
+from mldsa_keys import Key
 
 ISSUER = "https://hanzo.id"
 JWKS_URI = f"{ISSUER}/v1/iam/.well-known/jwks"
@@ -225,3 +226,106 @@ def test_unverified_claims_does_not_imply_trust():
     forged = jwt.encode({"sub": "root", "exp": 1}, "k" * 32, algorithm="HS256")
     assert v.unverified_claims(forged)["sub"] == "root"
     assert v.verify(forged, jwks_uri=JWKS_URI, issuer=ISSUER).valid is False
+
+
+# --- ML-DSA-65: the signature IAM issues ----------------------------------
+
+
+@pytest.fixture
+def pq():
+    return Key("pq-key")
+
+
+@pytest.fixture
+def serve_pq(monkeypatch):
+    """Point the ML-DSA key fetch at an in-memory JWKS instead of the network."""
+
+    def _serve(*keys):
+        monkeypatch.setattr(v, "_fetch_jwks", lambda uri: {"keys": [k.jwk for k in keys]})
+
+    return _serve
+
+
+def _pq_claims(**overrides):
+    claims = {
+        "iss": ISSUER,
+        "sub": "hanzo/z",
+        "aud": "hanzo-app",
+        "exp": int(time.time()) + 3600,
+        "iat": int(time.time()),
+    }
+    claims.update(overrides)
+    return claims
+
+
+def test_mldsa_token_verifies_through_the_published_key(serve_pq, pq):
+    serve_pq(pq)
+    result = v.verify(pq.sign(_pq_claims()), jwks_uri=JWKS_URI, issuer=ISSUER, audience="hanzo-app")
+    assert result.valid is True
+    assert result.reason == v.OK
+    assert result.claims["sub"] == "hanzo/z"
+
+
+def test_mldsa_claims_are_checked(serve_pq, pq):
+    serve_pq(pq)
+    now = int(time.time())
+    expired = v.verify(pq.sign(_pq_claims(exp=now - 3600)), jwks_uri=JWKS_URI, issuer=ISSUER)
+    assert expired.reason == v.EXPIRED
+    foreign = v.verify(pq.sign(_pq_claims(iss="https://evil.example")), jwks_uri=JWKS_URI, issuer=ISSUER)
+    assert foreign.reason == v.WRONG_ISSUER
+    other = v.verify(pq.sign(_pq_claims(aud="x")), jwks_uri=JWKS_URI, issuer=ISSUER, audience="hanzo-app")
+    assert other.reason == v.WRONG_AUDIENCE
+    claims = _pq_claims()
+    del claims["exp"]
+    assert v.verify(pq.sign(claims), jwks_uri=JWKS_URI, issuer=ISSUER).valid is False
+
+
+def test_mldsa_token_signed_by_a_stranger_is_rejected(serve_pq, pq):
+    serve_pq(pq)
+    forged = Key("pq-key").sign(_pq_claims())
+    assert v.verify(forged, jwks_uri=JWKS_URI, issuer=ISSUER).reason == v.BAD_SIGNATURE
+
+
+def test_mldsa_tamper_and_bad_lengths_are_rejected(serve_pq, pq):
+    serve_pq(pq)
+    head, body, sig = pq.sign(_pq_claims()).split(".")
+    for bad in (
+        f"{head}.{body}.{sig[:-4]}AAAA",
+        f"{head}.{body}.{sig[:-4]}",
+        f"{head}.{body}.{sig}AAAA",
+        f"{head}.e30.{sig}",
+    ):
+        assert v.verify(bad, jwks_uri=JWKS_URI, issuer=ISSUER).valid is False
+
+
+def test_mldsa_signature_under_a_context_is_rejected(serve_pq, pq):
+    serve_pq(pq)
+    token = pq.sign(_pq_claims(), context=b"x")
+    assert v.verify(token, jwks_uri=JWKS_URI, issuer=ISSUER).reason == v.BAD_SIGNATURE
+
+
+@pytest.mark.parametrize("alg", ["MLDSA65", "mldsa65", "ML-DSA-44", "none", "HS256"])
+def test_only_the_registered_alg_name_is_read(serve_pq, pq, alg):
+    serve_pq(pq)
+    assert v.verify(pq.sign(_pq_claims(), {"alg": alg}), jwks_uri=JWKS_URI, issuer=ISSUER).valid is False
+
+
+def test_mldsa_token_without_kid_or_with_unknown_kid_is_rejected(serve_pq, pq):
+    serve_pq(pq)
+    assert v.verify(pq.sign(_pq_claims(), {"kid": None}), jwks_uri=JWKS_URI, issuer=ISSUER).valid is False
+    unknown = v.verify(pq.sign(_pq_claims(), {"kid": "rotated-away"}), jwks_uri=JWKS_URI, issuer=ISSUER)
+    assert unknown.reason == v.UNKNOWN_KEY
+
+
+def test_unusable_jwks_entries_are_skipped_not_fatal(monkeypatch, pq):
+    junk = [{"kty": "RSA", "kid": "r", "n": "x", "e": "AQAB"}, {**pq.jwk, "alg": "MLDSA65"}, {**pq.jwk, "kid": ""}, None]
+    monkeypatch.setattr(v, "_fetch_jwks", lambda uri: {"keys": [*junk, pq.jwk]})
+    assert v.verify(pq.sign(_pq_claims()), jwks_uri=JWKS_URI, issuer=ISSUER).valid is True
+
+
+def test_mldsa_unreachable_jwks_fails_closed(monkeypatch, pq):
+    def boom(uri):
+        raise v.JwksUnreachable("network down")
+
+    monkeypatch.setattr(v, "_fetch_jwks", boom)
+    assert v.verify(pq.sign(_pq_claims()), jwks_uri=JWKS_URI, issuer=ISSUER).reason == v.JWKS_UNREACHABLE

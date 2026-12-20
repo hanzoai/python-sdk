@@ -13,14 +13,20 @@ can tell "your token expired" from "you are offline".
 
 from __future__ import annotations
 
+import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
+import httpx
 import jwt
 
-# Signature algorithms iam issues. `none` is absent by construction — an
-# unsigned token is an unauthenticated token, and listing it here is the classic
-# JWT bypass.
+from . import mldsa, routes
+
+# Signature algorithms iam issues: ML-DSA-65, which PyJWT does not know, so it is
+# read by `mldsa` — and, until the issuer stops signing anything else, the
+# classical algorithms below. `none` is absent by construction — an unsigned
+# token is an unauthenticated token, and listing it here is the classic JWT bypass.
 ALGORITHMS = ["RS256", "ES256"]
 
 # Reason codes. A caller branches on these; the human string is for the user.
@@ -61,10 +67,53 @@ def _jwks_client(jwks_uri: str) -> jwt.PyJWKClient:
 
 _JWKS_CLIENTS: dict[str, jwt.PyJWKClient] = {}
 
+_KEYS_TTL = 600.0
+_KEYS_COOLDOWN = 30.0
+_PUBLISHED: dict[str, tuple[float, dict[str, list[Any]]]] = {}
+
+
+class JwksUnreachable(Exception):
+    """The JWKS could not be fetched."""
+
+
+def _fetch_jwks(jwks_uri: str) -> Any:
+    """The JWKS document, or None when the body is not JSON — which is what an
+    HTML sign-in page deserialises to and which publishes no key."""
+    try:
+        response = httpx.get(jwks_uri, headers={"Accept": "application/json"}, timeout=8.0)
+        response.raise_for_status()
+    except httpx.HTTPError as e:
+        raise JwksUnreachable(str(e)) from e
+    try:
+        return routes.decode(response)
+    except routes.IAMError:
+        return None
+
+
+def _keys_of(jwks_uri: str) -> Callable[[str], list[Any]]:
+    """The ML-DSA-65 keys a JWKS publishes, by `kid`. Refetched past the TTL, and
+    once per cooldown for a `kid` it does not hold (a rotation). A failed refresh
+    keeps serving the keys already held; with none held it raises."""
+
+    def keys(kid: str) -> list[Any]:
+        held = _PUBLISHED.get(jwks_uri)
+        age = time.monotonic() - held[0] if held else float("inf")
+        if held is None or age >= _KEYS_TTL or (kid not in held[1] and age >= _KEYS_COOLDOWN):
+            try:
+                held = (time.monotonic(), mldsa.index_keys(_fetch_jwks(jwks_uri)))
+                _PUBLISHED[jwks_uri] = held
+            except JwksUnreachable:
+                if held is None:
+                    raise
+        return held[1].get(kid, [])
+
+    return keys
+
 
 def reset_jwks_cache() -> None:
     """Drop cached signing keys — for tests and for key rotation."""
     _JWKS_CLIENTS.clear()
+    _PUBLISHED.clear()
 
 
 def is_jwt(token: str) -> bool:
@@ -75,6 +124,32 @@ def is_jwt(token: str) -> bool:
     """
     parts = token.split(".")
     return len(parts) == 3 and all(parts)
+
+
+def _verify_mldsa(
+    token: str, jwks_uri: str, issuer: str | None, audience: str | None, leeway: float
+) -> Verification:
+    try:
+        claims = mldsa.verify(token, _keys_of(jwks_uri))
+    except JwksUnreachable as e:
+        return Verification(False, JWKS_UNREACHABLE, f"cannot reach {jwks_uri}: {e}")
+    except mldsa.JwsError as e:
+        return Verification(False, e.reason, str(e))
+    now = time.time()
+    exp, nbf = claims.get("exp"), claims.get("nbf")
+    if isinstance(exp, bool) or not isinstance(exp, (int, float)):
+        return Verification(False, MALFORMED, "token has no exp")
+    if exp <= now - leeway:
+        return Verification(False, EXPIRED, "Signature has expired")
+    if nbf is not None and (isinstance(nbf, bool) or not isinstance(nbf, (int, float)) or nbf > now + leeway):
+        return Verification(False, MALFORMED, "The token is not yet valid (nbf)")
+    if issuer is not None and claims.get("iss") != issuer:
+        return Verification(False, WRONG_ISSUER, "Invalid issuer")
+    if audience is not None:
+        aud = claims.get("aud")
+        if audience not in ([aud] if isinstance(aud, str) else aud if isinstance(aud, list) else []):
+            return Verification(False, WRONG_AUDIENCE, "Audience doesn't match")
+    return Verification(True, OK, claims=claims)
 
 
 def verify(
@@ -109,6 +184,9 @@ def verify(
         # "valid" because it is a non-empty string is the original defect;
         # callers that accept API keys must confirm them against the server.
         return Verification(False, OPAQUE, "credential is not a JWT; verify server-side")
+
+    if mldsa.header_alg(token) == mldsa.ALG:
+        return _verify_mldsa(token, jwks_uri, issuer, audience, leeway)
 
     try:
         signing_key = _jwks_client(jwks_uri).get_signing_key_from_jwt(token)
