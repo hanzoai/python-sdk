@@ -537,7 +537,7 @@ def list_activities(
     active_only: bool = False,
     target: str | None = None,
     limit: int = 50,
-    max_pages: int = 10,
+    max_pages: int = 200,
 ) -> list[dict[str, Any]]:
     """List activities in `/v1/workflow/namespaces/<ns>/activities` with optional active/target filtering."""
     ns = quote((namespace or "").strip() or "gpu-jobs", safe="")
@@ -545,6 +545,7 @@ def list_activities(
     cap = max(1, int(limit))
     results: list[dict[str, Any]] = []
     cursor = ""
+    seen_cursors: set[str] = set()
     for _ in range(max(1, int(max_pages))):
         q = f"?pageSize=100&cursor={quote(cursor, safe='')}" if cursor else "?pageSize=100"
         resp = client.http.get(f"/v1/workflow/namespaces/{ns}/activities{q}")
@@ -573,14 +574,15 @@ def list_activities(
             if len(results) >= cap:
                 return results
         cursor = str(resp.get("nextCursor") or resp.get("nextPageToken") or "").strip()
-        if not cursor:
+        if not cursor or cursor in seen_cursors:
             break
+        seen_cursors.add(cursor)
     return results
 
 
 def _resolve_run_id(client: Research, ns: str, job_id: str) -> str:
-    """Find an activity's run id; schedule-spawned runs carry a run id distinct from the activity id."""
-    for row in list_activities(client, namespace=ns, limit=1000):
+    """Find an active activity's run id; schedule-spawned runs carry a run id distinct from the activity id."""
+    for row in list_activities(client, namespace=ns, active_only=True, limit=5000, max_pages=200):
         if row.get("id") == job_id:
             return str(row.get("runId") or job_id)
     return job_id
@@ -624,7 +626,7 @@ def find_duplicate_activities(
     (the same key `dispatch_task` uses). With `cancel=True` every newer copy is canceled.
     """
     ns = (namespace or "").strip() or "gpu-jobs"
-    rows = list_activities(client, namespace=ns, active_only=True, target=target, limit=1000)
+    rows = list_activities(client, namespace=ns, active_only=True, target=target, limit=5000, max_pages=200)
     groups: dict[str, list[dict[str, Any]]] = {}
     for row in rows:
         typ = row.get("type")

@@ -521,7 +521,11 @@ class Fake:
                             "startTime": job.get("startTime", ""),
                         }
                     )
-                return ok({"activities": rows, "nextCursor": ""})
+                page_size = int((q or {}).get("pageSize") or "100")
+                offset = int((q or {}).get("cursor") or "0")
+                page = rows[offset : offset + page_size]
+                next_cur = str(offset + page_size) if (offset + page_size) < len(rows) else ""
+                return ok({"activities": page, "nextCursor": next_cur})
             if len(segs) == 2 and segs[1] == "activities" and method == "POST":
                 b = body or {}
                 ns = segs[0]
