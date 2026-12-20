@@ -31,11 +31,13 @@ def fleet(server, monkeypatch, tmp_path):
         )
     get = client.http.get
     def read(path, *args, **kwargs):
-        if path.startswith("/v1/workflow/namespaces/fleet/activities/"):
-            beat = reports[path.split("/")[5]]
+        prefix = "/v1/workflow/namespaces/fleet/activities/"
+        if path.startswith(prefix):
+            worker, _, tail = path.removeprefix(prefix).partition("/")
+            beat = reports[worker]
             if path.endswith("/history?after=342&pageSize=1"):
                 return {"events": [beat]}
-            assert path.endswith("/" + path.split("/")[5])
+            assert tail == worker
             return {"status": "ACTIVITY_TASK_STATE_STARTED", "historyLength": 343,
                     "lastHeartbeatTime": beat["eventTime"]}
         return get(path, *args, **kwargs)
