@@ -46,31 +46,60 @@ def requirements(item: dict[str, Any], backend: str | None, memory: float | None
         for key, value in pins.items():
             if not isinstance(value, str) or not re.fullmatch(r"[a-f0-9]{64}", value) or not int(value, 16):
                 raise Invalid(f"invalid {key}")
-        if set(pins) == {"adapter_sha256"}:
-            raise Invalid("an adapter requires an explicit base or weights pin")
+        if not {"base_model_sha256", "weights_sha256"}.intersection(pins):
+            raise Invalid("an identity requires a base or weights pin")
     sizes = [value for value in (memory, data.get("min_memory_gb"), data.get("memory_gb")) if value is not None]
     if not sizes or any(type(v) not in (float, int) or not math.isfinite(v) or v <= 0 for v in sizes):
         raise Invalid("pool jobs require a positive finite memory budget in GiB")
     data["memory_gb"] = math.ceil(max(sizes))
+    if data["required_backend"] == "CPU":
+        if data.get("gpu_count", 0) != 0:
+            raise Invalid("a CPU job cannot reserve a GPU")
+        data["gpu_count"] = 0
     return data
 
 
-def _fresh(value: Any) -> bool:
+def _time(value: Any) -> float:
     try:
         instant = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
-        return instant.tzinfo is not None and -5 <= time.time() - instant.timestamp() <= 90
+        return instant.timestamp() if instant.tzinfo is not None else 0
     except (ValueError, OverflowError, OSError):
-        return False
+        return 0
 
 
-def _report(client: Any, worker: str) -> Mapping[str, Any]:
+def registry(client: Any) -> list[dict[str, Any]]:
+    """Cloud decides which linked devices are visible and opted in."""
+    entries = client.http.get("/v1/devices")["devices"]
+    return [d for d in entries if isinstance(d, dict) and isinstance(d.get("id"), str)
+            and DEVICE.fullmatch(d["id"]) and d.get("run_jobs") is True
+            and d.get("state") in {"online", "offline"}]
+
+
+def device_for(devices: Sequence[Mapping[str, Any]], name: str) -> str:
+    """Resolve an explicit id or one unambiguous Cloud device name."""
+    exact = [d for d in devices if d["id"] == name]
+    matches = exact or [d for d in devices if str(d.get("name", "")).casefold() == name.casefold()]
+    online = [d for d in matches if d["state"] == "online"]
+    choices = online or matches
+    if len(choices) != 1:
+        raise Invalid(f"{name}: expected one linked device accepting jobs, found {len(choices)}")
+    return choices[0]["id"]
+
+
+def report(client: Any, worker: str) -> Mapping[str, Any]:
     key = quote(worker, safe="")
     # The activity's input is fixed at registration. Only the most recent
     # heartbeat records the queues the daemon polls and what is loaded now.
-    path = f"/v1/workflow/namespaces/fleet/activities/{key}/{key}/history?reverse=true&pageSize=1"
+    path = f"/v1/workflow/namespaces/fleet/activities/{key}/{key}/history?pageSize=100"
     try:
-        event = client.http.get(path)["events"][0]
-        if event["eventType"] == "ACTIVITY_TASK_HEARTBEAT" and _fresh(event["eventTime"]):
+        # The first row can be the scheduled event. Reversing the history also
+        # returns heartbeats from prior worker sessions. Select by server time.
+        events = client.http.get(path)["events"]
+        beats = [e for e in events if e["eventType"] == "ACTIVITY_TASK_HEARTBEAT"]
+        if not beats:
+            return {}
+        event = max(beats, key=lambda e: _time(e["eventTime"]))
+        if -5 <= time.time() - _time(event["eventTime"]) <= 90:
             details = event["attributes"]["details"]
             if isinstance(details, dict):
                 return details
@@ -116,14 +145,14 @@ def choose(client: Any, machines: Sequence[Any], pool: Sequence[str], request: M
             continue
         if worker.hostname not in pool and worker.id not in pool and not any(DEVICE.fullmatch(k) for k in pool):
             continue
-        report = _report(client, worker.id)
-        if not _eligible(report, request):
+        observed = report(client, worker.id)
+        if not _eligible(observed, request):
             continue
-        card = report["placement"]
+        card = observed["placement"]
         device = card.get("device_id")
         if not isinstance(device, str) or not DEVICE.fullmatch(device) or card.get("queue") != f"gpu:{device}":
             continue
-        if not {device, worker.hostname, worker.id}.intersection(pool):
+        if worker.task_queue != card["queue"] or not {device, worker.hostname, worker.id}.intersection(pool):
             continue
         if device in seen:
             raise Unavailable("multiple workers reported the same device")

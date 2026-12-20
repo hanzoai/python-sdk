@@ -92,6 +92,10 @@ class Problem(Exception):
         self.status, self.detail = status, detail
 
 
+def device_id(name: str) -> str:
+    return "dev_" + hashlib.sha256(name.encode()).hexdigest()[:32]
+
+
 class Fake:
     """The server's state and its handlers; `requests` records every request it answered."""
 
@@ -105,6 +109,8 @@ class Fake:
         self.workflow_jobs: dict[tuple[str, str], dict[str, Any]] = {}
         self.workflow_namespaces: dict[str, dict[str, Any]] = {}
         self.workflow_schedules: dict[tuple[str, str], dict[str, Any]] = {}
+        self.devices = [dict(id=device_id(name), name=name, run_jobs=True, state="online", owned=True)
+                        for name in ("dgx", "evo", "ra", "van", "gb10", "macbook-hanzod", "old-rig")]
         self.fleet_workers: list[dict[str, Any]] = []
         self.agent_targets: list[dict[str, Any]] = []
         self.fleet_presence: dict[str, dict[str, Any]] = {}
@@ -617,6 +623,8 @@ class Fake:
             return 202, self.eval_put(who, body, (headers or {}).get("Idempotency-Key"))
         if path.startswith("/v1/eval/runs/") and method == "GET":
             return ok(self.eval_get(who, path.removeprefix("/v1/eval/runs/")))
+        if path == "/v1/devices" and method == "GET":
+            return ok({"devices": self.devices})
         if path == "/v1/compute/fleet/workers" and method == "GET":
             return ok({"workers": list(self.fleet_workers)})
         if path.startswith("/v1/compute/fleet/workers/") and method == "POST":

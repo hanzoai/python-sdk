@@ -6,6 +6,7 @@ import json
 
 import pytest
 from conftest import HANZO
+from fake import device_id
 from hanzo_research.cli import main
 
 
@@ -501,7 +502,8 @@ def test_a_scheduled_job_says_why_it_waits(cli, server):
     assert waits("ra", "--backend", "CPU") is None
     assert "ra is busy: gpu_utilization_high" in waits("ra", "--backend", "METAL")
     assert "van has no CUDA backend" in waits("van", "--backend", "CUDA")
-    assert "no linked machine is named nope" in waits("nope")
+    code, _, err = cli("jobs", "submit", "--target", "nope", "--command", "echo unknown")
+    assert code != 0 and "linked device" in err
     # But a CPU job on the machine whose I/O is under pressure waits like any other.
     assert "dgx is busy: storage_admission" in waits("dgx", "--backend", "CPU")
 
@@ -558,7 +560,7 @@ def test_jobs_list_and_cancel_traverse_beyond_10_pages(cli, server):
             "activityId": jid,
             "runId": jid,
             "type": "research.bench",
-            "taskQueue": "gpu:dgx",
+            "taskQueue": "gpu:" + device_id("dgx"),
             "input": {"command": f"echo {idx}"},
             "polls": 2,
             "forced_status": "ACTIVITY_TASK_STATE_COMPLETED",
@@ -569,7 +571,7 @@ def test_jobs_list_and_cancel_traverse_beyond_10_pages(cli, server):
         "activityId": "zzz-active-late",
         "runId": "late-sched-run-99",
         "type": "research.tick",
-        "taskQueue": "gpu:dgx",
+        "taskQueue": "gpu:" + device_id("dgx"),
         "input": {"command": "echo late"},
         "polls": 0,
         "forced_status": "ACTIVITY_TASK_STATE_SCHEDULED",
@@ -847,7 +849,7 @@ def test_limit_forwarding_one_spelling_and_status_distinct_run_id(cli, server, t
         "activityId": "sched-act-9",
         "runId": "sched-run-999",
         "type": "research.tick",
-        "taskQueue": "gpu:dgx",
+        "taskQueue": "gpu:" + device_id("dgx"),
         "input": {"command": "echo tick"},
         "polls": 0,
         "forced_status": "ACTIVITY_TASK_STATE_SCHEDULED",

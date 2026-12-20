@@ -17,6 +17,7 @@ def fleet(server, monkeypatch, tmp_path):
     client = Research(base=server.url, api_key=HANZO, repo=str(tmp_path))
     reports = {}
     for name, ident in [("first", DEVICE), ("second", OTHER)]:
+        server.fake.devices.append(dict(id=ident, name=name, state="online", run_jobs=True))
         server.fake.fleet_workers.append(dict(
             id=name, hostname=name, status="online", busy=False, capabilities=["research.bench"],
         ))
@@ -30,8 +31,8 @@ def fleet(server, monkeypatch, tmp_path):
         )
     get = client.http.get
     def read(path, *args, **kwargs):
-        if path.endswith("/history?reverse=true&pageSize=1"):
-            return {"events": [reports[path.split("/")[-2]]]}
+        if path.endswith("/history?pageSize=100"):
+            return {"events": [{"eventType": "ACTIVITY_TASK_SCHEDULED"}, reports[path.split("/")[-2]]]}
         return get(path, *args, **kwargs)
     monkeypatch.setattr(client.http, "get", read)
     return client, reports

@@ -18,6 +18,7 @@ from urllib.parse import quote
 
 from . import canonical, wire
 from .errors import Denied, Error, Invalid, Missing, Unavailable
+from .placement import device_for, registry
 from .wire import Wire
 
 if TYPE_CHECKING:
@@ -211,14 +212,12 @@ def infer_machine_backends(row: Mapping[str, Any]) -> list[str]:
     return [b for b in order if b in found] + sorted(found - set(order))
 
 
-def resolve_task_queue(target: str | None) -> str:
-    """Map `None` or `'any'` to shared `'gpu-jobs'`, and `<machine_id>` to targeted `'gpu:<machine_id>'`."""
+def resolve_task_queue(client: Research, target: str | None) -> str:
+    """Queue names use the registry's device id. Hostnames are selectors only."""
     cleaned = (target or "").strip()
     if not cleaned or cleaned.lower() == "any" or cleaned == "gpu-jobs":
         return "gpu-jobs"
-    if cleaned.startswith("gpu:"):
-        return cleaned
-    return f"gpu:{cleaned}"
+    return "gpu:" + device_for(registry(client), cleaned.removeprefix("gpu:"))
 
 
 def _extract_busy(source: Mapping[str, Any]) -> tuple[bool | None, str]:
@@ -316,7 +315,7 @@ def list_machines(
         mem_gb = round(mem_bytes / float(1024**3), 2) if mem_bytes > 0 else 0.0
         caps = [str(c).strip() for c in (item.get("capabilities") or []) if str(c).strip()]
         backends = infer_machine_backends(item)
-        queue = str(item.get("jobQueue") or item.get("taskQueue") or "").strip() or f"gpu:{mid}"
+
 
         m = LinkedMachine(
             id=mid,
@@ -331,8 +330,6 @@ def list_machines(
             gpus=gpus,
             capabilities=caps,
             backends=backends,
-            job_queue=queue,
-            task_queue=queue,
             busy=bool(busy_flag),
             busy_reason=busy_reason,
         )
@@ -393,7 +390,7 @@ def list_machines(
             for c in (item.get("capabilities") or ["research.bench", "research.tick", "hanzod.run"])
             if str(c).strip()
         ]
-        queue = f"gpu:{handle}"
+
         m = LinkedMachine(
             id=handle,
             hostname=host,
@@ -407,8 +404,6 @@ def list_machines(
             gpus=t_gpus,
             capabilities=caps,
             backends=t_backends,
-            job_queue=queue,
-            task_queue=queue,
             busy=bool(t_busy),
             busy_reason=t_reason,
         )
@@ -422,7 +417,18 @@ def list_machines(
     want_cap = capability.strip().lower() if (capability and capability.strip()) else None
     want_backend = backend.strip().upper() if (backend and backend.strip()) else None
     filtered: list[LinkedMachine] = []
+    devices = registry(client)
     for m in by_key.values():
+        try:
+            device = device_for(devices, m.id)
+        except Invalid:
+            if m.id == m.hostname or any(d.get("name") == m.id for d in devices):
+                continue
+            try:
+                device = device_for(devices, m.hostname)
+            except Invalid:
+                continue
+        m.job_queue = m.task_queue = "gpu:" + device
         if only_online and m.status.lower() not in _ONLINE_STATES:
             continue
         if exclude_busy and m.busy:
@@ -464,7 +470,7 @@ def why_waiting(row: Mapping[str, Any], machines: Sequence[LinkedMachine]) -> st
     seen = f"released {released} times by its machine, last: {last}" if released and last else ""
     if queue.startswith("gpu:"):
         name = queue.removeprefix("gpu:").lower()
-        found = [m for m in machines if m.id.lower() == name or m.hostname.lower() == name]
+        found = [m for m in machines if m.task_queue == queue or m.id.lower() == name or m.hostname.lower() == name]
         why = held(found[0]) if found else f"no linked machine is named {name}"
         return "; ".join(x for x in (why, seen) if x)
     online = [m for m in machines if m.status.lower() in _ONLINE_STATES and (not backend or backend in m.backends)]
@@ -496,7 +502,7 @@ def _lookup_machine_status_map(client: Research) -> dict[str, str]:
         return status_map
     for m in all_machines:
         state = "online" if m.status.lower() in _ONLINE_STATES else "queued_until_online"
-        for k in (m.id, m.hostname, m.id.removesuffix("-hanzod")):
+        for k in (m.id, m.hostname, m.task_queue.removeprefix("gpu:"), m.id.removesuffix("-hanzod")):
             if k:
                 status_map[k.lower()] = state
     return status_map
@@ -595,7 +601,7 @@ def list_activities(
 ) -> list[dict[str, Any]]:
     """List activities in `/v1/workflow/namespaces/<ns>/activities` with optional active/target filtering."""
     ns = quote((namespace or "").strip() or "gpu-jobs", safe="")
-    want_queue = resolve_task_queue(target) if (target and target.strip() and target.strip().lower() != "any") else None
+    want_queue = resolve_task_queue(client, target) if (target and target.strip() and target.strip().lower() != "any") else None
     cap = max(1, int(limit))
     results: list[dict[str, Any]] = []
     cursor = ""
@@ -840,7 +846,7 @@ def dispatch_task(
     raw_target = (target or "").strip()
     is_targeted = bool(raw_target and raw_target.lower() != "any" and raw_target != "gpu-jobs")
     machine_name = raw_target.removeprefix("gpu:") if is_targeted else "any"
-    queue = resolve_task_queue(raw_target)
+    queue = resolve_task_queue(client, raw_target)
     act_type = (activity_type or "").strip() or "research.bench"
     sched_to_close = (schedule_to_close_timeout or "").strip() or ("72h" if is_targeted else "24h")
 
@@ -1614,7 +1620,7 @@ def create_schedule(
         act_input["required_backend"] = required_backend.strip().upper()
 
     action: dict[str, Any] = {
-        "taskQueue": resolve_task_queue(single_target),
+        "taskQueue": resolve_task_queue(client, single_target),
         "input": act_input,
         "retryPolicy": dict(retry_policy or DEFAULT_RETRY_POLICY),
         "heartbeatTimeout": heartbeat_timeout,

@@ -14,6 +14,7 @@ import sys
 import pytest
 
 from conftest import HANZO
+from fake import device_id
 from hanzo_research import (
     AutonomousController,
     CampaignRegistry,
@@ -459,7 +460,7 @@ def test_cloud_938_timestamps_tags_artifacts_and_gpu_job(server):
     assert arts[0].received_at == 1700000999
 
     sub = r.submit_gpu_job({"cmd": "bitcos_profile"}, job_type="research.bench", gpu="gb10", job_id="job-gb10-py")
-    assert sub["taskQueue"] == "gpu:gb10"
+    assert sub["taskQueue"] == "gpu:" + device_id("gb10")
     done = r.wait_gpu_job("job-gb10-py", timeout_sec=5.0, poll_interval_sec=0.01)
     assert done["state"] == "ACTIVITY_TASK_STATE_COMPLETED"
     assert done["output"]["tok_per_sec"] == 182.4
@@ -604,7 +605,7 @@ def test_native_tasks_linked_machines_busy_deferral_schedules_and_remote_tick(
             "memory": 128 * (1024**3),
             "gpus": [{"name": "NVIDIA GB10", "memoryTotal": "131072 MiB", "arch": "sm_121", "unified": True}],
             "capabilities": ["research.bench", "research.tick", "fn.run"],
-            "jobQueue": "gpu:dgx",
+            "jobQueue": "gpu:" + device_id("dgx"),
             "busy": False,
         },
         {
@@ -617,7 +618,7 @@ def test_native_tasks_linked_machines_busy_deferral_schedules_and_remote_tick(
             "memory": 64 * (1024**3),
             "gpus": [{"name": "Apple M4 Max", "memoryTotal": "65536 MiB", "unified": True}],
             "capabilities": ["research.bench", "hanzod.run"],
-            "jobQueue": "gpu:macbook-hanzod",
+            "jobQueue": "gpu:" + device_id("macbook-hanzod"),
         },
         {
             "id": "offline-rig",
@@ -661,7 +662,7 @@ def test_native_tasks_linked_machines_busy_deferral_schedules_and_remote_tick(
     server.fake.fleet_presence["macbook-hanzod"] = {
         "input": {"busy": True, "busyReason": "active_dev_session"}
     }
-    server.fake.busy_defer_queues.add("gpu:macbook-hanzod")
+    server.fake.busy_defer_queues.add("gpu:" + device_id("macbook-hanzod"))
 
     client = _client(server)
 
@@ -671,7 +672,7 @@ def test_native_tasks_linked_machines_busy_deferral_schedules_and_remote_tick(
     all_linked = client.list_machines(only_online=False)
     evo_m = next(m for m in all_linked if m.id == "evo")
     assert evo_m.status == "offline"
-    assert evo_m.task_queue == "gpu:evo"
+    assert evo_m.task_queue == "gpu:" + device_id("evo")
     assert "ROCM" in evo_m.backends and "VULKAN" in evo_m.backends
     cuda_only = client.list_machines(backend="CUDA")
     assert [m.id for m in cuda_only] == ["dgx"]
@@ -690,8 +691,8 @@ def test_native_tasks_linked_machines_busy_deferral_schedules_and_remote_tick(
         target="evo,dgx",
     )
     assert [(j["machine"], j["task_queue"], j["machine_status"]) for j in evo_dgx_jobs] == [
-        ("evo", "gpu:evo", "queued_until_online"),
-        ("dgx", "gpu:dgx", "online"),
+        ("evo", "gpu:" + device_id("evo"), "queued_until_online"),
+        ("dgx", "gpu:" + device_id("dgx"), "online"),
     ]
     assert evo_dgx_jobs[0]["scheduleToCloseTimeout"] == "72h"
 
@@ -702,7 +703,7 @@ def test_native_tasks_linked_machines_busy_deferral_schedules_and_remote_tick(
         fanout=True,
         wait=False,
     )
-    assert [j["taskQueue"] for j in fanout_jobs] == ["gpu:dgx", "gpu:macbook-hanzod"]
+    assert [j["taskQueue"] for j in fanout_jobs] == ["gpu:" + device_id("dgx"), "gpu:" + device_id("macbook-hanzod")]
     stored_mac_job = server.fake.workflow_jobs[("gpu-jobs", "xarch-bench-macbook-hanzod")]
     assert stored_mac_job["input"]["when_idle_only"] is True
     assert stored_mac_job["retryPolicy"]["maximumAttempts"] == 8
@@ -734,7 +735,7 @@ def test_native_tasks_linked_machines_busy_deferral_schedules_and_remote_tick(
 
     # Best-idle selection when fanout=False picks idle dgx, or shared gpu-jobs when all matching are busy
     best_idle = client.orchestrate_across_machines("echo bench", capability="research.bench", fanout=False)
-    assert best_idle[0]["taskQueue"] == "gpu:dgx"
+    assert best_idle[0]["taskQueue"] == "gpu:" + device_id("dgx")
     fallback_shared = client.orchestrate_across_machines(
         "echo metal-bench", capability="research.bench", backend="METAL", fanout=False
     )
@@ -756,7 +757,7 @@ def test_native_tasks_linked_machines_busy_deferral_schedules_and_remote_tick(
     assert created["scheduleId"] == "ml-nightly-gb10"
     assert created["spec"]["interval"] == [{"interval": "30m"}]
     assert created["spec"]["cronString"] == ["0 */2 * * *"]
-    assert created["action"]["taskQueue"] == "gpu:dgx"
+    assert created["action"]["taskQueue"] == "gpu:" + device_id("dgx")
     assert created["action"]["activityType"] == {"name": "research.tick"}
     assert created["action"]["input"]["when_idle_only"] is True
     assert created["action"]["input"]["max_compute_seconds"] == 900
@@ -764,7 +765,7 @@ def test_native_tasks_linked_machines_busy_deferral_schedules_and_remote_tick(
     listed = client.list_schedules()
     assert len(listed) == 1 and listed[0]["scheduleId"] == "ml-nightly-gb10"
     desc = client.describe_schedule("ml-nightly-gb10")
-    assert desc["action"]["taskQueue"] == "gpu:dgx"
+    assert desc["action"]["taskQueue"] == "gpu:" + device_id("dgx")
 
     trig = client.trigger_schedule("ml-nightly-gb10", request_id="manual-1")
     assert trig["status"] == "triggered"
@@ -816,7 +817,7 @@ def test_native_tasks_linked_machines_busy_deferral_schedules_and_remote_tick(
             == 0
         )
         ed_out = json.loads(capsys.readouterr().out)
-        assert [r["task_queue"] for r in ed_out] == ["gpu:evo", "gpu:dgx"]
+        assert [r["task_queue"] for r in ed_out] == ["gpu:" + device_id("evo"), "gpu:" + device_id("dgx")]
         assert ed_out[0]["machine_status"] == "queued_until_online"
         assert ed_out[1]["machine_status"] == "online"
 
