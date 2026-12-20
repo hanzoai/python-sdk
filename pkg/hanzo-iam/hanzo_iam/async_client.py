@@ -296,7 +296,7 @@ class AsyncIAMClient:
     # Token Validation
     # =========================================================================
 
-    def validate_token(
+    async def validate_token(
         self,
         token: str,
         verify_exp: bool = True,
@@ -304,8 +304,8 @@ class AsyncIAMClient:
     ) -> JWTClaims:
         """Validate JWT token using JWKS.
 
-        Note: JWT validation is CPU-bound, so this remains synchronous.
-        The JWKS client handles caching internally.
+        The event loop is never blocked: a key held answers in the loop, and a
+        fetch of the key set runs in a worker thread, one at a time.
 
         Args:
             token: JWT access token or ID token
@@ -322,7 +322,7 @@ class AsyncIAMClient:
             jwks_url = self._config.jwks_uri
             self._jwks_client = JwkClient(jwks_url)
 
-        signing_key = self._jwks_client.get_signing_key_from_jwt(token)
+        signing_key = await self._jwks_client.get_signing_key_from_jwt_async(token)
 
         options = {
             "verify_exp": verify_exp,

@@ -13,8 +13,10 @@ can tell "your token expired" from "you are offline".
 
 from __future__ import annotations
 
+import asyncio
 import threading
 import time
+import weakref
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
@@ -61,6 +63,19 @@ _KEYS_FLOOR = 10.0
 _KEYS_STALE = max(4 * _KEYS_TTL, 3600.0)
 
 
+_GATES: weakref.WeakKeyDictionary[asyncio.AbstractEventLoop, asyncio.Lock] = weakref.WeakKeyDictionary()
+
+
+def _gate() -> asyncio.Lock:
+    """The lock one event loop's callers queue on before a verification that
+    needs the endpoint asked; a lock is bound to the loop that first waits on it."""
+    loop = asyncio.get_running_loop()
+    gate = _GATES.get(loop)
+    if gate is None:
+        gate = _GATES[loop] = asyncio.Lock()
+    return gate
+
+
 class JwkClient(jwt.PyJWKClient):
     """PyJWKClient that holds the key set itself: refetched past the TTL and for
     a `kid` it does not hold, never more than once per floor and one thread at a
@@ -73,6 +88,35 @@ class JwkClient(jwt.PyJWKClient):
         self._good = 0.0  # when the last fetch that answered was made
         self._asked: float | None = None  # when the endpoint was last asked, answered or not
         self._one = threading.Lock()
+
+    def held(self, token: str):
+        """The signing key `token` names, when the set held is inside its TTL and
+        has it; otherwise None. It never asks the network and takes no lock, so
+        it answers while another caller's fetch is in flight."""
+        keys, good = self._set, self._good
+        if keys is None or time.monotonic() - good >= _KEYS_TTL:
+            return None
+        try:
+            kid = jwt.get_unverified_header(token).get("kid")
+        except jwt.InvalidTokenError:
+            return None
+        if not kid:
+            return None
+        return next((k for k in keys.keys if k.key_id == kid and k.public_key_use in ("sig", None)), None)
+
+    async def get_signing_key_from_jwt_async(self, token: str):
+        """`get_signing_key_from_jwt` without blocking the event loop. A key held
+        answers in the loop; one that needs the endpoint asked waits its turn and
+        runs in a single worker thread, so a flood of unknown key ids holds one
+        thread, not the pool."""
+        key = self.held(token)
+        if key is not None:
+            return key
+        async with _gate():
+            key = self.held(token)
+            if key is not None:
+                return key
+            return await asyncio.to_thread(self.get_signing_key_from_jwt, token)
 
     def get_jwk_set(self, refresh: bool = False):
         with self._one:
