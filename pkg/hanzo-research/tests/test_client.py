@@ -58,7 +58,7 @@ def test_records_file_in_their_batch_and_read_back(server):
     assert sent["method"] == "POST" and sent["path"] == "/v1/research/runs" and set(sent["body"]) == {"runs"}
     assert sent["body"]["runs"][0] == run().dump()
     h = sent["headers"]
-    assert h["Authorization"] == f"Bearer {HANZO}" and h["X-Project-Id"] == "default" and "X-Org-Id" not in h
+    assert h["Authorization"] == f"Bearer {HANZO}" and "X-Project-Id" not in h and "X-Org-Id" not in h
     assert h["Content-Type"] == "application/json" and h["User-Agent"].startswith("hanzo-research/")
     listing = r.runs(benchmark="demo.bench")
     assert listing.total == len(listing) == 2 and listing.completion.complete == 2
@@ -189,27 +189,44 @@ def test_an_expired_cli_token_is_fetched_again(server, monkeypatch):
         Research(base=server.url, api_key=HANZO, repo=".").runs()
 
 
-def test_the_acting_org_is_one_the_token_names(server):
+def test_org_header_passes_through_and_server_owns_authorization(server, monkeypatch):
     r = client(server, org="lux")
     r.record(runs=[run()])
     assert server.fake.requests[-1]["headers"]["X-Org-Id"] == "lux"
-    assert r.org == "lux" and client(server).org == "hanzo"
+    assert r.org == "lux" and client(server).org is None
     assert client(server).runs().total == 0 and r.runs().total == 1
+    # Client never inspects JWT claims to refuse orgs: requests reach the server with X-Org-Id.
     n = len(server.fake.requests)
-    with pytest.raises(Denied, match="cannot act in org zoo"):
+    with pytest.raises(Denied, match="not authorized for org zoo") as e_zoo:
         client(server, org="zoo").runs()
-    with pytest.raises(Denied, match="cannot act in org admin"):
+    assert e_zoo.value.status == 403 and server.fake.requests[-1]["headers"]["X-Org-Id"] == "zoo"
+    with pytest.raises(Denied, match="SuperAdmin required") as e_admin:
         client(server, org="admin").runs()
-    assert len(server.fake.requests) == n
+    assert e_admin.value.status == 403 and server.fake.requests[-1]["headers"]["X-Org-Id"] == "admin"
+    assert len(server.fake.requests) == n + 2
     assert client(server, token=SUPER, org="zoo").runs().total == 0
+    monkeypatch.setenv("HANZO_ORG_ID", "lux")
+    env_client = client(server)
+    assert env_client.org == "lux" and env_client.runs().total == 1
+    assert server.fake.requests[-1]["headers"]["X-Org-Id"] == "lux"
 
 
-def test_the_project_is_the_tokens(server):
-    with pytest.raises(Error, match="the token's project is default, not atlas"):
-        client(server, project="atlas").runs()
-    r = client(server, token=ATLAS)
+def test_project_header_is_sent_only_when_configured(server, monkeypatch):
+    default_client = client(server)
+    assert default_client.project == "default"
+    default_client.runs()
+    assert "X-Project-Id" not in server.fake.requests[-1]["headers"]
+    # Explicit project passes straight through with no client-side JWT claim blocking.
+    r = client(server, project="atlas")
     assert r.project == "atlas"
     assert r.record(runs=[run()])["runs"].project == "atlas"
+    assert server.fake.requests[-1]["headers"]["X-Project-Id"] == "atlas"
+    # Unconfigured project does not decode JWT claims client-side.
+    assert client(server, token=ATLAS).project == "default"
+    monkeypatch.setenv("RESEARCH_PROJECT", "atlas")
+    env_client = client(server)
+    assert env_client.project == "atlas"
+    env_client.runs()
     assert server.fake.requests[-1]["headers"]["X-Project-Id"] == "atlas"
 
 
@@ -276,12 +293,14 @@ def test_artifacts_are_addressed_by_their_bytes(server):
 
 
 def test_url_is_the_public_read_of_one_run(server):
-    r = client(server)
+    r = client(server, org="hanzo")
     assert (
         r.url("enso.gpqa_diamond-test-frontier-x")
         == f"{server.url}/v1/research/runs?org=hanzo&id=enso.gpqa_diamond-test-frontier-x"
     )
     assert r.url("a b", org="zoo").endswith("?org=zoo&id=a%20b")
+    with pytest.raises(ValueError, match="no org"):
+        client(server).url("x")
     with pytest.raises(ValueError, match="no org"):
         Research(base=server.url, api_key="sk-opaque", repo=".").url("x")
     assert json.loads(json.dumps(r.arena.catalog()[0].dump()))["id"] == "gpqa_diamond"
@@ -313,7 +332,7 @@ def test_a_batch_filed_under_another_project_is_refused(server):
 
 
 def test_a_lookup_stays_in_the_clients_project(server):
-    atlas, home = client(server, token=ATLAS), client(server)
+    atlas, home = client(server, token=ATLAS, project="atlas"), client(server)
     atlas.record(runs=[run("r1")])
     atlas.grant("r1", visibility="public")
     with pytest.raises(Missing):
@@ -338,19 +357,39 @@ def test_revise_keeps_the_runs_grants_and_refuses_no_change(server):
         r.revise(r.get_run("demo.bench-dev-a-sys"))
 
 
-def test_identity_is_read_as_the_server_reads_it(server):
+def test_iam_and_kms_tokens_pass_through_without_client_jwt_blocking(server):
+    # JWT claims are never decoded client-side to guess home_org or block requests.
     acme = jwt({"sub": "u", "owner": "hanzo", "orgs": [{"org": "acme"}, {"org": "lux"}], "exp": 4102444800})
     r = client(server, token=acme)
-    assert r.org == "acme" and r.url("x").endswith("?org=acme&id=x")  # owner is the app's org, not the home
+    assert r.org is None and r.project == "default"
+    r.runs()
+    hdrs = server.fake.requests[-1]["headers"]
+    assert hdrs["Authorization"] == f"Bearer {acme}" and "X-Org-Id" not in hdrs and "X-Project-Id" not in hdrs
+
+    # Machine JWT with org= reaches the server (zero client-side refusal); server returns 403.
     machine = jwt({"owner": "admin", "type": "application", "exp": 4102444800})
-    with pytest.raises(Denied, match="a machine token acts in its own org, admin, never hanzo"):
+    assert client(server, token=machine).org is None
+    n = len(server.fake.requests)
+    with pytest.raises(Denied, match="not authorized for org hanzo") as err:
         client(server, token=machine, org="hanzo").runs()
-    assert client(server, token=machine).org == "admin"
-    with pytest.raises(Denied, match="an API key acts in the org it was minted in"):
-        client(server, token="sk-opaque", org="hanzo").runs()
-    with pytest.raises(Error, match="the token's project is default, not kai"):
-        client(server, token="sk-opaque", project="kai").runs()
-    assert client(server, token="sk-opaque").project == "default"
+    assert err.value.status == 403 and len(server.fake.requests) == n + 1
+    assert server.fake.requests[-1]["headers"]["Authorization"] == f"Bearer {machine}"
+    assert server.fake.requests[-1]["headers"]["X-Org-Id"] == "hanzo"
+
+    # Opaque IAM / KMS tokens pass straight through with Authorization + optional X-Org-Id / X-Project-Id.
+    kms_key = "hk-kms-live-token"
+    kms = client(server, token=kms_key, org="hanzo", project="kai")
+    assert kms.org == "hanzo" and kms.project == "kai"
+    assert kms.record(runs=[run()])["runs"].project == "kai"
+    hdrs = server.fake.requests[-1]["headers"]
+    assert hdrs["Authorization"] == f"Bearer {kms_key}"
+    assert hdrs["X-Org-Id"] == "hanzo" and hdrs["X-Project-Id"] == "kai"
+
+    plain_key = client(server, token="sk-opaque")
+    assert plain_key.org is None and plain_key.project == "default"
+    assert plain_key.runs().total == 1
+    hdrs = server.fake.requests[-1]["headers"]
+    assert hdrs["Authorization"] == "Bearer sk-opaque" and "X-Org-Id" not in hdrs and "X-Project-Id" not in hdrs
 
 
 def test_a_credential_a_header_cannot_carry_is_never_echoed(server):

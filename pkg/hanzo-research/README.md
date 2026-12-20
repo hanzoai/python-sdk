@@ -14,12 +14,12 @@ pip install hanzo-research        # or: uv run --with hanzo-research python meas
 
 The credential is `HANZO_API_KEY`, else what `hanzo auth token` prints (the CLI at
 `~/.local/bin/hanzo`, never one found on `PATH`; a CLI token is fetched again when it
-expires), else the legacy `apiKey` in `~/.hanzo/config.json`, last. Records land in the org
-the server reads from the token (a person's home org, the first of its signed `orgs`; a
-machine token's `owner`; an API key's own org) and in the token's project (its `project` claim, else `default`).
-`Research(org="lux")` acts in another org a person's token belongs to (`X-Org-Id`); a
-switch the server would not honour, where it would file under the home org instead, is
-refused before any request, as is a credential sent over plain http to another machine.
+expires), else the legacy `apiKey` in `~/.hanzo/config.json`, last. Authentication and org
+authorization belong solely to Hanzo IAM and `api.hanzo.ai`: the client sends
+`Authorization: Bearer <token>`, plus `X-Org-Id` when `org=` / `--org` / `HANZO_ORG_ID` is
+set and `X-Project-Id` when `project=` / `--project` / `RESEARCH_PROJECT` is set, and never
+inspects JWT claims client-side (only refusing plain http to remote hosts and non-ASCII header
+bytes).
 
 ## Worked example
 

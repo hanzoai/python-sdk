@@ -123,25 +123,42 @@ class Fake:
         auth = headers.get("Authorization") or ""
         if not auth.startswith("Bearer "):
             return None
-        parts = auth[7:].split(".")
+        tok = auth[7:]
+        parts = tok.split(".")
         if len(parts) != 3:
-            return None
+            # Opaque IAM / KMS API key: authenticated server-side.
+            return {
+                "org": headers.get("X-Org-Id") or "hanzo",
+                "home": "hanzo",
+                "super": False,
+                "user": "api-key",
+                "project": headers.get("X-Project-Id") or "default",
+            }
         c = json.loads(base64.urlsafe_b64decode(parts[1] + "=" * (-len(parts[1]) % 4)))
-        # the server's rule (auth_identity.go homeOrg, Acts): a person's home is the first of
+        # Server-side org authorization (auth_identity.go): a person's home is the first of
         # its signed orgs and it may switch among them, any org for a SuperAdmin (home admin);
-        # a machine (no orgs, or type application) is its owner and never switches
-        orgs = [m["org"] for m in c.get("orgs") or []]
+        # a machine (no orgs, or type application) is its owner and never switches.
+        orgs = [m["org"] for m in c.get("orgs") or [] if isinstance(m, dict) and m.get("org")]
         machine = c.get("type") == "application" or not orgs
         home = c.get("owner", "") if machine else orgs[0]
         sudo = home == "admin" and not machine
         want = headers.get("X-Org-Id") or ""
-        org = want if want and not machine and (sudo or (want != "admin" and want in orgs)) else home
+        if want:
+            if want == "admin" and not sudo:
+                raise Problem(403, "SuperAdmin required")
+            if machine and home and want != home:
+                raise Problem(403, f"not authorized for org {want}")
+            if not machine and not sudo and want != home and want not in orgs:
+                raise Problem(403, f"not authorized for org {want}")
+            org = want
+        else:
+            org = home or "hanzo"
         return {
             "org": org,
             "home": home,
             "super": sudo,
             "user": c.get("sub", ""),
-            "project": c.get("project") or "default",
+            "project": headers.get("X-Project-Id") or c.get("project") or "default",
         }
 
     # ── research: records ───────────────────────────────────────────────────────
@@ -458,8 +475,8 @@ class Fake:
                 return 401, "application/json", b'{"detail":"token expired","status":401}'
             if path == "/redirect":
                 return 302, "text/plain", b""
-            who = self.principal(headers)
             try:
+                who = self.principal(headers)
                 out = self.route(method, path, q, body, who, headers)
             except Problem as p:
                 doc = {"detail": p.detail, "status": p.status, "title": "x", "type": "about:blank"}

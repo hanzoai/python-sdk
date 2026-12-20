@@ -30,6 +30,8 @@ def quiet(monkeypatch: pytest.MonkeyPatch, tmp_path) -> None:
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.delenv("HANZO_API_KEY", raising=False)
     monkeypatch.delenv("HANZO_KEY", raising=False)
+    monkeypatch.delenv("HANZO_ORG_ID", raising=False)
+    monkeypatch.delenv("HANZO_PROJECT_ID", raising=False)
     monkeypatch.delenv("RESEARCH_BASE", raising=False)
     monkeypatch.delenv("RESEARCH_PROJECT", raising=False)
     monkeypatch.setattr(transport, "WAITS", (0, 0, 0))

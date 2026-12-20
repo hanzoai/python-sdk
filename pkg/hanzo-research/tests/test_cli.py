@@ -77,7 +77,7 @@ def test_refusals_exit_nonzero_with_the_servers_sentence(cli, tmp_path):
     code, out, err = cli("post", str(f))
     assert code == 1 and "run needs an id and a benchmark" in err
     code, out, err = cli("--org", "zoo", "runs")
-    assert code == 1 and "cannot act in org zoo" in err
+    assert code == 1 and "not authorized for org zoo" in err
     code, out, err = cli("grant")
     assert code == 2
 

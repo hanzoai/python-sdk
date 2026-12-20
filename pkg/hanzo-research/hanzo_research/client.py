@@ -66,10 +66,10 @@ _KEYS: dict[type, str] = {Benchmark: "benchmarks", Run: "runs", Study: "studies"
 
 class Research:
     """A research client. Base URL, credential, project and acting org come from the environment
-    by default (`RESEARCH_BASE`, `HANZO_API_KEY` else `hanzo auth token`, the token's `project`
-    claim, the token's `owner`); `org` overrides the org, which the token must belong to.
-    `repo` is the checkout whose git state stamps the experiment plane (default: the git
-    toplevel of the working directory).
+    by default (`RESEARCH_BASE`, `HANZO_API_KEY` else `hanzo auth token`, `RESEARCH_PROJECT`,
+    `HANZO_ORG_ID`); `org` and `project` send `X-Org-Id` and `X-Project-Id` for IAM/server
+    authorization. `repo` is the checkout whose git state stamps the experiment plane
+    (default: the git toplevel of the working directory).
     """
 
     def __init__(
