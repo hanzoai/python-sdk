@@ -24,6 +24,7 @@ __all__ = [
     "iam",
     "jobs",
     "kv",
+    "learn",
     "mcp",
     "miner",
     "ml",

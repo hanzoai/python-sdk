@@ -28,6 +28,7 @@ from .commands import (
     chat,
     flow,
     jobs,
+    learn,
     node,
     o11y,
     agent,
@@ -155,6 +156,7 @@ cli.add_command(install.install_group)
 cli.add_command(jobs.jobs_group)
 cli.add_command(k8s.k8s_group)
 cli.add_command(kv.kv_group)
+cli.add_command(learn.learn_group)
 cli.add_command(mcp.mcp_group)
 cli.add_command(miner.miner_group)
 cli.add_command(ml.ml_group)
