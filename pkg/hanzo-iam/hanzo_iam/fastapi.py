@@ -137,7 +137,7 @@ async def require_token(
 # =============================================================================
 
 
-def _validate_token(token: str) -> JWTClaims:
+async def _validate_token(token: str) -> JWTClaims:
     """Validate JWT token and return claims.
 
     Args:
@@ -152,7 +152,7 @@ def _validate_token(token: str) -> JWTClaims:
     config = get_config()
 
     try:
-        payload = tokens.require(
+        payload = await tokens.require_async(
             token,
             jwks_uri=config.jwks_uri,
             audience=config.client_id,
@@ -185,7 +185,7 @@ async def get_token_claims(
     """
     if token is None:
         return None
-    return _validate_token(token)
+    return await _validate_token(token)
 
 
 async def require_auth(
@@ -195,7 +195,7 @@ async def require_auth(
 
     Raises 401 if no token or invalid token.
     """
-    return _validate_token(token)
+    return await _validate_token(token)
 
 
 # =============================================================================
@@ -255,7 +255,7 @@ async def get_optional_user(
         return None
 
     try:
-        _validate_token(token)  # Validate first
+        await _validate_token(token)  # Validate first
         return await _fetch_user_info(token)
     except HTTPException:
         return None

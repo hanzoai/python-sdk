@@ -35,12 +35,14 @@ def _claims(**overrides):
     return claims
 
 
-def test_fastapi_accepts_an_mldsa_token(pq):
+@pytest.mark.asyncio
+async def test_fastapi_accepts_an_mldsa_token(pq):
     configure(client_id="app-id", client_secret="s", org="hanzo")
-    assert _validate_token(pq.sign(_claims())).sub == "hanzo/z"
+    assert (await _validate_token(pq.sign(_claims()))).sub == "hanzo/z"
 
 
-def test_fastapi_refuses_expired_foreign_and_classical_tokens(pq):
+@pytest.mark.asyncio
+async def test_fastapi_refuses_expired_foreign_and_classical_tokens(pq):
     configure(client_id="app-id", client_secret="s", org="hanzo")
     classical = jwt.encode(_claims(), rsa.generate_private_key(public_exponent=65537, key_size=2048), algorithm="RS256", headers={"kid": "test-key"})
     for token in (
@@ -51,16 +53,17 @@ def test_fastapi_refuses_expired_foreign_and_classical_tokens(pq):
         classical,
     ):
         with pytest.raises(HTTPException) as refused:
-            _validate_token(token)
+            await _validate_token(token)
         assert refused.value.status_code == 401
 
 
-def test_async_client_validates_an_mldsa_token(pq):
+@pytest.mark.asyncio
+async def test_async_client_validates_an_mldsa_token(pq):
     client = AsyncIAMClient(config=IAMConfig(server_url=ISSUER, client_id="app-id", organization="hanzo"))
-    assert client.validate_token(pq.sign(_claims())).sub == "hanzo/z"
+    assert (await client.validate_token(pq.sign(_claims()))).sub == "hanzo/z"
     with pytest.raises(jwt.ExpiredSignatureError):
-        client.validate_token(pq.sign(_claims(exp=int(time.time()) - 3600)))
+        await client.validate_token(pq.sign(_claims(exp=int(time.time()) - 3600)))
     with pytest.raises(jwt.InvalidTokenError):
-        client.validate_token(pq.sign(_claims(aud="someone-else")))
+        await client.validate_token(pq.sign(_claims(aud="someone-else")))
     with pytest.raises(jwt.InvalidTokenError):
-        client.validate_token(Key("test-key").sign(_claims()))
+        await client.validate_token(Key("test-key").sign(_claims()))

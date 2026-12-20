@@ -11,7 +11,7 @@ import httpx
 from hanzo_iam.client import basic
 from hanzo_iam.config import IAMConfig
 from hanzo_iam import routes
-from hanzo_iam.tokens import require
+from hanzo_iam.tokens import require_async
 from hanzo_iam.models import (
     OIDC_AUTHORIZE_PATH,
     OIDC_DISCOVERY_PATH,
@@ -293,15 +293,16 @@ class AsyncIAMClient:
     # Token Validation
     # =========================================================================
 
-    def validate_token(
+    async def validate_token(
         self,
         token: str,
         verify_aud: bool = True,
     ) -> JWTClaims:
         """Validate a JWT against the ML-DSA-65 keys the issuer publishes.
 
-        Note: validation is CPU-bound, so this remains synchronous; the key set
-        is cached for ten minutes.
+        The event loop is never blocked: a key held answers in the loop, and a
+        fetch of the key set runs in a worker thread, one at a time. The key
+        set is cached for ten minutes.
 
         Args:
             token: JWT access token or ID token
@@ -315,7 +316,7 @@ class AsyncIAMClient:
             jwt.InvalidTokenError: If the token is not a valid ML-DSA-65 token
                 from this issuer's keys.
         """
-        claims = require(
+        claims = await require_async(
             token,
             jwks_uri=self._config.jwks_uri,
             audience=self._config.client_id if verify_aud else None,

@@ -13,8 +13,10 @@ can tell "your token expired" from "you are offline".
 
 from __future__ import annotations
 
+import asyncio
 import threading
 import time
+import weakref
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
@@ -70,6 +72,24 @@ class JwksUnreachable(Exception):
     """The JWKS could not be fetched."""
 
 
+class _Miss(Exception):
+    """The keys held cannot answer and the endpoint may be asked: a caller that
+    must not block says so with this instead of fetching."""
+
+
+_GATES: weakref.WeakKeyDictionary[asyncio.AbstractEventLoop, asyncio.Lock] = weakref.WeakKeyDictionary()
+
+
+def _gate() -> asyncio.Lock:
+    """The lock one event loop's callers queue on before a verification that
+    needs the endpoint asked; a lock is bound to the loop that first waits on it."""
+    loop = asyncio.get_running_loop()
+    gate = _GATES.get(loop)
+    if gate is None:
+        gate = _GATES[loop] = asyncio.Lock()
+    return gate
+
+
 def _fetch_jwks(jwks_uri: str) -> Any:
     """The JWKS document, or None when the body is not JSON — which is what an
     HTML sign-in page deserialises to and which publishes no key."""
@@ -84,16 +104,23 @@ def _fetch_jwks(jwks_uri: str) -> Any:
         return None
 
 
-def _keys_of(jwks_uri: str) -> Callable[[str], list[Any]]:
+def _keys_of(jwks_uri: str, fetch: bool = True) -> Callable[[str], list[Any]]:
     """The ML-DSA-65 keys a JWKS publishes, by `kid`. Refetched past the TTL and
     for a `kid` it does not hold (a rotation), never more than once per floor
     and one caller at a time; the set an answer publishes replaces the one
     held. A refetch that fails keeps the keys held only until they are older
-    than the stale bound; with none held it raises."""
+    than the stale bound; with none held it raises. A key held inside the TTL
+    answers without the lock; with `fetch` false, anything else raises `_Miss`
+    instead of waiting for the lock or asking the endpoint."""
 
     def keys(kid: str) -> list[Any]:
         if not kid:
             return []
+        held = _PUBLISHED.get(jwks_uri)
+        if held is not None and kid in held.keys and time.monotonic() - held.good < _KEYS_TTL:
+            return held.keys[kid]
+        if not fetch:
+            raise _Miss
         with _FETCHING:
             now = time.monotonic()
             held = _PUBLISHED.get(jwks_uri)
@@ -134,10 +161,10 @@ def is_jwt(token: str) -> bool:
 
 
 def _check(
-    token: str, jwks_uri: str, issuer: str | None, audience: str | None, leeway: float
+    token: str, jwks_uri: str, issuer: str | None, audience: str | None, leeway: float, fetch: bool = True
 ) -> Verification:
     try:
-        claims = mldsa.verify(token, _keys_of(jwks_uri))
+        claims = mldsa.verify(token, _keys_of(jwks_uri, fetch))
     except JwksUnreachable as e:
         return Verification(False, JWKS_UNREACHABLE, f"cannot reach {jwks_uri}: {e}")
     except mldsa.JwsError as e:
@@ -184,6 +211,41 @@ def verify(
         A Verification. `.valid` is True only if the signature checked out
         against a published key and no claim was violated.
     """
+    early = _unjudgeable(token)
+    if early is not None:
+        return early
+    return _check(token, jwks_uri, issuer, audience, leeway)
+
+
+async def verify_async(
+    token: str | None,
+    *,
+    jwks_uri: str,
+    issuer: str | None = None,
+    audience: str | None = None,
+    leeway: float = 30.0,
+) -> Verification:
+    """`verify` without blocking the event loop. A key held answers in the loop;
+    a verification that needs the endpoint asked waits its turn and runs in one
+    worker thread, so a flood of unknown key ids holds one thread, not the
+    pool, and the loop keeps serving while the fetch runs."""
+    early = _unjudgeable(token)
+    if early is not None:
+        return early
+    args = (token, jwks_uri, issuer, audience, leeway)
+    try:
+        return _check(*args, fetch=False)
+    except _Miss:
+        pass
+    async with _gate():
+        try:
+            return _check(*args, fetch=False)
+        except _Miss:
+            return await asyncio.to_thread(_check, *args)
+
+
+def _unjudgeable(token: str | None) -> Verification | None:
+    """The answer for a credential no key can judge, or None."""
     if not token:
         return Verification(False, NO_CREDENTIAL, "no token present")
     if not is_jwt(token):
@@ -191,8 +253,7 @@ def verify(
         # "valid" because it is a non-empty string is the original defect;
         # callers that accept API keys must confirm them against the server.
         return Verification(False, OPAQUE, "credential is not a JWT; verify server-side")
-
-    return _check(token, jwks_uri, issuer, audience, leeway)
+    return None
 
 
 def require(
@@ -205,7 +266,22 @@ def require(
 ) -> dict[str, Any]:
     """The claims of a valid token. Anything else raises: `jwt.ExpiredSignatureError`
     for an expired one, `jwt.InvalidTokenError` for the rest."""
-    result = verify(token, jwks_uri=jwks_uri, issuer=issuer, audience=audience, leeway=leeway)
+    return _claims(verify(token, jwks_uri=jwks_uri, issuer=issuer, audience=audience, leeway=leeway))
+
+
+async def require_async(
+    token: str | None,
+    *,
+    jwks_uri: str,
+    issuer: str | None = None,
+    audience: str | None = None,
+    leeway: float = 30.0,
+) -> dict[str, Any]:
+    """`require` without blocking the event loop; see `verify_async`."""
+    return _claims(await verify_async(token, jwks_uri=jwks_uri, issuer=issuer, audience=audience, leeway=leeway))
+
+
+def _claims(result: Verification) -> dict[str, Any]:
     if result.valid:
         return result.claims
     if result.reason == EXPIRED:
