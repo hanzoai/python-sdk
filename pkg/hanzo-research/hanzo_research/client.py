@@ -63,8 +63,38 @@ DEFAULT_LIBS = [
 
 R = TypeVar("R", Benchmark, Study, Paper)
 
-# What only the eval service measures: no request of this client carries one.
-_NUMBERS = frozenset({"value", "score", "correct", "confidence", "confidence_lo", "confidence_hi", "tolerance", "attempts"})
+
+def _plan(study_id: str, row: Mapping[str, Any]) -> dict[str, str]:
+    """One expected run, as the plan it is, or a ValueError naming what is not."""
+    if not isinstance(row, Mapping):
+        raise ValueError("an expected run is a plan: a mapping of plan fields")
+    unknown = sorted(str(k) for k in row.keys() - EXPECTED_RUN_FIELDS)
+    if unknown:
+        raise ValueError(f"an expected run is a plan: {unknown} are not plan fields; allowed {sorted(EXPECTED_RUN_FIELDS)}")
+    plan = {"study": study_id, **row}
+    for key, value in plan.items():
+        if not isinstance(value, str):
+            raise ValueError(f"an expected run is a plan: {key} is a string, not {type(value).__name__}")
+    if plan["study"] != study_id:
+        raise ValueError(f"an expected run is for study {study_id!r}, not {plan['study']!r}")
+    for key in ("run_id", "benchmark"):
+        if not plan.get(key, "").strip():
+            raise ValueError(f"an expected run needs a {key}")
+    if plan["benchmark"].strip().lower() == study_id.strip().lower():
+        raise ValueError("an expected run's benchmark and study are distinct identities (the task, the inquiry)")
+    cand = plan.get("candidate", "")
+    if not (cand.startswith("sha256:") and len(cand) == 71 and all(c in "0123456789abcdef" for c in cand[7:])):
+        raise ValueError("an expected run's candidate is a candidate_id, sha256:<64 lowercase hex>")
+    if plan.get("revision", "original") not in _REVISIONS:
+        raise ValueError(f"an expected run's revision is one of {sorted(_REVISIONS)}")
+    return plan
+
+# An expected run is a plan, and the plan is exactly these fields: the cloud's `research.ExpectedRun`
+# (`apps/research/expected.go`) as a caller may set it. `project`, `planned_by`, `planned_at`, `status`
+# and `detail` are the server's. Any other key, at any depth, is refused before a byte is sent: a
+# measure is made by the eval service, and a field this list has not heard of is not a plan.
+EXPECTED_RUN_FIELDS = frozenset({"run_id", "study", "benchmark", "candidate", "revision"})
+_REVISIONS = frozenset({"original", "corrected", "retracted"})
 # the batch key, and route, of each record a client files: never a run
 _KEYS: dict[type, str] = {Benchmark: "benchmarks", Study: "studies", Paper: "papers"}
 
@@ -141,24 +171,16 @@ class Research:
         """
         return self._write({"benchmarks": benchmarks, "studies": studies, "papers": papers})
 
-    def register_expected_runs(
-        self,
-        study_id: str,
-        expected_runs: Sequence[Mapping[str, Any]],
-        *,
-        project: str | None = None,
-    ) -> dict[str, Any]:
-        """Register the expected run matrix for a study upfront (`POST /v1/research/studies/{id}/expected-runs`)."""
-        from urllib.parse import quote
+    def register_expected_runs(self, study_id: str, expected_runs: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+        """Plan the runs a study expects before they happen (`POST /v1/research/expected-runs`).
 
+        A row is `run_id`, `benchmark`, `candidate` (`sha256:<64 hex>`) and optionally `revision`
+        (`original`, `corrected`, `retracted`); `study` is `study_id`. Nothing else is accepted.
+        """
         if not study_id:
             raise ValueError("study_id must be non-empty")
-        rows = [dict(r) for r in expected_runs]
-        for row in rows:
-            if _NUMBERS & row.keys():
-                raise ValueError(f"an expected run names a run and carries no number: {sorted(_NUMBERS & row.keys())}")
-        body: dict[str, Any] = {"study_id": study_id, "expected_runs": rows, "project": project or self.project}
-        return self.http.post(f"/v1/research/studies/{quote(study_id, safe='')}/expected-runs", body)
+        rows = [_plan(study_id, row) for row in expected_runs]
+        return self.http.post("/v1/research/expected-runs", {"expected_runs": rows})
 
     def _write(self, batches: Mapping[str, Iterable[Any]]) -> dict[str, Batch]:
         out = {}

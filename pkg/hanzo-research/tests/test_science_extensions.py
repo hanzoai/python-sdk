@@ -30,19 +30,89 @@ class _StubTransport:
         return {"ok": True, "path": path, "body": body}
 
 
-def test_register_expected_runs():
+CAND = "sha256:" + "a" * 64
+PLAN = {"run_id": "run-cand-1", "study": "study-rsi-1", "benchmark": "rsi.code", "candidate": CAND}
+
+
+def test_register_expected_runs_posts_the_plan_to_the_expected_runs_route():
     stub = _StubTransport()
     client = Research(transport=stub)
-    resp = client.register_expected_runs("study-rsi-1", [{"benchmark": "rsi.code", "split": "P_reserved"}])
+    resp = client.register_expected_runs("study-rsi-1", [PLAN, {**PLAN, "run_id": "run-cand-2", "revision": "corrected"}])
     assert resp["ok"] is True
     method, path, body = stub.calls[-1]
-    assert method == "POST"
-    assert path == "/v1/research/studies/study-rsi-1/expected-runs"
-    assert body["study_id"] == "study-rsi-1"
-    assert len(body["expected_runs"]) == 1
-    with pytest.raises(ValueError, match="carries no number"):
-        client.register_expected_runs("study-rsi-1", [{"benchmark": "rsi.code", "correct": True}])
+    assert (method, path) == ("POST", "/v1/research/expected-runs")
+    assert body == {"expected_runs": [PLAN, {**PLAN, "run_id": "run-cand-2", "revision": "corrected"}]}
+
+
+def test_an_expected_run_names_its_study_from_the_call():
+    stub = _StubTransport()
+    client = Research(transport=stub)
+    row = {k: v for k, v in PLAN.items() if k != "study"}
+    client.register_expected_runs("study-rsi-1", [row])
+    assert stub.calls[-1][2]["expected_runs"][0]["study"] == "study-rsi-1"
+    with pytest.raises(ValueError, match="study"):
+        client.register_expected_runs("study-rsi-1", [{**PLAN, "study": "another"}])
     assert len(stub.calls) == 1
+
+
+def test_an_expected_run_is_an_allowlist_of_plan_fields():
+    from hanzo_research.client import EXPECTED_RUN_FIELDS
+
+    assert EXPECTED_RUN_FIELDS == frozenset({"run_id", "study", "benchmark", "candidate", "revision"})
+    stub = _StubTransport()
+    client = Research(transport=stub)
+    for revision in ("original", "corrected", "retracted"):
+        assert set(PLAN) | {"revision"} == EXPECTED_RUN_FIELDS
+        client.register_expected_runs("study-rsi-1", [{**PLAN, "revision": revision}])
+    client.register_expected_runs("study-rsi-1", [PLAN])
+    sent = len(stub.calls)
+    # a measured field, a server-stamped field, a field this client has never heard of: refused
+    refused = [
+        "value", "score", "correct", "confidence", "metric", "p", "p_value", "ci", "passed", "delta",
+        "n_observed", "n", "accuracy", "tolerance", "attempts", "split",
+        "project", "planned_by", "planned_at", "status", "detail", "a_new_field_next_year",
+    ]
+    for key in refused:
+        with pytest.raises(ValueError, match="plan"):
+            client.register_expected_runs("study-rsi-1", [{**PLAN, key: 1}])
+        with pytest.raises(ValueError, match="plan"):
+            client.register_expected_runs("study-rsi-1", [PLAN, {**PLAN, key: "x"}])
+    assert len(stub.calls) == sent, "nothing is sent once any row is refused"
+
+
+def test_an_expected_run_refuses_a_nested_value_at_any_depth():
+    stub = _StubTransport()
+    client = Research(transport=stub)
+    for bad in (
+        {"benchmark": {"score": 0.9}},
+        {"benchmark": ["rsi.code"]},
+        {"run_id": 7},
+        {"candidate": None},
+        {"revision": {"nested": {"deeper": {"value": 1}}}},
+    ):
+        with pytest.raises(ValueError, match="plan"):
+            client.register_expected_runs("study-rsi-1", [{**PLAN, **bad}])
+    with pytest.raises(ValueError, match="plan"):
+        client.register_expected_runs("study-rsi-1", [{**PLAN, "extra": {"a": {"b": {"score": 1}}}}])
+    with pytest.raises(ValueError):
+        client.register_expected_runs("study-rsi-1", ["not a row"])  # type: ignore[list-item]
+    assert stub.calls == []
+
+
+def test_an_expected_run_is_checked_for_its_shape_before_it_is_sent():
+    stub = _StubTransport()
+    client = Research(transport=stub)
+    for bad, why in (
+        ({"candidate": "abc"}, "candidate"),
+        ({"benchmark": "study-rsi-1"}, "distinct"),
+        ({"revision": "backdated"}, "revision"),
+        ({"run_id": " "}, "run_id"),
+    ):
+        with pytest.raises(ValueError, match=why):
+            client.register_expected_runs("study-rsi-1", [{**PLAN, **bad}])
+    with pytest.raises(ValueError, match="study_id"):
+        client.register_expected_runs("", [PLAN])
+    assert stub.calls == []
 
 
 def test_dispatch_fleet_job_routes_to_gpu_jobs_activities():

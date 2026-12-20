@@ -1,11 +1,11 @@
 """Unit tests for ``surgical-1by1-autopilot-v1``: 7-tuple SQLite EvalCache, lexical 13-gram +
 semantic TF-IDF (< 0.55) decontamination, K=5 watermark + P_reserved gate, 6-step loop,
-and official Hanzo Science client helpers."""
+and the guarantee that the loop files nothing: its scores are ``local, unverified``."""
 
 from __future__ import annotations
 
-import base64
-import hashlib
+import socket
+import inspect
 from typing import Any
 from pathlib import Path
 from dataclasses import replace
@@ -19,12 +19,8 @@ from hanzo_wsp.autopilot import (
     AutopilotStep,
     SurgicalAutopilot,
     SurgicalCandidate,
-    HanzoScienceClient,
     DecontaminationGuard,
     WatermarkSubmissionGate,
-    upload_artifact,
-    dispatch_fleet_job,
-    register_expected_runs,
 )
 
 
@@ -143,64 +139,29 @@ def test_watermark_k5_and_p_reserved_gate():
     assert withdraw_decon.reason == "decontamination_failed"
 
 
-def test_hanzo_science_client_helpers():
-    calls: list[tuple[str, str, dict[str, Any] | None, dict[str, str]]] = []
+def test_the_package_holds_no_door_to_the_cloud():
+    import hanzo_wsp
+    import hanzo_wsp.autopilot as autopilot
 
-    def fake_transport(
-        method: str, url: str, body: dict[str, Any] | None, headers: dict[str, str]
-    ) -> dict[str, Any]:
-        calls.append((method, url, body, headers))
-        if url.endswith("/v1/research/artifacts"):
-            assert body is not None
-            return {"sha256": body["sha256"], "ref": f"artifact://{body['sha256']}"}
-        return {"ok": True, "url": url}
-
-    client = HanzoScienceClient(
-        base_url="https://api.hanzo.ai",
-        api_key="sk-test-token",
-        org="hanzo",
-        project="science",
-        transport=fake_transport,
-    )
-
-    register_expected_runs("study-1", [{"benchmark": "rsi.code", "split": "dev"}], client=client)
-    dispatch_fleet_job(
-        {"cmd": "gen wsp autopilot"},
-        target="gpu-h100",
-        idempotency_key="idem-123",
-        worker_budget_seconds=1800,
-        client=client,
-    )
-    raw = b'{"delta": 0.05}'
-    art = upload_artifact("wsp_patch", "run-1", raw, media_type="application/json", client=client)
-
-    with pytest.raises(ValueError, match="carries no number"):
-        register_expected_runs("study-1", [{"benchmark": "rsi.code", "value": 0.9}], client=client)
-    assert len(calls) == 3
-    assert calls[0][1] == "https://api.hanzo.ai/v1/research/studies/study-1/expected-runs"
-    assert calls[1][1] == "https://api.hanzo.ai/v1/workflow/namespaces/gpu-jobs/activities"
-    assert calls[1][3]["Idempotency-Key"] == "idem-123"
-    assert calls[2][1] == "https://api.hanzo.ai/v1/research/artifacts"
-    assert calls[2][2]["content"] == base64.b64encode(raw).decode("ascii")
-    assert calls[2][2]["sha256"] == hashlib.sha256(raw).hexdigest()
-    assert not hasattr(client, "record_run")
+    for name in ("HanzoScienceClient", "register_expected_runs", "dispatch_fleet_job", "upload_artifact", "DEFAULT_API_BASE"):
+        assert not hasattr(hanzo_wsp, name), name
+        assert not hasattr(autopilot, name), name
+    assert "science_client" not in inspect.signature(SurgicalAutopilot).parameters
+    for module in (autopilot, hanzo_wsp.recursive_si, hanzo_wsp.wsp):
+        source = inspect.getsource(module)
+        for door in ("http.client", "urllib", "socket", "/v1/research", "/v1/workflow", "/v1/eval"):
+            assert door not in source, f"{module.__name__} reaches {door}"
 
 
-def test_surgical_autopilot_6_step_loop_submit_and_rollback(tmp_path: Path):
-    recorded_calls: list[str] = []
+def test_surgical_autopilot_6_step_loop_submit_and_rollback(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    def no_socket(*args: Any, **kwargs: Any) -> Any:
+        raise AssertionError("a local autopilot run opened a socket")
 
-    def fake_transport(
-        method: str, url: str, body: dict[str, Any] | None, headers: dict[str, str]
-    ) -> dict[str, Any]:
-        recorded_calls.append(url)
-        if url.endswith("/v1/research/artifacts") and body is not None:
-            return {"sha256": body["sha256"]}
-        return {"ok": True}
-
+    monkeypatch.setattr(socket, "socket", no_socket)
+    monkeypatch.setattr(socket, "create_connection", no_socket)
     guard = DecontaminationGuard()
     guard.add_reference("ref0", "secret reserved benchmark problem statement about prime factorization proofs")
 
-    client = HanzoScienceClient(api_key="sk-test", transport=fake_transport)
     cache = EvalCache(tmp_path / "autopilot.db")
     autopilot = SurgicalAutopilot(
         model_sha="model-v1",
@@ -209,7 +170,6 @@ def test_surgical_autopilot_6_step_loop_submit_and_rollback(tmp_path: Path):
         seed=7,
         cache=cache,
         decontamination_guard=guard,
-        science_client=client,
         k_watermark=5,
     )
 
@@ -260,7 +220,7 @@ def test_surgical_autopilot_6_step_loop_submit_and_rollback(tmp_path: Path):
     ]
     assert result.steps[2].cache_hit is True
     assert result.cache_stats["hits"] >= 1
-    assert len(result.evidence_refs) == 1
-    assert any(u.endswith("/v1/research/artifacts") for u in recorded_calls)
-    assert not any(u.endswith("/v1/research/runs") for u in recorded_calls)
+    assert result.label == "local, unverified"
+    assert result.to_dict()["label"] == "local, unverified"
+    assert "evidence_refs" not in result.to_dict(), "nothing is uploaded, so there is nothing to cite"
     cache.close()

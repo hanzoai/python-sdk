@@ -1,0 +1,17 @@
+# The operations of the cloud's document this client never projects: each takes a number that
+# measures a model (a score, value, count, confidence, fitness) from its caller, or starts a
+# run outside the eval service. The cloud makes those (`POST /v1/eval/runs`, read through
+# `hanzo_research.eval`). `scripts/withhold.py` removes them from the document before the
+# generator reads it, so a regeneration cannot bring one back; tests/test_withheld.py holds the
+# generated tree to the same list. One list, here.
+POST /v1/benchmark/attempts
+POST /v1/benchmark/claims
+POST /v1/benchmark/claims/promote
+POST /v1/eval/runs
+POST /v1/eval/scores
+POST /v1/research/candidates
+POST /v1/research/candidates/{id}/qualify
+POST /v1/research/claims
+POST /v1/research/claims/{id}/replicate
+POST /v1/research/experiments
+POST /v1/research/runs

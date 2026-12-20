@@ -36,7 +36,7 @@ pip install "hanzo-wsp[numpy]"
 - `EvalCache`: 7-tuple SQLite cache `(model_sha, patch_sha, benchmark_id, split, prompt_digest, seed, harness_version)` with automatic invalidation on any tuple change
 - `DecontaminationGuard`: lexical 13-gram overlap + semantic TF-IDF cosine (`< 0.55`) guard
 - `WatermarkSubmissionGate`: `K=5` watermark patience + held-out `P_reserved` `SUBMIT`/`WITHDRAW` gate
-- `HanzoScienceClient` & helpers: `register_expected_runs`, `dispatch_fleet_job` (`/v1/workflow/namespaces/gpu-jobs/activities`), `upload_artifact` (base64 to `/v1/research/artifacts`). The autopilot files no run: a run is made by the eval service, never by a caller
+- The loop files nothing and holds no client of the cloud. Its scores are `local, unverified` (`LOCAL_UNVERIFIED`); a result is made by the eval service, `hanzo eval run`. Expected runs are planned with `hanzo_research`
 
 ### 3. `hanzo_wsp.recursive_si` — `RecursiveSI v1` Model-Agnostic SDK
 

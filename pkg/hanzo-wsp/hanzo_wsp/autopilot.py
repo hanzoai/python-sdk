@@ -1,33 +1,27 @@
-"""Surgical 1-by-1 Autopilot (``surgical-1by1-autopilot-v1``) Client & Runner.
+"""Surgical 1-by-1 Autopilot (``surgical-1by1-autopilot-v1``) Runner.
 
 100% model-agnostic Python parity for native Rust ``gen`` surgical autopilot:
     - 6-step surgical 1-by-1 state machine (``SurgicalAutopilot``)
     - 7-tuple SQLite ``EvalCache`` with exact key invalidation
     - Lexical (13-gram) + Semantic (TF-IDF cosine < 0.55) ``DecontaminationGuard``
     - ``K=5`` watermark + ``P_reserved`` ``SUBMIT`` / ``WITHDRAW`` ``WatermarkSubmissionGate``
-    - Official Hanzo Science client helpers:
-        * ``register_expected_runs``
-        * ``dispatch_fleet_job`` (``/v1/workflow/namespaces/gpu-jobs/activities``)
-        * ``upload_artifact`` (base64 -> ``/v1/research/artifacts``)
+
+The loop is local: it files nothing and holds no client of the cloud. Every score it makes is
+``local, unverified`` (``LOCAL_UNVERIFIED``); a result is made by the eval service (``hanzo eval run``).
 """
 
 from __future__ import annotations
 
-import os
 import re
 import json
 import math
 import time
-import base64
-import hashlib
 import sqlite3
 from enum import Enum
 from typing import Any, Literal, Mapping, Callable, Iterable, Sequence
 from pathlib import Path
 from collections import Counter
-from dataclasses import field, asdict, dataclass
-from http.client import HTTPConnection, HTTPSConnection
-from urllib.parse import quote, urlsplit
+from dataclasses import asdict, dataclass
 
 from .wsp import (
     DeltaPatchReport,
@@ -39,7 +33,7 @@ from ._linalg import Matrix, to_matrix, clone_matrix, matrix_digest, canonical_d
 
 __all__ = [
     "AUTOPILOT_SCHEMA_VERSION",
-    "DEFAULT_API_BASE",
+    "LOCAL_UNVERIFIED",
     "AutopilotStep",
     "EvalCacheKey",
     "EvalCacheEntry",
@@ -52,19 +46,13 @@ __all__ = [
     "StepRecord",
     "AutopilotRunResult",
     "SurgicalAutopilot",
-    "HanzoScienceClient",
-    "register_expected_runs",
-    "dispatch_fleet_job",
-    "upload_artifact",
 ]
 
 AUTOPILOT_SCHEMA_VERSION = "surgical-1by1-autopilot-v1"
-DEFAULT_API_BASE = "https://api.hanzo.ai"
+LOCAL_UNVERIFIED = "local, unverified"
 
 _TOKEN_RE = re.compile(r"[a-z0-9]+")
 
-# What only the eval service measures: no request of this client carries one.
-_NUMBERS = frozenset({"value", "score", "correct", "confidence", "confidence_lo", "confidence_hi", "tolerance", "attempts"})
 
 
 # ---------------------------------------------------------------------------
@@ -591,208 +579,6 @@ class WatermarkSubmissionGate:
 
 
 # ---------------------------------------------------------------------------
-# 4. Official Hanzo Science Client Helpers
-# ---------------------------------------------------------------------------
-
-
-HttpTransport = Callable[[str, str, dict[str, Any] | None, dict[str, str]], dict[str, Any]]
-
-
-def _default_urllib_transport(
-    method: str,
-    url: str,
-    body: dict[str, Any] | None,
-    headers: dict[str, str],
-    timeout: float = 60.0,
-) -> dict[str, Any]:
-    parts = urlsplit(url)
-    if parts.scheme not in ("https", "http") or not parts.hostname:
-        raise ValueError(f"Unsupported URL scheme or host: {url!r}")
-    data = json.dumps(body, separators=(",", ":"), allow_nan=False).encode("utf-8") if body is not None else None
-    path = parts.path or "/"
-    if parts.query:
-        path = f"{path}?{parts.query}"
-    conn_cls = HTTPSConnection if parts.scheme == "https" else HTTPConnection
-    conn = conn_cls(parts.hostname, parts.port, timeout=timeout)
-    try:
-        conn.request(method, path, body=data, headers=headers)
-        resp = conn.getresponse()
-        raw = resp.read().decode("utf-8", errors="replace")
-        if resp.status >= 400:
-            raise RuntimeError(f"Hanzo Science API {method} {url} failed ({resp.status}): {raw}")
-        return json.loads(raw) if raw.strip() else {}
-    finally:
-        conn.close()
-
-
-class HanzoScienceClient:
-    """Lightweight stdlib client for Hanzo Science (`/v1/research` & `/v1/workflow`)."""
-
-    def __init__(
-        self,
-        *,
-        base_url: str | None = None,
-        api_key: str | None = None,
-        org: str | None = None,
-        project: str | None = None,
-        timeout: float = 60.0,
-        transport: HttpTransport | None = None,
-    ) -> None:
-        self.base_url = (base_url or os.environ.get("HANZO_API_BASE") or DEFAULT_API_BASE).rstrip("/")
-        self.api_key = api_key if api_key is not None else os.environ.get("HANZO_API_KEY", "")
-        self.org = org
-        self.project = project
-        self.timeout = timeout
-        self._transport = transport
-
-    def _headers(self, extra: Mapping[str, str] | None = None) -> dict[str, str]:
-        hdrs = {
-            "Accept": "application/json",
-            "Content-Type": "application/json",
-            "User-Agent": "hanzo-wsp/0.1.0",
-        }
-        if self.api_key:
-            hdrs["Authorization"] = f"Bearer {self.api_key}"
-        if self.org:
-            hdrs["X-Org-Id"] = self.org
-        if self.project:
-            hdrs["X-Project-Id"] = self.project
-        if extra:
-            hdrs.update(extra)
-        return hdrs
-
-    def _post(
-        self,
-        path: str,
-        payload: dict[str, Any],
-        extra_headers: Mapping[str, str] | None = None,
-    ) -> dict[str, Any]:
-        url = f"{self.base_url}{path}"
-        hdrs = self._headers(extra_headers)
-        if self._transport is not None:
-            return self._transport("POST", url, payload, hdrs)
-        return _default_urllib_transport("POST", url, payload, hdrs, timeout=self.timeout)
-
-    def register_expected_runs(
-        self,
-        study_id: str,
-        expected_runs: Sequence[Mapping[str, Any]],
-        *,
-        project: str | None = None,
-    ) -> dict[str, Any]:
-        """Register expected runs for a study upfront for completeness auditing."""
-        if not study_id:
-            raise ValueError("study_id must be non-empty")
-        rows = [dict(r) for r in expected_runs]
-        for row in rows:
-            held = _NUMBERS & row.keys()
-            if held:
-                raise ValueError(f"an expected run names a run and carries no number: {sorted(held)}")
-        payload: dict[str, Any] = {"study_id": study_id, "expected_runs": rows}
-        if project or self.project:
-            payload["project"] = project or self.project
-        return self._post(f"/v1/research/studies/{quote(study_id, safe='')}/expected-runs", payload)
-
-    def dispatch_fleet_job(
-        self,
-        payload: Mapping[str, Any],
-        *,
-        namespace: str = "gpu-jobs",
-        activity_type: str = "wsp.autopilot",
-        target: str | None = None,
-        idempotency_key: str | None = None,
-        worker_budget_seconds: int | None = None,
-    ) -> dict[str, Any]:
-        """Dispatch a fleet job via ``/v1/workflow/namespaces/gpu-jobs/activities``."""
-        body: dict[str, Any] = {
-            "activity_type": activity_type,
-            "input": dict(payload),
-        }
-        if target:
-            body["task_queue"] = target
-        if worker_budget_seconds is not None:
-            body["worker_budget_seconds"] = int(worker_budget_seconds)
-        extra: dict[str, str] = {}
-        if idempotency_key:
-            body["idempotency_key"] = idempotency_key
-            extra["Idempotency-Key"] = idempotency_key
-        return self._post(f"/v1/workflow/namespaces/{quote(namespace, safe='')}/activities", body, extra or None)
-
-    def upload_artifact(
-        self,
-        kind: str,
-        run_id: str,
-        data: bytes,
-        *,
-        media_type: str = "application/octet-stream",
-        artifact_id: str | None = None,
-    ) -> dict[str, Any]:
-        """Upload base64-encoded artifact bytes to ``/v1/research/artifacts``."""
-        if not isinstance(data, (bytes, bytearray)):
-            raise TypeError("data must be bytes")
-        raw = bytes(data)
-        sha = hashlib.sha256(raw).hexdigest()
-        payload = {
-            "kind": kind,
-            "run_id": run_id,
-            "artifact_id": artifact_id or f"{run_id}:{kind}",
-            "sha256": sha,
-            "content_sha256": sha,
-            "content": base64.b64encode(raw).decode("ascii"),
-            "media_type": media_type,
-            "uncompressed_size": len(raw),
-        }
-        return self._post("/v1/research/artifacts", payload)
-
-
-def register_expected_runs(
-    study_id: str,
-    expected_runs: Sequence[Mapping[str, Any]],
-    *,
-    project: str | None = None,
-    client: HanzoScienceClient | None = None,
-) -> dict[str, Any]:
-    """Module-level helper calling ``HanzoScienceClient.register_expected_runs``."""
-    return (client or HanzoScienceClient()).register_expected_runs(study_id, expected_runs, project=project)
-
-
-def dispatch_fleet_job(
-    payload: Mapping[str, Any],
-    *,
-    namespace: str = "gpu-jobs",
-    activity_type: str = "wsp.autopilot",
-    target: str | None = None,
-    idempotency_key: str | None = None,
-    worker_budget_seconds: int | None = None,
-    client: HanzoScienceClient | None = None,
-) -> dict[str, Any]:
-    """Module-level helper dispatching to ``/v1/workflow/namespaces/gpu-jobs/activities``."""
-    return (client or HanzoScienceClient()).dispatch_fleet_job(
-        payload,
-        namespace=namespace,
-        activity_type=activity_type,
-        target=target,
-        idempotency_key=idempotency_key,
-        worker_budget_seconds=worker_budget_seconds,
-    )
-
-
-def upload_artifact(
-    kind: str,
-    run_id: str,
-    data: bytes,
-    *,
-    media_type: str = "application/octet-stream",
-    artifact_id: str | None = None,
-    client: HanzoScienceClient | None = None,
-) -> dict[str, Any]:
-    """Module-level helper uploading base64 artifact bytes to ``/v1/research/artifacts``."""
-    return (client or HanzoScienceClient()).upload_artifact(
-        kind, run_id, data, media_type=media_type, artifact_id=artifact_id
-    )
-
-
-# ---------------------------------------------------------------------------
 # 5. 6-Step Surgical 1-by-1 Autopilot State Machine
 # ---------------------------------------------------------------------------
 
@@ -835,6 +621,7 @@ class StepRecord:
 
 @dataclass(frozen=True)
 class AutopilotRunResult:
+    label: str
     schema_version: str
     model_sha: str
     benchmark_id: str
@@ -844,10 +631,10 @@ class AutopilotRunResult:
     accepted_count: int
     rollback_count: int
     cache_stats: dict[str, int]
-    evidence_refs: list[str]
 
     def to_dict(self) -> dict[str, Any]:
         return {
+            "label": self.label,
             "schema_version": self.schema_version,
             "model_sha": self.model_sha,
             "benchmark_id": self.benchmark_id,
@@ -856,7 +643,6 @@ class AutopilotRunResult:
             "accepted_count": self.accepted_count,
             "rollback_count": self.rollback_count,
             "cache_stats": self.cache_stats,
-            "evidence_refs": self.evidence_refs,
         }
 
 
@@ -877,7 +663,6 @@ class SurgicalAutopilot:
         cache: EvalCache | None = None,
         decontamination_guard: DecontaminationGuard | None = None,
         rollback_store: AtomicRollbackStore | None = None,
-        science_client: HanzoScienceClient | None = None,
         k_watermark: int = 5,
         min_dev_lift: float = 1e-4,
         min_p_reserved_lift: float = 0.0,
@@ -891,7 +676,6 @@ class SurgicalAutopilot:
         self.cache = cache if cache is not None else EvalCache(":memory:")
         self.decontamination_guard = decontamination_guard if decontamination_guard is not None else DecontaminationGuard()
         self.rollback_store = rollback_store if rollback_store is not None else AtomicRollbackStore()
-        self.science_client = science_client
         self.k_watermark = k_watermark
         self.min_dev_lift = min_dev_lift
         self.min_p_reserved_lift = min_p_reserved_lift
@@ -1047,30 +831,8 @@ class SurgicalAutopilot:
                 guard_delta=p_res_guard,
             )
 
-        # Step 6: RECORD_AND_PUBLISH
-        evidence_refs: list[str] = []
-        if self.science_client is not None:
-            effective_run_id = run_id or f"wsp-{self.benchmark_id}-{final_patch_report.patch_sha256[:12]}"
-            trace_bytes = json.dumps(
-                {
-                    "schema_version": AUTOPILOT_SCHEMA_VERSION,
-                    "decision": final_decision.to_dict(),
-                    "patch_sha256": final_patch_report.patch_sha256,
-                    "steps": [asdict(s) for s in step_records],
-                },
-                sort_keys=True,
-                separators=(",", ":"),
-            ).encode("utf-8")
-            art = self.science_client.upload_artifact(
-                "autopilot_trace",
-                effective_run_id,
-                trace_bytes,
-                media_type="application/json",
-            )
-            ref = str(art.get("sha256") or art.get("ref") or hashlib.sha256(trace_bytes).hexdigest())
-            evidence_refs.append(f"artifact://{ref}")
-
         return AutopilotRunResult(
+            label=LOCAL_UNVERIFIED,
             schema_version=AUTOPILOT_SCHEMA_VERSION,
             model_sha=self.model_sha,
             benchmark_id=self.benchmark_id,
@@ -1080,5 +842,4 @@ class SurgicalAutopilot:
             accepted_count=accepted,
             rollback_count=rollbacks,
             cache_stats=self.cache.stats(),
-            evidence_refs=evidence_refs,
         )

@@ -23,6 +23,11 @@ cd "$(dirname "$0")/.."
 
 : "${OPENAPI:?the generator lives in hanzoai/openapi; the ci client lane sets OPENAPI, or point it at a checkout}"
 
-if [ -n "${SPEC:-}" ]; then set -- --spec "$SPEC" "$@"; fi
+# The document is read through scripts/withheld.txt: an operation that takes a number from its
+# caller is removed from the document, so no regeneration can bring its client back.
+: "${SPEC:?SPEC names the cloud API document; the ci client lane sets it}"
+DOCUMENT=$(mktemp "${TMPDIR:-/tmp}/document.XXXXXX")
+trap 'rm -f "$DOCUMENT"' EXIT
+uv run --with pyyaml python3 scripts/withhold.py "$SPEC" "$DOCUMENT"
 
-exec uv run --with pyyaml python3 "$OPENAPI/generate.py" python --repo "$PWD" "$@"
+uv run --with pyyaml python3 "$OPENAPI/generate.py" python --repo "$PWD" --spec "$DOCUMENT" "$@"

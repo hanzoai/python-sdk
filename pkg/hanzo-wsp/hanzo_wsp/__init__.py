@@ -54,7 +54,7 @@ from .wsp import (
     moe_expert_attribute_and_shard,
 )
 from .autopilot import (
-    DEFAULT_API_BASE,
+    LOCAL_UNVERIFIED,
     AUTOPILOT_SCHEMA_VERSION,
     EvalCache,
     StepRecord,
@@ -65,13 +65,9 @@ from .autopilot import (
     SurgicalAutopilot,
     SurgicalCandidate,
     AutopilotRunResult,
-    HanzoScienceClient,
     DecontaminationGuard,
     DecontaminationVerdict,
     WatermarkSubmissionGate,
-    upload_artifact,
-    dispatch_fleet_job,
-    register_expected_runs,
 )
 from .recursive_si import (
     ABLATION_ARMS,
@@ -150,7 +146,7 @@ __all__ = [
     "mcp_tool_schemas",
     # Autopilot
     "AUTOPILOT_SCHEMA_VERSION",
-    "DEFAULT_API_BASE",
+    "LOCAL_UNVERIFIED",
     "AutopilotStep",
     "EvalCacheKey",
     "EvalCacheEntry",
@@ -163,10 +159,6 @@ __all__ = [
     "StepRecord",
     "AutopilotRunResult",
     "SurgicalAutopilot",
-    "HanzoScienceClient",
-    "register_expected_runs",
-    "dispatch_fleet_job",
-    "upload_artifact",
     # RecursiveSI v1
     "RECURSIVE_SI_SCHEMA_VERSION",
     "ALLOWED_SANDBOX_RUNTIMES",

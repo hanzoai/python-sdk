@@ -164,6 +164,14 @@ gone, so every method lost it: `cloud_get_v1_tools` → `get_v1_tools` → `get_
 left the id at 3.2.10; the wire never carried it),
 `AIApi`/`APIKeysApi`/`MCPApi` → `AiApi`/`KeysApi`/`McpApi`,
 `AdminApi.plugin_admin_plugins` → `admin_plugins`.
+**The document is read through `scripts/withheld.txt`.** `scripts/generate.sh` hands the generator
+the cloud's document with the operations listed there removed (`scripts/withhold.py`): a write
+that takes a score, value, count, confidence or fitness from its caller, or starts a run outside
+the eval service, is not in what the generator reads, so no regeneration brings its client back.
+`tests/test_cloud_client_files_no_number.py` holds the generated tree and the tools catalog to the same
+list. `hanzo_research.Research.register_expected_runs` plans runs (`EXPECTED_RUN_FIELDS`: `run_id`, `study`,
+`benchmark`, `candidate`, `revision`) and refuses any other key at any depth; `hanzo_wsp`'s autopilot holds no
+client of the cloud and labels its results `local, unverified`.
 `pkg/hanzoai/cloud/` is **generated — never hand-edit it.** `generate.py` does
 `rmtree(dst) + copytree(src)`, so anything written there dies on the next run. Regenerate
 only from hanzoai/openapi (`python3 generate.py python`) — never from here. The old
