@@ -5,7 +5,7 @@ import pytest
 from conftest import HANZO
 from hanzo_research import Research
 from hanzo_research.errors import Invalid, Unavailable
-from hanzo_research.placement import requirements
+from hanzo_research.placement import report, requirements
 
 SHA = "1" * 64
 DEVICE = "dev_" + "c" * 32
@@ -123,3 +123,35 @@ def test_no_shared_or_wrong_device_fallback(fleet, server, mismatch):
 def test_bad_pins_rejected(bad):
     with pytest.raises(Invalid):
         requirements({"required_identity": bad}, "METAL", 1)
+
+
+def test_target_resolution_requires_one_consented_device(fleet, server):
+    client, _ = fleet
+    row = server.fake.devices[-2]
+    row["run_jobs"] = False
+    with pytest.raises(Invalid, match="accepting jobs"):
+        client.dispatch_task({"command": "inspect"}, target="first", dry_run=True)
+    row["run_jobs"] = True
+    server.fake.devices.append(dict(row, id="dev_" + "1"*32))
+    with pytest.raises(Invalid, match="found 2"):
+        client.dispatch_task({"command": "inspect"}, target="first", dry_run=True)
+    server.fake.devices[-1]["state"] = "offline"
+    job = client.dispatch_task({"command": "inspect"}, target="first", dry_run=True)
+    assert job["taskQueue"] == "gpu:" + DEVICE
+    assert not server.fake.workflow_jobs
+
+
+def test_heartbeat_uses_latest_even_when_events_arrive_in_storage_order(fleet, monkeypatch):
+    client, beats = fleet
+    later = dict(beats["first"], eventTime=(datetime.now(timezone.utc)+timedelta(seconds=1)).isoformat(),
+                 attributes={"details":{"busy": True}})
+    monkeypatch.setattr(client.http, "get", lambda path: {"events": [beats["first"], later, beats["second"]]})
+    assert report(client, "first") == {"busy": True}
+
+
+def test_wrong_device_on_correctly_formed_queue(fleet, server):
+    client, beats = fleet
+    beats["first"]["attributes"]["details"]["placement"].update(device_id=OTHER, queue="gpu:"+OTHER)
+    with pytest.raises(Unavailable):
+        run(client, pool="first")
+    assert not server.fake.workflow_jobs

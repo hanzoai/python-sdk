@@ -394,7 +394,7 @@ def test_iam_and_kms_tokens_pass_through_without_client_jwt_blocking(server):
     kms_key = "hk-kms-live-token"
     kms = client(server, token=kms_key, org="hanzo", project="kai")
     assert kms.org == "hanzo" and kms.project == "kai"
-    assert kms.record(runs=[run()])["runs"].project == "kai"
+    assert kms.record(benchmarks=[Benchmark(id="scope")])["benchmarks"].project == "kai"
     hdrs = server.fake.requests[-1]["headers"]
     assert hdrs["Authorization"] == f"Bearer {kms_key}"
     assert hdrs["X-Org-Id"] == "hanzo" and hdrs["X-Project-Id"] == "kai"

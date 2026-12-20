@@ -69,7 +69,10 @@ def _time(value: Any) -> float:
 
 def registry(client: Any) -> list[dict[str, Any]]:
     """Cloud decides which linked devices are visible and opted in."""
-    entries = client.http.get("/v1/devices")["devices"]
+    result = client.http.get("/v1/devices")
+    if not isinstance(result, dict) or not isinstance(result.get("devices"), list):
+        raise Unavailable("the linked device registry did not return a device list")
+    entries = result["devices"]
     return [d for d in entries if isinstance(d, dict) and isinstance(d.get("id"), str)
             and DEVICE.fullmatch(d["id"]) and d.get("run_jobs") is True
             and d.get("state") in {"online", "offline"}]

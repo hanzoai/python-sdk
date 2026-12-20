@@ -17,6 +17,8 @@ class _StubTransport:
 
     def get(self, path: str, params: Any = None) -> Any:
         self.calls.append(("GET", path, params))
+        if path == "/v1/devices":
+            return {"devices": [{"id": "dev_" + "1" * 32, "name": "gpu-1", "state": "online", "run_jobs": True}]}
         if path == "/v1/compute/fleet/workers":
             return {"workers": [{"id": "w1", "name": "gpu-1", "status": "online", "capabilities": ["gpu"]}]}
         if "/activities/" in path:

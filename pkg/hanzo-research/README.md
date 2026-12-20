@@ -1,5 +1,13 @@
 # hanzo-research
 
+Use `hanzo-research machines` to inspect available workers. A target name resolves to one
+opted-in device from `/v1/devices`. Queue names contain that registry ID. Ambiguous names
+fail before submission. Use `jobs submit --pool dgx,evo,isis,ra` with a backend, a memory
+budget, a compute limit and a stable idempotency key for one bounded job. A pool needs
+a recent heartbeat with matching architecture, capacity and any requested identity pins.
+The selected worker rechecks the request at claim time. Submit benchmark evaluations
+through Cloud Eval, which owns the sealed items and grading.
+
 Run a benchmark on Hanzo's cloud and read what it scored (`/v1/eval`), and read the research
 plane (`/v1/research`) and the benchmark arena (`/v1/benchmark`). A scored run has one
 producer, the eval service: it picks the items, sends them to a worker, grades the answers and
