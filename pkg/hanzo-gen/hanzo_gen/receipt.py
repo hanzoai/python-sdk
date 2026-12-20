@@ -1,7 +1,6 @@
 """Sealed test-set tasks and what a receipt may say about them.
 
-Mirrors ``src/embedded/minimal/eval/sealed.rs``; ``spec/fixtures/receipt.json`` and
-``spec/schema/eval-receipt.json`` are the contract.
+Mirrors ``src/embedded/minimal/eval/sealed.rs``; ``spec/fixtures/receipt.json`` is the contract.
 """
 
 from __future__ import annotations
