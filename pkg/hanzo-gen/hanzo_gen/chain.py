@@ -10,9 +10,12 @@ from __future__ import annotations
 
 from typing import Any
 
+from .ledger import FOUND, LOCAL, MISSING, UNREACHABLE, Origin, ix
+
 DOMAIN_RECEIPT = b"lux/aivmbridge/receipt/v1"
 MAX_PROOF_DEPTH = 32
 COMPLETED = 2
+FAILED = 3
 
 _MASK = (1 << 64) - 1
 _RC = (
@@ -68,13 +71,20 @@ def _bytes(v: Any, n: int) -> bytes | None:
 
 
 def _word(v: Any) -> bytes | None:
+    """A ``uint256`` as the chain's JSON writes it: decimal digits, or ``0x`` and hex digits, nothing else."""
     if not isinstance(v, str):
         return None
-    try:
-        n = int(v[2:], 16) if v.startswith("0x") else int(v, 10)
-    except ValueError:
+    if v.startswith("0x"):
+        digits, base, alphabet = v[2:], 16, "0123456789abcdefABCDEF"
+    else:
+        digits, base, alphabet = v, 10, "0123456789"
+    if not digits or any(ch not in alphabet for ch in digits):
         return None
-    return n.to_bytes(32, "big") if 0 <= n < 1 << 128 else None
+    digits = digits.lstrip("0") or "0"
+    if len(digits) > 40:
+        return None
+    n = int(digits, base)
+    return n.to_bytes(32, "big") if n < 1 << 128 else None
 
 
 def _int(v: Any, size: int) -> bytes | None:
@@ -100,7 +110,7 @@ def receipt_hash(r: dict[str, Any]) -> bytes | None:
 
 def proof_holds(leaf: bytes, proof: Any, root: bytes) -> bool:
     """``VerifyReceiptProof``: the leaf-hashed receipt folded with its siblings is ``root`` and the index is spent."""
-    if not isinstance(proof, dict) or not isinstance(proof.get("siblings"), list) or not isinstance(proof.get("index"), int):
+    if not isinstance(proof, dict) or not isinstance(proof.get("siblings"), list) or type(proof.get("index")) is not int:
         return False
     idx, sibs = proof["index"], proof["siblings"]
     if len(sibs) > MAX_PROOF_DEPTH or not 0 <= idx < 1 << 32:
@@ -115,21 +125,21 @@ def proof_holds(leaf: bytes, proof: Any, root: bytes) -> bool:
     return idx == 0 and cur == root
 
 
-FOUND, MISSING, UNREACHABLE = "found", "missing", "unreachable"
-
-
 class ChainSnapshot:
     """The chain as a file: ``{receipts: {<promptHash>: [{receipt, proof, root}]}, weights: {<modelSpecHash>:
-    <weightHash>}, roots: [<receipt_root>], attested: {<height>: bool}}``. A section absent is unreachable."""
+    <weightHash>}, roots: [<receipt_root>], attested: {<height>: bool}, times: {<height>: <RFC 3339>}}``.
+    A section absent is unreachable."""
 
-    def __init__(self, data: dict[str, Any]) -> None:
-        self.d = data
+    def __init__(self, data: Any, origin: Origin = LOCAL) -> None:
+        self.d, self.origin = data, origin
 
     def _section(self, name: str) -> Any:
-        return self.d.get(name)
+        return ix(self.d, name)
 
     @staticmethod
-    def _by(section: dict[str, Any], h: bytes) -> Any:
+    def _by(section: Any, h: bytes) -> Any:
+        if not isinstance(section, dict):
+            return None
         return section.get(h.hex(), section.get("0x" + h.hex()))
 
     def receipts(self, prompt: bytes) -> tuple[str, Any]:
@@ -141,10 +151,10 @@ class ChainSnapshot:
             return MISSING, None
         out = []
         for r in rows:
-            root = _bytes(r.get("root"), 32)
+            root = _bytes(ix(r, "root"), 32)
             if root is None:
                 return UNREACHABLE, None
-            out.append({"receipt": r.get("receipt"), "proof": r.get("proof"), "root": root})
+            out.append({"receipt": ix(r, "receipt"), "proof": ix(r, "proof"), "root": root})
         return FOUND, out
 
     def weight_hash(self, model: bytes) -> tuple[str, Any]:
@@ -159,7 +169,7 @@ class ChainSnapshot:
 
     def root_committed(self, root: bytes) -> tuple[str, Any]:
         sec = self._section("roots")
-        if sec is None:
+        if not isinstance(sec, list):
             return UNREACHABLE, None
         return FOUND, any(_bytes(r, 32) == root for r in sec)
 
@@ -167,4 +177,12 @@ class ChainSnapshot:
         sec = self._section("attested")
         if sec is None:
             return UNREACHABLE, None
-        return (FOUND, sec[str(height)]) if str(height) in sec and isinstance(sec[str(height)], bool) else (MISSING, None)
+        v = sec.get(str(height)) if isinstance(sec, dict) else None
+        return (FOUND, v) if isinstance(v, bool) else (MISSING, None)
+
+    def block_time(self, height: int) -> tuple[str, Any]:
+        sec = self._section("times")
+        if sec is None:
+            return UNREACHABLE, None
+        v = sec.get(str(height)) if isinstance(sec, dict) else None
+        return (FOUND, v) if isinstance(v, str) else (MISSING, None)

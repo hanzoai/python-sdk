@@ -33,7 +33,7 @@
         "hypothesis_id": {"type": ["string", "null"]},
         "study_id": {"type": "string"},
         "design_hash": {"$ref": "#/$defs/hex"},
-        "design": {"type": "object"}
+        "design": {"$ref": "#/$defs/design"}
       }
     },
     "benchmark": {
@@ -87,7 +87,15 @@
     },
     "engine": {
       "type": "object",
-      "required": ["verified", "url_class", "model_id", "base_model_sha256", "tokenizer_sha256", "engine_build", "probes"],
+      "required": [
+        "verified",
+        "url_class",
+        "model_id",
+        "base_model_sha256",
+        "tokenizer_sha256",
+        "engine_build",
+        "probes"
+      ],
       "properties": {
         "verified": {"type": "boolean"},
         "url_class": {"enum": ["loopback", "lan", "gateway", "mock"]},
@@ -150,7 +158,11 @@
           "items": {
             "type": "object",
             "required": ["name", "value", "source"],
-            "properties": {"name": {"type": "string"}, "value": {"type": "string"}, "source": {"type": "string"}}
+            "properties": {
+              "name": {"type": "string"},
+              "value": {"type": "string"},
+              "source": {"type": "string"}
+            }
           }
         }
       }
@@ -168,7 +180,7 @@
           "treatment": {"type": ["string", "null"]},
           "config": {"type": "object"},
           "config_hash": {"$ref": "#/$defs/hex"},
-          "lineage": {"type": ["object", "null"]},
+          "lineage": {"$ref": "#/$defs/lineage"},
           "infra_reported": {"type": ["integer", "null"], "minimum": 0}
         }
       }
@@ -194,6 +206,7 @@
           "calls",
           "completion_sha256",
           "grader_out_sha256",
+          "run",
           "tokens",
           "cost_usd_micros",
           "duration_ms",
@@ -230,10 +243,24 @@
           "calls": {
             "type": "object",
             "required": ["n", "request_ids"],
-            "properties": {"n": {"type": "integer"}, "request_ids": {"type": "array", "items": {"type": "string", "minLength": 1}}}
+            "properties": {
+              "n": {"type": "integer"},
+              "request_ids": {
+                "type": "array",
+                "items": {"type": "string", "minLength": 1}
+              }
+            }
           },
           "completion_sha256": {"$ref": "#/$defs/hex"},
           "grader_out_sha256": {"$ref": "#/$defs/hex"},
+          "run": {
+            "type": ["object", "null"],
+            "required": ["prompt_sha256", "output_sha256"],
+            "properties": {
+              "prompt_sha256": {"$ref": "#/$defs/hex"},
+              "output_sha256": {"$ref": "#/$defs/hex"}
+            }
+          },
           "tokens": {
             "type": "object",
             "required": ["in", "out", "cached"],
@@ -250,7 +277,10 @@
           "host_contention": {
             "type": "object",
             "required": ["invalidated", "detail"],
-            "properties": {"invalidated": {"type": "boolean"}, "detail": {"type": "string"}}
+            "properties": {
+              "invalidated": {"type": "boolean"},
+              "detail": {"type": "string"}
+            }
           },
           "trainable": {"type": "boolean"},
           "prev_sha256": {"$ref": "#/$defs/hex"},
@@ -268,24 +298,61 @@
         "receipt_sha256": {"$ref": "#/$defs/hex"}
       }
     },
-    "stats": {"type": ["object", "null"]},
+    "stats": {"$ref": "#/$defs/stats"},
     "host": {
       "type": "object",
       "required": ["hostname_sha256", "os", "arch"],
-      "properties": {"hostname_sha256": {"$ref": "#/$defs/hex"}, "os": {"type": "string"}, "arch": {"type": "string"}}
+      "properties": {
+        "hostname_sha256": {"$ref": "#/$defs/hex"},
+        "os": {"type": "string"},
+        "arch": {"type": "string"}
+      }
     },
     "started_at": {"type": "string", "minLength": 1}
   },
   "allOf": [
     {
-      "if": {"required": ["claim"], "properties": {"claim": {"required": ["role"], "properties": {"role": {"const": "report"}}}}},
-      "then": {"properties": {"claim": {"properties": {"hypothesis_id": {"type": "string", "minLength": 1}}}}}
-    },
-    {
-      "if": {"required": ["kind"], "properties": {"kind": {"const": "rsi"}}},
+      "if": {
+        "required": ["claim"],
+        "properties": {
+          "claim": {
+            "required": ["role"],
+            "properties": {
+              "role": {"const": "report"}
+            }
+          }
+        }
+      },
       "then": {
         "properties": {
-          "claim": {"properties": {"design": {"required": ["compute_matched"], "properties": {"compute_matched": {"const": true}}}}}
+          "claim": {
+            "properties": {
+              "hypothesis_id": {"type": "string", "minLength": 1},
+              "design": {"$ref": "#/$defs/design_report"}
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": ["kind"],
+        "properties": {
+          "kind": {"const": "rsi"}
+        }
+      },
+      "then": {
+        "properties": {
+          "claim": {
+            "properties": {
+              "design": {
+                "required": ["compute_matched"],
+                "properties": {
+                  "compute_matched": {"const": true}
+                }
+              }
+            }
+          }
         }
       }
     }
@@ -304,12 +371,228 @@
     "list": {
       "type": "object",
       "required": ["list_sha256", "n"],
-      "properties": {"list_sha256": {"$ref": "#/$defs/hex"}, "n": {"type": "integer", "minimum": 0}}
+      "properties": {
+        "list_sha256": {"$ref": "#/$defs/hex"},
+        "n": {"type": "integer", "minimum": 0}
+      }
     },
     "listnull": {
       "type": "object",
       "required": ["list_sha256", "n"],
-      "properties": {"list_sha256": {"$ref": "#/$defs/hexnull"}, "n": {"type": "integer", "minimum": 0}}
+      "properties": {
+        "list_sha256": {"$ref": "#/$defs/hexnull"},
+        "n": {"type": "integer", "minimum": 0}
+      }
+    },
+    "design": {
+      "type": "object",
+      "required": ["arms", "items", "repeats", "contrasts", "multiplicity", "compute_matched", "engine"],
+      "properties": {
+        "arms": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/design_arm"}
+        },
+        "items": {
+          "type": "object",
+          "required": ["report"],
+          "properties": {
+            "report": {"$ref": "#/$defs/list"},
+            "select": {"$ref": "#/$defs/listnull"}
+          }
+        },
+        "repeats": {"type": "integer", "minimum": 1, "maximum": 99},
+        "contrasts": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/contrast"}
+        },
+        "power": {
+          "type": ["object", "null"],
+          "required": ["delta_ppt", "discordance_ppm", "target_ppm"],
+          "properties": {
+            "delta_ppt": {"type": "integer", "minimum": 1, "maximum": 50},
+            "discordance_ppm": {"type": "integer", "minimum": 1, "maximum": 1000000},
+            "target_ppm": {"type": "integer", "minimum": 500000, "maximum": 999999}
+          }
+        },
+        "multiplicity": {
+          "type": "object",
+          "required": ["declared_m"],
+          "properties": {
+            "declared_m": {"type": "integer", "minimum": 1, "maximum": 1000}
+          }
+        },
+        "compute_matched": {"type": "boolean"},
+        "engine": {
+          "type": "object",
+          "required": ["model_id", "base_model_sha256", "tokenizer_sha256"],
+          "properties": {
+            "model_id": {"type": "string", "minLength": 1},
+            "base_model_sha256": {"$ref": "#/$defs/hexnull"},
+            "tokenizer_sha256": {"$ref": "#/$defs/hexnull"}
+          }
+        },
+        "claim_class": {"enum": ["method"]},
+        "selection_rule": {"enum": ["last_generation", "best_select_score"]},
+        "precision_ppt": {"type": "integer", "minimum": 1, "maximum": 100},
+        "requests": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["arm", "item", "repeat", "nonce"],
+            "properties": {
+              "arm": {"type": "string", "minLength": 1},
+              "item": {"type": "string", "minLength": 1},
+              "repeat": {"type": "integer", "minimum": 0},
+              "nonce": {"$ref": "#/$defs/hex"}
+            }
+          }
+        },
+        "chain": {
+          "type": "object",
+          "required": ["model_spec_hash", "weight_hash", "requester", "registrant"],
+          "properties": {
+            "model_spec_hash": {"$ref": "#/$defs/hex"},
+            "weight_hash": {"$ref": "#/$defs/hex"},
+            "requester": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+            "registrant": {"type": "string", "minLength": 1}
+          }
+        },
+        "decontam": {
+          "type": "object",
+          "required": ["gate_receipt_sha256", "manifest", "methods"],
+          "properties": {
+            "gate_receipt_sha256": {"$ref": "#/$defs/hex"},
+            "manifest": {"type": "string", "minLength": 1},
+            "methods": {
+              "type": "array",
+              "items": {"type": "string"}
+            }
+          }
+        }
+      }
+    },
+    "design_report": {
+      "type": "object",
+      "required": ["power"],
+      "properties": {
+        "power": {"type": "object"},
+        "contrasts": {"type": "array", "minItems": 1}
+      }
+    },
+    "design_arm": {
+      "type": "object",
+      "required": ["id", "role", "config", "treatment_paths"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "role": {"enum": ["control", "treatment"]},
+        "config": {"type": "object"},
+        "treatment_paths": {
+          "type": "array",
+          "items": {"type": "string"}
+        }
+      }
+    },
+    "contrast": {
+      "type": "object",
+      "required": ["treatment", "control", "alpha_ppm", "direction", "min_effect_ppt"],
+      "properties": {
+        "treatment": {"type": "string", "minLength": 1},
+        "control": {"type": "string", "minLength": 1},
+        "alpha_ppm": {"type": "integer", "minimum": 1, "maximum": 50000},
+        "direction": {"enum": ["greater", "two_sided"]},
+        "min_effect_ppt": {"type": "integer", "minimum": 0, "maximum": 100}
+      }
+    },
+    "lineage": {
+      "type": ["object", "null"],
+      "required": ["lineage_id", "generation", "tried", "laws"],
+      "properties": {
+        "lineage_id": {"type": "string", "minLength": 1},
+        "generation": {"type": "integer", "minimum": 1},
+        "parent_receipt_sha256": {"$ref": "#/$defs/hexnull"},
+        "tried": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["generation", "config_hash", "select_receipt_sha256", "select_passes", "select_total"],
+            "properties": {
+              "generation": {"type": "integer", "minimum": 1},
+              "config_hash": {"$ref": "#/$defs/hex"},
+              "select_receipt_sha256": {"$ref": "#/$defs/hex"},
+              "select_passes": {"type": "integer", "minimum": 0},
+              "select_total": {"type": "integer", "minimum": 1}
+            }
+          }
+        },
+        "laws": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["sha256", "source_families"],
+            "properties": {
+              "sha256": {"$ref": "#/$defs/hex"},
+              "source_families": {
+                "type": "array",
+                "items": {"type": "string"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "stats": {
+      "type": ["object", "null"],
+      "required": ["arms", "contrasts"],
+      "properties": {
+        "arms": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["arm", "passes", "total", "wilson_lo_ppm", "wilson_hi_ppm"],
+            "properties": {
+              "arm": {"type": "string"},
+              "passes": {"type": "integer", "minimum": 0},
+              "total": {"type": "integer", "minimum": 0},
+              "wilson_lo_ppm": {"type": "integer"},
+              "wilson_hi_ppm": {"type": "integer"}
+            }
+          }
+        },
+        "contrasts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "treatment",
+              "control",
+              "n",
+              "n11",
+              "b",
+              "c",
+              "n00",
+              "p_ppb",
+              "delta_ppt_milli",
+              "lo_ppt_milli",
+              "hi_ppt_milli"
+            ],
+            "properties": {
+              "treatment": {"type": "string"},
+              "control": {"type": "string"},
+              "n": {"type": "integer", "minimum": 0},
+              "n11": {"type": "integer", "minimum": 0},
+              "b": {"type": "integer", "minimum": 0},
+              "c": {"type": "integer", "minimum": 0},
+              "n00": {"type": "integer", "minimum": 0},
+              "p_ppb": {"type": "integer"},
+              "delta_ppt_milli": {"type": "integer"},
+              "lo_ppt_milli": {"type": "integer"},
+              "hi_ppt_milli": {"type": "integer"}
+            }
+          }
+        }
+      }
     }
   }
 }

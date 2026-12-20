@@ -54,6 +54,19 @@ def receipt_hash(receipt: dict[str, Any]) -> str:
     return _tagged("hanzo-receipt-v1", canon(r).encode())
 
 
+def prompt_hash(nonce: Any, run_prompt_sha256: Any) -> str | None:
+    """The A-Chain ``PromptHash`` of one request: ``H("hanzo/attest/prompt/v1" 0 nonce run_prompt_sha256)``. The nonce is
+    the request's own, registered in the design; ``run_prompt_sha256`` is the engine's ``usage.run.prompt_sha256``."""
+    parts = [unhex(nonce), unhex(run_prompt_sha256)]
+    return None if any(p is None for p in parts) else _tagged("hanzo/attest/prompt/v1", *parts)  # type: ignore[arg-type]
+
+
+def output_hash(completion_sha256: Any, run_output_sha256: Any) -> str | None:
+    """The A-Chain ``CanonicalOutputHash``: ``H("hanzo/attest/output/v1" 0 completion_sha256 run_output_sha256)``."""
+    parts = [unhex(completion_sha256), unhex(run_output_sha256)]
+    return None if any(p is None for p in parts) else _tagged("hanzo/attest/output/v1", *parts)  # type: ignore[arg-type]
+
+
 def list_sha256(items: list[tuple[str, str]]) -> str:
     return canon_sha256([{"id": i, "input_sha256": h} for i, h in sorted(items)])
 

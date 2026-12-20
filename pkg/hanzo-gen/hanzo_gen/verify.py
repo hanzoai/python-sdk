@@ -1,9 +1,11 @@
-"""``hanzo eval verify``: the eleven ordered checks of a run receipt; mirrors ``src/receipt/verify/``.
+"""``hanzo eval verify``: the twelve ordered checks of a run receipt; mirrors ``src/receipt/verify/``.
 
-Each check answers pass, fail, unknown or skip; unknown never passes. Verdict: any fail is INVALID,
-any unknown INCONCLUSIVE, a smoke reason SMOKE-ONLY, an insignificant contrast INCONCLUSIVE, else
-VERIFIED@L1, or VERIFIED@L2 when the A-Chain backs every planned request. The verifier never reads
-``stats`` except to compare it with what it recomputes.
+Each check answers pass, fail, unknown or skip; unknown never passes. Verdict: any fail is INVALID, any
+unknown INCONCLUSIVE, a smoke reason SMOKE-ONLY, an insignificant contrast INCONCLUSIVE, else CONSISTENT
+(internally consistent, unattested) or, when the cloud's record and the A-Chain's both came over the
+network, the A-Chain backs every planned request and the pinned grader run again gives every sample's score, VERIFIED. A receipt that is not the form of a run
+receipt is read by no check but the first. The verifier never reads ``stats`` except to compare it with
+what it recomputes.
 """
 
 from __future__ import annotations
@@ -11,40 +13,51 @@ from __future__ import annotations
 import datetime
 import re
 from dataclasses import dataclass, field
+from math import comb
 from typing import Any
 
 from . import chain as chain_, power, spec
+from .ledger import FOUND, MISSING, UNREACHABLE, Origin, RegradeSnapshot, Snapshot, ix
 from .receipt import MAX_INFRA_PER_MILLE
-from .run_receipt import canon_sha256, float_at, genesis, list_sha256, receipt_hash, sample_link, sha256
+from .run_receipt import canon_sha256, float_at, genesis, list_sha256, output_hash, prompt_hash, receipt_hash, sample_link, sha256, unhex
 from .stats import MIN_DISCORDANT_PAIRS, MIN_PAIRED_ITEMS, paired_mcnemar, wilson_ci_95
 
-FOUND, MISSING, UNREACHABLE = "found", "missing", "unreachable"
+__all__ = ["Snapshot", "RegradeSnapshot", "Origin", "verify", "sign_test_ppm"]
+
+STATS, CHAIN, REGRADE = 10, 11, 12
+MIN_LINEAGES = 6
+EXCLUSION_MANIFEST = "gpqa-exclusion-manifest-v1"
 HEX64 = re.compile(r"[0-9a-f]{64}")
-STATS, CHAIN = 10, 11
-MIN_LINEAGES = 5
+HEX40 = re.compile(r"[0-9a-fA-F]{40}")
+
+CONSISTENT = "Internally consistent, unattested: every hash recomputes and the statistics follow from the samples as the harness recorded them. Nothing outside the harness vouches that the model calls were made or when the run began."
+VERIFIED = "Verified against outside records: every planned request has one A-Chain receipt for the registered model, settled after the cloud registered the design, and the grader run again gives every sample's score, each read over the network. It does not hold against an A-Chain that settles wrong answers."
 
 
-class Snapshot:
-    """A ledger read once. A section absent was unreachable; a key absent from a section is not in the ledger."""
+# Total reads: what Rust's `st`, `num` and `list` give for a value of any type.
+def _st(v: Any) -> str:
+    return v if isinstance(v, str) else ""
 
-    def __init__(self, data: dict[str, Any]) -> None:
-        self.d = data
 
-    def _get(self, section: str, key: str) -> tuple[str, Any]:
-        s = self.d.get(section)
-        if s is None:
-            return UNREACHABLE, None
-        return (FOUND, s[key]) if key in s else (MISSING, None)
+def _num(v: Any) -> int:
+    return v if type(v) is int and 0 <= v < 1 << 64 else 0
 
-    def hypothesis(self, hid: str) -> tuple[str, Any]:
-        return self._get("hypotheses", hid)
 
-    def reports(self, benchmark: str) -> tuple[str, Any]:
-        st, v = self._get("reports", benchmark)
-        return (FOUND, []) if st == MISSING else (st, v)
+def _list(v: Any) -> list[Any]:
+    return v if isinstance(v, list) else []
 
-    def receipt(self, sha: str) -> tuple[str, Any]:
-        return self._get("receipts", sha)
+
+def _obj(v: Any) -> dict[str, Any]:
+    return v if isinstance(v, dict) else {}
+
+
+def _eq(a: Any, b: Any) -> bool:
+    """JSON equality: a boolean is not a number, as in every other reader."""
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(_eq(a[k], b[k]) for k in a)
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(_eq(x, y) for x, y in zip(a, b))
+    return type(a) is type(b) and a == b
 
 
 @dataclass
@@ -84,15 +97,23 @@ def _capped(why: list[str]) -> list[str]:
     return why[:20] + ([f"and {len(why) - 20} more"] if len(why) > 20 else [])
 
 
+_RFC3339 = re.compile(r"(\d{4})-(\d{2})-(\d{2})[Tt](\d{2}):(\d{2}):(\d{2})(?:\.(\d+))?(?:[Zz]|([+-])(\d{2}):(\d{2}))")
+
+
 def _ns(s: Any) -> int | None:
+    """Epoch nanoseconds of an RFC 3339 time, and no other format."""
+    m = _RFC3339.fullmatch(s) if isinstance(s, str) else None
+    if m is None:
+        return None
+    y, mo, d, h, mi, sec = (int(x) for x in m.groups()[:6])
     try:
-        t = datetime.datetime.fromisoformat(str(s).replace("Z", "+00:00"))
+        t = datetime.datetime(y, mo, d, h, mi, sec, tzinfo=datetime.timezone.utc)
     except ValueError:
         return None
-    if t.tzinfo is None:
-        return None
-    d = t - datetime.datetime(1970, 1, 1, tzinfo=datetime.timezone.utc)
-    return (d.days * 86400 + d.seconds) * 1_000_000_000 + d.microseconds * 1000
+    off = 0 if m.group(8) is None else (1 if m.group(8) == "+" else -1) * (int(m.group(9)) * 3600 + int(m.group(10)) * 60)
+    frac = int((m.group(7) or "0")[:9].ljust(9, "0"))
+    secs = (t - datetime.datetime(1970, 1, 1, tzinfo=datetime.timezone.utc)).days * 86400 + t.hour * 3600 + t.minute * 60 + t.second - off
+    return secs * 1_000_000_000 + frac
 
 
 def _under(path: str, ptr: str) -> bool:
@@ -103,171 +124,200 @@ def _leaf_diffs(a: Any, b: Any, at: str, out: list[str]) -> None:
     if isinstance(a, dict) and isinstance(b, dict):
         for k in sorted(set(a) | set(b)):
             _leaf_diffs(a.get(k), b.get(k), f"{at}/{k.replace('~', '~0').replace('/', '~1')}", out)
-    elif a != b:
+    elif not _eq(a, b):
         out.append(at)
-
-
-def _ppm(x: float) -> int:
-    return int(_round(x * 1e6))
 
 
 def _round(x: float) -> float:
     return float(int(x + 0.5)) if x >= 0 else -float(int(-x + 0.5))
 
 
+def _ppm(x: float) -> int:
+    return int(_round(x * 1e6))
+
+
 def _near(a: int, b: Any) -> bool:
-    return isinstance(b, int) and abs(a - b) <= 1
+    return type(b) is int and abs(a - b) <= 1
+
+
+def infra_shown(s: dict[str, Any]) -> bool:
+    """An infra error the harness can show: it made no call, or kept the error text whose digest it names."""
+    i = s.get("infra")
+    detail = ix(i, "detail")
+    return s.get("outcome") == "infra_error" and (_num(ix(s, "calls", "n")) == 0 or (isinstance(detail, str) and detail != "" and sha256(detail.encode()) == _st(ix(i, "detail_sha256"))))
+
+
+def busy(s: dict[str, Any]) -> bool:
+    return ix(s, "host_contention", "invalidated") is True
 
 
 class Ctx:
-    def __init__(self, r: dict[str, Any], ledger: Any, chain: Any) -> None:
-        self.r, self.ledger, self.chain = r, ledger, chain
-        self.design = r["claim"]["design"] if isinstance(r.get("claim"), dict) else {}
-        self.role = (r.get("claim") or {}).get("role", "")
-        self.samples: list[dict[str, Any]] = r.get("samples") or []
+    def __init__(self, r: dict[str, Any], ledger: Any, chain: Any, regrade: Any = None) -> None:
+        self.r, self.ledger, self.chain, self.regrade = r, ledger, chain, regrade
+        self.design = ix(r, "claim", "design")
+        self.role = _st(ix(r, "claim", "role"))
+        self.samples: list[dict[str, Any]] = _list(r.get("samples"))
 
     def arms(self) -> list[dict[str, Any]]:
-        return self.r.get("arms") or []
+        return _list(self.r.get("arms"))
 
     def arm(self, i: str) -> dict[str, Any] | None:
-        return next((a for a in self.arms() if a["id"] == i), None)
+        return next((a for a in self.arms() if _st(a.get("id")) == i), None)
 
     def side(self) -> str | None:
         return {"report": "report", "select": "select"}.get(self.role)
 
     def arm_samples(self, arm: str) -> list[dict[str, Any]]:
         side = self.side()
-        return [s for s in self.samples if s["arm"] == arm and (side is None or s["split"] == side)]
+        return [s for s in self.samples if _st(s.get("arm")) == arm and (side is None or _st(s.get("split")) == side)]
 
     def items(self, arm: str) -> dict[str, tuple[str, bool]]:
+        """Per item of an arm: pass, fail (majority; a tie fails) or infra (not measured), and whether the host was busy."""
         by: dict[str, list[dict[str, Any]]] = {}
         for s in self.arm_samples(arm):
-            by.setdefault(s["item_id"], []).append(s)
+            by.setdefault(_st(s.get("item_id")), []).append(s)
         out = {}
         for i, rows in sorted(by.items()):
-            infra = any(s["outcome"] == "infra_error" for s in rows)
-            passes = sum(1 for s in rows if s["outcome"] == "pass")
-            busy = any((s.get("host_contention") or {}).get("invalidated") is True for s in rows)
-            out[i] = ("infra" if infra else "pass" if passes * 2 > len(rows) else "fail", busy)
+            passes = sum(1 for s in rows if s.get("outcome") == "pass")
+            kind = "infra" if any(infra_shown(s) for s in rows) else "pass" if passes * 2 > len(rows) else "fail"
+            out[i] = (kind, any(busy(s) for s in rows))
         return out
 
     def contrasts(self) -> list[dict[str, Any]]:
-        return self.design.get("contrasts") or []
+        return _list(ix(self.design, "contrasts"))
 
     def arm_list(self, arm: str) -> tuple[str, int]:
         seen: dict[str, str] = {}
         for s in self.arm_samples(arm):
-            seen.setdefault(s["item_id"], s["item_input_sha256"])
+            seen.setdefault(_st(s.get("item_id")), _st(s.get("item_input_sha256")))
         return list_sha256(list(seen.items())), len(seen)
 
     def registered_list(self) -> tuple[str, int]:
-        d = (self.design.get("items") or {}).get(self.side() or "report") or {}
-        if isinstance(d.get("list_sha256"), str):
-            return d["list_sha256"], d.get("n", 0)
-        it = self.r["benchmark"]["items"]
-        return it["list_sha256"], it["n"]
+        d = ix(self.design, "items", self.side() or "report")
+        if isinstance(ix(d, "list_sha256"), str):
+            return d["list_sha256"], _num(d.get("n"))
+        it = ix(self.r, "benchmark", "items")
+        return _st(ix(it, "list_sha256")), _num(ix(it, "n"))
 
 
+def _is_hex64(s: str) -> bool:
+    return HEX64.fullmatch(s) is not None and set(s) != {"0"}
 
-def _digests(o: Check, v: Any, at: str) -> None:
+
+def _digests(v: Any, at: str, out: list[str]) -> None:
     if isinstance(v, dict):
         for k, x in v.items():
-            if (k.endswith("_sha256") or k.endswith("_hash")) and isinstance(x, str) and not (HEX64.fullmatch(x) and set(x) != {"0"}):
-                o.fail(f"{at}.{k}: not 64 lowercase hex")
-            _digests(o, x, f"{at}.{k}")
+            if (k.endswith("_sha256") or k.endswith("_hash")) and isinstance(x, str) and not _is_hex64(x):
+                out.append(f"{at}.{k}: not 64 lowercase hex")
+            _digests(x, f"{at}.{k}", out)
     elif isinstance(v, list):
         for i, x in enumerate(v):
-            _digests(o, x, f"{at}[{i}]")
+            _digests(x, f"{at}[{i}]", out)
+
+
+def _form(c: Ctx) -> list[str]:
+    """Why this is not a run receipt: the schema, the digests and the floats."""
+    bad = list(spec.check(c.r, spec.schema("run-receipt")))
+    _digests(c.r, "$", bad)
+    if (at := float_at(c.r)) is not None:
+        bad.append(f"{at}: a float in a hashed object")
+    return bad
+
+
+def _malformed(why: list[str]) -> Check:
+    o = Check(1, "receipt")
+    for w in why:
+        o.fail(w)
+    return o.done()
 
 
 def _chain_of_samples(c: Ctx, o: Check) -> None:
     ch = c.r["chain"]
-    gen = genesis(c.r["claim"]["design_hash"], c.r["engine"].get("base_model_sha256"), c.r["harness"]["binary_sha256"])
+    gen = genesis(_st(ix(c.r, "claim", "design_hash")), _st(ix(c.r, "engine", "base_model_sha256")), _st(ix(c.r, "harness", "binary_sha256")))
     if gen is None:
         o.fail("the genesis cannot be computed: a digest is not 64 hex")
         return
-    if gen != ch.get("genesis_sha256"):
+    if gen != _st(ch.get("genesis_sha256")):
         o.fail("chain.genesis_sha256 is not the hash of the design, the checkpoint and the binary")
     prev = gen
     for i, s in enumerate(c.samples):
-        if s.get("prev_sha256") != prev or sample_link(prev, s) != s.get("sample_sha256"):
+        if _st(s.get("prev_sha256")) != prev or sample_link(prev, s) != s.get("sample_sha256"):
             o.fail(f"the sample chain breaks at sample {i}: it was edited, dropped or reordered")
             return
-        prev = s["sample_sha256"]
-    if prev != ch.get("samples_head_sha256"):
+        prev = _st(s.get("sample_sha256"))
+    if prev != _st(ch.get("samples_head_sha256")):
         o.fail("chain.samples_head_sha256 is not the last sample's hash")
 
 
 def _receipt(c: Ctx) -> Check:
     o = Check(1, "receipt")
-    for e in spec.check(c.r, spec.schema("run-receipt")):
-        o.fail(e)
-    _digests(o, c.r, "$")
-    if (at := float_at(c.r)) is not None:
-        o.fail(f"{at}: a float in a hashed object")
-    chain = c.r.get("chain") if isinstance(c.r.get("chain"), dict) else {}
-    if receipt_hash(c.r) != chain.get("receipt_sha256"):
+    if receipt_hash(c.r) != _st(ix(c.r, "chain", "receipt_sha256")):
         o.fail("chain.receipt_sha256 is not the hash of the receipt")
-    if canon_sha256((c.r.get("claim") or {}).get("design")) != (c.r.get("claim") or {}).get("design_hash"):
+    if canon_sha256(ix(c.r, "claim", "design")) != _st(ix(c.r, "claim", "design_hash")):
         o.fail("claim.design_hash is not the hash of claim.design")
     for a in c.arms():
-        if canon_sha256(a.get("config")) != a.get("config_hash"):
-            o.fail(f"arm {a.get('id')}: config_hash is not the hash of its config")
+        if canon_sha256(a.get("config")) != _st(a.get("config_hash")):
+            o.fail(f"arm {_st(a.get('id'))}: config_hash is not the hash of its config")
     _chain_of_samples(c, o)
     claimed: set[str] = set()
     for s in c.samples:
-        ids = s["calls"]["request_ids"]
-        if len(ids) != s["calls"]["n"]:
-            o.fail(f"sample {s['seq']}: it counts {s['calls']['n']} calls and names {len(ids)} request ids")
+        ids, n = _list(ix(s, "calls", "request_ids")), _num(ix(s, "calls", "n"))
+        if len(ids) != n:
+            o.fail(f"sample {_num(s.get('seq'))}: it counts {n} calls and names {len(ids)} request ids")
         dup = False
         for i in ids:
-            dup |= i in claimed
-            claimed.add(i)
+            dup |= _st(i) in claimed
+            claimed.add(_st(i))
         if dup:
-            o.fail(f"sample {s['seq']}: a request id is claimed by two samples")
-    if c.r["benchmark"]["dataset"]["sealed"] is True and any(s.get("trainable") is not False for s in c.samples):
+            o.fail(f"sample {_num(s.get('seq'))}: a request id is claimed by two samples")
+    if ix(c.r, "benchmark", "dataset", "sealed") is True and any(s.get("trainable") is not False for s in c.samples):
         o.fail("a sample of a sealed set is trainable")
     if c.role == "report":
-        g, src = c.r["benchmark"]["grader"], c.r["benchmark"]["source"]
-        if not g.get("id") or g.get("digest") is None:
+        g, src = ix(c.r, "benchmark", "grader"), ix(c.r, "benchmark", "source")
+        if not _st(ix(g, "id")) or ix(g, "digest") is None:
             o.fail("a report run names no grader and no grader digest")
-        if src.get("commit") is None or src.get("dirty") is not False:
+        if ix(src, "commit") is None or ix(src, "dirty") is not False:
             o.fail("a report run names no clean benchmark commit")
     return o.done()
 
 
-def _engine_block(o: Check, e: dict[str, Any]) -> bool:
-    probes = e.get("probes") or []
+def _engine_block(o: Check, who: str, e: dict[str, Any]) -> bool:
+    probes = _list(e.get("probes"))
     if e.get("verified") is not True:
-        o.fail("engine: the engine was not verified against a checkpoint")
-    if e.get("url_class") == "gateway":
-        o.fail(f"engine: `{e.get('model_id')}` was reached through a gateway, which routes an alias to whatever model it chooses; the engine's own port is the only measured one")
-    elif e.get("url_class") == "mock":
-        o.fail("engine: the answers came from a mock; no model was measured")
-    elif e.get("url_class") not in ("loopback", "lan"):
-        o.fail(f"engine: url class `{e.get('url_class')}` is not the engine's own port")
-    if any(p["model_id"] != e.get("model_id") for p in probes):
-        o.fail(f"engine: model id `{e.get('model_id')}` is not the id its probes report: an alias")
-    seen = {(p["model_id"], p["base_model_sha256"], p["tokenizer_sha256"], p["engine_build"]) for p in probes}
+        o.fail(f"{who}: the engine was not verified against a checkpoint")
+    if _st(e.get("url_class")) == "gateway":
+        o.fail(f"{who}: `{_st(e.get('model_id'))}` was reached through a gateway, which routes an alias to whatever model it chooses; the engine's own port is the only measured one")
+    elif _st(e.get("url_class")) == "mock":
+        o.fail(f"{who}: the answers came from a mock; no model was measured")
+    elif _st(e.get("url_class")) not in ("loopback", "lan"):
+        o.fail(f"{who}: url class `{_st(e.get('url_class'))}` is not the engine's own port")
+    if any(_st(p.get("model_id")) != _st(e.get("model_id")) for p in probes):
+        o.fail(f"{who}: model id `{_st(e.get('model_id'))}` is not the id its probes report: an alias")
+    seen = sorted({(_st(p.get("model_id")), _st(p.get("base_model_sha256")), _st(p.get("tokenizer_sha256")), _st(p.get("engine_build"))) for p in probes})
     if len(seen) > 1:
-        o.fail("engine: the probes disagree: the engine drifted during the run")
-    for _, base, tok, build in list(seen)[:1]:
-        if (base, tok, build) != (e.get("base_model_sha256"), e.get("tokenizer_sha256"), e.get("engine_build")):
-            o.fail("engine: the engine block is not what its probes report")
+        o.fail(f"{who}: the probes disagree: the engine drifted during the run")
+    if seen:
+        _, base, tok, build = seen[0]
+        if (base, tok, build) != (_st(e.get("base_model_sha256")), _st(e.get("tokenizer_sha256")), _st(e.get("engine_build"))):
+            o.fail(f"{who}: the engine block is not what its probes report")
     return len(probes) >= 2
 
 
 def _engine(c: Ctx) -> Check:
     o = Check(2, "engine identity")
-    e = c.r["engine"]
-    enough = _engine_block(o, e)
-    probe = (e.get("probes") or [{}])[0]
+    e = _obj(c.r.get("engine"))
+    enough = _engine_block(o, "engine", e)
+    probe = _obj(next(iter(_list(e.get("probes"))), None))
     for s in c.samples:
-        if s["checkpoint_sha256"] != e.get("base_model_sha256") or s["engine_build"] != probe.get("engine_build"):
-            o.fail(f"sample {s['seq']}: checkpoint or build is not the engine's")
+        # An arm that trained new weights runs those; every other arm runs the engine's base.
+        arm = c.arm(_st(s.get("arm")))
+        w = ix(arm, "config", "weights", "checkpoint_sha256")
+        want = w if isinstance(w, str) else _st(e.get("base_model_sha256"))
+        if _st(s.get("checkpoint_sha256")) != want or _st(s.get("engine_build")) != _st(probe.get("engine_build")):
+            o.fail(f"sample {_num(s.get('seq'))}: checkpoint or build is not the engine's")
             break
-    pin = c.design.get("engine")
-    if isinstance(pin, dict) and (pin.get("base_model_sha256") != e.get("base_model_sha256") or pin.get("model_id") != e.get("model_id")):
+    pin = c.design.get("engine") if isinstance(c.design, dict) else None
+    if isinstance(pin, dict) and (_st(pin.get("base_model_sha256")) != _st(e.get("base_model_sha256")) or _st(pin.get("model_id")) != _st(e.get("model_id"))):
         o.fail("the engine is not the one the design pinned")
     if not enough:
         o.unknown("fewer than 2 identity probes: the engine was not checked at the start and the end")
@@ -278,37 +328,40 @@ def _registration(c: Ctx) -> Check:
     o = Check(3, "pre-registration")
     if c.role != "report":
         return o.skip("only a report run is registered first")
-    hid = c.r["claim"].get("hypothesis_id") or ""
+    hid = _st(ix(c.r, "claim", "hypothesis_id"))
     if not hid:
         o.fail("a report run names no hypothesis")
         return o.done()
     d = c.design
-    if {(a["id"], a["role"]) for a in d.get("arms") or []} != {(a["id"], a["role"]) for a in c.arms()}:
+    ids = lambda v: {(_st(a.get("id")), _st(a.get("role"))) for a in _list(v)}  # noqa: E731
+    if ids(ix(d, "arms")) != ids(c.r.get("arms")):
         o.fail("the arms of the run are not the arms of the design")
-    for a in d.get("arms") or []:
-        arm = c.arm(a["id"])
-        if arm is not None and arm["config"] != a.get("config"):
-            o.fail(f"arm {a['id']}: its config is not the registered one")
-    rep = c.r["benchmark"]["split"]["report"]
-    if rep["list_sha256"] != d["items"]["report"]["list_sha256"] or rep["n"] != d["items"]["report"]["n"]:
+    for a in _list(ix(d, "arms")):
+        arm = c.arm(_st(a.get("id")))
+        if arm is not None and not _eq(arm.get("config"), a.get("config")):
+            o.fail(f"arm {_st(a.get('id'))}: its config is not the registered one")
+    rep = ix(c.r, "benchmark", "split", "report")
+    if _st(ix(rep, "list_sha256")) != _st(ix(d, "items", "report", "list_sha256")) or _num(ix(rep, "n")) != _num(ix(d, "items", "report", "n")):
         o.fail("the report list is not the registered one")
-    repeats = max((s["repeat"] + 1 for s in c.samples), default=0)
-    if repeats != d.get("repeats"):
-        o.fail(f"{repeats} repeats were run, {d.get('repeats')} registered")
-    if (d.get("repeats") or 0) % 2 == 0:
+    repeats = max((_num(s.get("repeat")) + 1 for s in c.samples), default=0)
+    if repeats != _num(ix(d, "repeats")):
+        o.fail(f"{repeats} repeats were run, {_num(ix(d, 'repeats'))} registered")
+    if _num(ix(d, "repeats")) % 2 == 0:
         o.fail("an even number of repeats has no majority")
     if c.ledger is None:
         o.unknown("no ledger: the order of registration and the start of the run is not known")
         return o.done()
     st, h = c.ledger.hypothesis(hid)
     if st == FOUND:
-        if h.get("design_hash") != c.r["claim"]["design_hash"]:
-            o.fail("the ledger's hypothesis hashes another design")
-        reg, start = _ns(h.get("registered_at")), _ns(c.r.get("started_at"))
+        if f"sha256:{_st(ix(c.r, 'claim', 'design_hash'))}" not in h["dataset_refs"]:
+            o.fail("the ledger's hypothesis does not commit to this design")
+        reg, start = _ns(h["registered_at"]), _ns(_st(c.r.get("started_at")))
         if reg is None or start is None:
             o.fail("a time of the order is not RFC 3339")
-        elif reg >= start:
-            o.fail("the hypothesis was not registered before the run started")
+        else:
+            o.evidence.update({"registered_at_ns": str(reg), "started_at_ns": str(start)})
+            if reg >= start:
+                o.fail("the hypothesis was not registered before the run started")
     elif st == MISSING:
         o.fail("the ledger has no such hypothesis")
     else:
@@ -319,12 +372,13 @@ def _registration(c: Ctx) -> Check:
 def _completeness(c: Ctx) -> Check:
     o = Check(4, "completeness")
     want_hash, want_n = c.registered_list()
-    repeats = c.design["repeats"] if isinstance(c.design.get("repeats"), int) else max((s["repeat"] + 1 for s in c.samples), default=1)
+    reps = ix(c.design, "repeats")
+    repeats = reps if type(reps) is int and reps >= 0 else max((_num(s.get("repeat")) + 1 for s in c.samples), default=1)
     for a in c.arms():
-        i = a["id"]
+        i = _st(a.get("id"))
         count: dict[tuple[str, int], int] = {}
         for s in c.arm_samples(i):
-            k = (s["item_id"], s["repeat"])
+            k = (_st(s.get("item_id")), _num(s.get("repeat")))
             count[k] = count.get(k, 0) + 1
         dup = [k for k, n in sorted(count.items()) if n > 1]
         if dup:
@@ -338,7 +392,7 @@ def _completeness(c: Ctx) -> Check:
             o.fail(f"arm {i}: a repeat beyond the registered {repeats}")
         h, n = c.arm_list(i)
         if n != want_n or h != want_hash:
-            o.fail(f"arm {i}: its {n} items are not the registered list of {want_n}")
+            o.fail(f"arm {i}: its {n} items are not the registered list of {want_n} (an item dropped, added or changed)")
     return o.done()
 
 
@@ -348,42 +402,42 @@ def _ratio_ok(t: int, k: int) -> bool:
 
 def _parity(c: Ctx) -> Check:
     o = Check(5, "arm parity")
-    e = c.r["engine"]
-    weights_treated = any(_under(p, "/config/weights") for d in c.design.get("arms") or [] for p in d.get("treatment_paths") or [])
+    e = _obj(c.r.get("engine"))
+    weights_treated = any(_under(_st(p), "/config/weights") for d in _list(ix(c.design, "arms")) for p in _list(ix(d, "treatment_paths")))
     for a in c.arms():
-        w = (a["config"].get("weights") or {}).get("checkpoint_sha256")
-        if isinstance(w, str) and w != e.get("base_model_sha256") and not weights_treated:
-            o.fail(f"arm {a['id']}: a different checkpoint than the engine's, and weights are not a declared treatment")
+        w = ix(a, "config", "weights", "checkpoint_sha256")
+        if isinstance(w, str) and w != _st(e.get("base_model_sha256")) and not weights_treated:
+            o.fail(f"arm {_st(a.get('id'))}: a different checkpoint than the engine's, and weights are not a declared treatment")
     for ct in c.contrasts():
-        t, k = ct["treatment"], ct["control"]
+        t, k = _st(ct.get("treatment")), _st(ct.get("control"))
         ta, ka = c.arm(t), c.arm(k)
         if ta is None or ka is None:
             o.fail(f"contrast {t} vs {k} names an arm the run does not have")
             continue
         if c.arm_list(t) != c.arm_list(k):
             o.fail(f"{t} and {k} were not run on the same items")
-        d = next((d for d in c.design.get("arms") or [] if d["id"] == t), None)
-        paths = list(d.get("treatment_paths") or []) if d else []
+        d = next((d for d in _list(ix(c.design, "arms")) if _st(ix(d, "id")) == t), None)
+        paths = [_st(p) for p in _list(ix(d, "treatment_paths"))] if d else []
         diffs: list[str] = []
-        _leaf_diffs({"config": ta["config"]}, {"config": ka["config"]}, "", diffs)
+        _leaf_diffs({"config": ta.get("config")}, {"config": ka.get("config")}, "", diffs)
         stray = [x for x in diffs if not any(_under(p, x) for p in paths)]
         if stray:
             o.fail(f"{t} differs from {k} outside the declared treatment: {', '.join(stray)}")
-        passes = lambda a: a["config"].get("passes") if isinstance(a["config"].get("passes"), int) and a["config"]["passes"] >= 0 else 1  # noqa: E731
-        if passes(ta) != passes(ka) and c.design.get("compute_matched") is not True:
+        passes = lambda a: ix(a, "config", "passes") if type(ix(a, "config", "passes")) is int and ix(a, "config", "passes") >= 0 else 1  # noqa: E731
+        if passes(ta) != passes(ka) and ix(c.design, "compute_matched") is not True:
             o.fail(f"{t} makes {passes(ta)} model calls per item and {k} makes {passes(ka)}, and the design has no equal-compute control")
 
         def rate(arm: str) -> tuple[int, int]:
             rows = c.arm_samples(arm)
-            return sum(1 for s in rows if s["limit_hit"] is not None), len(rows)
+            return sum(1 for s in rows if s.get("limit_hit") is not None), len(rows)
 
         (a1, n1), (a2, n2) = rate(t), rate(k)
         if n1 > 0 and n2 > 0 and 20 * abs(a1 * n2 - a2 * n1) > n1 * n2:
             o.fail(f"{t} and {k} hit a limit at rates more than 5 points apart")
-        if c.design.get("compute_matched") is True:
+        if ix(c.design, "compute_matched") is True:
             def total(arm: str) -> tuple[int, int]:
                 rows = c.arm_samples(arm)
-                return sum(s["tokens"]["in"] + s["tokens"]["out"] for s in rows), sum(s["calls"]["n"] for s in rows)
+                return sum(_num(ix(s, "tokens", "in")) + _num(ix(s, "tokens", "out")) for s in rows), sum(_num(ix(s, "calls", "n")) for s in rows)
 
             (tt, tn), (kt, kn) = total(t), total(k)
             if not (_ratio_ok(tt, kt) and _ratio_ok(tn, kn)):
@@ -396,37 +450,44 @@ def _infra(c: Ctx) -> Check:
     o = Check(6, "infra errors")
     empty = sha256(b"")
     for a in c.arms():
-        i = a["id"]
+        i = _st(a.get("id"))
         rows = c.arm_samples(i)
-        infra = max(sum(1 for s in rows if s["outcome"] == "infra_error"), a["infra_reported"] if isinstance(a.get("infra_reported"), int) else 0)
-        if infra * 1000 > len(rows) * MAX_INFRA_PER_MILLE:
-            o.fail(f"arm {i}: {infra} of {len(rows)} samples are infra errors, more than 5%")
-        busy = sum(1 for s in rows if (s.get("host_contention") or {}).get("invalidated") is True)
-        if busy * 1000 > len(rows) * MAX_INFRA_PER_MILLE:
-            o.fail(f"arm {i}: {busy} of {len(rows)} samples ran on a busy host")
-        if any(not (s.get("host_contention") or {}).get("detail") for s in rows):
+        # One cap for every sample left out of the statistics. Errors the harness counted but could not
+        # tie to an item count as well.
+        shown = sum(1 for s in rows if infra_shown(s))
+        busy_only = sum(1 for s in rows if busy(s) and not infra_shown(s))
+        dropped = max(shown, _num(a.get("infra_reported"))) + busy_only
+        if dropped * 1000 > len(rows) * MAX_INFRA_PER_MILLE:
+            o.fail(f"arm {i}: {dropped} of {len(rows)} samples were left out as infra errors or busy-host runs, more than 5% together")
+        unshown = sum(1 for s in rows if s.get("outcome") == "infra_error" and not infra_shown(s))
+        if unshown:
+            o.evidence[f"{i}_infra_errors_without_evidence"] = unshown
+        if any(not _st(ix(s, "host_contention", "detail")) for s in rows):
             o.unknown(f"arm {i}: a sample has no host measurement")
         for s in rows:
-            if s["outcome"] == "fail" and (s["calls"]["n"] == 0 or s["completion_sha256"] == empty):
-                o.fail(f"arm {i} item {s['item_id']}: a fail with no call or an empty answer is an infra error counted as a result")
+            item = _st(s.get("item_id"))
+            if s.get("outcome") == "fail" and (_num(ix(s, "calls", "n")) == 0 or _st(s.get("completion_sha256")) == empty):
+                o.fail(f"arm {i} item {item}: a fail with no call or an empty answer is an infra error counted as a result")
             n, sc = s.get("native_score_micros"), s.get("score_micros")
-            if n is not None and sc is not None and n != sc:
-                o.fail(f"arm {i} item {s['item_id']}: the native score {n} is not the recorded score {sc}")
+            if type(n) is int and n >= 0 and type(sc) is int and sc >= 0 and n != sc:
+                o.fail(f"arm {i} item {item}: the native score {n} is not the recorded score {sc}")
     for ct in c.contrasts():
-        a, b = c.items(ct["treatment"]), c.items(ct["control"])
+        a, b = c.items(_st(ct.get("treatment"))), c.items(_st(ct.get("control")))
         pairs = sum(1 for k in a if k in b)
-        dropped = sum(1 for k, v in a.items() if k in b and (v[0] == "infra" or b[k][0] == "infra"))
+        out = lambda v: v[0] == "infra" or v[1]  # noqa: E731
+        dropped = sum(1 for k, v in a.items() if k in b and (out(v) or out(b[k])))
         if dropped * 1000 > pairs * MAX_INFRA_PER_MILLE:
-            o.fail(f"contrast {ct['treatment']} vs {ct['control']}: {dropped} of {pairs} pairs lost to infra errors")
+            o.fail(f"contrast {_st(ct.get('treatment'))} vs {_st(ct.get('control'))}: {dropped} of {pairs} pairs lost to infra errors or a busy host")
     return o.done()
 
 
 def _rows(c: Ctx, split: str) -> list[dict[str, Any]]:
     seen: dict[str, dict[str, Any]] = {}
     for s in c.samples:
-        if s["split"] == split and s["item_id"] not in seen:
+        if _st(s.get("split")) == split and _st(s.get("item_id")) not in seen:
             f = s.get("family")
-            seen[s["item_id"]] = {"id": s["item_id"], "family": f if isinstance(f, str) and f.strip() else None, "digest": s.get("norm_prompt_sha256")}
+            d = s.get("norm_prompt_sha256")
+            seen[_st(s.get("item_id"))] = {"id": _st(s.get("item_id")), "family": f if isinstance(f, str) and f.strip() else None, "digest": d if isinstance(d, str) else None}
     return list(seen.values())
 
 
@@ -449,24 +510,48 @@ def _split(c: Ctx) -> Check:
     return o.done()
 
 
+def _trains(arm: dict[str, Any]) -> bool:
+    """An arm that changes the weights the model answers with."""
+    return ix(arm, "config", "modifies_weights") is True or isinstance(ix(arm, "config", "weights"), dict)
+
+
+def _training(c: Ctx, trainers: list[dict[str, Any]], o: Check) -> None:
+    """A run that trained names the weights it trained and the decontamination gate it passed."""
+    if not trainers:
+        return
+    for a in trainers:
+        w = _st(ix(a, "config", "weights", "checkpoint_sha256"))
+        if not _is_hex64(w) or w == _st(ix(c.r, "engine", "base_model_sha256")):
+            o.fail(f"arm {_st(a.get('id'))}: it trains, and records no digest of the weights it trained")
+    d = ix(c.design, "decontam")
+    if isinstance(d, dict):
+        methods = [_st(m) for m in _list(d.get("methods"))]
+        if _st(d.get("manifest")) != EXCLUSION_MANIFEST or not all(m in methods for m in ("13gram", "embedding")):
+            o.fail(f"the decontamination gate cited is not a 13-gram and embedding match against {EXCLUSION_MANIFEST}")
+    else:
+        o.unknown("an arm trains and the design cites no decontamination gate receipt: leakage of sealed items into training is not excluded")
+
+
 def _selection(c: Ctx) -> Check:
     o = Check(8, "selection")
     lineages = [a for a in c.arms() if isinstance(a.get("lineage"), dict)]
-    rule = c.design.get("selection_rule") or ""
-    if not lineages and not rule:
-        return o.skip("no lineage and no selection rule")
-    report_items = {s["item_input_sha256"] for s in c.samples if s["split"] == "report"}
-    report_families = {s["family"] for s in c.samples if s["split"] == "report" and isinstance(s.get("family"), str)}
+    rule = _st(ix(c.design, "selection_rule"))
+    trainers = [a for a in c.arms() if _trains(a)]
+    if not lineages and not rule and not trainers:
+        return o.skip("no lineage, no selection rule and no arm that trains")
+    _training(c, trainers, o)
+    report_items = {_st(s.get("item_input_sha256")) for s in c.samples if _st(s.get("split")) == "report"}
+    report_families = {s["family"] for s in c.samples if _st(s.get("split")) == "report" and isinstance(s.get("family"), str)}
     for arm in lineages:
-        lin, i = arm["lineage"], arm["id"]
-        tried = lin.get("tried") or []
-        gens = {t["generation"] for t in tried}
+        lin, i = arm["lineage"], _st(arm.get("id"))
+        tried = _list(lin.get("tried"))
+        gens = {_num(t.get("generation")) for t in tried}
         mx = max(gens, default=0)
-        if len(gens) != mx or lin.get("generation") not in gens or any(g not in gens for g in range(1, mx + 1)):
+        if len(gens) != mx or _num(lin.get("generation")) not in gens or any(g not in gens for g in range(1, mx + 1)):
             o.unknown(f"arm {i}: the lineage does not list every generation it tried")
             continue
-        final = next(t for t in tried if t["generation"] == lin["generation"])
-        if final["config_hash"] != arm["config_hash"]:
+        final = next(t for t in tried if _num(t.get("generation")) == _num(lin.get("generation")))
+        if _st(final.get("config_hash")) != _st(arm.get("config_hash")):
             o.fail(f"arm {i}: the arm is not the generation its lineage names")
         pick: int | None = None
         if rule == "last_generation":
@@ -474,27 +559,27 @@ def _selection(c: Ctx) -> Check:
         elif rule == "best_select_score":
             best = tried[0]
             for t in tried[1:]:
-                lhs, rhs = t["select_passes"] * max(best["select_total"], 1), best["select_passes"] * max(t["select_total"], 1)
-                if lhs > rhs or (lhs == rhs and t["generation"] < best["generation"]):
+                lhs, rhs = _num(t.get("select_passes")) * max(_num(best.get("select_total")), 1), _num(best.get("select_passes")) * max(_num(t.get("select_total")), 1)
+                if lhs > rhs or (lhs == rhs and _num(t.get("generation")) <= _num(best.get("generation"))):
                     best = t
-            pick = best["generation"]
+            pick = _num(best.get("generation"))
         if pick is None:
             o.unknown(f"arm {i}: the design registers no selection rule this verifier reads")
-        elif pick != lin["generation"]:
-            o.fail(f"arm {i}: generation {lin['generation']} was reported, the rule `{rule}` picks generation {pick}")
-        for law in lin.get("laws") or []:
-            if any(f in report_families for f in law.get("source_families") or []):
+        elif pick != _num(lin.get("generation")):
+            o.fail(f"arm {i}: generation {_num(lin.get('generation'))} was reported, the rule `{rule}` picks generation {pick}")
+        for law in _list(lin.get("laws")):
+            if any(_st(f) in report_families for f in _list(ix(law, "source_families"))):
                 o.fail(f"arm {i}: a law was derived from a family that is on the report side")
         for t in tried:
-            st, rec = c.ledger.receipt(t["select_receipt_sha256"]) if c.ledger is not None else (UNREACHABLE, None)
+            st, rec = c.ledger.receipt(_st(t.get("select_receipt_sha256"))) if c.ledger is not None else (UNREACHABLE, None)
             if st != FOUND:
-                o.unknown(f"arm {i}: generation {t['generation']}'s select receipt could not be read")
+                o.unknown(f"arm {i}: generation {_num(t.get('generation'))}'s select receipt could not be read")
                 continue
-            rows = rec.get("samples") or []
-            if rec["claim"]["role"] != "select" or any(s["split"] != "select" or s["item_input_sha256"] in report_items for s in rows):
-                o.fail(f"arm {i}: generation {t['generation']}'s select receipt is not a select run, or read report items")
-            if sum(1 for s in rows if s["outcome"] == "pass") != t["select_passes"] or len(rows) != t["select_total"]:
-                o.fail(f"arm {i}: generation {t['generation']}'s select score is not its receipt's")
+            rows = _list(ix(rec, "samples"))
+            if _st(ix(rec, "claim", "role")) != "select" or any(_st(ix(s, "split")) != "select" or _st(ix(s, "item_input_sha256")) in report_items for s in rows):
+                o.fail(f"arm {i}: generation {_num(t.get('generation'))}'s select receipt is not a select run, or read report items")
+            if sum(1 for s in rows if ix(s, "outcome") == "pass") != _num(t.get("select_passes")) or len(rows) != _num(t.get("select_total")):
+                o.fail(f"arm {i}: generation {_num(t.get('generation'))}'s select score is not its receipt's")
     o.evidence["rule"] = rule
     return o.done()
 
@@ -506,16 +591,21 @@ def _touches(c: Ctx) -> Check:
     if c.ledger is None:
         o.unknown("no ledger: other looks at these items cannot be counted")
         return o.done()
-    mine = {s["item_input_sha256"] for s in c.samples if s["split"] == "report"}
-    st, others = c.ledger.reports(c.r["benchmark"]["id"])
+    mine = {_st(s.get("item_input_sha256")) for s in c.samples if _st(s.get("split")) == "report"}
+    st, looks = c.ledger.reports(_st(ix(c.r, "benchmark", "id")))
     if st == FOUND:
-        own = c.r["claim"]["design_hash"]
-        prior = {t["design_hash"] for t in others if t["design_hash"] != own and sum(1 for i in t["items"] if i in mine) * 2 >= len(mine)}
-        m = 1 + len(prior)
-        declared = (c.design.get("multiplicity") or {}).get("declared_m", 1)
-        o.evidence.update({"prior_designs": len(prior), "m": m, "declared_m": declared})
-        if prior and declared < m:
-            o.fail(f"{len(prior)} other designs read these report items and the design declares m = {declared}, not {m}")
+        # Every look at one of these items counts, this run's own design again and a partial look
+        # included. The one record that is this run is not a look beyond it.
+        run = _st(c.r.get("run_id"))
+        reads = lambda t: t["items"] is None or any(i in mine for i in t["items"])  # noqa: E731
+        prior = sum(1 for t in looks if reads(t))
+        own = 1 if any(t["run"] == run and reads(t) for t in looks) else 0
+        m = 1 + prior - own
+        d = ix(c.design, "multiplicity", "declared_m")
+        declared = d if type(d) is int and d >= 0 else 1
+        o.evidence.update({"prior_looks": prior - own, "m": m, "declared_m": declared})
+        if declared < m:
+            o.fail(f"{prior - own} other looks read these report items and the design declares m = {declared}, not {m}")
     elif st == UNREACHABLE:
         o.unknown("the ledger's record of reports could not be read")
     return o.done()
@@ -529,14 +619,22 @@ def sign_test_ppm(pos: int, n: int) -> int | None:
     """The exact two-sided sign test in parts per million; None above 100 lineages."""
     if n > 100:
         return None
-    from math import comb
-
     tail = sum(comb(n, k) for k in range(max(pos, n - pos), n + 1))
     return min(tail * 2 * 1_000_000 // (1 << n), 1_000_000)
 
 
 def _method(c: Ctx, o: Check, deltas: list[int], alpha_ppm: int, smoke: list[str], why_not: list[str]) -> bool | None:
-    lineages = {a["lineage"].get("lineage_id") for a in c.arms() if isinstance(a.get("lineage"), dict) and isinstance(a["lineage"].get("lineage_id"), str)}
+    """At least six independent lineages, each against a control of its own, and an exact sign test."""
+    arms = [a for a in c.arms() if isinstance(a.get("lineage"), dict)]
+    lineages = {_st(a["lineage"].get("lineage_id")) for a in arms}
+    configs = {_st(a.get("config_hash")) for a in arms}
+    if len(lineages) != len(arms) or len(configs) != len(arms):
+        o.fail("two lineages are one: they share a lineage id or a config, so the sign test would count one run twice")
+    controls = [_st(ct.get("control")) for ct in c.contrasts()]
+    own = set(controls)
+    control_configs = {_st(a.get("config_hash")) for a in (c.arm(i) for i in own) if a is not None}
+    if len(own) != len(controls) or len(control_configs) != len(own):
+        o.fail("lineages share a control or controls share a config: their deltas move together and are not independent")
     if len(lineages) < MIN_LINEAGES:
         smoke.append(f"a method claim needs {MIN_LINEAGES} independent lineages, the receipt has {len(lineages)}")
     n, pos = sum(1 for d in deltas if d != 0), sum(1 for d in deltas if d > 0)
@@ -552,53 +650,60 @@ def _method(c: Ctx, o: Check, deltas: list[int], alpha_ppm: int, smoke: list[str
     return significant
 
 
+def _u64(v: Any, default: int) -> int:
+    return v if type(v) is int and 0 <= v < 1 << 64 else default
+
+
 def _statistics(c: Ctx) -> Check:
     o = Check(STATS, "statistics")
     claimed = c.r.get("stats")
     arms_ev = []
     for a in c.arms():
-        m = _measured(c, a["id"])
+        i = _st(a.get("id"))
+        m = _measured(c, i)
         passes = sum(m.values())
         w = wilson_ci_95(passes, len(m))
-        row = {"arm": a["id"], "passes": passes, "total": len(m), "wilson_lo_ppm": _ppm(w["lower"]), "wilson_hi_ppm": _ppm(w["upper"])}
+        row = {"arm": i, "passes": passes, "total": len(m), "wilson_lo_ppm": _ppm(w["lower"]), "wilson_hi_ppm": _ppm(w["upper"])}
         if isinstance(claimed, dict):
-            r = next((x for x in claimed.get("arms") or [] if x.get("arm") == a["id"]), None)
-            if not (r and r.get("passes") == passes and r.get("total") == len(m) and _near(row["wilson_lo_ppm"], r.get("wilson_lo_ppm")) and _near(row["wilson_hi_ppm"], r.get("wilson_hi_ppm"))):
-                o.fail(f"arm {a['id']}: the receipt's statistics are not what its samples give")
+            r = next((x for x in _list(claimed.get("arms")) if _st(ix(x, "arm")) == i), None)
+            if not (r and _num(r.get("passes")) == passes and _num(r.get("total")) == len(m) and _near(row["wilson_lo_ppm"], r.get("wilson_lo_ppm")) and _near(row["wilson_hi_ppm"], r.get("wilson_hi_ppm"))):
+                o.fail(f"arm {i}: the receipt's statistics are not what its samples give")
         arms_ev.append(row)
-    design_m = max((c.design.get("multiplicity") or {}).get("declared_m", 1), 1)
+    design_m = max(_u64(ix(c.design, "multiplicity", "declared_m"), 1), 1)
     n_contrasts = max(len(c.contrasts()), 1)
     smoke: list[str] = []
     why_not: list[str] = []
     significant = True
     deltas: list[int] = []
     contrasts_ev = []
-    for i, ct in enumerate(c.contrasts()):
-        t, k = ct["treatment"], ct["control"]
+    pw = ix(c.design, "power")
+    for idx, ct in enumerate(c.contrasts()):
+        t, k = _st(ct.get("treatment")), _st(ct.get("control"))
         a, b = _measured(c, t), _measured(c, k)
         pairs = [(base, a[item]) for item, base in sorted(b.items()) if item in a]
         r = paired_mcnemar(pairs)
-        alpha_adj = ct.get("alpha_ppm", 50_000) // (design_m * n_contrasts)
+        alpha_adj = _u64(ct.get("alpha_ppm"), 50_000) // (design_m * n_contrasts)
         p_ppb = int(_round(r["exact_p_value"] * 1e9))
         disc = r["baseline_only_b"] + r["candidate_only_c"]
         lo, hi, delta = int(_round(r["delta_pp_lower"] * 1000)), int(_round(r["delta_pp_upper"] * 1000)), int(_round(r["delta_pp"] * 1000))
         row = {"treatment": t, "control": k, "n": len(pairs), "n11": r["n11"], "b": r["baseline_only_b"], "c": r["candidate_only_c"], "n00": r["n00"], "p_ppb": p_ppb, "delta_ppt_milli": delta, "lo_ppt_milli": lo, "hi_ppt_milli": hi, "alpha_adj_ppm": alpha_adj}
         if isinstance(claimed, dict):
-            x = next((x for x in claimed.get("contrasts") or [] if x.get("treatment") == t and x.get("control") == k), None)
-            if not (x and x.get("n") == len(pairs) and x.get("n11") == r["n11"] and x.get("b") == r["baseline_only_b"] and x.get("c") == r["candidate_only_c"] and x.get("n00") == r["n00"] and _near(p_ppb, x.get("p_ppb")) and _near(delta, x.get("delta_ppt_milli")) and _near(lo, x.get("lo_ppt_milli")) and _near(hi, x.get("hi_ppt_milli"))):
+            x = next((x for x in _list(claimed.get("contrasts")) if _st(ix(x, "treatment")) == t and _st(ix(x, "control")) == k), None)
+            if not (x and _num(x.get("n")) == len(pairs) and _num(x.get("n11")) == r["n11"] and _num(x.get("b")) == r["baseline_only_b"] and _num(x.get("c")) == r["candidate_only_c"] and _num(x.get("n00")) == r["n00"] and _near(p_ppb, x.get("p_ppb")) and _near(delta, x.get("delta_ppt_milli")) and _near(lo, x.get("lo_ppt_milli")) and _near(hi, x.get("hi_ppt_milli"))):
                 o.fail(f"contrast {t} vs {k}: the receipt's statistics are not what its samples give")
-        if i == 0:
+        if idx == 0:
             if len(pairs) < MIN_PAIRED_ITEMS:
                 smoke.append(f"{len(pairs)} paired items, fewer than {MIN_PAIRED_ITEMS}")
-            pw = c.design.get("power")
             if isinstance(pw, dict):
-                have = power.power_ppm(len(pairs), pw["delta_ppt"], pw["discordance_ppm"])
-                if have < pw["target_ppm"]:
-                    smoke.append(f"power {have} ppm at {len(pairs)} items is under the registered {pw['target_ppm']} ppm")
+                have = power.power_ppm(len(pairs), _num(pw.get("delta_ppt")), _num(pw.get("discordance_ppm")))
+                if have < _num(pw.get("target_ppm")):
+                    smoke.append(f"power {have} ppm at {len(pairs)} items is under the registered {_num(pw.get('target_ppm'))} ppm")
             else:
                 smoke.append("the design registers no power")
-        greater = ct.get("direction") != "two_sided"
-        if p_ppb // 1000 > alpha_adj or (greater and r["delta_pp"] <= 0.0) or int(_round(r["delta_pp"])) < ct.get("min_effect_ppt", 0):
+        if isinstance(pw, dict) and _num(ct.get("min_effect_ppt")) < _num(pw.get("delta_ppt")):
+            o.fail(f"{t} vs {k}: the registered effect is smaller than the {_num(pw.get('delta_ppt'))} points the design is powered to detect")
+        greater = _st(ct.get("direction")) != "two_sided"
+        if p_ppb // 1000 > alpha_adj or (greater and r["delta_pp"] <= 0.0) or int(_round(r["delta_pp"])) < _num(ct.get("min_effect_ppt")):
             significant = False
             why_not.append(f"{t} vs {k}: p {p_ppb} ppb is not under alpha {alpha_adj} ppm after {design_m} looks and {n_contrasts} contrasts, or the effect is not the registered one")
         if disc < MIN_DISCORDANT_PAIRS:
@@ -609,13 +714,13 @@ def _statistics(c: Ctx) -> Check:
             why_not.append(f"{t} vs {k}: the interval spans zero")
         deltas.append(delta)
         contrasts_ev.append(row)
-    if c.design.get("claim_class") == "method":
-        alpha = (c.contrasts()[0].get("alpha_ppm", 50_000) if c.contrasts() else 50_000) // design_m
+    if _st(ix(c.design, "claim_class")) == "method":
+        alpha = (_u64(c.contrasts()[0].get("alpha_ppm"), 50_000) if c.contrasts() else 50_000) // design_m
         verdict = _method(c, o, deltas, alpha, smoke, why_not)
         if verdict is not None:
             significant = verdict
     if not c.contrasts():
-        limit = c.design.get("precision_ppt", 10) * 10_000
+        limit = _u64(ix(c.design, "precision_ppt"), 10) * 10_000
         for r in arms_ev:
             if (r["wilson_hi_ppm"] - r["wilson_lo_ppm"]) // 2 > limit:
                 smoke.append(f"arm {r['arm']}: the interval is wider than the registered precision")
@@ -629,34 +734,79 @@ def _hash32(v: Any) -> bytes | None:
     return chain_._bytes(v, 32)
 
 
+def _address(v: Any) -> bytes | None:
+    """The 20 bytes of a bare hex address, or of the chain's ``0x``-prefixed one."""
+    return chain_._bytes(v, 20)
+
+
 def _chain(c: Ctx) -> Check:
+    """What the harness cannot say for itself: every planned request has exactly one A-Chain receipt, bound to
+    the request by prompt, model, requester, output and time."""
     o = Check(CHAIN, "chain receipts")
-    plan, pin = c.design.get("requests") or [], c.design.get("chain")
+    plan, pin = _list(ix(c.design, "requests")), ix(c.design, "chain")
     if not plan or not isinstance(pin, dict):
         return o.skip("the design plans no requests on the A-Chain")
     if c.chain is None:
         return o.skip("no A-Chain reader: its receipts were not read")
-    planned = [(p["arm"], p["item"], p["repeat"]) for p in plan]
+    key = lambda p: (_st(ix(p, "arm")), _st(ix(p, "item")), _num(ix(p, "repeat")))  # noqa: E731
+    planned = {key(p) for p in plan}
     side = c.side()
-    ran = {(s["arm"], s["item_id"], s["repeat"]) for s in c.samples if side is None or s["split"] == side}
-    if set(planned) != ran or len(set(planned)) != len(planned):
+    ran = {(_st(s.get("arm")), _st(s.get("item_id")), _num(s.get("repeat"))) for s in c.samples if side is None or _st(s.get("split")) == side}
+    if planned != ran or len(planned) != len(plan):
         o.fail("the planned requests are not the samples that ran, one to one")
-    model, weight = _hash32(pin.get("model_spec_hash")), _hash32(pin.get("weight_hash"))
-    if model is None or weight is None:
-        o.fail("the design pins no model spec hash and weight hash")
+    def sample_of(p: dict[str, Any]) -> dict[str, Any] | None:
+        arm, item, repeat = key(p)
+        return next((s for s in c.samples if _st(s.get("arm")) == arm and _st(s.get("item_id")) == item and _num(s.get("repeat")) == repeat), None)
+
+    # What each request's prompt hash is, from its registered nonce and what the engine says it read.
+    derived: list[str | None] = []
+    for p in plan:
+        s = sample_of(p)
+        derived.append(None if s is None else prompt_hash(_st(ix(p, "nonce")), _st(ix(s, "run", "prompt_sha256"))))
+    prompts, nonces = {d for d in derived if d is not None}, {_st(ix(p, "nonce")) for p in plan}
+    if len(prompts) != sum(d is not None for d in derived) or len(nonces) != len(plan):
+        o.fail("two planned requests share a prompt hash or a nonce: one receipt could stand for both")
+    model, weight, requester = _hash32(pin.get("model_spec_hash")), _hash32(pin.get("weight_hash")), _address(pin.get("requester"))
+    if model is None or weight is None or requester is None:
+        o.fail("the design pins no model spec hash, weight hash and requester")
         return o.done_level()
+    # The cloud's record of who registered the design and when: the chain's receipts are held to it.
+    registered: int | None = None
+    if c.ledger is None:
+        o.unknown("the cloud's record of the registration was not read: the order of registration and settlement is not shown")
+    else:
+        st, h = c.ledger.hypothesis(_st(ix(c.r, "claim", "hypothesis_id")))
+        if st == FOUND:
+            if not h["proposer"] or h["proposer"] != _st(pin.get("registrant")):
+                o.fail("the registrant the design names is not the principal the cloud stamped on the hypothesis")
+            registered = _ns(h["registered_at"])
+            if registered is None:
+                o.unknown("the cloud's registration time is not RFC 3339")
+        elif st == MISSING:
+            o.fail("the cloud holds no such hypothesis")
+        else:
+            o.unknown("the cloud's record of the registration was not read: the order of registration and settlement is not shown")
     st, w = c.chain.weight_hash(model)
-    if st == FOUND and w != weight:
+    if st == FOUND and w == weight:
+        pass
+    elif st == FOUND:
         o.fail("the model registry's weight hash is not the registered one")
     elif st == MISSING:
         o.fail("the model registry holds no such model")
-    elif st == UNREACHABLE:
+    else:
         o.unknown("the model registry could not be read")
-    for p in plan:
-        who = f"{p['arm']} item {p['item']} repeat {p['repeat']}"
-        prompt = _hash32(p.get("prompt_hash"))
-        if prompt is None:
-            o.fail(f"{who}: the plan has no prompt hash")
+    for p, d in zip(plan, derived):
+        arm, item, repeat = key(p)
+        who = f"{arm} item {item} repeat {repeat}"
+        sample = sample_of(p)
+        if sample is None:
+            continue
+        if _num(ix(sample, "calls", "n")) != 1:
+            o.fail(f"{who}: the sample made {_num(ix(sample, 'calls', 'n'))} model calls and the plan binds one request to it")
+        prompt = unhex(d)
+        expected = unhex(output_hash(_st(sample.get("completion_sha256")), _st(ix(sample, "run", "output_sha256"))))
+        if prompt is None or expected is None:
+            o.fail(f"{who}: the sample holds no engine run record and no completion digest: its prompt and output hashes cannot be derived")
             continue
         st, rows = c.chain.receipts(prompt)
         if st == UNREACHABLE:
@@ -670,13 +820,24 @@ def _chain(c: Ctx) -> Check:
             continue
         ex = rows[0]
         r = ex["receipt"]
-        if _hash32(r.get("promptHash")) != prompt:
+        if _hash32(ix(r, "promptHash")) != prompt:
             o.fail(f"{who}: the receipt is for another prompt")
-        if _hash32(r.get("modelSpecHash")) != model:
+        if _hash32(ix(r, "modelSpecHash")) != model:
             o.fail(f"{who}: the receipt is for another model than the registered one")
-        if r.get("status") != chain_.COMPLETED:
-            o.unknown(f"{who}: the task did not settle to an output")
-        h = chain_.receipt_hash(r)
+        if _address(ix(r, "requester")) != requester:
+            o.fail(f"{who}: the receipt was requested by another account than the registrant's")
+        status = ix(r, "status")
+        said_pass = sample.get("outcome") == "pass"
+        if type(status) is int and status == chain_.COMPLETED:
+            # The chain settled one output; it must be the one the sample's completion and the engine's run give.
+            if _hash32(ix(r, "canonicalOutputHash")) != expected:
+                o.fail(f"{who}: the chain settled another output than the sample's completion")
+        elif type(status) is int and status == chain_.FAILED:
+            if said_pass:
+                o.fail(f"{who}: the chain failed this task and the sample says it passed")
+        else:
+            o.unknown(f"{who}: the task did not settle")
+        h = chain_.receipt_hash(r) if isinstance(r, dict) else None
         if h is None or not chain_.proof_holds(h, ex["proof"], ex["root"]):
             o.fail(f"{who}: the receipt's proof does not hold under its root")
         st, ok = c.chain.root_committed(ex["root"])
@@ -684,43 +845,111 @@ def _chain(c: Ctx) -> Check:
             o.unknown(f"{who}: the chain's roots could not be read")
         elif not (st == FOUND and ok):
             o.fail(f"{who}: the chain never committed the root the proof is under")
-        st, ok = c.chain.attested_at(r["settledAtHeight"] if isinstance(r.get("settledAtHeight"), int) else 0)
-        if st == FOUND and ok is False:
+        height = _num(ix(r, "settledAtHeight"))
+        st, ok = c.chain.attested_at(height)
+        if st == FOUND and ok is True:
+            pass
+        elif st == FOUND:
             o.fail(f"{who}: the hardware attestation was not valid when the task settled")
-        elif not (st == FOUND and ok):
+        else:
             o.unknown(f"{who}: the hardware attestation at the settle height is not shown")
+        st, t = c.chain.block_time(height)
+        if st == FOUND and registered is not None:
+            at = _ns(t)
+            if at is None:
+                o.fail(f"{who}: the block time is not RFC 3339")
+            elif at <= registered:
+                o.fail(f"{who}: the chain settled it before the cloud registered the design")
+        elif st != FOUND:
+            o.unknown(f"{who}: the chain's time at the settle height is not shown")
     return o.done_level()
 
 
-CHECKS = (_receipt, _engine, _registration, _completeness, _parity, _infra, _split, _selection, _touches, _statistics, _chain)
+def _regrade(c: Ctx) -> Check:
+    """The verdict reproduced: a deterministic grader run again on the recorded item input and completion gives every
+    sample's score and grader output. A judge or a rubric cannot be run again and caps the run."""
+    o = Check(REGRADE, "regrade")
+    grader = ix(c.r, "benchmark", "grader")
+    if _st(ix(grader, "kind")) != "program":
+        return o.skip(f"the grader is a {_st(ix(grader, 'kind'))}: its verdicts are not reproducible, so none is run again")
+    if c.regrade is None:
+        return o.skip("no regrader: the grader was not run again")
+    digest = _st(ix(grader, "digest"))
+    unrecorded, empty = sha256(b"not recorded"), sha256(b"")
+    side = c.side()
+    for s in c.samples:
+        if (side is not None and _st(s.get("split")) != side) or _st(s.get("outcome")) not in ("pass", "fail"):
+            continue
+        who = f"{_st(s.get('arm'))} item {_st(s.get('item_id'))} repeat {_num(s.get('repeat'))}"
+        completion = _st(s.get("completion_sha256"))
+        if completion in (unrecorded, empty):
+            o.unknown(f"{who}: no completion was recorded, so the grader cannot be run on it")
+            continue
+        st, g = c.regrade.grade(digest, _st(s.get("item_input_sha256")), completion)
+        if st == FOUND:
+            score = s.get("score_micros")
+            same = type(score) is int and score == g["score_micros"]
+            if not same or g["out_sha256"] != _st(s.get("grader_out_sha256")) or (g["score_micros"] == 1_000_000) != (_st(s.get("outcome")) == "pass"):
+                o.fail(f"{who}: the grader run again gave score {g['score_micros']} and another output than the sample records")
+        elif st == MISSING:
+            o.unknown(f"{who}: the regrader holds no run of this grader on this item and completion")
+        else:
+            o.unknown(f"{who}: the regrader could not be read")
+    return o.done_level()
 
-L1 = "L1 holds as far as the harness's own record goes: every hash recomputes, the engine named is the one probed, the run is the design registered before it started, and the statistics follow from the samples. Nothing but the harness vouches that the model calls were made."
-L2 = "L2 holds against a cheating client or harness: every planned request has one A-Chain receipt for the registered model. It does not hold against an A-Chain that settles wrong answers."
+
+CHECKS = (_receipt, _engine, _registration, _completeness, _parity, _infra, _split, _selection, _touches, _statistics, _chain, _regrade)
 
 
-def verify(receipt: dict[str, Any], ledger: Any = None, chain: Any = None) -> dict[str, Any]:
-    """The checks and the verdict, as ``hanzo eval verify --json`` prints them."""
-    c = Ctx(receipt, ledger, chain)
-    checks = [fn(c) for fn in CHECKS]
-    stats = next(k.evidence for k in checks if k.id == STATS)
-    on_chain = next(k for k in checks if k.id == CHAIN)
-    level = "L2" if on_chain.state == "pass" else "L1"
-    failed, unknown = [k for k in checks if k.state == "fail"], [k for k in checks if k.state == "unknown"]
+def _source(origin: Origin | None) -> dict[str, str]:
+    return {"kind": "none"} if origin is None else origin.to_json()
+
+
+def _attestation(checks: list[Check], ledger: Any, chain: Any, regrade: Any) -> tuple[list[str], dict[str, Any]]:
+    """Why this run is not backed from outside, and where each outside fact came from."""
+    why: list[str] = []
+    for cid in (CHAIN, REGRADE):
+        k = next((k for k in checks if k.id == cid and k.state != "pass"), None)
+        if k is not None:
+            why += [f"{cid} {k.name}: {r}" for r in k.reasons]
+    for name, reader in (("ledger", ledger), ("A-Chain", chain), ("grader rerun", regrade)):
+        if reader is not None and not reader.origin.outside():
+            why.append(f"the {name} was read from {reader.origin.at}, which the caller supplied: not an outside source")
+    if ledger is None:
+        why.append("the cloud's record of the registration was not read")
+    return why, {"ledger": _source(ledger.origin if ledger is not None else None), "chain": _source(chain.origin if chain is not None else None), "regrade": _source(regrade.origin if regrade is not None else None)}
+
+
+def _fold(checks: list[Check], ledger: Any, chain: Any, regrade: Any) -> dict[str, Any]:
+    stats_ev = next((k.evidence for k in checks if k.id == STATS), None)
+    stats = _obj(stats_ev)
+    unattested, sources = _attestation(checks, ledger, chain, regrade)
     reasons = lambda cs: [f"{k.id} {k.name}: {r}" for k in cs for r in k.reasons]  # noqa: E731
+    failed, unknown = [k for k in checks if k.state == "fail"], [k for k in checks if k.state == "unknown"]
+    smoke = [x for x in _list(stats.get("smoke")) if isinstance(x, str)]
     if failed:
         verdict, codes, why = "INVALID", [k.id for k in failed], reasons(failed)
     elif unknown:
         verdict, codes, why = "INCONCLUSIVE", [k.id for k in unknown], reasons(unknown)
-    elif stats.get("smoke"):
-        verdict, codes, why = "SMOKE-ONLY", [STATS], list(stats["smoke"])
+    elif smoke:
+        verdict, codes, why = "SMOKE-ONLY", [STATS], smoke
     elif stats.get("significant") is not True:
-        verdict, codes, why = "INCONCLUSIVE", [STATS], list(stats.get("not_significant") or ["the claim has no contrast to decide it"])
+        verdict, codes, why = "INCONCLUSIVE", [STATS], [x for x in _list(stats.get("not_significant")) if isinstance(x, str)] or ["the claim has no contrast to decide it"]
     else:
-        verdict, codes, why = f"VERIFIED@{level}", [], []
-    held = verdict.startswith("VERIFIED")  # a level and what it holds against are stated for a verified run, and for no other
+        verdict, codes, why = ("VERIFIED" if not unattested else "CONSISTENT"), [], []
     return {
-        "verdict": verdict, "level": level if held else "", "codes": codes, "reasons": why, "stats": stats,
-        "scope": (L2 if level == "L2" else L1) if held else "",
-        "l2": on_chain.reasons if held and level == "L1" else [],
+        "verdict": verdict, "codes": codes, "reasons": why,
         "checks": [{"id": k.id, "name": k.name, "state": k.state, "evidence": k.evidence, "reasons": k.reasons} for k in checks],
+        "stats": stats_ev, "scope": {"VERIFIED": VERIFIED, "CONSISTENT": CONSISTENT}.get(verdict, ""),
+        "unattested": unattested if verdict == "CONSISTENT" else [], "sources": sources,
     }
+
+
+def verify(receipt: dict[str, Any], ledger: Any = None, chain: Any = None, regrade: Any = None) -> dict[str, Any]:
+    """The checks and the verdict, as ``hanzo eval verify --json`` prints them."""
+    if not isinstance(receipt, dict):
+        return _fold([_malformed(["$: expected object"])], ledger, chain, regrade)
+    c = Ctx(receipt, ledger, chain, regrade)
+    form = _form(c)
+    checks = [_malformed(form)] if form else [fn(c) for fn in CHECKS]
+    return _fold(checks, ledger, chain, regrade)

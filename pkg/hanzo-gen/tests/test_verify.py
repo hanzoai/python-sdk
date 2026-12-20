@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
+import struct
 from typing import Any
 
 from hanzo_gen import chain, power, spec, verify
-from hanzo_gen.run_receipt import finish, receipt_hash
+from hanzo_gen.ledger import Origin, RegradeSnapshot
+from hanzo_gen.run_receipt import finish, output_hash, prompt_hash, receipt_hash
 
 
 def read_json(rel: str) -> Any:
@@ -76,7 +79,7 @@ def apply(w: dict[str, Any], patch: dict[str, Any]) -> None:
             rows.append(row)
         else:
             raise AssertionError(f"unknown op {op}")
-    elif on in ("receipt", "ledger", "chain"):
+    elif on in ("receipt", "ledger", "chain", "regrade"):
         root = w[on]
         if op == "set":
             set_at(root, path, patch["value"])
@@ -98,7 +101,7 @@ def reseal(w: dict[str, Any]) -> None:
     finish(r)
     hid = r["claim"]["hypothesis_id"]
     if isinstance(hid, str) and hid in w["ledger"].get("hypotheses", {}):
-        w["ledger"]["hypotheses"][hid]["design_hash"] = r["claim"]["design_hash"]
+        w["ledger"]["hypotheses"][hid]["dataset_refs"] = [f"sha256:{r['claim']['design_hash']}"]
 
 
 def ids(report: dict[str, Any], state: str) -> list[int]:
@@ -107,16 +110,19 @@ def ids(report: dict[str, Any], state: str) -> list[int]:
 
 def answer(f: dict[str, Any], case: dict[str, Any]) -> dict[str, Any]:
     base = f["bases"][case.get("base", "plain")]
-    w = {"receipt": copy.deepcopy(base["receipt"]), "ledger": copy.deepcopy(base["ledger"]), "chain": copy.deepcopy(base["chain"])}
+    w = {"receipt": copy.deepcopy(base["receipt"]), "ledger": copy.deepcopy(base["ledger"]), "chain": copy.deepcopy(base["chain"]), "regrade": copy.deepcopy(base["regrade"])}
     for p in case.get("patches") or []:
         apply(w, p)
     if case.get("reseal") == "all":
         reseal(w)
     elif case.get("reseal") == "receipt":
         w["receipt"]["chain"]["receipt_sha256"] = receipt_hash(w["receipt"])
-    ledger = None if case.get("no_ledger") is True else verify.Snapshot(w["ledger"])
-    snap = None if case.get("no_chain") is True or w["chain"] is None else chain.ChainSnapshot(w["chain"])
-    r = verify.verify(w["receipt"], ledger, snap)
+    # What a served reader reads stands outside the run; a file the caller supplied does not.
+    origin = lambda name: Origin("local", f"{name}.json") if name in (case.get("local") or []) else Origin("network", f"https://fixture.invalid/{name}")  # noqa: E731
+    ledger = None if case.get("no_ledger") is True else verify.Snapshot(w["ledger"], origin("ledger"))
+    snap = None if case.get("no_chain") is True or w["chain"] is None else chain.ChainSnapshot(w["chain"], origin("chain"))
+    regrade = None if case.get("no_regrade") is True or w["regrade"] is None else RegradeSnapshot(w["regrade"], origin("regrade"))
+    r = verify.verify(w["receipt"], ledger, snap, regrade)
     return {"verdict": r["verdict"], "fails": ids(r, "fail"), "unknowns": ids(r, "unknown")}
 
 
@@ -125,6 +131,33 @@ def test_every_case_gets_its_intended_answer() -> None:
     assert len(f["cases"]) >= 40
     wrong = [f"{case['name']}: answered {got}, intended {case['expect']}" for case in f["cases"] if (got := answer(f, case)) != case["expect"]]
     assert not wrong, "\n".join(wrong)
+
+
+def test_the_audits_ifbench_run_is_invalid() -> None:
+    """100 IFBench items on two arms through the gateway alias, no checkpoint identity, no request ids, outputs or
+    prompts, 11 and 10 infra errors counted and not shown, no registered design: the verifier refuses it."""
+    f = spec.fixture("acceptance")
+    assert f["source"]["results_sha256"] == "8bfb6725f27f45bdbed3b7c87b69b5ad088ee8899091c74cab298ede6051a03f"
+    assert f["source"]["payload_sha256"] == "9a03eadac14c89f8980ae39789d54ce37e273810f7bbaa55e6718b6cbaccd025"
+    r = verify.verify(f["receipt"])
+    assert {"verdict": r["verdict"], "fails": ids(r, "fail"), "unknowns": ids(r, "unknown")} == f["expect"], r["reasons"]
+
+
+def test_the_preimages_match_the_spec() -> None:
+    """The engine layer (token ids to the digests ``usage.run`` carries) is the engine's, written out here so the fixture is
+    checked end to end; the chain layer is what the verifier derives."""
+    f = spec.fixture("preimage")
+    for c in f["engine"]["ids"]["cases"]:
+        body = c["tag"].encode() + struct.pack("<Q", len(c["ids"])) + b"".join(struct.pack("<I", t) for t in c["ids"])
+        assert hashlib.sha256(body).hexdigest() == c["sha256"], c
+    for c in f["engine"]["fold"]["cases"]:
+        parts = c["parts"]
+        folded = parts[0] if len(parts) == 1 else hashlib.sha256(b"hanzo/run/fold/v1" + struct.pack("<Q", len(parts)) + b"".join(bytes.fromhex(p) for p in parts)).hexdigest()
+        assert folded == c["sha256"], c
+    for c in f["prompt_hash"]["cases"]:
+        assert prompt_hash(c["nonce"], c["run_prompt_sha256"]) == c["prompt_hash"], c
+    for c in f["output_hash"]["cases"]:
+        assert output_hash(c["completion_sha256"], c["run_output_sha256"]) == c["output_hash"], c
 
 
 def test_keccak_is_the_one_ethereum_uses() -> None:
