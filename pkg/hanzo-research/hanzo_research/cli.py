@@ -1,16 +1,25 @@
 """`hanzo-research`: file, grant, read, compare, and autonomously run research from a shell.
 
     hanzo-research post runs.jsonl --grant public --publishable
-    hanzo-research list runs --benchmark decision.latency
+    hanzo-research runs --benchmark decision.latency --limit 20
+    hanzo-research status RUN_OR_STUDY_OR_JOB_ID
+    hanzo-research ledger --limit 20
+    hanzo-research dispatch --kind bench --repo hanzoai/cli --command "cargo test" --budget-micro-usd 500000
+    hanzo-research jobs submit --target dgx --command "uv run eval.py"
     hanzo-research query --dir ~/.hanzo/research --study bitcos --verdict proven
     hanzo-research failures --dir ~/.hanzo/research --domain bitcos
-    hanzo-research next --dir ~/.hanzo/research --top-k 5
+    hanzo-research next --dir ~/.hanzo/research --limit 5
     hanzo-research impact --lineage bench_lineage.json --changed-paths changed.txt
     hanzo-research tick --dir ~/.hanzo/research --campaign campaigns/ml_kernels_and_quant.json --executor scripts/ml_research_executor.py
     hanzo-research loop --dir ~/.hanzo/research --campaign campaigns/ml_kernels_and_quant.json --executor scripts/ml_research_executor.py --max-ticks 10 --budget-minutes 60 --idle-exit
     hanzo-research sync --dir ~/.hanzo/research
 
-Every answer is JSON on stdout. The token is HANZO_API_KEY, else `hanzo auth token`.
+Every answer is JSON on stdout, shaped as the `hanzo` CLI and the hanzo-mcp `research` tool answer it:
+`machines` is `{count, data}`, `jobs` is `{namespace, count, data}`, `status` is `{kind, id, data}`.
+`--json` is accepted on every command so one command line runs on all three. A word that is no verb is
+refused in one line that names the right one. `dispatch` is the managed Science job (`/v1/research/dispatch`),
+`ledger` the cloud evidence (`/v1/research/evidence`), `sync` the local write-ahead log filed to the cloud.
+The token is HANZO_API_KEY, else `hanzo auth token`.
 """
 
 from __future__ import annotations
@@ -19,8 +28,10 @@ import argparse
 import json
 import os
 from pathlib import Path
+import re
 import sys
-from typing import Any, Iterable
+from typing import Any, Iterable, NoReturn
+from urllib.parse import quote
 
 from .benchmark import Arena
 from .client import Research
@@ -33,12 +44,67 @@ from .wire import dump
 
 KINDS = {"run": "runs", "benchmark": "benchmarks", "study": "studies", "paper": "papers"}
 DEFAULT_LEDGER = os.path.expanduser("~/.hanzo/research")
-_CMD_ALIASES = {
-    "study": "studies",
-    "run": "runs",
-    "machine": "machines",
-    "job": "jobs",
+
+# The reads that list canonical records, one plural noun each, and the filters each takes.
+READS = {
+    "runs": ("id", "benchmark", "system", "study", "completion", "since", "until"),
+    "studies": ("id",),
+    "benchmarks": ("id",),
+    "papers": ("id", "study", "cites"),
+    "experiments": ("kind",),
+    "artifacts": ("run",),
+    "projects": (),
+    "totals": (),
 }
+
+# What a word that is no verb was meant to be, keyed by the command line it was refused on.
+MEANT = {
+    "hanzo-research run": "use `runs`",
+    "hanzo-research study": "use `studies`",
+    "hanzo-research job": "use `jobs`",
+    "hanzo-research machine": "use `machines`",
+    "hanzo-research get": "use `status`",
+    "hanzo-research show": "use `status`",
+    "hanzo-research list": "use the plural noun: `runs`, `studies`, `benchmarks`, `papers`, `experiments`, `artifacts`, `projects` or `totals`",
+    "hanzo-research ls": "use the plural noun: `runs`, `studies`, `benchmarks`, `papers`, `experiments`, `artifacts`, `projects` or `totals`",
+    "hanzo-research fleet": "use `machines`",
+    "hanzo-research workers": "use `machines`",
+    "hanzo-research queue": "use `jobs`",
+    "hanzo-research sync-wal": "use `sync`",
+    "hanzo-research submit": "use `jobs submit`",
+    "hanzo-research create": "use `post`",
+    "hanzo-research jobs get": "use `status`",
+    "hanzo-research jobs enqueue": "use `submit`",
+    "hanzo-research controller tick": "use `tick`",
+    "hanzo-research controller loop": "use `loop`",
+}
+
+
+class Parser(argparse.ArgumentParser):
+    """An argparse parser whose refusal of an unknown verb is one line naming the right one."""
+
+    def error(self, message: str) -> NoReturn:
+        m = re.search(r"invalid choice: '([^']*)' \(choose from (.*)\)$", message)
+        if m is None:
+            super().error(message)
+        word, rest = m.groups()
+        meant = MEANT.get(f"{self.prog} {word}")
+        hint = f"; {meant}" if meant else ""
+        verbs = ", ".join(re.findall(r"[\w-]+", rest))
+        self.exit(2, f"{self.prog}: no verb `{word}`{hint}. Verbs: {verbs}\n")
+
+
+def first(rows: Any, limit: int | None) -> Any:
+    """The first `limit` records of a list answer: a list, or the list an object holds under its record key."""
+    if limit is None:
+        return rows
+    if isinstance(rows, list):
+        return rows[:limit]
+    if isinstance(rows, dict):
+        for key in ("data", "evidence", "items", "records"):
+            if isinstance(rows.get(key), list):
+                return dict(rows, **{key: rows[key][:limit]})
+    return rows
 
 
 def _default_ledger_dir() -> str:
@@ -73,7 +139,7 @@ def plan(doc: Any, kind: str) -> dict[str, list[Any]]:
 def _add_auto_args(s: argparse.ArgumentParser, *, require_executor: bool = False) -> None:
     s.add_argument("--dir", default=DEFAULT_LEDGER, help="local shared research ledger directory")
     s.add_argument("--state", help="controller state directory (default: <dir>/controller)")
-    s.add_argument("--campaign", "--registry", dest="campaign", help="campaign registry JSON")
+    s.add_argument("--campaign", help="campaign registry JSON")
     s.add_argument("--executor", required=require_executor, help="progressive A/B stage executor binary or script")
     s.add_argument("--repo-dir", default=".", help="repository checkout directory")
     s.add_argument("--changed-paths", help="newline file or comma list of changed repo paths")
@@ -111,15 +177,19 @@ def _cap(out: Any, limit: int | None) -> Any:
 
 
 def main(argv: Iterable[str] | None = None) -> int:
-    p = argparse.ArgumentParser(
-        prog="hanzo-research", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
-    )
+    p = Parser(prog="hanzo-research", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--base", help="API base (RESEARCH_BASE, else https://api.hanzo.ai)")
     p.add_argument("--org", help="act in this org (X-Org-Id); the token must belong to it")
     p.add_argument("--project", help="the token's project (default: its claim)")
     sub = p.add_subparsers(dest="cmd", required=True)
+    json_flag = Parser(add_help=False)
+    json_flag.add_argument("--json", action="store_true", help="accepted for parity; every answer is JSON")
 
-    s = sub.add_parser("post", help="file records from a JSON or JSON Lines file")
+    def cmd(name: str, **kw: Any) -> argparse.ArgumentParser:
+        return sub.add_parser(name, parents=[json_flag], **kw)
+
+
+    s = cmd("post", help="file records from a JSON or JSON Lines file")
     s.add_argument("file")
     s.add_argument("--kind", choices=KINDS, default="run", help="what a bare record or list is (default run)")
     s.add_argument("--grant", choices=("private", "org", "public"), help="then set the filed runs' visibility")
@@ -127,58 +197,39 @@ def main(argv: Iterable[str] | None = None) -> int:
     s.add_argument("--trainable", action=argparse.BooleanOptionalAction, help="with the grant: training consent")
     s.add_argument("--dry", action="store_true", help="print the bodies, file nothing")
 
-    s = sub.add_parser("list", help="canonical records")
-    s.add_argument(
-        "what",
-        nargs="?",
-        default="runs",
-        choices=("runs", "benchmarks", "studies", "papers", "experiments", "artifacts", "projects", "totals"),
-    )
-    for f in ("id", "benchmark", "system", "study", "completion", "since", "until", "kind", "run", "cites"):
-        s.add_argument(f"--{f}")
-    s.add_argument("--public", metavar="ORG", help="runs: that org's public runs, read with no credential")
-    s.add_argument("--in", dest="scope", help="narrow to one project of the org")
-    s.add_argument("--limit", type=int, help="maximum records to return")
+    for noun, filters in READS.items():
+        s = cmd(noun, help=f"canonical {noun}")
+        for f in filters:
+            s.add_argument(f"--{f}")
+        if noun == "runs":
+            s.add_argument("--public", metavar="ORG", help="that org's public runs, read with no credential")
+        if noun != "totals":
+            s.add_argument("--limit", type=int, help=f"the first N {noun}")
+        if noun != "projects":
+            s.add_argument("--project", dest="scope", help="narrow to one project of the org")
 
-    s = sub.add_parser("studies", aliases=["study"], help="canonical studies (shorthand for `list studies`)")
-    s.add_argument("--id")
-    s.add_argument("--project", "--scope", "--in", dest="scope", help="narrow to one project of the org")
-    s.add_argument("--limit", type=int, help="maximum records to return")
-
-    s = sub.add_parser("runs", aliases=["run"], help="canonical runs (shorthand for `list runs`)")
-    for f in ("id", "benchmark", "system", "study", "completion", "since", "until"):
-        s.add_argument(f"--{f}")
-    s.add_argument("--public", metavar="ORG", help="that org's public runs, read with no credential")
-    s.add_argument("--project", "--scope", "--in", dest="scope", help="narrow to one project of the org")
-    s.add_argument("--limit", type=int, help="maximum records to return")
-
-    s = sub.add_parser("status", help="resolve a run, study, or job by id")
+    s = cmd("status", help="what an id names: a run, else a study, else a job")
     s.add_argument("id")
-    s.add_argument("--namespace", default="gpu-jobs", help="hanzoai/tasks namespace for job lookup (default gpu-jobs)")
-    s.add_argument("--run-id", help="optional task run id for job lookup")
-    s.add_argument("--project", "--scope", "--in", dest="scope", help="narrow run/study lookup to one project of the org")
+    s.add_argument("--namespace", default="gpu-jobs", help="hanzoai/tasks namespace of the job (default gpu-jobs)")
+    s.add_argument("--run-id", help="optional task run id of the job")
+    s.add_argument("--project", dest="scope", help="narrow runs and studies to one project of the org")
 
-    s = sub.add_parser("get", help="one record's canonical version")
-    s.add_argument("id")
-    s.add_argument("--kind", choices=KINDS, default="run")
-    s.add_argument("--public", metavar="ORG", help="a run of that org's public runs, read with no credential")
-
-    s = sub.add_parser("grant", help="visibility and consent for runs, or an artifact by --sha256")
+    s = cmd("grant", help="visibility and consent for runs, or an artifact by --sha256")
     s.add_argument("ids", nargs="*")
     s.add_argument("--sha256")
     s.add_argument("--visibility", choices=("private", "org", "public"))
     s.add_argument("--publishable", action=argparse.BooleanOptionalAction)
     s.add_argument("--trainable", action=argparse.BooleanOptionalAction)
 
-    s = sub.add_parser("retract", help="withdraw a run: a version marked retracted")
+    s = cmd("retract", help="withdraw a run: a version marked retracted")
     s.add_argument("id")
     s.add_argument("--why", required=True)
 
-    s = sub.add_parser("compare", help="two runs side by side")
+    s = cmd("compare", help="two runs side by side")
     s.add_argument("a")
     s.add_argument("b")
 
-    s = sub.add_parser("provenance", help="print what capture() reads here")
+    s = cmd("provenance", help="print what capture() reads here")
     s.add_argument("--repo")
     s.add_argument("--model", default="")
     s.add_argument("--weights")
@@ -187,25 +238,17 @@ def main(argv: Iterable[str] | None = None) -> int:
     s.add_argument("--package", action="append", help="a distribution whose version pins the result")
     s.add_argument("--no-gpu", action="store_true")
 
-    s = sub.add_parser("arena", help="the /v1/benchmark arena")
+    s = cmd("arena", help="the /v1/benchmark arena")
     s.add_argument("what", choices=("catalog", "leaderboard", "claims", "history", "compare", "presets"))
     s.add_argument("models", nargs="*", help="compare: two model ids")
     for f in ("benchmark", "model", "provider", "source", "protocol"):
         s.add_argument(f"--{f}")
     s.add_argument("--of", dest="owner", help="claims: only this org's")
 
-    s = sub.add_parser("ledger", help="query the local shared WAL-backed research ledger")
-    s.add_argument(
-        "--dir",
-        default=_default_ledger_dir(),
-        help="shared ledger directory (default: $HANZO_RESEARCH_DIR or ~/.hanzo/research)",
-    )
-    s.add_argument("--repo")
-    s.add_argument("--study")
-    s.add_argument("--historical", action="store_true", default=None)
-    s.add_argument("--limit", type=int, help="maximum records to return")
+    s = cmd("ledger", help="the evidence ledger in the cloud (`/v1/research/evidence`)")
+    s.add_argument("--limit", type=int, help="the first N records")
 
-    s = sub.add_parser("query", help="rich query of experiments across local ledger (--dir) or /v1/research")
+    s = cmd("query", help="rich query of experiments across local ledger (--dir) or /v1/research")
     s.add_argument("--dir", help="local ledger directory (omit to query cloud /v1/research)")
     s.add_argument("--study")
     s.add_argument("--verdict")
@@ -215,123 +258,82 @@ def main(argv: Iterable[str] | None = None) -> int:
     s.add_argument("--include-failures", action=argparse.BooleanOptionalAction, default=True)
     s.add_argument("--limit", type=int, help="maximum records to return")
 
-    s = sub.add_parser("failures", help="list refuted experiments with failure_diagnosis before proposing new runs")
+    s = cmd("failures", help="list refuted experiments with failure_diagnosis before proposing new runs")
     s.add_argument("--dir", help="local ledger directory (omit to query cloud /v1/research)")
     s.add_argument("--domain", help="study, repo, or domain substring filter")
+    s.add_argument("--limit", type=int, help="the first N records")
 
-    s = sub.add_parser("next", help="rank highest-ROI open research opportunities")
+    s = cmd("next", help="rank highest-ROI open research opportunities")
     s.add_argument("--dir", help="local ledger directory (omit to query cloud /v1/research)")
     s.add_argument("--domain", help="optional domain filter")
-    s.add_argument("--top-k", type=int, default=10)
+    s.add_argument("--limit", type=int, default=10, help="the first N opportunities (default 10)")
 
-    s = sub.add_parser("impact", help="compute dependency-scoped regression benchmarks for changed paths")
+    s = cmd("impact", help="compute dependency-scoped regression benchmarks for changed paths")
     s.add_argument("--lineage", help="path to bench_lineage.json")
     s.add_argument("--tasks", help="comma-separated benchmark IDs (defaults to keys of --lineage)")
     s.add_argument("--changed-paths", help="newline file or comma-separated changed repo paths")
     s.add_argument("--changed-artifacts", help="newline file or comma-separated changed artifact hashes")
 
-    s = sub.add_parser("sync-wal", help="upload local ledger experiments/artifacts to /v1/research with SHA-256 readback")
-    s.add_argument("--dir", required=True, help="shared ledger directory")
+    s = cmd("sync", help="file the local write-ahead ledger to /v1/research across record and experiment planes, with SHA-256 readback")
+    s.add_argument("--dir", default=_default_ledger_dir(), help="shared ledger directory (default: $HANZO_RESEARCH_DIR or ~/.hanzo/research)")
 
-    s = sub.add_parser("sync", help="sync local ledger to /v1/research across record and experiment planes")
-    s.add_argument("--dir", default=DEFAULT_LEDGER, help="shared ledger directory")
-
-    s = sub.add_parser("spool", help="drain local ResearchWal to /v1/research/evidence with fsynced cursor")
+    s = cmd("spool", help="drain local ResearchWal to /v1/research/evidence with fsynced cursor")
     s.add_argument("--wal", required=True, help="path to wal.jsonl")
     s.add_argument("--cursor", required=True, help="path to spool cursor json")
 
-    s = sub.add_parser("opportunities", help="inspect prioritized research opportunities")
+    s = cmd("opportunities", help="inspect prioritized research opportunities")
     s.add_argument("--dir", required=True, help="shared ledger directory")
     s.add_argument("--domain")
+    s.add_argument("--limit", type=int, help="the first N opportunities")
 
-    s = sub.add_parser("tick", help="run one autonomous research cycle (pull -> select -> progressive A/B -> sync)")
+    s = cmd("tick", help="run one autonomous research cycle (pull -> select -> progressive A/B -> sync)")
     _add_auto_args(s, require_executor=True)
 
-    s = sub.add_parser("loop", help="run continuous autonomous research cycles until budget or queue exhaustion")
+    s = cmd("loop", help="run continuous autonomous research cycles until budget or queue exhaustion")
     _add_auto_args(s, require_executor=True)
     s.add_argument("--max-ticks", type=int, default=10, help="maximum ticks (0 for unlimited)")
     s.add_argument("--budget-minutes", type=float, default=60.0, help="wall-clock budget in minutes")
     s.add_argument("--idle-exit", action=argparse.BooleanOptionalAction, default=True)
     s.add_argument("--sleep-seconds", type=float, default=0.0)
 
-    s = sub.add_parser("controller", help="inspect, validate, or drive the autonomous controller")
-    s.add_argument("action", choices=("status", "validate", "tick", "loop"))
+    s = cmd("controller", help="inspect or validate the autonomous controller (`tick` and `loop` drive it)")
+    s.add_argument("action", choices=("status", "validate"))
     _add_auto_args(s, require_executor=False)
-    s.add_argument("--max-ticks", type=int, default=10)
-    s.add_argument("--budget-minutes", type=float, default=60.0)
-    s.add_argument("--idle-exit", action=argparse.BooleanOptionalAction, default=True)
-    s.add_argument("--sleep-seconds", type=float, default=0.0)
 
-    s = sub.add_parser(
-        "machines",
-        aliases=["machine"],
-        help="discover linked hanzod / hanzo link machines from /v1/compute/fleet/workers",
-    )
+    s = cmd("machines", help="discover linked hanzod / hanzo link machines from /v1/compute/fleet/workers")
+    s.add_argument("--limit", type=int, help="the first N machines")
     s.add_argument("--capability", help="filter by worker capability (e.g. research.bench, hanzod.run)")
     s.add_argument("--backend", help="filter by execution backend (CUDA, METAL, ROCM, VULKAN, CPU)")
     s.add_argument("--include-offline", action="store_true", help="include offline machines")
     s.add_argument("--exclude-busy", action="store_true", help="exclude currently busy machines")
 
-    s = sub.add_parser("dispatch", help="dispatch or fan-out busy-aware, idempotent tasks across linked machines via hanzoai/tasks")
-    s.add_argument("--command", required=True, help="shell command or JSON task payload to execute")
-    s.add_argument("--type", dest="activity_type", default="research.bench", help="activity type (default research.bench)")
-    s.add_argument("--target", help="target machine id (e.g. dgx) or 'any' (default: orchestrate best idle / fanout)")
-    s.add_argument("--capability", default="research.bench", help="capability filter for orchestration")
-    s.add_argument("--backend", help="required backend (CUDA, METAL, ROCM, VULKAN, CPU)")
-    s.add_argument("--min-memory-gb", type=float, help="minimum memory in GiB")
-    s.add_argument(
-        "--max-compute-seconds",
-        type=int,
-        help="worker compute budget in seconds enforced inside the job (HIP-1403 §2.2; distinct from --timeout-sec client wait)",
-    )
-    s.add_argument("--sandbox", help="execution sandbox mode (e.g. workspace, vm, auto) without hand-escaping JSON")
-    s.add_argument("--workspace", help="absolute host directory the job runs in (input.workspace; gpu:<host> lanes only)")
-    s.add_argument("--study", dest="study_id", help="HIP-1403 study id to attach to the queued job")
-    s.add_argument("--hypothesis", dest="hypothesis_id", help="HIP-1403 pre-registered hypothesis id to attach to the queued job")
-    s.add_argument(
-        "--idempotency-key",
-        "--key",
-        dest="idempotency_key",
-        help="explicit idempotency key: attaches if in-flight and reuses result if already completed (never runs twice)",
-    )
-    s.add_argument("--job-id", help="optional explicit activity/job id")
-    s.add_argument(
-        "--force-new",
-        action="store_true",
-        help="bypass automatic duplicate detection and intentionally spawn a fresh parallel job",
-    )
-    s.add_argument(
-        "--dry-run",
-        action="store_true",
-        help="check target resolution and active/completed duplicates without dispatching",
-    )
-    s.add_argument("--namespace", default="gpu-jobs", help="hanzoai/tasks namespace (default gpu-jobs)")
-    s.add_argument("--fanout", action="store_true", help="fan out across all matching linked machines")
-    s.add_argument("--allow-when-busy", action="store_true", help="run even when machine reports busy")
-    s.add_argument("--wait", action="store_true", help="wait for dispatched tasks to reach a terminal state")
-    s.add_argument(
-        "--timeout-sec",
-        type=float,
-        default=600.0,
-        help="client wait timeout in seconds when --wait is set (does NOT set worker compute budget; use --max-compute-seconds)",
-    )
+    s = cmd("dispatch", help="dispatch a managed Science build, test, train or bench job (`POST /v1/research/dispatch`)")
+    s.add_argument("--kind", required=True, choices=("build", "test", "train", "bench"), help="workload kind")
+    s.add_argument("--command", required=True, help="command to execute inside the managed job")
+    s.add_argument("--repo", help="target repository (e.g. hanzoai/cli)")
+    s.add_argument("--ref", help="git ref, branch, or commit SHA")
+    s.add_argument("--study", dest="study_id", help="study id to associate with this dispatch")
+    s.add_argument("--experiment", dest="experiment_id", help="experiment id to associate with this dispatch")
+    s.add_argument("--budget-micro-usd", type=int, help="maximum budget in micro-USD (> 0)")
+    s.add_argument("--timeout-seconds", type=int, help="maximum execution time in seconds (> 0)")
+    s.add_argument("--idempotency-key", help="client-supplied key that prevents a duplicate launch")
 
-    s = sub.add_parser(
-        "jobs",
-        aliases=["job"],
-        help="inspect, deduplicate, control, and cancel queued/running tasks in hanzoai/tasks",
-    )
+    s = cmd("cancel", help="cancel a dispatched Science job (`POST /v1/research/dispatch/{id}/cancel`)")
+    s.add_argument("id", help="dispatched job id")
+    s.add_argument("--reason", default="", help="audit reason recorded on cancel")
+
+    s = cmd("jobs", help="list, submit, deduplicate, control, and cancel queued/running tasks in hanzoai/tasks")
     s.add_argument(
         "action",
         nargs="?",
         default="list",
-        choices=("list", "get", "dupes", "cancel", "priority", "pause", "resume", "retry", "drain", "undrain"),
+        choices=("list", "submit", "dupes", "cancel", "priority", "pause", "resume", "retry", "drain", "undrain"),
     )
     s.add_argument("--namespace", default="gpu-jobs", help="hanzoai/tasks namespace (default gpu-jobs)")
-    s.add_argument("--id", dest="job_id", help="job/activity id (for `jobs get` / `jobs cancel`)")
+    s.add_argument("--id", dest="job_id", help="job/activity id (for `jobs cancel`; `jobs submit` may name the new job)")
     s.add_argument("--run-id", help="optional run id (resolved from the queue when omitted)")
     s.add_argument("--active", action="store_true", help="show only non-terminal (queued/running) jobs")
-    s.add_argument("--target", "--gpu", dest="target", help="filter by target machine id (e.g. dgx)")
+    s.add_argument("--target", help="target machine id (e.g. dgx) to filter by, or to submit to ('any', default: best idle / fanout)")
     s.add_argument("--limit", type=int, default=20, help="maximum jobs to return (default 20)")
     s.add_argument("--reason", default="", help="audit reason recorded on cancel")
     s.add_argument(
@@ -342,8 +344,47 @@ def main(argv: Iterable[str] | None = None) -> int:
     s.add_argument("--tier", choices=("p1", "p2", "p3", "p4"), help="target priority tier (`jobs priority`)")
     s.add_argument("--priority", type=int, help="target numeric priority 0..100 (`jobs priority`)")
     s.add_argument("--delta", type=int, help="relative tier step, +1 raises and -1 lowers (`jobs priority`)")
+    s.add_argument("--command", help="shell command or JSON task payload to execute ")
+    s.add_argument("--type", dest="activity_type", default="research.bench", help="activity type (default research.bench)")
+    s.add_argument("--capability", default="research.bench", help="capability filter for orchestration")
+    s.add_argument("--backend", help="required backend (CUDA, METAL, ROCM, VULKAN, CPU)")
+    s.add_argument("--min-memory-gb", type=float, help="minimum memory in GiB")
+    s.add_argument(
+        "--max-compute-seconds",
+        type=int,
+        help="worker compute budget in seconds enforced inside the job (HIP-1403 §2.2; distinct from --timeout-sec client wait)",
+    )
+    s.add_argument("--sandbox", help="execution sandbox mode (e.g. workspace, vm, auto) without hand-escaping JSON")
+    s.add_argument("--workspace", help="absolute host directory the job runs in (input.workspace; gpu:<host> lanes only)")
+    s.add_argument("--study", dest="study_id", help="HIP-1403 study id to attach to the queued job ")
+    s.add_argument("--hypothesis", dest="hypothesis_id", help="HIP-1403 pre-registered hypothesis id to attach to the queued job")
+    s.add_argument(
+        "--idempotency-key",
+        help="explicit idempotency key: attaches if in-flight and reuses result if already completed (never runs twice)",
+    )
+    s.add_argument(
+        "--force-new",
+        action="store_true",
+        help="bypass automatic duplicate detection and intentionally spawn a fresh parallel job",
+    )
+    s.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="check target resolution and active/completed duplicates without dispatching",
+    )
+    s.add_argument("--fanout", action="store_true", help="fan out across all matching linked machines")
+    s.add_argument("--allow-when-busy", action="store_true", help="run even when machine reports busy")
+    s.add_argument("--wait", action="store_true", help="wait for dispatched tasks to reach a terminal state")
+    s.add_argument(
+        "--timeout-sec",
+        type=float,
+        default=600.0,
+        help="client wait timeout in seconds when --wait is set (does NOT set worker compute budget; use --max-compute-seconds)",
+    )
 
-    s = sub.add_parser("missions", help="browse and contribute to Research Missions and Science Objects")
+
+
+    s = cmd("missions", help="browse and contribute to Research Missions and Science Objects")
     s.add_argument("action", choices=("list", "create", "tasks", "claim", "submit", "reproduce"))
     s.add_argument("--id", dest="mission_id", help="mission id")
     s.add_argument("--task-id", help="mission task id")
@@ -362,7 +403,7 @@ def main(argv: Iterable[str] | None = None) -> int:
     s.add_argument("--pr", dest="contributor_pr", default="", help="PR URL proven by this run")
     s.add_argument("--metrics", default="", help='JSON object of measured metrics, e.g. \'{"acc":0.84}\'')
 
-    s = sub.add_parser("schedule", help="manage recurring native hanzoai/tasks schedules")
+    s = cmd("schedule", help="manage recurring native hanzoai/tasks schedules")
     s.add_argument("action", choices=("create", "list", "describe", "trigger", "pause", "resume", "delete"))
     s.add_argument("--namespace", default="gpu-jobs", help="hanzoai/tasks namespace (default gpu-jobs)")
     s.add_argument("--id", dest="schedule_id", help="schedule id")
@@ -431,14 +472,13 @@ def _resolve_status(
     except Missing:
         runs = []
     if runs:
-        rec = runs[0]
-        return {"kind": "run", **dump(rec)}
+        return {"kind": "run", "id": target_id, "data": dump(runs[0])}
     try:
         studies = r.studies(id=target_id, project=project)
     except Missing:
         studies = []
     if studies:
-        return {"kind": "study", **dump(studies[0])}
+        return {"kind": "study", "id": target_id, "data": dump(studies[0])}
 
     job: dict[str, Any] | None = None
     try:
@@ -473,17 +513,97 @@ def _resolve_status(
         out.setdefault("id", str(exec_ref.get("workflowId") or target_id))
         if exec_ref.get("runId") or run_id:
             out.setdefault("runId", str(exec_ref.get("runId") or run_id))
-        return {"kind": "job", **out}
+        return {"kind": "job", "id": target_id, "data": out}
 
     raise Missing(f"no run, study, or job {target_id!r}", 404)
 
 
+def _submit(r: Research, a: argparse.Namespace) -> Any:
+    """`jobs submit`: a command queued on a linked machine, busy-aware and idempotent, through hanzoai/tasks."""
+    if not a.command:
+        raise ValueError("jobs submit requires --command")
+    from .tasks import parse_targets
+
+    try:
+        parsed_cmd = json.loads(a.command)
+        if isinstance(parsed_cmd, dict):
+            payload: Any = parsed_cmd
+        elif isinstance(parsed_cmd, list):
+            payload = {"command": parsed_cmd}
+        else:
+            payload = {"command": a.command}
+    except ValueError:
+        payload = {"command": a.command}
+    if isinstance(payload, dict) and "workdir" in payload:
+        raise ValueError("payload key 'workdir' is ignored by workers; use --workspace or 'workspace'")
+    if a.workspace and isinstance(payload, dict):
+        payload["workspace"] = a.workspace
+    when_idle_only = not a.allow_when_busy
+    targets = parse_targets(a.target)
+    if a.fanout or not targets or len(targets) > 1 or targets[0].lower() == "any":
+        return r.orchestrate_across_machines(
+            payload,
+            target=targets if (targets and targets[0].lower() != "any") else None,
+            capability=a.capability or None,
+            backend=a.backend,
+            activity_type=a.activity_type,
+            fanout=a.fanout,
+            wait=a.wait,
+            when_idle_only=when_idle_only,
+            min_memory_gb=a.min_memory_gb,
+            max_compute_seconds=a.max_compute_seconds,
+            sandbox=a.sandbox,
+            study_id=a.study_id,
+            hypothesis_id=a.hypothesis_id,
+            idempotency_key=a.idempotency_key,
+            force_new=a.force_new,
+            dry_run=a.dry_run,
+            namespace=a.namespace,
+            timeout_sec=a.timeout_sec,
+        )
+    dispatched = r.dispatch_task(
+        payload,
+        target=targets[0],
+        activity_type=a.activity_type,
+        when_idle_only=when_idle_only,
+        required_backend=a.backend,
+        min_memory_gb=a.min_memory_gb,
+        max_compute_seconds=a.max_compute_seconds,
+        client_wait_timeout_seconds=a.timeout_sec if a.wait else None,
+        sandbox=a.sandbox,
+        study_id=a.study_id,
+        hypothesis_id=a.hypothesis_id,
+        idempotency_key=a.idempotency_key,
+        force_new=a.force_new,
+        dry_run=a.dry_run,
+        job_id=a.job_id,
+        namespace=a.namespace,
+    )
+    if a.wait and not a.dry_run:
+        from .tasks import _TERMINAL_ACTIVITY_STATES
+
+        st_existing = str(dispatched.get("status") or dispatched.get("state") or "")
+        if dispatched.get("deduplicated") and st_existing in _TERMINAL_ACTIVITY_STATES:
+            return dispatched
+        waited = r.wait_gpu_job(
+            str(dispatched["id"]),
+            run_id=str(dispatched.get("runId") or dispatched["id"]),
+            namespace=a.namespace,
+            timeout_sec=a.timeout_sec,
+        )
+        waited["worker_budget_seconds"] = dispatched.get("worker_budget_seconds")
+        waited["client_wait_timeout_seconds"] = float(a.timeout_sec)
+        waited["deduplicated"] = bool(dispatched.get("deduplicated", False))
+        waited["existing"] = bool(dispatched.get("existing", False))
+        waited["dedup_key"] = dispatched.get("dedup_key")
+        if dispatched.get("dedup_reason"):
+            waited["dedup_reason"] = dispatched["dedup_reason"]
+        return waited
+    return dispatched
+
+
 def run(a: argparse.Namespace) -> Any:
-    cmd = _CMD_ALIASES.get(a.cmd, a.cmd)
-    if cmd == "ledger":
-        limit = _validate_limit(a.limit)
-        ledger = LocalResearchLedger(os.path.expanduser(a.dir))
-        return _cap([x.dump() for x in ledger.query(repo=a.repo, study=a.study, historical=a.historical)], limit)
+    cmd = a.cmd
     if cmd == "opportunities":
         ledger = LocalResearchLedger(a.dir)
         ops = [
@@ -491,7 +611,7 @@ def run(a: argparse.Namespace) -> Any:
             for op in ledger.opportunities.items.values()
             if a.domain is None or op.domain == a.domain
         ]
-        return sorted(ops, key=lambda o: (-o["priority_score"], o["opportunity_id"]))
+        return _cap(sorted(ops, key=lambda o: (-o["priority_score"], o["opportunity_id"])), a.limit)
     if cmd == "query" and a.dir:
         limit = _validate_limit(a.limit)
         ledger = LocalResearchLedger(os.path.expanduser(a.dir))
@@ -511,12 +631,12 @@ def run(a: argparse.Namespace) -> Any:
         )
     if cmd == "failures" and a.dir:
         ledger = LocalResearchLedger(a.dir)
-        return [x.dump() for x in ledger.prior_failures(a.domain)]
+        return _cap([x.dump() for x in ledger.prior_failures(a.domain)], a.limit)
     if cmd == "next" and a.dir:
         ledger = LocalResearchLedger(a.dir)
         return [
             dict(op.dump(), priority_score=op.priority_score)
-            for op in ledger.recommended_experiments(domain=a.domain, top_k=a.top_k)
+            for op in ledger.recommended_experiments(domain=a.domain, top_k=_validate_limit(a.limit))
         ]
     if cmd == "impact":
         lin = json.loads(Path(a.lineage).read_text(encoding="utf-8")) if a.lineage else {}
@@ -581,7 +701,7 @@ def run(a: argparse.Namespace) -> Any:
 
     r = Research(base=a.base, project=a.project, org=a.org, repo=".")
     if cmd == "machines":
-        return [
+        rows = [
             m.dump()
             for m in r.list_machines(
                 only_online=not a.include_offline,
@@ -590,93 +710,40 @@ def run(a: argparse.Namespace) -> Any:
                 exclude_busy=a.exclude_busy,
             )
         ]
+        rows = _cap(rows, a.limit)
+        return {"count": len(rows), "data": rows}
     if cmd == "dispatch":
-        from .tasks import parse_targets
-
-        try:
-            parsed_cmd = json.loads(a.command)
-            if isinstance(parsed_cmd, dict):
-                payload: Any = parsed_cmd
-            elif isinstance(parsed_cmd, list):
-                payload = {"command": parsed_cmd}
-            else:
-                payload = {"command": a.command}
-        except ValueError:
-            payload = {"command": a.command}
-        if isinstance(payload, dict) and "workdir" in payload:
-            raise ValueError("payload key 'workdir' is ignored by workers; use --workspace or 'workspace'")
-        if a.workspace and isinstance(payload, dict):
-            payload["workspace"] = a.workspace
-        when_idle_only = not a.allow_when_busy
-        targets = parse_targets(a.target)
-        if a.fanout or not targets or len(targets) > 1 or targets[0].lower() == "any":
-            return r.orchestrate_across_machines(
-                payload,
-                target=targets if (targets and targets[0].lower() != "any") else None,
-                capability=a.capability or None,
-                backend=a.backend,
-                activity_type=a.activity_type,
-                fanout=a.fanout,
-                wait=a.wait,
-                when_idle_only=when_idle_only,
-                min_memory_gb=a.min_memory_gb,
-                max_compute_seconds=a.max_compute_seconds,
-                sandbox=a.sandbox,
-                study_id=a.study_id,
-                hypothesis_id=a.hypothesis_id,
-                idempotency_key=a.idempotency_key,
-                force_new=a.force_new,
-                dry_run=a.dry_run,
-                namespace=a.namespace,
-                timeout_sec=a.timeout_sec,
-            )
-        dispatched = r.dispatch_task(
-            payload,
-            target=targets[0],
-            activity_type=a.activity_type,
-            when_idle_only=when_idle_only,
-            required_backend=a.backend,
-            min_memory_gb=a.min_memory_gb,
-            max_compute_seconds=a.max_compute_seconds,
-            client_wait_timeout_seconds=a.timeout_sec if a.wait else None,
-            sandbox=a.sandbox,
-            study_id=a.study_id,
-            hypothesis_id=a.hypothesis_id,
-            idempotency_key=a.idempotency_key,
-            force_new=a.force_new,
-            dry_run=a.dry_run,
-            job_id=a.job_id,
-            namespace=a.namespace,
-        )
-        if a.wait and not a.dry_run:
-            from .tasks import _TERMINAL_ACTIVITY_STATES
-
-            st_existing = str(dispatched.get("status") or dispatched.get("state") or "")
-            if dispatched.get("deduplicated") and st_existing in _TERMINAL_ACTIVITY_STATES:
-                return dispatched
-            waited = r.wait_gpu_job(
-                str(dispatched["id"]),
-                run_id=str(dispatched.get("runId") or dispatched["id"]),
-                namespace=a.namespace,
-                timeout_sec=a.timeout_sec,
-            )
-            waited["worker_budget_seconds"] = dispatched.get("worker_budget_seconds")
-            waited["client_wait_timeout_seconds"] = float(a.timeout_sec)
-            waited["deduplicated"] = bool(dispatched.get("deduplicated", False))
-            waited["existing"] = bool(dispatched.get("existing", False))
-            waited["dedup_key"] = dispatched.get("dedup_key")
-            if dispatched.get("dedup_reason"):
-                waited["dedup_reason"] = dispatched["dedup_reason"]
-            return waited
-        return dispatched
+        for flag in ("budget_micro_usd", "timeout_seconds"):
+            if getattr(a, flag) is not None and getattr(a, flag) <= 0:
+                raise ValueError(f"--{flag.replace('_', '-')} must be greater than zero")
+        wanted = {
+            "kind": a.kind,
+            "command": a.command,
+            "repo": a.repo,
+            "ref": a.ref,
+            "study_id": a.study_id,
+            "experiment_id": a.experiment_id,
+            "budget_micro_usd": a.budget_micro_usd,
+            "timeout_seconds": a.timeout_seconds,
+            "idempotency_key": a.idempotency_key,
+        }
+        return r.http.post("/v1/research/dispatch", {k: v for k, v in wanted.items() if v not in (None, "")})
+    if cmd == "cancel":
+        body = {"reason": a.reason} if a.reason else {}
+        return r.http.post(f"/v1/research/dispatch/{quote(a.id, safe='')}/cancel", body)
+    if cmd == "ledger":
+        limit = _validate_limit(a.limit)
+        return first(r.http.get("/v1/research/evidence"), limit)
     if cmd == "jobs":
         from .tasks import annotate_waiting
 
+        if a.action == "submit":
+            return _submit(r, a)
         if a.action == "list":
             limit = _validate_limit(a.limit)
             if limit == 0:
-                return []
-            return _cap(
+                return {"namespace": a.namespace, "count": 0, "data": []}
+            rows = _cap(
                 annotate_waiting(
                     r,
                     r.list_activities(
@@ -688,6 +755,7 @@ def run(a: argparse.Namespace) -> Any:
                 ),
                 limit,
             )
+            return {"namespace": a.namespace, "count": len(rows), "data": rows}
         if a.action == "dupes":
             return r.find_duplicate_activities(
                 namespace=a.namespace,
@@ -699,8 +767,6 @@ def run(a: argparse.Namespace) -> Any:
             raise ValueError(f"jobs {a.action} requires --id")
         if a.action == "cancel":
             return r.cancel_activity(a.job_id, run_id=a.run_id, reason=a.reason, namespace=a.namespace)
-        if a.action == "get":
-            return annotate_waiting(r, r.describe_activity(a.job_id, run_id=a.run_id, namespace=a.namespace))
         if a.action in ("drain", "undrain"):
             verb = "pause" if a.action == "drain" else "resume"
             return r.http.post(f"/v1/compute/fleet/workers/{a.job_id}/{verb}", {"reason": a.reason})
@@ -796,7 +862,7 @@ def run(a: argparse.Namespace) -> Any:
         if act == "resume":
             return r.resume_schedule(a.schedule_id, namespace=a.namespace)
         return r.delete_schedule(a.schedule_id, namespace=a.namespace)
-    if cmd in ("sync-wal", "sync"):
+    if cmd == "sync":
         ledger = LocalResearchLedger(a.dir)
         return [rc.dump() for rc in ledger.sync_to_cloud(r)]
     if cmd == "spool":
@@ -821,11 +887,11 @@ def run(a: argparse.Namespace) -> Any:
             limit,
         )
     if cmd == "failures":
-        return [x.dump() for x in r.prior_failures(a.domain)]
+        return _cap([x.dump() for x in r.prior_failures(a.domain)], a.limit)
     if cmd == "next":
         return [
             dict(op.dump(), priority_score=op.priority_score)
-            for op in r.recommended_experiments(domain=a.domain, top_k=a.top_k)
+            for op in r.recommended_experiments(domain=a.domain, top_k=_validate_limit(a.limit))
         ]
     if cmd == "post":
         filed = plan(read(a.file), a.kind)
@@ -838,9 +904,9 @@ def run(a: argparse.Namespace) -> Any:
                 i: r.grant(i, visibility=a.grant, publishable=a.publishable, trainable=a.trainable) for i in ids
             }
         return out
-    if cmd in ("list", "studies", "runs"):
-        w = a.what if cmd == "list" else cmd
-        limit = _validate_limit(a.limit)
+    if cmd in READS:
+        w = cmd
+        limit = _validate_limit(getattr(a, "limit", None))
         if w == "runs":
             return _cap(
                 r.runs(
@@ -878,17 +944,6 @@ def run(a: argparse.Namespace) -> Any:
             run_id=a.run_id,
             project=a.scope,
         )
-    if cmd == "get":
-        if a.public and a.kind != "run":
-            raise ValueError("--public reads runs only")
-        if a.kind == "run":
-            return r.get_run(a.id, org=a.public)
-        if a.kind == "benchmark":
-            return r.get_benchmark(a.id)
-        rows: list[Any] = list(r.studies(id=a.id)) if a.kind == "study" else list(r.papers(id=a.id))
-        if not rows:
-            raise Error(f"no canonical {a.kind} {a.id!r}", 404)
-        return rows[0]
     if cmd == "grant":
         if a.visibility is None and a.publishable is None and a.trainable is None:
             raise ValueError("grant needs --visibility, --publishable or --trainable")

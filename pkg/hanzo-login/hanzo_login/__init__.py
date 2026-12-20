@@ -164,7 +164,7 @@ def forget(identity: str | None = None) -> None:
 def identities() -> list[dict[str, Any]]:
     """The CLI's identities: ``key``, ``owner``, ``subject``, ``expiry``, ``active``. No secrets."""
     try:
-        rows = json.loads(_run("auth", "list", "-o", "json"))
+        rows = json.loads(_run("auth", "list", "--json"))
     except ValueError:
         raise LoginError("hanzo auth list did not print JSON") from None
     if not isinstance(rows, list):

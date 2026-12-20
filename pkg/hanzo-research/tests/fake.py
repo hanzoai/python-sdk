@@ -488,6 +488,10 @@ class Fake:
             jid, _, verb = path.removeprefix("/v1/compute/fleet/jobs/").partition("/")
             if verb in ("priority", "pause", "resume", "retry"):
                 return ok({"id": jid, "action": verb, **(body or {})})
+        if path == "/v1/research/dispatch" and method == "POST":
+            return ok({"id": f"disp-{len(self.requests)}", "status": "queued", **(body or {})})
+        if path.startswith("/v1/research/dispatch/") and path.endswith("/cancel") and method == "POST":
+            return ok({"id": path.removeprefix("/v1/research/dispatch/").removesuffix("/cancel"), "status": "cancelled", **(body or {})})
         if path == "/v1/research/missions":
             return ok({"data": [], "total": 0} if method == "GET" else dict(body or {}))
         if path.startswith("/v1/research/missions/"):

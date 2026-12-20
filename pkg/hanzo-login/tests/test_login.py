@@ -182,7 +182,7 @@ def test_switch_to_an_identity_the_cli_does_not_hold_says_why(machine):
 
 
 def test_identities_are_the_rows_of_auth_list_without_anything_else(machine):
-    machine.hanzo({"auth list -o json": (0, ROWS, "")})
+    machine.hanzo({"auth list --json": (0, ROWS, "")})
     rows = login.identities()
     assert [r["key"] for r in rows] == ["hanzo/z", "lux/ops"]
     assert rows[0]["active"] is True and rows[0]["expiry"] == 1893456000
@@ -190,7 +190,7 @@ def test_identities_are_the_rows_of_auth_list_without_anything_else(machine):
 
 
 def test_identities_from_a_cli_that_prints_no_json_say_so(machine):
-    machine.hanzo({"auth list -o json": (0, "table\n", "")})
+    machine.hanzo({"auth list --json": (0, "table\n", "")})
     with pytest.raises(login.LoginError, match="did not print JSON"):
         login.identities()
 
@@ -250,7 +250,7 @@ def test_forget_makes_the_next_call_ask_again(machine):
 
 
 def test_describe_a_login_names_the_active_identity_from_the_clis_rows(machine):
-    machine.hanzo({"auth token": (0, LOGIN + "\n", ""), "auth list -o json": (0, ROWS, "")})
+    machine.hanzo({"auth token": (0, LOGIN + "\n", ""), "auth list --json": (0, ROWS, "")})
     out = login.describe()
     assert out == {
         "source": "login",
@@ -312,7 +312,7 @@ def test_a_credential_does_not_print_its_secret(machine, monkeypatch):
 
 def test_a_fresh_machine_with_only_the_cli_signs_in_through_it(machine):
     assert list(machine.home.iterdir()) == []
-    machine.hanzo({"auth token": (0, LOGIN + "\n", ""), "auth list -o json": (0, ROWS, "")})
+    machine.hanzo({"auth token": (0, LOGIN + "\n", ""), "auth list --json": (0, ROWS, "")})
     cred = login.credential()
     assert (cred.source, cred.secret) == ("login", LOGIN)
     assert list(machine.home.iterdir()) == []
