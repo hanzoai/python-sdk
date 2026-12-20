@@ -349,6 +349,12 @@ def main(argv: Iterable[str] | None = None) -> int:
     s.add_argument("--capability", default="research.bench", help="capability filter for orchestration")
     s.add_argument("--backend", help="required backend (CUDA, METAL, ROCM, VULKAN, CPU)")
     s.add_argument("--min-memory-gb", type=float, help="minimum memory in GiB")
+    s.add_argument("--pool", help="balance over these comma-separated workers or device IDs, with no shared fallback")
+    s.add_argument("--arch", help="required CPU architecture for a pool job")
+    s.add_argument("--checkpoint-sha256", dest="base_model_sha256", help="pin the engine's base checkpoint")
+    s.add_argument("--weights-sha256", help="pin the engine's loaded weight files")
+    s.add_argument("--config-sha256", help="pin the model architecture by its config digest")
+    s.add_argument("--adapter-sha256", help="pin a loaded adapter in addition to the base model")
     s.add_argument(
         "--max-compute-seconds",
         type=int,
@@ -540,9 +546,23 @@ def _submit(r: Research, a: argparse.Namespace) -> Any:
         payload["workspace"] = a.workspace
     when_idle_only = not a.allow_when_busy
     targets = parse_targets(a.target)
-    if a.fanout or not targets or len(targets) > 1 or targets[0].lower() == "any":
+    from .placement import PINS
+
+    pins = {k: getattr(a, k) for k in PINS if getattr(a, k) is not None}
+    if pins:
+        if "required_identity" in payload:
+            raise ValueError("specify engine pins once")
+        payload["required_identity"] = pins
+    if a.arch is not None:
+        payload["required_arch"] = a.arch
+    if a.pool is not None and a.job_id:
+        payload["job_id"] = a.job_id
+    if not a.pool and ("required_identity" in payload or "required_arch" in payload):
+        raise ValueError("specify --pool to require a checkpoint or architecture")
+    if a.pool is not None or a.fanout or not targets or len(targets) > 1 or targets[0].lower() == "any":
         return r.orchestrate_across_machines(
             payload,
+            pool=a.pool,
             target=targets if (targets and targets[0].lower() != "any") else None,
             capability=a.capability or None,
             backend=a.backend,

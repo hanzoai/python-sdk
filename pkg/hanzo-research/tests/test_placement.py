@@ -1,0 +1,124 @@
+from datetime import datetime, timedelta, timezone
+
+import pytest
+
+from conftest import HANZO
+from hanzo_research import Research
+from hanzo_research.errors import Invalid, Unavailable
+from hanzo_research.placement import requirements
+
+SHA = "1" * 64
+DEVICE = "dev_" + "c" * 32
+OTHER = "dev_" + "f" * 32
+
+
+@pytest.fixture
+def fleet(server, monkeypatch, tmp_path):
+    client = Research(base=server.url, api_key=HANZO, repo=str(tmp_path))
+    reports = {}
+    for name, ident in [("first", DEVICE), ("second", OTHER)]:
+        server.fake.fleet_workers.append(dict(
+            id=name, hostname=name, status="online", busy=False, capabilities=["research.bench"],
+        ))
+        reports[name] = dict(
+            eventType="ACTIVITY_TASK_HEARTBEAT", eventTime=datetime.now(timezone.utc).isoformat(),
+            attributes={"details": dict(
+                busy=False, active_research_runs=0, active_dev_sessions=0,
+                placement=dict(device_id=ident, queue="gpu:" + ident, arch="arm64", backends=["CUDA", "CPU"],
+                               gpu_count=1, available_gib=20, identity={"base_model_sha256": SHA}),
+            )},
+        )
+    get = client.http.get
+    def read(path, *args, **kwargs):
+        if path.endswith("/history?reverse=true&pageSize=1"):
+            return {"events": [reports[path.split("/")[-2]]]}
+        return get(path, *args, **kwargs)
+    monkeypatch.setattr(client.http, "get", read)
+    return client, reports
+
+
+def run(client, command="bench", pool="first,second", **options):
+    return client.orchestrate_across_machines(
+        command, pool=pool, backend="CUDA", min_memory_gb=8.5, max_compute_seconds=60, **options
+    )
+
+
+def test_exact_identity_recheck_and_balancing(fleet, server):
+    client, reports = fleet
+    first = reports["first"]["attributes"]["details"]["placement"]
+    first["identity"]["base_model_sha256"] = "2" * 64
+    item = {"command": "eval", "required_arch": "aarch64", "required_identity": {"base_model_sha256": SHA}}
+    job, = run(client, item, idempotency_key="session")
+    assert job["taskQueue"] == "gpu:" + OTHER
+    assert job["input"]["placement_device"] == OTHER
+    assert job["input"]["memory_gb"] == 9
+    assert job["input"]["when_idle_only"] and not job["input"]["allow_when_busy"]
+    first["identity"]["base_model_sha256"] = SHA
+    reports["second"]["attributes"]["details"]["busy"] = True
+    attached, = run(client, item, idempotency_key="session")
+    assert attached["id"] == job["id"] and attached["machine"] == OTHER and attached["deduplicated"]
+    with pytest.raises(Invalid):
+        run(client, dict(item, command="different"), idempotency_key="session")
+    assert len(server.fake.workflow_jobs) == 1
+
+
+def test_two_jobs_do_not_fan_out_or_overload(fleet):
+    client, _ = fleet
+    jobs = run(client, ["one", "two"])
+    assert len(jobs) == 2
+    assert {j["machine"] for j in jobs} == {DEVICE, OTHER}
+
+
+@pytest.mark.parametrize("mismatch", [
+    "stale", "future", "unknown", "busy", "offline", "absent", "headroom", "gpu", "backend", "queue",
+    "arch", "checkpoint", "adapter", "unmeasured", "active", "wrong_device", "missing_busy", "no_heartbeat",
+])
+def test_no_shared_or_wrong_device_fallback(fleet, server, mismatch):
+    client, reports = fleet
+    beat = reports["first"]
+    details = beat["attributes"]["details"]
+    card = details["placement"]
+    if mismatch in {"stale", "future"}:
+        beat["eventTime"] = (datetime.now(timezone.utc) + timedelta(hours=-1 if mismatch == "stale" else 1)).isoformat()
+    elif mismatch == "unknown":
+        card["available_gib"] = None
+    elif mismatch == "busy":
+        details["busy"] = True
+    elif mismatch == "offline":
+        server.fake.fleet_workers[0]["status"] = "offline"
+    elif mismatch == "absent":
+        details.clear()
+    elif mismatch == "headroom":
+        card["available_gib"] = 8
+    elif mismatch == "gpu":
+        card["gpu_count"] = 0
+    elif mismatch == "backend":
+        card["backends"] = ["METAL"]
+    elif mismatch == "queue":
+        card["queue"] = "gpu-jobs"
+    elif mismatch == "arch":
+        card["arch"] = "amd64"
+    elif mismatch == "checkpoint":
+        card["identity"]["base_model_sha256"] = "2" * 64
+    elif mismatch == "adapter":
+        card["identity"]["adapter_sha256"] = "f" * 64
+    elif mismatch == "unmeasured":
+        card["identity"] = {"model_id": "alias"}
+    elif mismatch == "active":
+        details["active_research_runs"] = 1
+    elif mismatch == "wrong_device":
+        card["device_id"] = OTHER
+    elif mismatch == "missing_busy":
+        del details["busy"]
+    elif mismatch == "no_heartbeat":
+        beat["eventType"] = "ACTIVITY_TASK_SCHEDULED"
+    with pytest.raises(Unavailable):
+        run(client, {"command":"eval", "required_arch":"arm64", "required_identity":{"base_model_sha256":SHA}}, pool="first")
+    assert not server.fake.workflow_jobs
+
+
+@pytest.mark.parametrize("bad", [None, {}, {"weights_sha256": "0"*64}, {"config_sha256": "main"},
+                                 {"model_id": "zen7"}, {"adapter_sha256": SHA}])
+def test_bad_pins_rejected(bad):
+    with pytest.raises(Invalid):
+        requirements({"required_identity": bad}, "METAL", 1)

@@ -17,7 +17,7 @@ import urllib.error
 from urllib.parse import quote
 
 from . import canonical, wire
-from .errors import Denied, Error, Invalid, Missing
+from .errors import Denied, Error, Invalid, Missing, Unavailable
 from .wire import Wire
 
 if TYPE_CHECKING:
@@ -1269,6 +1269,7 @@ def orchestrate_across_machines(
     tasks_or_command: str | Mapping[str, Any] | Sequence[str | Mapping[str, Any]],
     *,
     target: str | Sequence[str] | None = None,
+    pool: str | Sequence[str] | None = None,
     capability: str | None = "research.bench",
     backend: str | None = None,
     activity_type: str = "research.bench",
@@ -1295,7 +1296,71 @@ def orchestrate_across_machines(
     explicit_targets = [t for t in parse_targets(target) if t.lower() != "any"]
     dispatched: list[dict[str, Any]] = []
 
-    if explicit_targets:
+    eligible = parse_targets(pool)
+    if pool is not None and not eligible:
+        raise Invalid("provide at least one pool member")
+    if not eligible and any("required_identity" in item or "required_arch" in item for item in items):
+        raise Invalid("pinning weights or architecture requires a pool")
+    if eligible:
+        from collections import Counter
+        from .placement import choose, requirements
+
+        if explicit_targets or fanout or not when_idle_only or force_new:
+            raise Invalid("a pool selects one idle worker per job, without forced retries or fanout")
+        if activity_type != "research.bench":
+            raise Invalid("pool placement is limited to research.bench")
+        if len(items) != 1 and idempotency_key:
+            raise Invalid("use a separate idempotency key per pool item")
+        requests = [requirements(item, backend, min_memory_gb) for item in items]
+        assigned: Counter[str] = Counter()
+        for payload in requests:
+            explicit_id = str(payload.pop("job_id", "") or "").strip()
+            request_key = idempotency_key or str(payload.pop("idempotency_key", "") or "")
+            seed = dict(payload, study=study_id, hypothesis=hypothesis_id, sandbox_mode=sandbox,
+                        budget=max_compute_seconds)
+            key = compute_dedup_key(namespace, "pool", activity_type, seed)
+            slot = compute_dedup_key(namespace, "pool", activity_type, seed, idempotency_key=request_key)
+            # The key is independent of the selected machine. Concurrent dispatches
+            # converge on the same activity even if their capacity snapshots differ.
+            base = explicit_id or ("idem-" if request_key else "job-") + slot[:16]
+            deadline = time.monotonic() + timeout_sec
+            while True:
+                _, prior, _ = _resolve_idempotent_slot(
+                    client, namespace, base, strict_idempotent=bool(request_key),
+                    suffix_prefix="r" if request_key else "g",
+                )
+                if prior is not None:
+                    device = str(prior.get("taskQueue") or "").removeprefix("gpu:")
+                    if not device or prior.get("input", {}).get("placement_key") != key:
+                        raise Invalid("existing job has a different pool request")
+                    break
+                machines = list_machines(client, capability=capability or activity_type, only_online=True)
+                active = list_activities(client, namespace=namespace, active_only=True, limit=10000)
+                load = Counter(str(row.get("taskQueue", "")).removeprefix("gpu:") for row in active)
+                try:
+                    device = choose(client, machines, eligible, payload, load | assigned, key)
+                    break
+                except Unavailable:
+                    remaining = deadline - time.monotonic()
+                    if dry_run or not wait or remaining <= 0:
+                        raise
+                    time.sleep(min(remaining, max(1.0, poll_interval_sec)))
+            payload.update(placement_device=device, placement_key=key)
+            job = dispatch_task(
+                client, payload, target=device, activity_type=activity_type, when_idle_only=True,
+                required_backend=payload["required_backend"], min_memory_gb=payload["memory_gb"],
+                max_compute_seconds=max_compute_seconds, sandbox=sandbox, study_id=study_id,
+                hypothesis_id=hypothesis_id, idempotency_key=request_key, dry_run=dry_run,
+                job_id=base, namespace=namespace, machine_status_hint="online",
+            )
+            actual = str(job["taskQueue"]).removeprefix("gpu:")
+            if job.get("input", {}).get("placement_key") != key:
+                raise Invalid("pool job key conflict")
+            job.update(machine=actual, task_queue=job["taskQueue"])
+            dispatched.append(job)
+            if not job.get("deduplicated"):
+                assigned[actual] += 1
+    elif explicit_targets:
         status_map = _lookup_machine_status_map(client)
         for idx, item in enumerate(items):
             for t_id in explicit_targets:
