@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import secrets
-from typing import TYPE_CHECKING, Any
+from typing import Any
 from urllib.parse import urlencode
 
 import httpx
@@ -12,6 +12,7 @@ import jwt
 from hanzo_iam.client import basic
 from hanzo_iam.config import IAMConfig
 from hanzo_iam import routes
+from hanzo_iam.tokens import JwkClient
 from hanzo_iam.models import (
     OIDC_AUTHORIZE_PATH,
     OIDC_DISCOVERY_PATH,
@@ -26,10 +27,6 @@ from hanzo_iam.models import (
     User,
     UserInfo,
 )
-
-if TYPE_CHECKING:
-    from jwt import PyJWKClient
-
 
 
 class AsyncIAMClient:
@@ -92,7 +89,7 @@ class AsyncIAMClient:
 
         self._bearer_token = bearer_token
         self._http: httpx.AsyncClient | None = None
-        self._jwks_client: PyJWKClient | None = None
+        self._jwks_client: JwkClient | None = None
         self._openid_config: dict[str, Any] | None = None
 
     @property
@@ -323,7 +320,7 @@ class AsyncIAMClient:
         """
         if self._jwks_client is None:
             jwks_url = self._config.jwks_uri
-            self._jwks_client = jwt.PyJWKClient(jwks_url)
+            self._jwks_client = JwkClient(jwks_url)
 
         signing_key = self._jwks_client.get_signing_key_from_jwt(token)
 

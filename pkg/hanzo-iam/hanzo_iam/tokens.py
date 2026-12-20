@@ -13,6 +13,7 @@ can tell "your token expired" from "you are offline".
 
 from __future__ import annotations
 
+import threading
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -55,21 +56,66 @@ class Verification:
         return self.valid
 
 
-def _jwks_client(jwks_uri: str) -> jwt.PyJWKClient:
-    # PyJWKClient caches signing keys in-process, so a long-lived session pays
-    # for the fetch once. Cached per URI so multiple issuers do not collide.
+_KEYS_TTL = 600.0
+_KEYS_FLOOR = 10.0
+_KEYS_STALE = max(4 * _KEYS_TTL, 3600.0)
+
+
+class JwkClient(jwt.PyJWKClient):
+    """PyJWKClient that holds the key set itself: refetched past the TTL and for
+    a `kid` it does not hold, never more than once per floor and one thread at a
+    time. The set an answer publishes replaces the one held; a refetch that
+    fails keeps it only until it is older than the stale bound."""
+
+    def __init__(self, uri: str):
+        super().__init__(uri, cache_jwk_set=False, timeout=8.0)
+        self._set: jwt.PyJWKSet | None = None
+        self._good = 0.0  # when the last fetch that answered was made
+        self._asked: float | None = None  # when the endpoint was last asked, answered or not
+        self._one = threading.Lock()
+
+    def get_jwk_set(self, refresh: bool = False):
+        with self._one:
+            now = time.monotonic()
+            if self._set is not None and now - self._good > _KEYS_STALE:
+                self._set = None
+            due = self._set is None or refresh or now - self._good >= _KEYS_TTL
+            if due and (self._asked is None or now - self._asked >= _KEYS_FLOOR):
+                self._asked = now
+                try:
+                    self._set = super().get_jwk_set(True)
+                    self._good = now
+                except jwt.exceptions.PyJWKClientConnectionError:
+                    if self._set is None:
+                        raise
+                except jwt.exceptions.PyJWKClientError:
+                    self._set = None
+                    raise
+            if self._set is None:
+                raise jwt.exceptions.PyJWKClientConnectionError("the keys were asked for less than 10 seconds ago")
+            return self._set
+
+
+def _jwks_client(jwks_uri: str) -> JwkClient:
     client = _JWKS_CLIENTS.get(jwks_uri)
     if client is None:
-        client = jwt.PyJWKClient(jwks_uri, cache_keys=True, lifespan=600)
+        client = JwkClient(jwks_uri)
         _JWKS_CLIENTS[jwks_uri] = client
     return client
 
 
-_JWKS_CLIENTS: dict[str, jwt.PyJWKClient] = {}
+_JWKS_CLIENTS: dict[str, JwkClient] = {}
 
-_KEYS_TTL = 600.0
-_KEYS_COOLDOWN = 30.0
-_PUBLISHED: dict[str, tuple[float, dict[str, list[Any]]]] = {}
+
+@dataclass
+class _Held:
+    good: float  # when the last fetch that answered was made
+    keys: dict[str, list[Any]]
+
+
+_PUBLISHED: dict[str, _Held] = {}
+_TRIED: dict[str, float] = {}  # when the endpoint was last asked, answered or not
+_FETCHING = threading.Lock()
 
 
 class JwksUnreachable(Exception):
@@ -91,21 +137,34 @@ def _fetch_jwks(jwks_uri: str) -> Any:
 
 
 def _keys_of(jwks_uri: str) -> Callable[[str], list[Any]]:
-    """The ML-DSA-65 keys a JWKS publishes, by `kid`. Refetched past the TTL, and
-    once per cooldown for a `kid` it does not hold (a rotation). A failed refresh
-    keeps serving the keys already held; with none held it raises."""
+    """The ML-DSA-65 keys a JWKS publishes, by `kid`. Refetched past the TTL and
+    for a `kid` it does not hold (a rotation), never more than once per floor
+    and one caller at a time; the set an answer publishes replaces the one
+    held. A refetch that fails keeps the keys held only until they are older
+    than the stale bound; with none held it raises."""
 
     def keys(kid: str) -> list[Any]:
-        held = _PUBLISHED.get(jwks_uri)
-        age = time.monotonic() - held[0] if held else float("inf")
-        if held is None or age >= _KEYS_TTL or (kid not in held[1] and age >= _KEYS_COOLDOWN):
-            try:
-                held = (time.monotonic(), mldsa.index_keys(_fetch_jwks(jwks_uri)))
-                _PUBLISHED[jwks_uri] = held
-            except JwksUnreachable:
-                if held is None:
-                    raise
-        return held[1].get(kid, [])
+        if not kid:
+            return []
+        with _FETCHING:
+            now = time.monotonic()
+            held = _PUBLISHED.get(jwks_uri)
+            if held is not None and now - held.good > _KEYS_STALE:
+                del _PUBLISHED[jwks_uri]
+                held = None
+            tried = _TRIED.get(jwks_uri)
+            due = held is None or now - held.good >= _KEYS_TTL or kid not in held.keys
+            failure: JwksUnreachable | None = None
+            if due and (tried is None or now - tried >= _KEYS_FLOOR):
+                _TRIED[jwks_uri] = now
+                try:
+                    held = _Held(now, mldsa.index_keys(_fetch_jwks(jwks_uri)))
+                    _PUBLISHED[jwks_uri] = held
+                except JwksUnreachable as e:
+                    failure = e
+            if held is None:
+                raise failure or JwksUnreachable("the keys were asked for less than 10 seconds ago")
+            return held.keys.get(kid, [])
 
     return keys
 
@@ -114,6 +173,7 @@ def reset_jwks_cache() -> None:
     """Drop cached signing keys — for tests and for key rotation."""
     _JWKS_CLIENTS.clear()
     _PUBLISHED.clear()
+    _TRIED.clear()
 
 
 def is_jwt(token: str) -> bool:

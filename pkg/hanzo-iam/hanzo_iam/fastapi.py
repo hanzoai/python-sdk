@@ -32,10 +32,10 @@ import httpx
 import jwt
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from jwt import PyJWKClient
 
 from hanzo_iam import routes
 from hanzo_iam.config import IAMConfig
+from hanzo_iam.tokens import JwkClient
 from hanzo_iam.models import (
     OIDC_USERINFO_PATH,
     JWTClaims,
@@ -45,7 +45,7 @@ from hanzo_iam.models import (
 
 # Global state
 _config: IAMConfig | None = None
-_jwks_client: PyJWKClient | None = None
+_jwks_client: JwkClient | None = None
 
 # Security scheme
 _bearer = HTTPBearer(auto_error=False)
@@ -110,12 +110,12 @@ def get_config() -> IAMConfig:
     return _config
 
 
-def _get_jwks_client() -> PyJWKClient:
+def _get_jwks_client() -> JwkClient:
     """Get or create the JWKS client."""
     global _jwks_client
 
     if _jwks_client is None:
-        _jwks_client = PyJWKClient(get_config().jwks_uri)
+        _jwks_client = JwkClient(get_config().jwks_uri)
 
     return _jwks_client
 

@@ -329,3 +329,159 @@ def test_mldsa_unreachable_jwks_fails_closed(monkeypatch, pq):
 
     monkeypatch.setattr(v, "_fetch_jwks", boom)
     assert v.verify(pq.sign(_pq_claims()), jwks_uri=JWKS_URI, issuer=ISSUER).reason == v.JWKS_UNREACHABLE
+
+
+# --- Key cache: floor, replace, stale bound ---------------------------------
+
+
+class _Endpoint:
+    """A JWKS endpoint that counts how often it is asked and can go down."""
+
+    def __init__(self, monkeypatch, *keys):
+        self.keys = list(keys)
+        self.asked = 0
+        self.down = False
+        monkeypatch.setattr(v, "_fetch_jwks", self._get)
+
+    def _get(self, uri):
+        self.asked += 1
+        if self.down:
+            raise v.JwksUnreachable("network down")
+        return {"keys": [k.jwk for k in self.keys]}
+
+
+def _verify(token):
+    return v.verify(token, jwks_uri=JWKS_URI, issuer=ISSUER)
+
+
+def _age(seconds):
+    """Make what the cache holds, and when it last asked, `seconds` older."""
+    v._PUBLISHED[JWKS_URI].good -= seconds
+    v._TRIED[JWKS_URI] -= seconds
+
+
+def test_a_key_the_endpoint_stopped_publishing_is_refused_after_a_refetch(monkeypatch):
+    old, new = Key("old"), Key("new")
+    endpoint = _Endpoint(monkeypatch, old)
+    assert _verify(old.sign(_pq_claims())).valid is True
+
+    endpoint.keys = [new]
+    _age(v._KEYS_TTL + 1)
+
+    assert _verify(new.sign(_pq_claims())).valid is True
+    assert _verify(old.sign(_pq_claims())).reason == v.UNKNOWN_KEY
+
+
+def test_an_unknown_kid_refetches_at_most_once_per_floor(monkeypatch):
+    pq, rotated = Key("pq"), Key("rotated")
+    endpoint = _Endpoint(monkeypatch, pq)
+    assert _verify(pq.sign(_pq_claims())).valid is True
+    assert endpoint.asked == 1
+
+    endpoint.keys = [pq, rotated]
+    for _ in range(5):
+        assert _verify(rotated.sign(_pq_claims())).reason == v.UNKNOWN_KEY
+    assert endpoint.asked == 1, "a fetch inside the floor reached the endpoint"
+
+    _age(v._KEYS_FLOOR + 1)
+    for _ in range(5):
+        assert _verify(rotated.sign(_pq_claims())).valid is True
+    assert endpoint.asked == 2
+
+
+def test_a_down_endpoint_is_asked_once_per_floor(monkeypatch):
+    pq = Key("pq")
+    endpoint = _Endpoint(monkeypatch, pq)
+    endpoint.down = True
+
+    for _ in range(5):
+        assert _verify(pq.sign(_pq_claims())).reason == v.JWKS_UNREACHABLE
+    assert endpoint.asked == 1
+
+    v._TRIED[JWKS_URI] -= v._KEYS_FLOOR + 1
+    assert _verify(pq.sign(_pq_claims())).reason == v.JWKS_UNREACHABLE
+    assert endpoint.asked == 2
+
+
+def test_keys_are_served_through_an_outage_only_up_to_the_stale_bound(monkeypatch):
+    pq = Key("pq")
+    endpoint = _Endpoint(monkeypatch, pq)
+    assert _verify(pq.sign(_pq_claims())).valid is True
+
+    endpoint.down = True
+    _age(v._KEYS_TTL + 1)
+    assert _verify(pq.sign(_pq_claims())).valid is True, "the held keys were refused inside the bound"
+
+    _age(v._KEYS_STALE)
+    assert _verify(pq.sign(_pq_claims())).reason == v.JWKS_UNREACHABLE
+
+    endpoint.down = False
+    v._TRIED[JWKS_URI] -= v._KEYS_FLOOR + 1
+    assert _verify(pq.sign(_pq_claims())).valid is True
+
+
+def test_an_empty_kid_resolves_no_key_and_asks_nothing(monkeypatch):
+    endpoint = _Endpoint(monkeypatch, Key("pq"))
+    assert v._keys_of(JWKS_URI)("") == []
+    assert endpoint.asked == 0
+
+
+def _classical_endpoint(monkeypatch, *keys):
+    """The network under JwkClient: publishes `keys` (kid, rsa key) and counts asks."""
+    state = {"asked": 0, "down": False, "keys": list(keys)}
+
+    def fetch_data(self):
+        state["asked"] += 1
+        if state["down"]:
+            raise jwt.exceptions.PyJWKClientConnectionError("network down")
+        return {"keys": [_jwks(key, kid)["keys"][0] for kid, key in state["keys"]]}
+
+    monkeypatch.setattr(jwt.PyJWKClient, "fetch_data", fetch_data)
+    return state
+
+
+def test_a_classical_key_the_endpoint_stopped_publishing_is_refused(monkeypatch, keypair, other_keypair):
+    state = _classical_endpoint(monkeypatch, ("old", keypair))
+    client = v.JwkClient(JWKS_URI)
+    assert client.get_signing_key("old").key_id == "old"
+
+    state["keys"] = [("new", other_keypair)]
+    client._good -= v._KEYS_TTL + 1
+    client._asked -= v._KEYS_TTL + 1
+
+    assert client.get_signing_key("new").key_id == "new"
+    with pytest.raises(jwt.exceptions.PyJWKClientError):
+        client.get_signing_key("old")
+
+
+def test_a_classical_unknown_kid_refetches_at_most_once_per_floor(monkeypatch, keypair):
+    state = _classical_endpoint(monkeypatch, ("k", keypair))
+    client = v.JwkClient(JWKS_URI)
+    client.get_signing_key("k")
+    assert state["asked"] == 1
+
+    for _ in range(5):
+        with pytest.raises(jwt.exceptions.PyJWKClientError):
+            client.get_signing_key("nobody")
+    assert state["asked"] == 1
+
+    client._asked -= v._KEYS_FLOOR + 1
+    with pytest.raises(jwt.exceptions.PyJWKClientError):
+        client.get_signing_key("nobody")
+    assert state["asked"] == 2
+
+
+def test_classical_keys_are_served_through_an_outage_only_up_to_the_stale_bound(monkeypatch, keypair):
+    state = _classical_endpoint(monkeypatch, ("k", keypair))
+    client = v.JwkClient(JWKS_URI)
+    client.get_signing_key("k")
+
+    state["down"] = True
+    client._good -= v._KEYS_TTL + 1
+    client._asked -= v._KEYS_TTL + 1
+    assert client.get_signing_key("k").key_id == "k"
+
+    client._good -= v._KEYS_STALE
+    client._asked -= v._KEYS_FLOOR + 1
+    with pytest.raises(jwt.exceptions.PyJWKClientConnectionError):
+        client.get_signing_key("k")
