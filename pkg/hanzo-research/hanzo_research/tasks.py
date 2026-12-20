@@ -2,7 +2,7 @@
 
 Routes recurring research schedules, targeted durable runs (`evo`, `dgx`, `evo,dgx`),
 cross-architecture fan-out, busy-aware deferral retries, and SSE completion streaming through
-`/v1/workflow/namespaces/<ns>`, `/v1/workflow/events`, `/v1/compute/fleet/workers`, and `/v1/agent/targets`.
+`/v1/flow/namespaces/<ns>`, `/v1/flow/events`, `/v1/compute/fleet/workers`, and `/v1/agent/targets`.
 """
 
 from __future__ import annotations
@@ -297,7 +297,7 @@ def list_machines(
         if busy_flag is None:
             enc_id = quote(mid, safe="")
             try:
-                pres = client.http.get(f"/v1/workflow/namespaces/fleet/activities/{enc_id}/{enc_id}")
+                pres = client.http.get(f"/v1/flow/namespaces/fleet/activities/{enc_id}/{enc_id}")
                 if isinstance(pres, Mapping):
                     for sub in (pres, pres.get("input"), pres.get("details"), pres.get("result")):
                         if isinstance(sub, Mapping):
@@ -576,7 +576,7 @@ def describe_activity(
     run_id: str | None = None,
     namespace: str = "gpu-jobs",
 ) -> dict[str, Any]:
-    """Read one activity's live status and result by ID (`GET /v1/workflow/namespaces/<ns>/activities/<id>/<run_id>`)."""
+    """Read one activity's live status and result by ID (`GET /v1/flow/namespaces/<ns>/activities/<id>/<run_id>`)."""
     ns = (namespace or "").strip() or "gpu-jobs"
     aid = job_id.strip()
     if not aid:
@@ -593,7 +593,7 @@ def list_activities(
     limit: int = 50,
     max_pages: int = 200,
 ) -> list[dict[str, Any]]:
-    """List activities in `/v1/workflow/namespaces/<ns>/activities` with optional active/target filtering."""
+    """List activities in `/v1/flow/namespaces/<ns>/activities` with optional active/target filtering."""
     ns = quote((namespace or "").strip() or "gpu-jobs", safe="")
     want_queue = resolve_task_queue(target) if (target and target.strip() and target.strip().lower() != "any") else None
     cap = max(1, int(limit))
@@ -602,7 +602,7 @@ def list_activities(
     seen_cursors: set[str] = set()
     for _ in range(max(1, int(max_pages))):
         q = f"?pageSize=100&cursor={quote(cursor, safe='')}" if cursor else "?pageSize=100"
-        resp = client.http.get(f"/v1/workflow/namespaces/{ns}/activities{q}")
+        resp = client.http.get(f"/v1/flow/namespaces/{ns}/activities{q}")
         if not isinstance(resp, Mapping):
             break
         rows = resp.get("activities") or resp.get("data") or []
@@ -651,13 +651,13 @@ def cancel_activity(
     identity: str = "",
     namespace: str = "gpu-jobs",
 ) -> dict[str, Any]:
-    """Cancel a queued or running activity (`POST /v1/workflow/namespaces/<ns>/activities/<id>/<run_id>/cancel`)."""
+    """Cancel a queued or running activity (`POST /v1/flow/namespaces/<ns>/activities/<id>/<run_id>/cancel`)."""
     ns = (namespace or "").strip() or "gpu-jobs"
     aid = job_id.strip()
     if not aid:
         raise ValueError("job_id is required")
     rid = (run_id or "").strip() or _resolve_run_id(client, ns, aid)
-    path = f"/v1/workflow/namespaces/{quote(ns, safe='')}/activities/{quote(aid, safe='')}/{quote(rid, safe='')}/cancel"
+    path = f"/v1/flow/namespaces/{quote(ns, safe='')}/activities/{quote(aid, safe='')}/{quote(rid, safe='')}/cancel"
     resp = client.http.post(path, {"reason": reason or "canceled by operator", "identity": identity})
     out = dict(resp) if isinstance(resp, Mapping) else {}
     out.setdefault("id", aid)
@@ -994,7 +994,7 @@ def dispatch_task(
     if identity.strip():
         body["identity"] = identity.strip()
 
-    resp = client.http.post(f"/v1/workflow/namespaces/{quote(ns, safe='')}/activities", body)
+    resp = client.http.post(f"/v1/flow/namespaces/{quote(ns, safe='')}/activities", body)
     out = dict(resp) if isinstance(resp, Mapping) else {}
     exec_ref = out.get("execution") if isinstance(out.get("execution"), Mapping) else {}
     resolved_id = str(exec_ref.get("workflowId") or out.get("activityId") or out.get("id") or jid)
@@ -1044,7 +1044,7 @@ def _describe_activity(client: Research, ns: str, job_id: str, run_id: str) -> d
     enc_ns = quote(ns, safe="")
     enc_aid = quote(job_id, safe="")
     enc_rid = quote(run_id, safe="")
-    path = f"/v1/workflow/namespaces/{enc_ns}/activities/{enc_aid}/{enc_rid}"
+    path = f"/v1/flow/namespaces/{enc_ns}/activities/{enc_aid}/{enc_rid}"
     try:
         resp = client.http.get(path)
     except Denied as err:
@@ -1116,7 +1116,7 @@ def wait_gpu_job(
 ) -> dict[str, Any]:
     """Wait for activity completion via immediate status pre-check + bounded-timeout SSE stream.
 
-    - Checks `GET /v1/workflow/namespaces/<ns>/activities/<id>/<run_id>` immediately BEFORE opening SSE
+    - Checks `GET /v1/flow/namespaces/<ns>/activities/<id>/<run_id>` immediately BEFORE opening SSE
       so sub-50ms jobs on `evo`/`dgx` return immediately without opening SSE.
     - Bounds each SSE socket read window (`sse_read_timeout_sec`, default 15s) so missed SSE events
       re-check activity status periodically without hanging until `timeout_sec`.
@@ -1167,7 +1167,7 @@ def wait_gpu_job(
             auth_refreshed = False
             try:
                 per_read_timeout = min(sse_window, max(0.05, remaining))
-                stream = client.http.open_stream("/v1/workflow/events", timeout=per_read_timeout)
+                stream = client.http.open_stream("/v1/flow/events", timeout=per_read_timeout)
                 term_event = _consume_sse_until_terminal(stream, ns, aid, rid, _note_defer)
                 snap = _describe_activity(client, ns, aid, rid)
                 st = str(snap.get("status") or snap.get("state") or "")
@@ -1180,7 +1180,7 @@ def wait_gpu_job(
                         auth_refreshed = True
                         reconnect_attempt = 0
                     else:
-                        raise Denied("workflow SSE stream refused (401/403)", http_err.code, "GET", "/v1/workflow/events") from None
+                        raise Denied("workflow SSE stream refused (401/403)", http_err.code, "GET", "/v1/flow/events") from None
                 elif http_err.code in (404, 405, 501):
                     sse_supported = False
                 else:
@@ -1219,7 +1219,7 @@ def wait_gpu_job(
                 time.sleep(backoff)
                 continue
 
-        # Fallback only if server endpoint does not expose `/v1/workflow/events` SSE.
+        # Fallback only if server endpoint does not expose `/v1/flow/events` SSE.
         rem = deadline - time.monotonic()
         if rem > 0:
             time.sleep(min(rem, max(0.01, float(poll_interval_sec))))
@@ -1244,7 +1244,7 @@ def release_gpu_job(
         "identity": identity,
         "delaySeconds": max(0, int(delay_seconds)),
     }
-    resp = client.http.post(f"/v1/workflow/namespaces/{ns}/activities/{aid}/{rid}/release", body)
+    resp = client.http.post(f"/v1/flow/namespaces/{ns}/activities/{aid}/{rid}/release", body)
     return dict(resp) if isinstance(resp, Mapping) else {"status": "released"}
 
 
@@ -1438,7 +1438,7 @@ def orchestrate_across_machines(
 
 
 def ensure_workflow_namespace(client: Research, namespace: str = "gpu-jobs") -> None:
-    """Best-effort registration of `/v1/workflow/namespaces` before creating schedules."""
+    """Best-effort registration of `/v1/flow/namespaces` before creating schedules."""
     ns = (namespace or "").strip() or "gpu-jobs"
     body = {
         "name": ns,
@@ -1451,7 +1451,7 @@ def ensure_workflow_namespace(client: Research, namespace: str = "gpu-jobs") -> 
         "isActive": True,
     }
     try:
-        client.http.post("/v1/workflow/namespaces", body)
+        client.http.post("/v1/flow/namespaces", body)
     except Exception:
         pass
 
@@ -1612,10 +1612,10 @@ def create_schedule(
             f"delete it first (`hanzo-research schedule delete --namespace {ns} --id {sid}`) or choose a new --id",
             409,
             "POST",
-            f"/v1/workflow/namespaces/{ns}/schedules",
+            f"/v1/flow/namespaces/{ns}/schedules",
             existing_sch,
         )
-    resp = client.http.post(f"/v1/workflow/namespaces/{quote(ns, safe='')}/schedules", body)
+    resp = client.http.post(f"/v1/flow/namespaces/{quote(ns, safe='')}/schedules", body)
     out = dict(resp) if isinstance(resp, Mapping) else body
     out.setdefault("deduplicated", False)
     out.setdefault("already_exists", False)
@@ -1623,9 +1623,9 @@ def create_schedule(
 
 
 def list_schedules(client: Research, *, namespace: str = "gpu-jobs") -> list[dict[str, Any]]:
-    """List schedules in `/v1/workflow/namespaces/<ns>/schedules`."""
+    """List schedules in `/v1/flow/namespaces/<ns>/schedules`."""
     ns = quote((namespace or "").strip() or "gpu-jobs", safe="")
-    resp = client.http.get(f"/v1/workflow/namespaces/{ns}/schedules")
+    resp = client.http.get(f"/v1/flow/namespaces/{ns}/schedules")
     if isinstance(resp, Mapping):
         rows = resp.get("schedules") or resp.get("data") or []
         return [dict(r) for r in rows if isinstance(r, Mapping)]
@@ -1633,10 +1633,10 @@ def list_schedules(client: Research, *, namespace: str = "gpu-jobs") -> list[dic
 
 
 def describe_schedule(client: Research, schedule_id: str, *, namespace: str = "gpu-jobs") -> dict[str, Any]:
-    """Describe one schedule (`GET /v1/workflow/namespaces/<ns>/schedules/<id>`)."""
+    """Describe one schedule (`GET /v1/flow/namespaces/<ns>/schedules/<id>`)."""
     ns = quote((namespace or "").strip() or "gpu-jobs", safe="")
     sid = quote(schedule_id.strip(), safe="")
-    resp = client.http.get(f"/v1/workflow/namespaces/{ns}/schedules/{sid}")
+    resp = client.http.get(f"/v1/flow/namespaces/{ns}/schedules/{sid}")
     return dict(resp) if isinstance(resp, Mapping) else {}
 
 
@@ -1648,13 +1648,13 @@ def trigger_schedule(
     overlap_policy: str = "",
     namespace: str = "gpu-jobs",
 ) -> dict[str, Any]:
-    """Trigger an immediate schedule execution (`POST /v1/workflow/namespaces/<ns>/schedules/<id>/trigger`)."""
+    """Trigger an immediate schedule execution (`POST /v1/flow/namespaces/<ns>/schedules/<id>/trigger`)."""
     ns = quote((namespace or "").strip() or "gpu-jobs", safe="")
     sid = quote(schedule_id.strip(), safe="")
     body: dict[str, Any] = {"requestId": request_id.strip() or f"trig-{sid}-{int(time.time() * 1000)}"}
     if overlap_policy.strip():
         body["overlapPolicy"] = overlap_policy.strip()
-    resp = client.http.post(f"/v1/workflow/namespaces/{ns}/schedules/{sid}/trigger", body)
+    resp = client.http.post(f"/v1/flow/namespaces/{ns}/schedules/{sid}/trigger", body)
     return dict(resp) if isinstance(resp, Mapping) else {"status": "triggered"}
 
 
@@ -1665,10 +1665,10 @@ def pause_schedule(
     note: str = "",
     namespace: str = "gpu-jobs",
 ) -> dict[str, Any]:
-    """Pause a schedule (`POST /v1/workflow/namespaces/<ns>/schedules/<id>/pause`)."""
+    """Pause a schedule (`POST /v1/flow/namespaces/<ns>/schedules/<id>/pause`)."""
     ns = quote((namespace or "").strip() or "gpu-jobs", safe="")
     sid = quote(schedule_id.strip(), safe="")
-    resp = client.http.post(f"/v1/workflow/namespaces/{ns}/schedules/{sid}/pause", {"note": note})
+    resp = client.http.post(f"/v1/flow/namespaces/{ns}/schedules/{sid}/pause", {"note": note})
     return dict(resp) if isinstance(resp, Mapping) else {"status": "paused"}
 
 
@@ -1678,10 +1678,10 @@ def resume_schedule(
     *,
     namespace: str = "gpu-jobs",
 ) -> dict[str, Any]:
-    """Resume/unpause a schedule (`POST /v1/workflow/namespaces/<ns>/schedules/<id>/unpause`)."""
+    """Resume/unpause a schedule (`POST /v1/flow/namespaces/<ns>/schedules/<id>/unpause`)."""
     ns = quote((namespace or "").strip() or "gpu-jobs", safe="")
     sid = quote(schedule_id.strip(), safe="")
-    resp = client.http.post(f"/v1/workflow/namespaces/{ns}/schedules/{sid}/unpause", {})
+    resp = client.http.post(f"/v1/flow/namespaces/{ns}/schedules/{sid}/unpause", {})
     return dict(resp) if isinstance(resp, Mapping) else {"status": "running"}
 
 
@@ -1691,8 +1691,8 @@ def delete_schedule(
     *,
     namespace: str = "gpu-jobs",
 ) -> dict[str, Any]:
-    """Delete a schedule (`DELETE /v1/workflow/namespaces/<ns>/schedules/<id>`)."""
+    """Delete a schedule (`DELETE /v1/flow/namespaces/<ns>/schedules/<id>`)."""
     ns = quote((namespace or "").strip() or "gpu-jobs", safe="")
     sid = quote(schedule_id.strip(), safe="")
-    resp = client.http.delete(f"/v1/workflow/namespaces/{ns}/schedules/{sid}")
+    resp = client.http.delete(f"/v1/flow/namespaces/{ns}/schedules/{sid}")
     return dict(resp) if isinstance(resp, Mapping) else {"status": "deleted"}

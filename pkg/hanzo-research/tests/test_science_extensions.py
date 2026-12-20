@@ -65,7 +65,7 @@ def test_dispatch_fleet_job_routes_to_gpu_jobs_activities():
     )
     assert resp.get("activityId") or resp.get("id")
     assert any(
-        method == "POST" and path == "/v1/workflow/namespaces/gpu-jobs/activities"
+        method == "POST" and path == "/v1/flow/namespaces/gpu-jobs/activities"
         for method, path, _ in stub.calls
     )
 

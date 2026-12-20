@@ -720,7 +720,7 @@ def test_native_tasks_linked_machines_busy_deferral_schedules_and_remote_tick(
     assert rel["deferCount"] == 1
     assert rel["lastBusyReason"] == "active_dev_session"
 
-    # wait_gpu_job streams SSE from /v1/workflow/events (activity.deferred -> activity.completed)
+    # wait_gpu_job streams SSE from /v1/flow/events (activity.deferred -> activity.completed)
     sse_before = server.fake.sse_streams_opened
     done_mac = client.wait_gpu_job(
         "xarch-bench-macbook-hanzod",

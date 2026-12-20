@@ -674,7 +674,7 @@ class Research:
         request_id: str | None = None,
         identity: str = "",
     ) -> dict[str, Any]:
-        """Dispatch a busy-aware, idempotent standalone activity to `hanzoai/tasks` (`/v1/workflow/namespaces/<ns>/activities`)."""
+        """Dispatch a busy-aware, idempotent standalone activity to `hanzoai/tasks` (`/v1/flow/namespaces/<ns>/activities`)."""
         from . import tasks as _tasks
 
         return _tasks.dispatch_task(
@@ -715,7 +715,7 @@ class Research:
         max_compute_seconds: int | None = None,
         **kwargs: Any,
     ) -> dict[str, Any]:
-        """Dispatch a fleet job via `/v1/workflow/namespaces/gpu-jobs/activities`."""
+        """Dispatch a fleet job via `/v1/flow/namespaces/gpu-jobs/activities`."""
         return self.dispatch_task(
             payload,
             target=target,
@@ -735,7 +735,7 @@ class Research:
         target: str | None = None,
         limit: int = 50,
     ) -> list[dict[str, Any]]:
-        """List activities in `/v1/workflow/namespaces/<ns>/activities`."""
+        """List activities in `/v1/flow/namespaces/<ns>/activities`."""
         from . import tasks as _tasks
 
         return _tasks.list_activities(
@@ -806,7 +806,7 @@ class Research:
         request_id: str | None = None,
         identity: str = "",
     ) -> dict[str, Any]:
-        """Submit a remote GPU/compute activity to `/v1/workflow/namespaces/<ns>/activities`."""
+        """Submit a remote GPU/compute activity to `/v1/flow/namespaces/<ns>/activities`."""
         return self.dispatch_task(
             payload,
             target=target if target is not None else gpu,
@@ -944,7 +944,7 @@ class Research:
         heartbeat_timeout: str = "60s",
         start_to_close_timeout: str = "1800s",
     ) -> dict[str, Any]:
-        """Create a native `hanzoai/tasks` recurring or cron schedule in `/v1/workflow/namespaces/<ns>/schedules`."""
+        """Create a native `hanzoai/tasks` recurring or cron schedule in `/v1/flow/namespaces/<ns>/schedules`."""
         from . import tasks as _tasks
 
         return _tasks.create_schedule(
@@ -971,7 +971,7 @@ class Research:
         )
 
     def list_schedules(self, *, namespace: str = "gpu-jobs") -> list[dict[str, Any]]:
-        """List native `hanzoai/tasks` schedules in `/v1/workflow/namespaces/<ns>/schedules`."""
+        """List native `hanzoai/tasks` schedules in `/v1/flow/namespaces/<ns>/schedules`."""
         from . import tasks as _tasks
 
         return _tasks.list_schedules(self, namespace=namespace)

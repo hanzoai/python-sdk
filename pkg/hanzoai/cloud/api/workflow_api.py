@@ -53,7 +53,7 @@ class WorkflowApi:
     ) -> None:
         """Redirect to the workflow API root
 
-        Answers 307 with Location /v1/workflow/ — this address serves nothing itself. The status and the Location are the same on every method; a GET additionally carries the short HTML body a browser falls back to when it does not follow the redirect itself.  A 307 preserves both the method and the body, so a client that follows redirects re-sends the request unchanged to /v1/workflow/ and nothing is lost. A client that does NOT follow redirects sees only the 307 and performs no work — address /v1/workflow/ directly and the hop disappears.
+        Answers 307 with Location /v1/flow/ — this address serves nothing itself. The status and the Location are the same on every method; a GET additionally carries the short HTML body a browser falls back to when it does not follow the redirect itself.  A 307 preserves both the method and the body, so a client that follows redirects re-sends the request unchanged to /v1/flow/ and nothing is lost. A client that does NOT follow redirects sees only the 307 and performs no work — address /v1/flow/ directly and the hop disappears.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -115,7 +115,7 @@ class WorkflowApi:
     ) -> ApiResponse[None]:
         """Redirect to the workflow API root
 
-        Answers 307 with Location /v1/workflow/ — this address serves nothing itself. The status and the Location are the same on every method; a GET additionally carries the short HTML body a browser falls back to when it does not follow the redirect itself.  A 307 preserves both the method and the body, so a client that follows redirects re-sends the request unchanged to /v1/workflow/ and nothing is lost. A client that does NOT follow redirects sees only the 307 and performs no work — address /v1/workflow/ directly and the hop disappears.
+        Answers 307 with Location /v1/flow/ — this address serves nothing itself. The status and the Location are the same on every method; a GET additionally carries the short HTML body a browser falls back to when it does not follow the redirect itself.  A 307 preserves both the method and the body, so a client that follows redirects re-sends the request unchanged to /v1/flow/ and nothing is lost. A client that does NOT follow redirects sees only the 307 and performs no work — address /v1/flow/ directly and the hop disappears.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -177,7 +177,7 @@ class WorkflowApi:
     ) -> RESTResponseType:
         """Redirect to the workflow API root
 
-        Answers 307 with Location /v1/workflow/ — this address serves nothing itself. The status and the Location are the same on every method; a GET additionally carries the short HTML body a browser falls back to when it does not follow the redirect itself.  A 307 preserves both the method and the body, so a client that follows redirects re-sends the request unchanged to /v1/workflow/ and nothing is lost. A client that does NOT follow redirects sees only the 307 and performs no work — address /v1/workflow/ directly and the hop disappears.
+        Answers 307 with Location /v1/flow/ — this address serves nothing itself. The status and the Location are the same on every method; a GET additionally carries the short HTML body a browser falls back to when it does not follow the redirect itself.  A 307 preserves both the method and the body, so a client that follows redirects re-sends the request unchanged to /v1/flow/ and nothing is lost. A client that does NOT follow redirects sees only the 307 and performs no work — address /v1/flow/ directly and the hop disappears.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -255,7 +255,7 @@ class WorkflowApi:
 
         return self.api_client.param_serialize(
             method='DELETE',
-            resource_path='/v1/workflow',
+            resource_path='/v1/flow',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
@@ -289,7 +289,7 @@ class WorkflowApi:
     ) -> None:
         """Redirect to the workflow API root
 
-        Answers 307 with Location /v1/workflow/ — this address serves nothing itself. The status and the Location are the same on every method; a GET additionally carries the short HTML body a browser falls back to when it does not follow the redirect itself.  A 307 preserves both the method and the body, so a client that follows redirects re-sends the request unchanged to /v1/workflow/ and nothing is lost. A client that does NOT follow redirects sees only the 307 and performs no work — address /v1/workflow/ directly and the hop disappears.
+        Answers 307 with Location /v1/flow/ — this address serves nothing itself. The status and the Location are the same on every method; a GET additionally carries the short HTML body a browser falls back to when it does not follow the redirect itself.  A 307 preserves both the method and the body, so a client that follows redirects re-sends the request unchanged to /v1/flow/ and nothing is lost. A client that does NOT follow redirects sees only the 307 and performs no work — address /v1/flow/ directly and the hop disappears.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -351,7 +351,7 @@ class WorkflowApi:
     ) -> ApiResponse[None]:
         """Redirect to the workflow API root
 
-        Answers 307 with Location /v1/workflow/ — this address serves nothing itself. The status and the Location are the same on every method; a GET additionally carries the short HTML body a browser falls back to when it does not follow the redirect itself.  A 307 preserves both the method and the body, so a client that follows redirects re-sends the request unchanged to /v1/workflow/ and nothing is lost. A client that does NOT follow redirects sees only the 307 and performs no work — address /v1/workflow/ directly and the hop disappears.
+        Answers 307 with Location /v1/flow/ — this address serves nothing itself. The status and the Location are the same on every method; a GET additionally carries the short HTML body a browser falls back to when it does not follow the redirect itself.  A 307 preserves both the method and the body, so a client that follows redirects re-sends the request unchanged to /v1/flow/ and nothing is lost. A client that does NOT follow redirects sees only the 307 and performs no work — address /v1/flow/ directly and the hop disappears.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -413,7 +413,7 @@ class WorkflowApi:
     ) -> RESTResponseType:
         """Redirect to the workflow API root
 
-        Answers 307 with Location /v1/workflow/ — this address serves nothing itself. The status and the Location are the same on every method; a GET additionally carries the short HTML body a browser falls back to when it does not follow the redirect itself.  A 307 preserves both the method and the body, so a client that follows redirects re-sends the request unchanged to /v1/workflow/ and nothing is lost. A client that does NOT follow redirects sees only the 307 and performs no work — address /v1/workflow/ directly and the hop disappears.
+        Answers 307 with Location /v1/flow/ — this address serves nothing itself. The status and the Location are the same on every method; a GET additionally carries the short HTML body a browser falls back to when it does not follow the redirect itself.  A 307 preserves both the method and the body, so a client that follows redirects re-sends the request unchanged to /v1/flow/ and nothing is lost. A client that does NOT follow redirects sees only the 307 and performs no work — address /v1/flow/ directly and the hop disappears.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -491,7 +491,7 @@ class WorkflowApi:
 
         return self.api_client.param_serialize(
             method='GET',
-            resource_path='/v1/workflow',
+            resource_path='/v1/flow',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
@@ -525,7 +525,7 @@ class WorkflowApi:
     ) -> None:
         """Redirect to the workflow API root
 
-        Answers 307 with Location /v1/workflow/ — this address serves nothing itself. The status and the Location are the same on every method; a GET additionally carries the short HTML body a browser falls back to when it does not follow the redirect itself.  A 307 preserves both the method and the body, so a client that follows redirects re-sends the request unchanged to /v1/workflow/ and nothing is lost. A client that does NOT follow redirects sees only the 307 and performs no work — address /v1/workflow/ directly and the hop disappears.
+        Answers 307 with Location /v1/flow/ — this address serves nothing itself. The status and the Location are the same on every method; a GET additionally carries the short HTML body a browser falls back to when it does not follow the redirect itself.  A 307 preserves both the method and the body, so a client that follows redirects re-sends the request unchanged to /v1/flow/ and nothing is lost. A client that does NOT follow redirects sees only the 307 and performs no work — address /v1/flow/ directly and the hop disappears.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -587,7 +587,7 @@ class WorkflowApi:
     ) -> ApiResponse[None]:
         """Redirect to the workflow API root
 
-        Answers 307 with Location /v1/workflow/ — this address serves nothing itself. The status and the Location are the same on every method; a GET additionally carries the short HTML body a browser falls back to when it does not follow the redirect itself.  A 307 preserves both the method and the body, so a client that follows redirects re-sends the request unchanged to /v1/workflow/ and nothing is lost. A client that does NOT follow redirects sees only the 307 and performs no work — address /v1/workflow/ directly and the hop disappears.
+        Answers 307 with Location /v1/flow/ — this address serves nothing itself. The status and the Location are the same on every method; a GET additionally carries the short HTML body a browser falls back to when it does not follow the redirect itself.  A 307 preserves both the method and the body, so a client that follows redirects re-sends the request unchanged to /v1/flow/ and nothing is lost. A client that does NOT follow redirects sees only the 307 and performs no work — address /v1/flow/ directly and the hop disappears.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -649,7 +649,7 @@ class WorkflowApi:
     ) -> RESTResponseType:
         """Redirect to the workflow API root
 
-        Answers 307 with Location /v1/workflow/ — this address serves nothing itself. The status and the Location are the same on every method; a GET additionally carries the short HTML body a browser falls back to when it does not follow the redirect itself.  A 307 preserves both the method and the body, so a client that follows redirects re-sends the request unchanged to /v1/workflow/ and nothing is lost. A client that does NOT follow redirects sees only the 307 and performs no work — address /v1/workflow/ directly and the hop disappears.
+        Answers 307 with Location /v1/flow/ — this address serves nothing itself. The status and the Location are the same on every method; a GET additionally carries the short HTML body a browser falls back to when it does not follow the redirect itself.  A 307 preserves both the method and the body, so a client that follows redirects re-sends the request unchanged to /v1/flow/ and nothing is lost. A client that does NOT follow redirects sees only the 307 and performs no work — address /v1/flow/ directly and the hop disappears.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -727,7 +727,7 @@ class WorkflowApi:
 
         return self.api_client.param_serialize(
             method='PATCH',
-            resource_path='/v1/workflow',
+            resource_path='/v1/flow',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
@@ -761,7 +761,7 @@ class WorkflowApi:
     ) -> None:
         """Redirect to the workflow API root
 
-        Answers 307 with Location /v1/workflow/ — this address serves nothing itself. The status and the Location are the same on every method; a GET additionally carries the short HTML body a browser falls back to when it does not follow the redirect itself.  A 307 preserves both the method and the body, so a client that follows redirects re-sends the request unchanged to /v1/workflow/ and nothing is lost. A client that does NOT follow redirects sees only the 307 and performs no work — address /v1/workflow/ directly and the hop disappears.
+        Answers 307 with Location /v1/flow/ — this address serves nothing itself. The status and the Location are the same on every method; a GET additionally carries the short HTML body a browser falls back to when it does not follow the redirect itself.  A 307 preserves both the method and the body, so a client that follows redirects re-sends the request unchanged to /v1/flow/ and nothing is lost. A client that does NOT follow redirects sees only the 307 and performs no work — address /v1/flow/ directly and the hop disappears.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -823,7 +823,7 @@ class WorkflowApi:
     ) -> ApiResponse[None]:
         """Redirect to the workflow API root
 
-        Answers 307 with Location /v1/workflow/ — this address serves nothing itself. The status and the Location are the same on every method; a GET additionally carries the short HTML body a browser falls back to when it does not follow the redirect itself.  A 307 preserves both the method and the body, so a client that follows redirects re-sends the request unchanged to /v1/workflow/ and nothing is lost. A client that does NOT follow redirects sees only the 307 and performs no work — address /v1/workflow/ directly and the hop disappears.
+        Answers 307 with Location /v1/flow/ — this address serves nothing itself. The status and the Location are the same on every method; a GET additionally carries the short HTML body a browser falls back to when it does not follow the redirect itself.  A 307 preserves both the method and the body, so a client that follows redirects re-sends the request unchanged to /v1/flow/ and nothing is lost. A client that does NOT follow redirects sees only the 307 and performs no work — address /v1/flow/ directly and the hop disappears.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -885,7 +885,7 @@ class WorkflowApi:
     ) -> RESTResponseType:
         """Redirect to the workflow API root
 
-        Answers 307 with Location /v1/workflow/ — this address serves nothing itself. The status and the Location are the same on every method; a GET additionally carries the short HTML body a browser falls back to when it does not follow the redirect itself.  A 307 preserves both the method and the body, so a client that follows redirects re-sends the request unchanged to /v1/workflow/ and nothing is lost. A client that does NOT follow redirects sees only the 307 and performs no work — address /v1/workflow/ directly and the hop disappears.
+        Answers 307 with Location /v1/flow/ — this address serves nothing itself. The status and the Location are the same on every method; a GET additionally carries the short HTML body a browser falls back to when it does not follow the redirect itself.  A 307 preserves both the method and the body, so a client that follows redirects re-sends the request unchanged to /v1/flow/ and nothing is lost. A client that does NOT follow redirects sees only the 307 and performs no work — address /v1/flow/ directly and the hop disappears.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -963,7 +963,7 @@ class WorkflowApi:
 
         return self.api_client.param_serialize(
             method='POST',
-            resource_path='/v1/workflow',
+            resource_path='/v1/flow',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
@@ -997,7 +997,7 @@ class WorkflowApi:
     ) -> None:
         """Redirect to the workflow API root
 
-        Answers 307 with Location /v1/workflow/ — this address serves nothing itself. The status and the Location are the same on every method; a GET additionally carries the short HTML body a browser falls back to when it does not follow the redirect itself.  A 307 preserves both the method and the body, so a client that follows redirects re-sends the request unchanged to /v1/workflow/ and nothing is lost. A client that does NOT follow redirects sees only the 307 and performs no work — address /v1/workflow/ directly and the hop disappears.
+        Answers 307 with Location /v1/flow/ — this address serves nothing itself. The status and the Location are the same on every method; a GET additionally carries the short HTML body a browser falls back to when it does not follow the redirect itself.  A 307 preserves both the method and the body, so a client that follows redirects re-sends the request unchanged to /v1/flow/ and nothing is lost. A client that does NOT follow redirects sees only the 307 and performs no work — address /v1/flow/ directly and the hop disappears.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -1059,7 +1059,7 @@ class WorkflowApi:
     ) -> ApiResponse[None]:
         """Redirect to the workflow API root
 
-        Answers 307 with Location /v1/workflow/ — this address serves nothing itself. The status and the Location are the same on every method; a GET additionally carries the short HTML body a browser falls back to when it does not follow the redirect itself.  A 307 preserves both the method and the body, so a client that follows redirects re-sends the request unchanged to /v1/workflow/ and nothing is lost. A client that does NOT follow redirects sees only the 307 and performs no work — address /v1/workflow/ directly and the hop disappears.
+        Answers 307 with Location /v1/flow/ — this address serves nothing itself. The status and the Location are the same on every method; a GET additionally carries the short HTML body a browser falls back to when it does not follow the redirect itself.  A 307 preserves both the method and the body, so a client that follows redirects re-sends the request unchanged to /v1/flow/ and nothing is lost. A client that does NOT follow redirects sees only the 307 and performs no work — address /v1/flow/ directly and the hop disappears.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -1121,7 +1121,7 @@ class WorkflowApi:
     ) -> RESTResponseType:
         """Redirect to the workflow API root
 
-        Answers 307 with Location /v1/workflow/ — this address serves nothing itself. The status and the Location are the same on every method; a GET additionally carries the short HTML body a browser falls back to when it does not follow the redirect itself.  A 307 preserves both the method and the body, so a client that follows redirects re-sends the request unchanged to /v1/workflow/ and nothing is lost. A client that does NOT follow redirects sees only the 307 and performs no work — address /v1/workflow/ directly and the hop disappears.
+        Answers 307 with Location /v1/flow/ — this address serves nothing itself. The status and the Location are the same on every method; a GET additionally carries the short HTML body a browser falls back to when it does not follow the redirect itself.  A 307 preserves both the method and the body, so a client that follows redirects re-sends the request unchanged to /v1/flow/ and nothing is lost. A client that does NOT follow redirects sees only the 307 and performs no work — address /v1/flow/ directly and the hop disappears.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -1199,7 +1199,7 @@ class WorkflowApi:
 
         return self.api_client.param_serialize(
             method='PUT',
-            resource_path='/v1/workflow',
+            resource_path='/v1/flow',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
