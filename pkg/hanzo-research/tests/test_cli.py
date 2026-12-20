@@ -475,3 +475,228 @@ def test_jobs_list_and_cancel_traverse_beyond_10_pages(cli, server):
     assert code2 == 0, err2
     assert canceled["runId"] == "late-sched-run-99"
     assert server.fake.workflow_jobs[("gpu-jobs", "zzz-active-late")]["forced_status"] == "ACTIVITY_TASK_STATE_CANCELED"
+
+
+def _make_ledger_record(exp_id: str, study: str = "parity-study"):
+    from hanzo_research import (
+        CorrectnessChecks,
+        ExperimentRecordV2,
+        HardwareSpec,
+        StatisticalComparison,
+        WorkloadManifest,
+    )
+
+    return ExperimentRecordV2(
+        project="default",
+        study=study,
+        objective="Check CLI parity",
+        hypothesis="Candidate improves metric",
+        experiment_id=exp_id,
+        repo="hanzoai/ml",
+        commit="a" * 40,
+        branch="main",
+        artifact_hashes={"weights": "b" * 64},
+        hardware=HardwareSpec(host="dgx", backend="CUDA", gpu="NVIDIA GB10"),
+        workload_manifest=WorkloadManifest(manifest_id="m1", manifest_sha256="c" * 64),
+        baseline={"name": "base", "mean_us": 100.0, "n": 3},
+        candidate={"name": "cand", "mean_us": 80.0, "n": 3},
+        statistical_comparison=StatisticalComparison(
+            metric="latency",
+            unit="us",
+            higher_is_better=False,
+            n=3,
+            baseline_mean=100.0,
+            candidate_mean=80.0,
+            verdict="win",
+        ),
+        correctness=CorrectnessChecks(parity_passed=True),
+        raw_samples={"baseline": [100.0, 101.0, 99.0], "candidate": [80.0, 81.0, 79.0]},
+        conclusion="faster",
+    )
+
+
+def test_ledger_defaults_to_home_dir_and_supports_limit_and_json(cli, monkeypatch, tmp_path):
+    from hanzo_research import LocalResearchLedger
+
+    monkeypatch.setenv("HOME", str(tmp_path))
+    default_dir = tmp_path / ".hanzo" / "research"
+    ledger = LocalResearchLedger(default_dir)
+    for i in range(4):
+        ledger.record_experiment(_make_ledger_record(f"exp-{i}"))
+
+    # Zero-argument `ledger` uses ~/.hanzo/research.
+    code, rows, err = cli("ledger")
+    assert code == 0, err
+    assert len(rows) == 4
+
+    # `--limit` and `--json` work cleanly.
+    code, limited, err = cli("ledger", "--limit", "2", "--json")
+    assert code == 0, err
+    assert len(limited) == 2
+
+    code, zero, err = cli("ledger", "--limit", "0")
+    assert code == 0, err
+    assert zero == []
+
+    code, _, err = cli("ledger", "--limit", "-1")
+    assert code == 2 and "--limit" in err
+
+    # Local `query --dir ... --limit N` also caps results.
+    code, q_rows, err = cli("query", "--dir", str(default_dir), "--limit", "2", "--json")
+    assert code == 0, err
+    assert len(q_rows) == 2
+
+
+def test_jobs_defaults_to_list_supports_limit_json_and_positional_id(cli, server):
+    server.fake.fleet_workers[:] = [
+        {"id": "dgx", "hostname": "dgx", "status": "online", "backends": ["CUDA"], "busy": True, "busy_reason": "gpu_busy"},
+    ]
+    jids = []
+    for i in range(4):
+        code, out, err = cli("dispatch", "--target", "dgx", "--command", f"echo job-{i}")
+        assert code == 0, err
+        server.fake.workflow_jobs[("gpu-jobs", out["id"])]["forced_status"] = "ACTIVITY_TASK_STATE_SCHEDULED"
+        jids.append(out["id"])
+
+    # Default action is `list`, preserving wait-reason annotation.
+    code, jobs_all, err = cli("jobs")
+    assert code == 0, err
+    assert len(jobs_all) == 4
+    assert all("dgx is busy: gpu_busy" in j.get("waiting_on", "") for j in jobs_all)
+
+    # `jobs --limit N` and `jobs --json --limit N` work directly as `jobs list`.
+    code, jobs_lim, err = cli("jobs", "--limit", "2", "--json")
+    assert code == 0, err
+    assert len(jobs_lim) == 2
+
+    code, jobs_explicit, err = cli("jobs", "list", "--limit", "2")
+    assert code == 0, err
+    assert [j["id"] for j in jobs_lim] == [j["id"] for j in jobs_explicit]
+
+    # Positional `<id>` works for `jobs get` (with wait-reason) and `jobs cancel`.
+    code, got, err = cli("jobs", "get", jids[0])
+    assert code == 0, err
+    assert got["id"] == jids[0]
+    assert "dgx is busy: gpu_busy" in got.get("waiting_on", "")
+
+    code, canceled, err = cli("jobs", "cancel", jids[0], "--reason", "positional cancel")
+    assert code == 0, err
+    assert canceled["canceled"] is True
+    assert server.fake.workflow_jobs[("gpu-jobs", jids[0])]["forced_status"] == "ACTIVITY_TASK_STATE_CANCELED"
+
+
+def test_list_query_studies_runs_limit_and_shorthands(cli, server, tmp_path):
+    plan_file = tmp_path / "plan.json"
+    plan_file.write_text(
+        json.dumps(
+            {
+                "studies": [{"id": f"study-{i}", "title": f"Study {i}"} for i in range(5)],
+                "runs": [run(i) for i in range(5)],
+            }
+        )
+    )
+    code, _, err = cli("post", str(plan_file))
+    assert code == 0, err
+
+    # Seed cloud experiments for cloud `query --limit`.
+    server.fake.experiments["hanzo"] = [
+        {"id": f"exp:{i}", "kind": "bench", "subject": "hanzoai/ml/CUDA", "task": "s1", "project": "default", "meta": {"study": "s1", "verdict": "proven"}}
+        for i in range(5)
+    ]
+
+    # `list studies --limit 3` and shorthand `studies --limit 3 --json`.
+    code, list_studies, err = cli("list", "studies", "--limit", "3")
+    assert code == 0, err
+    assert len(list_studies) == 3
+
+    code, short_studies, err = cli("studies", "--limit", "3", "--json")
+    assert code == 0, err
+    assert short_studies == list_studies
+
+    # `list runs --limit 3` and shorthand `runs --limit 3 --json`.
+    code, list_runs, err = cli("list", "runs", "--limit", "3")
+    assert code == 0, err
+    assert len(list_runs["data"]) == 3
+    assert list_runs["total"] == 5
+
+    code, short_runs, err = cli("runs", "--limit", "3", "--json")
+    assert code == 0, err
+    assert short_runs == list_runs
+
+    # Cloud `query --limit 3`.
+    code, q_cloud, err = cli("query", "--study", "s1", "--limit", "3", "--json")
+    assert code == 0, err
+    assert len(q_cloud) == 3
+
+
+def test_status_resolves_run_then_study_then_job(cli, server, tmp_path):
+    server.fake.fleet_workers[:] = [
+        {"id": "dgx", "hostname": "dgx", "status": "online", "backends": ["CUDA"], "busy": True, "busy_reason": "busy_io"},
+    ]
+    plan_file = tmp_path / "entities.json"
+    shared_run_study_id = "shared-run-wins"
+    shared_study_job_id = "shared-study-wins"
+    plan_file.write_text(
+        json.dumps(
+            {
+                "studies": [
+                    {"id": shared_run_study_id, "title": "Shadowed by run"},
+                    {"id": shared_study_job_id, "title": "Shadows job", "finding": "proven"},
+                ],
+                "runs": [
+                    {**run(1), "id": shared_run_study_id},
+                ],
+            }
+        )
+    )
+    code, _, err = cli("post", str(plan_file))
+    assert code == 0, err
+
+    # Create jobs including one sharing an ID with `shared_study_job_id` and one job-only ID.
+    for jid in (shared_study_job_id, "job-only-42"):
+        server.fake.workflow_jobs[("gpu-jobs", jid)] = {
+            "id": jid,
+            "activityId": jid,
+            "runId": jid,
+            "type": "research.bench",
+            "taskQueue": "gpu:dgx",
+            "input": {"command": "echo hi"},
+            "polls": 0,
+            "forced_status": "ACTIVITY_TASK_STATE_SCHEDULED",
+            "startTime": "2026-12-19T00:00:00Z",
+        }
+
+    # 1. Run wins over study when both share an ID.
+    code, out, err = cli("status", shared_run_study_id, "--json")
+    assert code == 0, err
+    assert out["kind"] == "run"
+    assert out["id"] == shared_run_study_id
+    assert out["status"] == "complete"
+    assert out["data"]["id"] == shared_run_study_id
+
+    # 2. Study wins over job when no run exists for the ID.
+    code, out, err = cli("status", shared_study_job_id, "--json")
+    assert code == 0, err
+    assert out["kind"] == "study"
+    assert out["id"] == shared_study_job_id
+    assert out["status"] == "concluded"
+    assert out["data"]["id"] == shared_study_job_id
+
+    # 3. Job fallback resolves when neither run nor study exists, including wait-reason.
+    code, out, err = cli("status", "job-only-42", "--json")
+    assert code == 0, err
+    assert out["kind"] == "job"
+    assert out["id"] == "job-only-42"
+    assert out["status"] == "ACTIVITY_TASK_STATE_SCHEDULED"
+    assert "dgx is busy: busy_io" in out["data"].get("waiting_on", "")
+
+    # 4. Missing everywhere returns exit code 1 with clear error.
+    code, out, err = cli("status", "nonexistent-id-999")
+    assert code == 1
+    assert out is None
+    assert "no run, study, or job found" in err
+
+    # 5. Auth error is not swallowed as 404.
+    code, out, err = cli("--org", "zoo", "status", "job-only-42")
+    assert code == 1
+    assert "cannot act in org zoo" in err

@@ -25,7 +25,7 @@ from typing import Any, Iterable
 from .benchmark import Arena
 from .client import Research
 from .controller import AutonomousController, CampaignRegistry
-from .errors import Error
+from .errors import Error, Missing
 from .protocol import LocalResearchLedger
 from .provenance import capture
 from .testing import impacted_benchmarks
@@ -33,6 +33,27 @@ from .wire import dump
 
 KINDS = {"run": "runs", "benchmark": "benchmarks", "study": "studies", "paper": "papers"}
 DEFAULT_LEDGER = os.path.expanduser("~/.hanzo/research")
+
+
+def _default_ledger() -> str:
+    return os.path.expanduser("~/.hanzo/research")
+
+
+def _apply_limit(res: Any, limit: int | None) -> Any:
+    if limit is None:
+        return res
+    if limit < 0:
+        raise ValueError("--limit must be non-negative")
+    if isinstance(res, list):
+        return res[:limit]
+    if hasattr(res, "data") and isinstance(res.data, list):
+        res.data = res.data[:limit]
+        return res
+    return res
+
+
+def _is_not_found(err: Error) -> bool:
+    return isinstance(err, Missing) or err.status == 404
 
 
 def read(path: str) -> Any:
@@ -90,6 +111,7 @@ def main(argv: Iterable[str] | None = None) -> int:
     p.add_argument("--base", help="API base (RESEARCH_BASE, else https://api.hanzo.ai)")
     p.add_argument("--org", help="act in this org (X-Org-Id); the token must belong to it")
     p.add_argument("--project", help="the token's project (default: its claim)")
+    p.add_argument("--json", action="store_true", help="output JSON (default)")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     s = sub.add_parser("post", help="file records from a JSON or JSON Lines file")
@@ -111,6 +133,29 @@ def main(argv: Iterable[str] | None = None) -> int:
         s.add_argument(f"--{f}")
     s.add_argument("--public", metavar="ORG", help="runs: that org's public runs, read with no credential")
     s.add_argument("--in", dest="scope", help="narrow to one project of the org")
+    s.add_argument("--limit", type=int, default=None, help="maximum records to return")
+    s.add_argument("--json", action="store_true", help="output JSON (default)")
+
+    s = sub.add_parser("studies", help="canonical studies (shorthand for `list studies`)")
+    s.add_argument("--id")
+    s.add_argument("--in", dest="scope", help="narrow to one project of the org")
+    s.add_argument("--limit", type=int, default=None, help="maximum studies to return")
+    s.add_argument("--json", action="store_true", help="output JSON (default)")
+
+    s = sub.add_parser("runs", help="canonical runs (shorthand for `list runs`)")
+    for f in ("id", "benchmark", "system", "study", "completion", "since", "until"):
+        s.add_argument(f"--{f}")
+    s.add_argument("--public", metavar="ORG", help="that org's public runs, read with no credential")
+    s.add_argument("--in", dest="scope", help="narrow to one project of the org")
+    s.add_argument("--limit", type=int, default=None, help="maximum runs to return")
+    s.add_argument("--json", action="store_true", help="output JSON (default)")
+
+    s = sub.add_parser("status", help="resolve status by id (run -> study -> job)")
+    s.add_argument("id")
+    s.add_argument("--namespace", default="gpu-jobs", help="hanzoai/tasks namespace for job lookup (default gpu-jobs)")
+    s.add_argument("--run-id", help="optional job run id")
+    s.add_argument("--public", metavar="ORG", help="check that org's public runs, read with no credential")
+    s.add_argument("--json", action="store_true", help="output JSON (default)")
 
     s = sub.add_parser("get", help="one record's canonical version")
     s.add_argument("id")
@@ -149,10 +194,12 @@ def main(argv: Iterable[str] | None = None) -> int:
     s.add_argument("--of", dest="owner", help="claims: only this org's")
 
     s = sub.add_parser("ledger", help="query the local shared WAL-backed research ledger")
-    s.add_argument("--dir", required=True, help="shared ledger directory")
+    s.add_argument("--dir", default=_default_ledger(), help="shared ledger directory (default: ~/.hanzo/research)")
     s.add_argument("--repo")
     s.add_argument("--study")
     s.add_argument("--historical", action="store_true", default=None)
+    s.add_argument("--limit", type=int, default=None, help="maximum entries to return")
+    s.add_argument("--json", action="store_true", help="output JSON (default)")
 
     s = sub.add_parser("query", help="rich query of experiments across local ledger (--dir) or /v1/research")
     s.add_argument("--dir", help="local ledger directory (omit to query cloud /v1/research)")
@@ -162,6 +209,8 @@ def main(argv: Iterable[str] | None = None) -> int:
     s.add_argument("--backend")
     s.add_argument("--search", help="free-text search tokens (e.g. 'gb10 32k decode')")
     s.add_argument("--include-failures", action=argparse.BooleanOptionalAction, default=True)
+    s.add_argument("--limit", type=int, default=None, help="maximum experiments to return")
+    s.add_argument("--json", action="store_true", help="output JSON (default)")
 
     s = sub.add_parser("failures", help="list refuted experiments with failure_diagnosis before proposing new runs")
     s.add_argument("--dir", help="local ledger directory (omit to query cloud /v1/research)")
@@ -260,7 +309,8 @@ def main(argv: Iterable[str] | None = None) -> int:
     )
 
     s = sub.add_parser("jobs", help="inspect, deduplicate, and cancel queued/running tasks in hanzoai/tasks")
-    s.add_argument("action", choices=("list", "get", "dupes", "cancel"))
+    s.add_argument("action", nargs="?", default="list", choices=("list", "get", "dupes", "cancel"))
+    s.add_argument("target_id", nargs="?", help="job/activity id (for `jobs get` / `jobs cancel`)")
     s.add_argument("--namespace", default="gpu-jobs", help="hanzoai/tasks namespace (default gpu-jobs)")
     s.add_argument("--id", dest="job_id", help="job/activity id (for `jobs get` / `jobs cancel`)")
     s.add_argument("--run-id", help="optional run id (resolved from the queue when omitted)")
@@ -273,6 +323,7 @@ def main(argv: Iterable[str] | None = None) -> int:
         action="store_true",
         help="with `jobs dupes`: cancel every duplicate, keeping the oldest job of each group",
     )
+    s.add_argument("--json", action="store_true", help="output JSON (default)")
 
     s = sub.add_parser("schedule", help="manage recurring native hanzoai/tasks schedules")
     s.add_argument("action", choices=("create", "list", "describe", "trigger", "pause", "resume", "delete"))
@@ -331,7 +382,8 @@ def _build_controller(a: argparse.Namespace) -> tuple[AutonomousController, dict
 def run(a: argparse.Namespace) -> Any:
     if a.cmd == "ledger":
         ledger = LocalResearchLedger(a.dir)
-        return [x.dump() for x in ledger.query(repo=a.repo, study=a.study, historical=a.historical)]
+        rows = [x.dump() for x in ledger.query(repo=a.repo, study=a.study, historical=a.historical)]
+        return _apply_limit(rows, a.limit)
     if a.cmd == "opportunities":
         ledger = LocalResearchLedger(a.dir)
         ops = [
@@ -342,7 +394,7 @@ def run(a: argparse.Namespace) -> Any:
         return sorted(ops, key=lambda o: (-o["priority_score"], o["opportunity_id"]))
     if a.cmd == "query" and a.dir:
         ledger = LocalResearchLedger(a.dir)
-        return [
+        rows = [
             x.dump()
             for x in ledger.query_experiments(
                 study=a.study,
@@ -353,6 +405,7 @@ def run(a: argparse.Namespace) -> Any:
                 include_failures=a.include_failures,
             )
         ]
+        return _apply_limit(rows, a.limit)
     if a.cmd == "failures" and a.dir:
         ledger = LocalResearchLedger(a.dir)
         return [x.dump() for x in ledger.prior_failures(a.domain)]
@@ -512,7 +565,13 @@ def run(a: argparse.Namespace) -> Any:
     if a.cmd == "jobs":
         from .tasks import annotate_waiting
 
+        if a.target_id and a.action in ("list", "dupes"):
+            raise ValueError(f"unexpected argument {a.target_id!r} for jobs {a.action}")
         if a.action == "list":
+            if a.limit is not None and a.limit < 0:
+                raise ValueError("--limit must be non-negative")
+            if a.limit == 0:
+                return []
             return annotate_waiting(
                 r,
                 r.list_activities(
@@ -529,11 +588,12 @@ def run(a: argparse.Namespace) -> Any:
                 cancel=a.apply,
                 reason=a.reason or "duplicate of an older identical active job",
             )
-        if not a.job_id:
+        job_id = a.job_id or a.target_id
+        if not job_id:
             raise ValueError(f"jobs {a.action} requires --id")
         if a.action == "cancel":
-            return r.cancel_activity(a.job_id, run_id=a.run_id, reason=a.reason, namespace=a.namespace)
-        return annotate_waiting(r, r.describe_activity(a.job_id, run_id=a.run_id, namespace=a.namespace))
+            return r.cancel_activity(job_id, run_id=a.run_id, reason=a.reason, namespace=a.namespace)
+        return annotate_waiting(r, r.describe_activity(job_id, run_id=a.run_id, namespace=a.namespace))
     if a.cmd == "schedule":
         act = a.action
         if act == "list":
@@ -575,7 +635,7 @@ def run(a: argparse.Namespace) -> Any:
 
         return Spooler.drain(r, a.wal, a.cursor).dump()
     if a.cmd == "query":
-        return [
+        rows = [
             x.dump()
             for x in r.query_experiments(
                 study=a.study,
@@ -586,6 +646,7 @@ def run(a: argparse.Namespace) -> Any:
                 include_failures=a.include_failures,
             )
         ]
+        return _apply_limit(rows, a.limit)
     if a.cmd == "failures":
         return [x.dump() for x in r.prior_failures(a.domain)]
     if a.cmd == "next":
@@ -604,10 +665,72 @@ def run(a: argparse.Namespace) -> Any:
                 i: r.grant(i, visibility=a.grant, publishable=a.publishable, trainable=a.trainable) for i in ids
             }
         return out
+    if a.cmd == "studies":
+        return _apply_limit(r.studies(id=a.id, project=a.scope), a.limit)
+    if a.cmd == "runs":
+        return _apply_limit(
+            r.runs(
+                id=a.id,
+                benchmark=a.benchmark,
+                system=a.system,
+                study=a.study,
+                completion=a.completion,
+                since=a.since,
+                until=a.until,
+                project=a.scope,
+                org=a.public,
+            ),
+            a.limit,
+        )
+    if a.cmd == "status":
+        try:
+            run_obj = r.get_run(a.id, org=a.public)
+        except Error as e:
+            if not _is_not_found(e):
+                raise
+        else:
+            data = dump(run_obj)
+            return {
+                "kind": "run",
+                "id": data.get("id") or a.id,
+                "status": data.get("completion") or "unknown",
+                "data": data,
+            }
+        if not a.public:
+            try:
+                studies = r.studies(id=a.id)
+            except Error as e:
+                if not _is_not_found(e):
+                    raise
+                studies = []
+            if studies:
+                data = dump(studies[0])
+                return {
+                    "kind": "study",
+                    "id": data.get("id") or a.id,
+                    "status": "concluded" if data.get("finding") else "active",
+                    "data": data,
+                }
+            from .tasks import annotate_waiting
+
+            try:
+                job = annotate_waiting(r, r.describe_activity(a.id, run_id=a.run_id, namespace=a.namespace))
+            except Error as e:
+                if not _is_not_found(e):
+                    raise
+            else:
+                return {
+                    "kind": "job",
+                    "id": job.get("id") or a.id,
+                    "status": job.get("status") or job.get("state") or "unknown",
+                    "data": job,
+                }
+        raise Missing(f"no run, study, or job found for {a.id!r}", 404)
     if a.cmd == "list":
         w = a.what
+        res: Any
         if w == "runs":
-            return r.runs(
+            res = r.runs(
                 id=a.id,
                 benchmark=a.benchmark,
                 system=a.system,
@@ -618,19 +741,21 @@ def run(a: argparse.Namespace) -> Any:
                 project=a.scope,
                 org=a.public,
             )
-        if w == "benchmarks":
-            return r.benchmarks(id=a.id, project=a.scope)
-        if w == "studies":
-            return r.studies(id=a.id, project=a.scope)
-        if w == "papers":
-            return r.papers(id=a.id, study=a.study, cites=a.cites, project=a.scope)
-        if w == "experiments":
-            return r.query(project=a.scope, kind=a.kind)
-        if w == "artifacts":
-            return r.artifacts(run=a.run, project=a.scope)
-        if w == "projects":
-            return r.projects()
-        return r.totals(project=a.scope)
+        elif w == "benchmarks":
+            res = r.benchmarks(id=a.id, project=a.scope)
+        elif w == "studies":
+            res = r.studies(id=a.id, project=a.scope)
+        elif w == "papers":
+            res = r.papers(id=a.id, study=a.study, cites=a.cites, project=a.scope)
+        elif w == "experiments":
+            res = r.query(project=a.scope, kind=a.kind)
+        elif w == "artifacts":
+            res = r.artifacts(run=a.run, project=a.scope)
+        elif w == "projects":
+            res = r.projects()
+        else:
+            res = r.totals(project=a.scope)
+        return _apply_limit(res, a.limit)
     if a.cmd == "get":
         if a.public and a.kind != "run":
             raise ValueError("--public reads runs only")
