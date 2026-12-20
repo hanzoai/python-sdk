@@ -148,6 +148,10 @@
             "type": "number",
             "minimum": 0
           },
+          "totalSteps": {
+            "type": "integer",
+            "minimum": 0
+          },
           "totalToolCalls": {
             "type": "integer",
             "minimum": 0
@@ -234,6 +238,10 @@
                   "minimum": 0
                 },
                 "turns": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "steps": {
                   "type": "integer",
                   "minimum": 0
                 },
