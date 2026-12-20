@@ -262,6 +262,7 @@ class Research:
         until: str | None = None,
         project: str | None = None,
         org: str | None = None,
+        limit: int | None = None,
     ) -> Listing:
         """Canonical runs, with the completion census and the fields runs leave unstated.
 
@@ -282,6 +283,10 @@ class Research:
             "project": project,
             "org": org,
         }
+        if limit is not None:
+            if not 1 <= limit <= 200:
+                raise ValueError("runs limit must be between 1 and 200")
+            q["limit"] = limit
         out = Listing.load(self.http.get("/v1/research/runs", q, auth=not org))
         out.data = [Run.load(x) for x in out.data]
         return out

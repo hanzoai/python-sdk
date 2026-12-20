@@ -477,6 +477,184 @@ def test_jobs_list_and_cancel_traverse_beyond_10_pages(cli, server):
     assert server.fake.workflow_jobs[("gpu-jobs", "zzz-active-late")]["forced_status"] == "ACTIVITY_TASK_STATE_CANCELED"
 
 
+def _ledger_experiment(i: int):
+    from hanzo_research import (
+        CorrectnessChecks,
+        ExperimentRecordV2,
+        HardwareSpec,
+        StatisticalComparison,
+        WorkloadManifest,
+    )
+
+    return ExperimentRecordV2(
+        project="default",
+        study=f"parity-study-{i}",
+        objective="verify ledger default dir and limit",
+        hypothesis="candidate beats baseline",
+        experiment_id=f"exp-parity-{i}",
+        repo="hanzoai/python-sdk",
+        commit="deadbeef",
+        artifact_hashes={"trace": "a" * 64},
+        hardware=HardwareSpec(host="dgx", backend="CPU"),
+        workload_manifest=WorkloadManifest(manifest_id=f"m-{i}", dataset="demo"),
+        baseline={"mean": 1.0, "n": 3},
+        candidate={"mean": 1.5, "n": 3},
+        statistical_comparison=StatisticalComparison(
+            metric="speedup",
+            n=3,
+            baseline_mean=1.0,
+            candidate_mean=1.5,
+            delta=0.5,
+            ratio=1.5,
+            verdict="proven",
+        ),
+        correctness=CorrectnessChecks(parity_passed=True, safety_passed=True, memory_integrity_passed=True),
+        raw_samples={"baseline": [1.0, 1.0, 1.0], "candidate": [1.5, 1.5, 1.5]},
+        conclusion="candidate wins",
+    )
+
+
+def test_ledger_defaults_to_home_dir_and_supports_limit(cli, monkeypatch, tmp_path):
+    from hanzo_research import LocalResearchLedger
+
+    monkeypatch.setenv("HOME", str(tmp_path))
+    ledger = LocalResearchLedger(tmp_path / ".hanzo" / "research")
+    for i in range(3):
+        ledger.record_experiment(_ledger_experiment(i), artifacts={"trace": b'{"ok":true}'})
+
+    code, out, err = cli("ledger")
+    assert code == 0, err
+    assert len(out) == 3
+
+    code, out, err = cli("ledger", "--limit", "2")
+    assert code == 0, err
+    assert len(out) == 2
+
+    code, out, err = cli("ledger", "--limit", "0")
+    assert code == 0, err
+    assert out == []
+
+    code, out, err = cli("query", "--dir", str(tmp_path / ".hanzo" / "research"), "--limit", "1")
+    assert code == 0, err
+    assert len(out) == 1
+
+
+def test_bare_jobs_defaults_to_list_and_respects_limit(cli, server):
+    for i in range(3):
+        code, disp, err = cli("dispatch", "--target", "dgx", "--command", f"echo job-{i}")
+        assert code == 0, err
+        server.fake.workflow_jobs[("gpu-jobs", disp["id"])]["forced_status"] = "ACTIVITY_TASK_STATE_SCHEDULED"
+
+    code, out, err = cli("jobs")
+    assert code == 0, err
+    assert len(out) == 3
+
+    code, out, err = cli("jobs", "--active", "--target", "dgx")
+    assert code == 0, err
+    assert len(out) == 3
+
+    code, out, err = cli("jobs", "--limit", "2")
+    assert code == 0, err
+    assert len(out) == 2
+
+    code, out, err = cli("jobs", "list", "--limit", "1")
+    assert code == 0, err
+    assert len(out) == 1
+
+    code, out, err = cli("jobs", "--limit", "0")
+    assert code == 0, err
+    assert out == []
+
+
+def test_list_query_limit_and_studies_runs_status_shorthands(cli, server, tmp_path):
+    from hanzo_research import Research
+
+    plan_doc = {
+        "benchmarks": [{"id": f"bench-{i}", "metric": "accuracy"} for i in range(3)],
+        "studies": [{"id": f"study-{i}", "title": f"Study {i}"} for i in range(3)],
+        "runs": [{**run(i), "study": f"study-{i}"} for i in range(3)],
+    }
+    f = tmp_path / "plan.json"
+    f.write_text(json.dumps(plan_doc))
+    code, _, err = cli("post", str(f))
+    assert code == 0, err
+
+    client = Research(base=server.url, api_key=HANZO, repo=".")
+    client.ingest(
+        experiments=[
+            {"id": f"cloud-exp-{i}", "kind": "bench", "subject": "hanzoai/python-sdk", "meta": {"verdict": "proven"}}
+            for i in range(3)
+        ]
+    )
+
+    code, out, err = cli("list", "runs", "--limit", "2")
+    assert code == 0, err
+    assert len(out["data"]) == 2 and out["total"] == 3
+
+    code, out, err = cli("list", "studies", "--limit", "2")
+    assert code == 0, err
+    assert len(out) == 2
+
+    code, out, err = cli("list", "benchmarks", "--limit", "1")
+    assert code == 0, err
+    assert len(out) == 1
+
+    code, out, err = cli("query", "--limit", "2")
+    assert code == 0, err
+    assert len(out) == 2
+
+    code, out, err = cli("studies")
+    assert code == 0, err
+    assert len(out) == 3
+
+    code, out, err = cli("studies", "--id", "study-1")
+    assert code == 0, err
+    assert [s["id"] for s in out] == ["study-1"]
+
+    code, out, err = cli("studies", "--project", "default", "--limit", "2")
+    assert code == 0, err
+    assert len(out) == 2
+
+    code, out, err = cli("studies", "--scope", "nonexistent")
+    assert code == 0, err
+    assert out == []
+
+    code, out, err = cli("runs", "--benchmark", "demo", "--system", "s1")
+    assert code == 0, err
+    assert [r["id"] for r in out["data"]] == ["demo-dev-c-s1"]
+
+    code, out, err = cli("runs", "--study", "study-0", "--completion", "complete")
+    assert code == 0, err
+    assert [r["id"] for r in out["data"]] == ["demo-dev-c-s0"]
+
+    code, out, err = cli("runs", "--id", "demo-dev-c-s2")
+    assert code == 0, err
+    assert [r["id"] for r in out["data"]] == ["demo-dev-c-s2"]
+
+    code, out, err = cli("runs", "--limit", "2")
+    assert code == 0, err
+    assert len(out["data"]) == 2 and out["total"] == 3
+
+    code, job, err = cli("dispatch", "--target", "dgx", "--command", "echo status-check")
+    assert code == 0, err
+    server.fake.workflow_jobs[("gpu-jobs", job["id"])]["forced_status"] = "ACTIVITY_TASK_STATE_SCHEDULED"
+
+    code, out, err = cli("status", "demo-dev-c-s0")
+    assert code == 0, err
+    assert out["kind"] == "run" and out["id"] == "demo-dev-c-s0" and out["completion"] == "complete"
+
+    code, out, err = cli("status", "study-1")
+    assert code == 0, err
+    assert out["kind"] == "study" and out["id"] == "study-1"
+
+    code, out, err = cli("status", job["id"])
+    assert code == 0, err
+    assert out["kind"] == "job" and out["id"] == job["id"]
+
+    code, out, err = cli("status", "missing-id-xyz")
+    assert code == 1 and "no run, study, or job" in err
+
+
 def test_list_shorthands_limit_rows_without_changing_totals(cli, server, tmp_path):
     f = tmp_path / "plan.json"
     f.write_text(json.dumps({"runs": [run(1), run(2)], "studies": [{"id": "a"}, {"id": "b"}]}))
@@ -485,12 +663,12 @@ def test_list_shorthands_limit_rows_without_changing_totals(cli, server, tmp_pat
         code, page, err = cli(kind, "--limit", "1", "--json")
         assert code == 0, err
         assert page == cli("-o", "json", "list", kind, "--limit", "1")[1]
-        assert len(page["data"]) == 1
-        assert page["total"] == 2
+        assert len(page if kind == "studies" else page["data"]) == 1
         query = server.fake.requests[-1]["query"]
         if kind == "studies":
             assert "limit" not in query
         if kind == "runs":
+            assert page["total"] == 2
             assert query["limit"] == "1"
             assert page["completion"]["complete"] == 2
 
@@ -583,40 +761,6 @@ def test_status_rejects_missing_mismatched_and_failed_job_identity(cli, monkeypa
 
     monkeypatch.setattr(Transport, "get", get)
     assert cli("status", "test")[0] == 1
-
-
-def test_ledger_default_and_filtered_query_limits(cli, monkeypatch, tmp_path):
-    from hanzo_research import cli as module
-
-    monkeypatch.setattr(module, "DEFAULT_LEDGER", str(tmp_path))
-    seen = []
-
-    class Row:
-        def dump(self):
-            return {"id": "row"}
-
-    class Ledger:
-        def __init__(self, path):
-            seen.append(path)
-
-        def query(self, **filters):
-            assert filters["study"] == "s"
-            return [Row(), Row()]
-
-        query_experiments = query
-
-    monkeypatch.setattr(module, "LocalResearchLedger", Ledger)
-    for cmd in [("ledger",), ("query", "--dir", str(tmp_path))]:
-        assert cli(*cmd, "--study", "s", "--limit", "1", "--json")[1] == [{"id": "row"}]
-    assert seen == [str(tmp_path), str(tmp_path)]
-
-
-@pytest.mark.parametrize("command", ["list", "studies", "runs", "jobs", "ledger", "machines", "query"])
-def test_limit_must_be_positive(command, server):
-    with pytest.raises(SystemExit) as exc:
-        main([command, "--limit", "0"])
-    assert exc.value.code == 2
-    assert server.fake.requests == []
 
 
 def test_correlate_and_dispatch_cancel_use_separate_science_routes(cli, monkeypatch):
