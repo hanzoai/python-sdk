@@ -26,12 +26,12 @@ def call(monkeypatch, **params):
 
 
 def test_eval_posts_only_what_the_cloud_takes(monkeypatch):
-    sent, out = call(monkeypatch, action="eval", benchmark="gpqa-diamond", model="zen7", arms=[{"model": "m"}], n=100)
+    sent, out = call(monkeypatch, action="eval", benchmark="gpqa-diamond", model="zen7", arms=["m"], n=100, study="zen7-gpqa")
     assert sent == [
         (
             "POST",
             "https://api.example/v1/eval/runs",
-            {"benchmark": "gpqa-diamond", "model": "zen7", "arms": [{"model": "m"}], "n": 100},
+            {"benchmark": "gpqa-diamond", "model": "zen7", "arms": ["m"], "n": 100, "study": "zen7-gpqa"},
         )
     ]
     assert out["ok"] is True and out["data"]["id"] == "ev-1"
@@ -72,5 +72,6 @@ def test_the_tool_signature_has_no_payload_score_or_time():
         "n",
         "candidate",
         "hypothesis",
+        "study",
         "ctx",
     ]

@@ -779,7 +779,7 @@ class ResearchTool(BaseTool):
                 if not bench or not model:
                     return _err("research", action, "benchmark and model required, or id to read a run")
                 body: dict[str, Any] = {"benchmark": bench, "model": model}
-                for k in ("arms", "n", "candidate", "hypothesis"):
+                for k in ("arms", "n", "candidate", "hypothesis", "study"):
                     if params.get(k) not in (None, "", [], 0):
                         body[k] = params[k]
                 return _ok("research", action, _http_json("POST", f"{base}/v1/eval/runs", body=body, token=tok))
@@ -808,13 +808,14 @@ class ResearchTool(BaseTool):
             org: str = "",
             benchmark: str = "",
             model: str = "",
-            arms: list[Any] = [],
+            arms: list[str] = [],
             n: int = 0,
             candidate: str = "",
             hypothesis: str = "",
+            study: str = "",
             ctx: MCPContext = None,
         ) -> str:
-            return await inst.call(ctx, action=action, query=query or None, id=id or None, org=org or None, benchmark=benchmark or None, model=model or None, arms=arms or None, n=n or None, candidate=candidate or None, hypothesis=hypothesis or None)
+            return await inst.call(ctx, action=action, query=query or None, id=id or None, org=org or None, benchmark=benchmark or None, model=model or None, arms=arms or None, n=n or None, candidate=candidate or None, hypothesis=hypothesis or None, study=study or None)
 
 
 # ── 7. SkillsTool (`skills`) ───────────────────────────────────────────────

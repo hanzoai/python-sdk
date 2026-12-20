@@ -454,13 +454,13 @@ against api.hanzo.ai and prints pass or fail per rule. Release: tag `hanzo-kai-v
 
 `pkg/hanzo-research` (`import hanzo_research`, command `hanzo-research`) is the Python peer
 of the Rust crate `hanzo-research` (hanzoai/ml). **A scored run has one producer, the eval
-service** (`POST /v1/eval/runs {benchmark, model, arms?, n?, candidate?, hypothesis?}` → 202
-`{id, status}`; `GET /v1/eval/runs/{id}`): `eval.run(...)` / `Research().eval.run` /
+service** (`POST /v1/eval/runs {benchmark, model, arms?, n?, candidate?, hypothesis?, study?}` + optional
+`Idempotency-Key` → 202 `{id, status}`; `GET /v1/eval/runs/{id}` → `queued|running|done|partial|failed`,
+per-arm counts, Wilson interval, `served` digest, ledger `run`/`receipt`, and the `pair`): `eval.run(...)` / `Research().eval.run` /
 `hanzo-research eval run` / the hanzo-mcp `research` tool's `eval` action are thin calls on the
 caller's own IAM credential plus a poll loop (no default timeout). No client function takes a
 score, an item, an expected answer, a completion or a time (`tests/test_eval.py` pins the
-signatures and the exact request body); an arm is a model id or `{model, provider}` and an arm
-with any other key is refused before a request. The ledger refuses a run, a score or a
+signatures and the exact request body); an arm is a catalog model name, nothing else. The ledger refuses a run, a score or a
 receipt from a client (422): `Research.record` files benchmarks, studies and papers only, and
 `record_run`, `measure`, `Run.put`, `Provenance.apply`, `Arena.post_claims`, `ExperimentRecordV2.to_run`
 and the run in `sync_to_cloud` are deleted. `Research` still covers the reads of

@@ -14,7 +14,7 @@ from hanzo_research import Arena, Error, Invalid, Missing, Research, Run, eval a
 from hanzo_research.eval import Eval, EvalRun
 
 DIGEST = "sha256:" + "ab" * 32
-ASKS = ["benchmark", "model", "arms", "n", "candidate", "hypothesis"]
+ASKS = ["benchmark", "model", "arms", "n", "candidate", "hypothesis", "study"]
 
 
 def names(fn):
@@ -42,8 +42,8 @@ def client(server):
 
 
 def test_no_parameter_takes_a_score_an_item_an_answer_or_a_time():
-    assert names(Eval.run) == [*ASKS, "wait", "poll", "timeout"]
-    assert names(cloud.run) == [*ASKS, "wait"]
+    assert names(Eval.run) == [*ASKS, "key", "wait", "poll", "timeout"]
+    assert names(cloud.run) == [*ASKS, "key", "wait"]
     assert names(cloud.body) == ASKS
     assert names(Eval.get) == names(cloud.get) == ["id"]
     assert names(Eval.wait) == ["id", "poll", "timeout"]
@@ -81,10 +81,11 @@ def test_the_body_is_exactly_what_was_asked():
     Eval(stub).run(
         " gpqa-diamond ",
         "zen7",
-        arms=["claude-sonnet", {"model": "gpt", "provider": "openai"}],
+        arms=["claude-sonnet", " gpt "],
         n=100,
         candidate=DIGEST,
         hypothesis=DIGEST,
+        study="zen7-gpqa",
         wait=False,
     )
     assert stub.calls == [
@@ -94,10 +95,11 @@ def test_the_body_is_exactly_what_was_asked():
             {
                 "benchmark": "gpqa-diamond",
                 "model": "zen7",
-                "arms": [{"model": "claude-sonnet"}, {"model": "gpt", "provider": "openai"}],
+                "arms": ["claude-sonnet", "gpt"],
                 "n": 100,
                 "candidate": DIGEST,
                 "hypothesis": DIGEST,
+                "study": "zen7-gpqa",
             },
         )
     ]
@@ -107,12 +109,17 @@ def test_the_body_is_exactly_what_was_asked():
     "kw",
     [
         {"arms": [{"model": "m", "score": 0.9}]},
-        {"arms": [{"model": "m", "items": [1, 2]}]},
-        {"arms": [{"model": "m", "when": "2026-01-01T00:00:00Z"}]},
-        {"arms": [{"provider": "p"}]},
+        {"arms": [{"model": "m", "provider": "p"}]},
         {"arms": [{"model": ""}]},
-        {"arms": [{"model": "m", "completion": "A"}]},
+        {"arms": "claude-sonnet"},
+        {"arms": [""]},
         {"arms": [3]},
+        {"study": "ab"},
+        {"study": "Zen7"},
+        {"study": 7},
+        {"key": ""},
+        {"key": "has space"},
+        {"key": "x" * 201},
         {"n": 0},
         {"n": -5},
         {"n": True},
@@ -140,38 +147,36 @@ def test_a_run_names_a_benchmark_and_a_model(bench, model):
 
 
 def test_no_keyword_the_signature_lacks_is_accepted():
-    for bad in ("score", "items", "gold", "completions", "when", "created_at", "receipt", "measures", "holdout_blind"):
+    for bad in ("score", "items", "gold", "completions", "when", "created", "created_at", "receipt", "measures", "holdout_blind"):
         with pytest.raises(TypeError):
             Eval(Stub()).run("b", "m", **{bad: 1})
         with pytest.raises(TypeError):
             cloud.body("b", "m", **{bad: 1})
 
 
-def done(status="complete"):
+def done(status="done"):
     return {
         "id": "ev-1",
         "status": status,
         "benchmark": "gpqa-diamond",
-        "created_at": "2026-12-20T00:00:00Z",
-        "n": 198,
+        "items": 198,
+        "created": "2026-12-20T00:00:00Z",
+        "updated": "2026-12-20T00:00:09Z",
         "arms": [
             {
-                "name": "zen7",
+                "name": "a",
                 "model": "zen7",
                 "kind": "engine",
-                "served": {"kind": "engine", "digest": "d" * 64},
-                "attested": True,
-                "n": 198,
+                "served": "d" * 64,
                 "answered": 198,
-                "k": 120,
+                "correct": 120,
                 "accuracy": 0.606,
                 "lo": 0.54,
                 "hi": 0.67,
+                "run": "r1",
+                "receipt": DIGEST,
             }
         ],
-        "paired": None,
-        "ledger": {"runs": ["r1"], "receipt": DIGEST},
-        "flags": {"sealed": True, "signed": True},
     }
 
 
@@ -181,14 +186,13 @@ def test_run_polls_until_the_run_is_terminal(monkeypatch):
     stub = Stub({"id": "ev-1", "status": "queued"}, {"id": "ev-1", "status": "queued"}, {"id": "ev-1", "status": "running"}, done())
     got = Eval(stub).run("gpqa-diamond", "zen7", poll=0.5)
     assert [c[:2] for c in stub.calls] == [("POST", "/v1/eval/runs")] + [("GET", "/v1/eval/runs/ev-1")] * 3
-    assert sleeps == [0.5, 0.5] and got.done and got.status == "complete"
+    assert sleeps == [0.5, 0.5] and got.terminal and got.status == "done"
     arm = got.arms[0]
-    assert (arm.k, arm.accuracy, arm.served.kind, arm.served.digest, arm.served.identity) == (120, 0.606, "engine", "d" * 64, None)
-    assert got.flags.sealed is True and got.flags.holdout_blind is None and got.paired is None
-    assert got.ledger.runs == ["r1"] and got.ledger.receipt == DIGEST
+    assert (arm.correct, arm.accuracy, arm.kind, arm.served, arm.run, arm.receipt) == (120, 0.606, "engine", "d" * 64, "r1", DIGEST)
+    assert got.pair is None and got.items == 198
 
 
-@pytest.mark.parametrize("status", ["complete", "partial", "failed"])
+@pytest.mark.parametrize("status", ["done", "partial", "failed"])
 def test_each_terminal_status_ends_the_wait(status):
     stub = Stub({"id": "ev-1"}, {"id": "ev-1", "status": status})
     assert Eval(stub).run("b", "m").status == status
@@ -200,7 +204,7 @@ def test_there_is_no_default_limit_and_a_timeout_is_opt_in(monkeypatch):
     assert inspect.signature(Eval.wait).parameters["timeout"].default is None
     monkeypatch.setattr(cloud.time, "sleep", lambda s: None)
     stub = Stub(*[{"id": "ev-1", "status": "running"}] * 50, done())
-    assert Eval(stub).wait("ev-1").done and len(stub.calls) == 51
+    assert Eval(stub).wait("ev-1").terminal and len(stub.calls) == 51
     with pytest.raises(Error, match="still running after 0s"):
         Eval(Stub(*[{"id": "ev-1", "status": "running"}] * 3)).wait("ev-1", timeout=0)
 
@@ -220,30 +224,40 @@ def test_get_takes_an_id_and_nothing_that_walks_a_path(bad):
 
 def test_a_read_has_no_item_prompt_answer_or_completion():
     fields = set(EvalRun().dump()) | set(EvalRun.load(done()).arms[0].dump())
-    assert not [f for f in fields if re.search(r"item|prompt|gold|expected|completion|answer_text|question", f)]
-    got = EvalRun.load({**done(), "items": [{"q": "x"}], "gold": "A", "completion": "B"})
-    assert "items" not in got.dump() and "gold" not in got.dump() and "completion" not in got.dump()
+    assert not [f for f in fields if re.search(r"prompt|gold|expected|completion|answer_text|question", f)]
+    got = EvalRun.load({**done(), "gold": "A", "completion": "B", "arms": [{**done()["arms"][0], "completion": "B"}]})
+    assert "gold" not in got.dump() and "completion" not in got.dump() and "completion" not in got.arms[0].dump()
 
 
 def test_on_the_wire_through_the_fake(server, monkeypatch):
     monkeypatch.setattr(cloud.time, "sleep", lambda s: None)
     r = client(server)
-    got = r.eval.run("gpqa-diamond", "zen7", arms=[{"model": "claude-sonnet", "provider": "anthropic"}], n=50)
+    got = r.eval.run("gpqa-diamond", "zen7", arms=["claude-sonnet"], n=50, study="zen7-gpqa", key="k-1")
     sent = server.fake.requests[0]
     assert sent["method"] == "POST" and sent["path"] == "/v1/eval/runs"
-    assert sent["body"] == {"benchmark": "gpqa-diamond", "model": "zen7", "arms": [{"model": "claude-sonnet", "provider": "anthropic"}], "n": 50}
+    assert sent["body"] == {"benchmark": "gpqa-diamond", "model": "zen7", "arms": ["claude-sonnet"], "n": 50, "study": "zen7-gpqa"}
     assert sent["headers"]["Authorization"] == f"Bearer {HANZO}"
-    assert got.status == "complete" and got.n == 50 and [a.model for a in got.arms] == ["zen7", "claude-sonnet"]
-    assert got.paired.a == "zen7" and got.paired.mcnemar_p == 1.0
-    assert r.get_run(got.ledger.runs[0]).system == "zen7"
+    assert sent["headers"]["Idempotency-Key"] == "k-1"
+    assert got.status == "done" and got.items == 50 and [a.model for a in got.arms] == ["zen7", "claude-sonnet"]
+    assert got.pair.p == 1.0 and got.pair.b_only == got.pair.a_only + 1
+    assert r.get_run(got.arms[0].run).system == "zen7"
     assert r.runs().total == 2
+
+
+def test_the_same_key_answers_the_run_it_started(server):
+    r = client(server)
+    first = r.eval.run("gpqa-diamond", "zen7", n=10, key="once", wait=False)
+    assert r.eval.run("gpqa-diamond", "zen7", n=10, key="once", wait=False).id == first.id
+    with pytest.raises(Error) as e:
+        r.eval.run("gpqa-diamond", "zen7", n=11, key="once", wait=False)
+    assert e.value.status == 409
 
 
 def test_the_server_refuses_what_the_client_cannot_say(server):
     t = client(server).http
     base = {"benchmark": "gpqa-diamond", "model": "zen7"}
-    for extra in ({"score": 0.9}, {"items": [1]}, {"when": "2026-01-01T00:00:00Z"}, {"receipt": DIGEST}, {"measures": []}):
-        with pytest.raises(Invalid, match="nothing else") as e:
+    for extra in ({"score": 0.9}, {"items": [1]}, {"when": "2026-01-01T00:00:00Z"}, {"receipt": DIGEST}, {"measures": []}, {"arms": [{"model": "m", "provider": "p"}]}):
+        with pytest.raises(Invalid) as e:
             t.post("/v1/eval/runs", {**base, **extra})
         assert e.value.status == 422
     with pytest.raises(Invalid, match="unknown benchmark"):

@@ -27,7 +27,7 @@ def test_the_worked_example_runs_on_the_cloud_and_reads_back(server, monkeypatch
     monkeypatch.setattr(cloud, "time", types.SimpleNamespace(sleep=lambda s: None, monotonic=time.monotonic))
     exec(compile(example(README), "README.md", "exec"), {"__name__": "example"})  # noqa: S102
     lines = capsys.readouterr().out.strip().splitlines()
-    assert lines[0].split()[0] == "complete" and float(lines[0].split()[1]) > 0
+    assert lines[0].split()[0] == "done" and float(lines[0].split()[1]) > 0
     assert lines[1].split()[0] == "complete" and float(lines[1].split()[1]) > 0
     paths = [(q["method"], q["path"]) for q in server.fake.requests]
     assert paths == [
@@ -42,7 +42,7 @@ def test_the_worked_example_runs_on_the_cloud_and_reads_back(server, monkeypatch
     assert server.fake.requests[0]["body"] == {
         "benchmark": "gpqa-diamond",
         "model": "zen7",
-        "arms": [{"model": "claude-sonnet"}],
+        "arms": ["claude-sonnet"],
         "n": 100,
     }
 

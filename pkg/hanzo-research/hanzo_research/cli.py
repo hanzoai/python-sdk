@@ -230,12 +230,14 @@ def main(argv: Iterable[str] | None = None) -> int:
         "--arm",
         action="append",
         default=[],
-        metavar="MODEL[@PROVIDER]",
+        metavar="MODEL",
         help="run: another model over the same items, to pair (repeatable)",
     )
     s.add_argument("--n", type=int, help="run: how many items (which ones is the server's)")
     s.add_argument("--candidate", help="run: sha256:<hex> id of a candidate the ledger holds")
     s.add_argument("--hypothesis", help="run: sha256:<hex> id of a hypothesis the ledger holds")
+    s.add_argument("--study", help="run: the slug of the study the result belongs to")
+    s.add_argument("--key", help="run: idempotency key; the same key answers the run it started")
     s.add_argument("--no-wait", action="store_true", help="run: answer the acknowledgement, do not poll")
 
     s = cmd("compare", help="two runs side by side")
@@ -964,9 +966,8 @@ def run(a: argparse.Namespace) -> Any:
             return r.eval.get(a.target)
         if not a.model:
             raise ValueError("eval run needs --model")
-        arms = [{"model": m, **({"provider": p} if p else {})} for m, _, p in (x.partition("@") for x in a.arm)]
         return r.eval.run(
-            a.target, a.model, arms or None, a.n, a.candidate, a.hypothesis, wait=not a.no_wait
+            a.target, a.model, a.arm or None, a.n, a.candidate, a.hypothesis, a.study, a.key, wait=not a.no_wait
         )
     if cmd == "compare":
         return r.compare(a.a, a.b)

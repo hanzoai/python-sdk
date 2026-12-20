@@ -33,27 +33,26 @@ Run a benchmark on the cloud, read the scored run the ledger filed, make it publ
 from hanzo_research import Research, eval
 
 run = eval.run("gpqa-diamond", "zen7", arms=["claude-sonnet"], n=100)  # POST /v1/eval/runs, then poll
-print(run.status, run.arms[0].accuracy, run.paired.mcnemar_p)
+print(run.status, run.arms[0].accuracy, run.pair.p)
 
 r = Research()
-filed = r.get_run(run.ledger.runs[0])  # the run the eval service filed, on its clock
+filed = r.get_run(run.arms[0].run)  # the run the eval service filed, on its clock
 r.grant(filed.id, visibility="public", publishable=True)
 back = r.get_run(filed.id, org=r.org)  # the public read: no credential
 print(back.completion, back.measure("all", "accuracy").value)
 ```
 
-`eval.run(benchmark, model, arms=None, n=None, candidate=None, hypothesis=None, wait=True)`
+`eval.run(benchmark, model, arms=None, n=None, candidate=None, hypothesis=None, study=None, key=None, wait=True)`
 is `POST /v1/eval/runs` on your own credential, billed to your org, then `GET
-/v1/eval/runs/{id}` until the run is `complete`, `partial` or `failed` (`wait=False` answers
+/v1/eval/runs/{id}` until the run is `done`, `partial` or `failed` (`wait=False` answers
 the id and status at once; `eval.get(id)` reads one run; `poll` and `timeout` are opt-in, no
-default limit). `arms` are more models over the same items, each a model id or
-`{"model": id, "provider": name}`, and nothing else: an arm with any other key is refused
-before a request is made. `candidate` and `hypothesis` are `sha256:<hex>` ids of records the
-ledger holds. The answer carries each arm's counts, its Wilson interval, the identity it was
-served as (`kind`, `digest`, and `identity` to an internal caller), the exact McNemar pair, the
-ledger's run ids and receipt, and the flags the server derived (`sealed`, `signed`, `attested`,
-`holdout_blind`, `provenance_clean`; `None` is unknown, never false). Never an item, a prompt,
-an expected answer or a completion.
+default limit). `model` is arm a; the first of `arms` is the contrast, arm b, and the rest are
+reported beside them, each a catalog model name, at most six arms in all. `candidate` and
+`hypothesis` are `sha256:<hex>` ids of records the ledger holds, `study` is a lineage's slug and
+`key` is an `Idempotency-Key`: the same key answers the run it started. The answer carries each
+arm's counts, its Wilson interval, the SHA-256 of the identity that served it (`served`), the
+ledger's run id and receipt for the arm (`run`, `receipt`), and the exact McNemar pair with the
+paired delta (`pair`). Never an item, a prompt, an expected answer or a completion.
 
 `completion` is the server's: `complete` only when `answered == questions` and `ended` is
 set; `partial`, `inconsistent` or `unknown` otherwise. A model's weights are named by

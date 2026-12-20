@@ -3,11 +3,11 @@
     from hanzo_research import Research, eval
 
     run = eval.run("gpqa-diamond", "zen7", arms=["claude-sonnet"], n=100)   # the cloud picks, runs and grades
-    print(run.status, run.arms[0].accuracy, run.paired and run.paired.mcnemar_p)
+    print(run.status, run.arms[0].accuracy, run.pair and run.pair.p)
 
     r = Research()                                   # HANZO_API_KEY, else `hanzo auth token`
-    r.get_run(run.ledger.runs[0])                    # the scored run the ledger filed
-    r.grant(run.ledger.runs[0], visibility="public", publishable=True)
+    r.get_run(run.arms[0].run)                       # the scored run the ledger filed
+    r.grant(run.arms[0].run, visibility="public", publishable=True)
 
 No client scores a run: `eval.run` names a benchmark, a model and how many items, and the
 cloud does the rest. The ledger takes no number, no time and no receipt from a caller.

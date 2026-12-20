@@ -84,15 +84,16 @@ def test_get_grant_compare_and_no_retract(cli, server):
 
 
 def test_eval_run_and_get_send_only_what_the_cloud_takes(cli, server):
-    code, out, err = cli("eval", "run", "gpqa-diamond", "--model", "zen7", "--arm", "claude-sonnet@anthropic", "--n", "50", "--no-wait")
+    code, out, err = cli("eval", "run", "gpqa-diamond", "--model", "zen7", "--arm", "claude-sonnet", "--n", "50", "--study", "zen7-gpqa", "--no-wait")
     assert code == 0, err
     sent = server.fake.requests[-1]
     assert sent["method"] == "POST" and sent["path"] == "/v1/eval/runs"
     assert sent["body"] == {
         "benchmark": "gpqa-diamond",
         "model": "zen7",
-        "arms": [{"model": "claude-sonnet", "provider": "anthropic"}],
+        "arms": ["claude-sonnet"],
         "n": 50,
+        "study": "zen7-gpqa",
     }
     assert out["status"] == "queued" and out["id"].startswith("ev-")
     code, got, err = cli("eval", "get", out["id"])
