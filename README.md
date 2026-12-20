@@ -248,6 +248,7 @@ are hand-written and released on their own. What PyPI has from this repo:
 | `hanzo-iam` | `hanzo_iam` | 3.12+ | Hanzo IAM client |
 | `hanzo-kms` | `hanzo_kms` | 3.12+ | Hanzo KMS client, command `hanzo-kms` |
 | `hanzo-memory` | `hanzo_memory` | 3.10+ | memory service with MCP, commands `hanzo-memory` and `hanzo-memory-server` |
+| `hanzo-learn` | `hanzo_learn` | 3.12+ | Continuous Learning Alpha (HMEM 2.0, Kai governance, `.hmempkg`, Cloud `/v1/learning` client), command `hanzo-learn` |
 | `hanzo-zap` | `hanzo_zap` | 3.10+ | ZAP protocol client |
 | `hanzo-flags` | `hanzo_flags` | 3.9+ | feature flags over `/v1/flags` |
 | `hanzo-research` | `hanzo_research` | 3.9+ | research records over `/v1/research` |
