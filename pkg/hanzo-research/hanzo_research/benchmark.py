@@ -1,10 +1,8 @@
 """`Arena`: the `/v1/benchmark` routes hanzo-inc/cloud `apps/benchmark` serves.
 
-Two planes, never blended. The MEASURED plane is per-item attempts the arena's own harness
-made; `leaderboard` reads each model's latest run of them, and `history` and `compare`
-read every run of them (`compare` pairs two models on the items both answered and gives an
-exact McNemar p). The PUBLISHED plane is claims: someone's reported score, each with the
-source it was read from.
+Two planes, never blended. The MEASURED plane is a run the eval service filed in the ledger;
+`leaderboard` reads each model's latest. The PUBLISHED plane is claims: someone's reported
+score, each with the source it was read from.
 
 What reads where:
   * `leaderboard` shows, beside the measured score, only claims an org-`admin` SuperAdmin
@@ -31,9 +29,7 @@ __all__ = [
     "Entry",
     "Row",
     "Board",
-    "Pairing",
     "Point",
-    "History",
     "Claim",
     "Measurement",
     "Measurements",
@@ -84,22 +80,6 @@ class Board(Wire):
 
 
 @dataclass
-class Pairing(Wire):
-    """Two models paired on the items both completed: rescues each way and an exact McNemar p."""
-
-    benchmark: str = ""
-    a: str = ""
-    b: str = ""
-    n_common: int = 0
-    a_correct: int = 0
-    b_correct: int = 0
-    rescue_a_over_b: int = 0
-    rescue_b_over_a: int = 0
-    net_a_minus_b: int = 0
-    mcnemar_p: float = 1.0
-
-
-@dataclass
 class Point(Wire):
     """One run of a model on a benchmark: its score, items, and change from the run before."""
 
@@ -111,17 +91,8 @@ class Point(Wire):
 
 
 @dataclass
-class History(Wire):
-    """A model's runs on a benchmark in time order, and the first-to-last change."""
-
-    model: str = ""
-    points: list[Point] = field(default_factory=list)
-    trend: float | None = None
-
-
-@dataclass
 class Claim(Wire):
-    """A reported score and its source. A write sends the first six fields; a read fills the rest."""
+    """A reported score and its source, as the server holds it. A client reads claims and files none."""
 
     benchmark: str = ""
     provider: str = ""
@@ -179,9 +150,6 @@ class Accepted(Wire):
     note: str = ""
 
 
-_CLAIM = ("benchmark", "provider", "model", "score", "protocol", "source")
-
-
 class Arena:
     """The benchmark arena on a credential and an acting org (both as `Research` resolves them)."""
 
@@ -200,13 +168,6 @@ class Arena:
 
     def leaderboard(self, benchmark: str = DEFAULT) -> Board:
         return Board.load(self.http.get("/v1/benchmark/leaderboard", {"benchmark": benchmark}))
-
-    def compare(self, a: str, b: str, benchmark: str = DEFAULT) -> Pairing:
-        return Pairing.load(self.http.get("/v1/benchmark/compare", {"benchmark": benchmark, "a": a, "b": b}))
-
-    def history(self, benchmark: str = DEFAULT, model: str | None = None) -> list[History]:
-        out = self.http.get("/v1/benchmark/history", {"benchmark": benchmark, "model": model})
-        return [History.load(x) for x in out.get("data") or []]
 
     def claims(
         self,

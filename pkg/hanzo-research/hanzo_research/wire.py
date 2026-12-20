@@ -44,7 +44,6 @@ __all__ = [
     "Artifact",
     "ResearchArtifact",
     "Record",
-    "Ack",
     "KindTotal",
     "Totals",
     "Summary",
@@ -434,20 +433,6 @@ class Record(Wire):
         if out.get("received_at") is None:
             out.pop("received_at", None)
         return out
-
-
-@dataclass
-class Ack(Wire):
-    """An experiment ingest: what this call added and what the org's store now holds."""
-
-    project: str = ""
-    experiments_ingested: int = 0
-    attempts_ingested: int = 0
-    canonical_experiments: int = 0
-    experiments_retained: int = 0
-    canonical_attempts: int = 0
-    attempts_retained: int = 0
-    rolled_up: bool = False
 
 
 @dataclass

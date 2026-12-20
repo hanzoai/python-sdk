@@ -78,7 +78,7 @@ never clean. The record is provenance for an artifact, never a run.
 | `grant(id, visibility=, publishable=, trainable=)`, `grant(sha256=, visibility=)` | `POST /v1/research/grants`: on every version of the id; a write is always private until this |
 | `revise(record)` | a benchmark, study or paper as a new version marked `corrected` (a new version lands private) |
 | `retract(record, why)` | a new version marked `retracted`: the id leaves every listing, earlier versions stay |
-| `ingest`, `query`, `totals`, `projects`, `experiment(...)` | the experiment plane: `/v1/research/{experiments,totals,projects}` |
+| `query`, `totals`, `projects` | the experiment plane, read only: `GET /v1/research/{experiments,totals,projects}` |
 | `upload_artifact`, `upload_json_artifact`, `artifacts`, `get_artifact` | `/v1/research/artifacts[/<sha256>]`: `snapshot` or `report` bytes, addressed by the server's hash |
 | `url(run_id, org=)` | the public read address of one run: the `source` a claim cites |
 
@@ -104,7 +104,6 @@ measurement. Whether a measurement exists already is a read; making one is `eval
 | `catalog()` | `GET /v1/benchmark/catalog` |
 | `leaderboard(benchmark)` | `GET /v1/benchmark/leaderboard`: each model's measured score (its latest run) beside a published claim. Only claims a SuperAdmin wrote under org `admin`, and public, reach it. |
 | `claims(benchmark=, model=, provider=, source=, protocol=, org=)` | `GET /v1/benchmark/claims`: every org's public claims, labelled, and your org's private ones |
-| `history(benchmark, model=)`, `compare(a, b, benchmark=)` | `GET /v1/benchmark/{history,compare}`: read the arena's per-item attempts plane, not the research runs |
 | `presets()`, `post_preset(preset)` | `GET/POST /v1/benchmark/presets`: validated and echoed as `enso-<name>`, not stored |
 | `post_run(benchmarks, model)` | `POST /v1/benchmark/runs`: per benchmark, the model's latest run the arena holds, or that nothing was queued (the arena has no executor); spends nothing |
 
@@ -129,7 +128,6 @@ hanzo-research provenance --model kai-1.3 --weights /models/kai-1.3 --device cpu
 hanzo-research arena leaderboard --benchmark gpqa_diamond
 hanzo-research studies --limit 20                             # also `benchmarks`, `papers`, `experiments`, `artifacts`, `projects`, `totals`
 hanzo-research ledger --limit 20                              # the evidence ledger in the cloud (`/v1/research/evidence`)
-hanzo-research sync --dir ~/.hanzo/research                   # file the local write-ahead ledger to the cloud
 hanzo-research machines --limit 20                            # {"count": N, "data": [...]}
 hanzo-research jobs --limit 20                                # {"namespace", "count", "data": [...]}; `jobs dupes`, `jobs cancel --id`
 hanzo-research jobs submit --target dgx --command "uv run eval.py"   # queue a command on a linked machine
@@ -171,7 +169,7 @@ in this workspace may install one.
   monotonic server `version` fencing tokens, stale reclamation, and immediate release.
 - `protocol`: HIP-1403 `HypothesisRecord`, `CounterEvidence`, `ResearchBudget`,
   `research_yield`, `successor_research_lift`, `ExperimentRecordV2` (`dedup_key()`),
-  `LocalResearchLedger` (dual-plane sync + SHA-256 artifact read-back verification), and
+  `LocalResearchLedger` (a local, SHA-256-addressed ledger that files nothing to the cloud), and
   `OpportunityQueue`.
 - `transfer`: automatic 4-axis transfer hypothesis generator (`generate_transfer_hypotheses`
   across model scale, sequence length, GPU backend, and workload regime) plus dead-end

@@ -7,12 +7,11 @@ Implements the shared schema across `hanzoai/ml`, `hanzo-engine`, and `hanzo-inc
   compute cost, conclusion, failure diagnosis, and next hypothesis.
 - Bare summary labels ("PASS", "2.5x faster") without baseline, workload, sample counts, and
   supporting artifacts are rejected by validation.
-- Records persist locally first via `ResearchWal` + content-addressed artifacts, then sync
-  idempotently to `/v1/research` with byte-for-byte SHA-256 read-back verification (`docs/research-sync.md`).
+- Records persist locally via `ResearchWal` + content-addressed artifacts. Nothing here files
+  a measured number to the cloud: a scored run is made by the eval service (`POST /v1/eval/runs`).
 """
 from __future__ import annotations
 
-import base64
 from dataclasses import dataclass, field
 import hashlib
 import json
@@ -24,7 +23,7 @@ from typing import Any, Mapping, Sequence
 from . import canonical
 from .transfer import DeadEndEntry, TransferCatalog, TransferEngine, generate_transfer_hypotheses
 from .wal import ResearchWal
-from .wire import Benchmark, Study, Wire, now
+from .wire import Wire, now
 
 __all__ = [
     "ResearchBudget",
@@ -39,7 +38,6 @@ __all__ = [
     "ExperimentRecordV2",
     "Opportunity",
     "OpportunityQueue",
-    "SyncReceipt",
     "LocalResearchLedger",
     "epistemic_verdict",
 ]
@@ -319,50 +317,6 @@ class ExperimentRecordV2(Wire):
                         require_example_ids=True,
                     )
 
-    def to_experiment_wire(self) -> dict[str, Any]:
-        """Project onto `/v1/research/experiments` wire format with epistemic verdict."""
-        ev = epistemic_verdict(self.statistical_comparison.verdict)
-        raw_verdict = (self.statistical_comparison.verdict or "").strip().lower()
-        because = self.failure_diagnosis.strip() if ev == "refuted" and self.failure_diagnosis.strip() else self.conclusion
-        out: dict[str, Any] = {
-            "id": self.experiment_id,
-            "kind": "experiment-v2",
-            "subject": f"{self.repo}/{self.hardware.backend or 'CPU'}",
-            "task": self.study,
-            "metric": self.statistical_comparison.metric,
-            "value": self.statistical_comparison.candidate_mean,
-            "n": self.statistical_comparison.n,
-            "n_total": self.statistical_comparison.n,
-            "status": "complete",
-            "git_sha": self.commit,
-            "git_branch": self.branch,
-            "git_dirty": False,
-            "lib_versions": {},
-            "meta": {
-                "study": self.study,
-                "repo": self.repo,
-                "backend": self.hardware.backend,
-                "gpu": self.hardware.gpu,
-                "shapes": list(self.workload_manifest.shapes),
-                "dataset_manifest_sha256": self.workload_manifest.manifest_sha256,
-                "hypothesis": self.hypothesis,
-                "predict": self.objective,
-                "verdict": ev,
-                "screen_verdict": raw_verdict or ev,
-                "retracted": self.is_retracted(),
-                "retracted_reason": self.retracted_reason,
-                "because": because,
-                "conclusion": self.conclusion,
-                "failure_diagnosis": self.failure_diagnosis,
-                "next_hypothesis": self.next_hypothesis,
-                "artifact_hashes": dict(self.artifact_hashes),
-            },
-        }
-        if self.is_retracted():
-            out["revision"] = "retracted"
-        elif self.revision:
-            out["revision"] = self.revision
-        return out
 
 
 @dataclass
@@ -467,20 +421,8 @@ class OpportunityQueue:
         os.replace(tmp, self.path)
 
 
-@dataclass
-class SyncReceipt(Wire):
-    experiment_id: str = ""
-    record_sha256: str = ""
-    artifact_sha256: str = ""
-    uploaded_artifacts: dict[str, str] = field(default_factory=dict)
-    status: str = "pending_sync"
-    readback_verified: bool = False
-    error: str = ""
-    synced_at: str = field(default_factory=now)
-
-
 class LocalResearchLedger:
-    """Shared WAL-first local ledger + idempotent `/v1/research` sync queue."""
+    """Shared WAL-first local ledger. It files nothing to the cloud: a run is made by the eval service."""
 
     @classmethod
     def open(cls, root: str | Path, run_id: str = "hanzo-shared") -> LocalResearchLedger:
@@ -491,13 +433,12 @@ class LocalResearchLedger:
         self.run_id = run_id
         self.records_dir = self.root / "records"
         self.artifacts_dir = self.root / "artifacts"
-        self.receipts_dir = self.root / "receipts"
         self.wal_dir = self.root / "wal"
         self.manifest_path = self.artifacts_dir / "manifest.json"
         self.dead_ends_path = self.root / "dead_ends.json"
         self.cloud_state_path = self.root / "cloud_state.json"
         self.opportunities = OpportunityQueue(self.root / "opportunities.json")
-        for d in (self.records_dir, self.artifacts_dir, self.receipts_dir, self.wal_dir):
+        for d in (self.records_dir, self.artifacts_dir, self.wal_dir):
             d.mkdir(parents=True, exist_ok=True)
 
     @staticmethod
@@ -612,31 +553,13 @@ class LocalResearchLedger:
                 "record_sha256": rec_sha,
             },
         )
-        receipt = SyncReceipt(
-            experiment_id=exp.experiment_id,
-            record_sha256=rec_sha,
-            artifact_sha256=sorted(exp.artifact_hashes.values())[0],
-            uploaded_artifacts={},
-            status="pending_sync",
-            readback_verified=False,
-        )
-        self._write_receipt(receipt)
         return {
             "experiment_id": exp.experiment_id,
             "record_sha256": rec_sha,
             "wal_seq": wal_ev.sequence,
             "wal_hash": wal_ev.digest(),
             "generated_opportunities": [op.opportunity_id for op in generated_ops],
-            "receipt": receipt.dump(),
         }
-
-    def _write_receipt(self, receipt: SyncReceipt) -> Path:
-        safe = self._safe_name(receipt.experiment_id)
-        path = self.receipts_dir / f"{safe}.receipt.json"
-        tmp = path.with_name(path.name + ".tmp")
-        tmp.write_text(json.dumps(receipt.dump(), indent=2, sort_keys=True) + "\n", encoding="utf-8")
-        os.replace(tmp, path)
-        return path
 
     def retract_experiment(
         self,
@@ -673,15 +596,6 @@ class LocalResearchLedger:
                 "record_sha256": rec_sha,
             },
         )
-        receipt = SyncReceipt(
-            experiment_id=rec.experiment_id,
-            record_sha256=rec_sha,
-            artifact_sha256=sorted(rec.artifact_hashes.values())[0] if rec.artifact_hashes else rec_sha,
-            uploaded_artifacts={},
-            status="pending_sync",
-            readback_verified=False,
-        )
-        self._write_receipt(receipt)
         return rec
 
     def query_all(self, *, include_retracted: bool = False) -> list[ExperimentRecordV2]:
@@ -791,12 +705,6 @@ class LocalResearchLedger:
         self.opportunities.reload()
         return self.opportunities.top_open(domain=domain, top_k=top_k)
 
-    def receipts(self) -> list[SyncReceipt]:
-        return [
-            SyncReceipt.load(json.loads(p.read_text(encoding="utf-8")))
-            for p in sorted(self.receipts_dir.glob("*.receipt.json"))
-        ]
-
     def pull_from_cloud(self, client: Any) -> dict[str, Any]:
         """Pull canonical cloud experiments & runs so local autonomous loops skip already-evaluated work."""
         try:
@@ -816,181 +724,3 @@ class LocalResearchLedger:
         if not self.cloud_state_path.is_file():
             return {"experiments": [], "runs": []}
         return json.loads(self.cloud_state_path.read_text(encoding="utf-8"))
-
-    @staticmethod
-    def _upload_and_verify_artifact(
-        client: Any,
-        *,
-        artifact_id: str,
-        run_id: str,
-        data: bytes,
-        media_type: str,
-        canonicalization: str,
-    ) -> str:
-        expected_sha = hashlib.sha256(data).hexdigest()
-        if hasattr(client, "upload_artifact") and hasattr(client, "get_artifact"):
-            stored = client.upload_artifact(
-                kind="report",
-                run_id=run_id,
-                data=data,
-                media_type=media_type,
-                canonicalization=canonicalization,
-                artifact_id=artifact_id,
-            )
-            stored_sha = getattr(stored, "sha256", "") or (stored.get("sha256", "") if isinstance(stored, Mapping) else "")
-            if stored_sha and stored_sha != expected_sha:
-                raise ValueError(f"server artifact sha256 mismatch: expected {expected_sha}, got {stored_sha}")
-            rb_bytes = client.get_artifact(expected_sha)
-            if not isinstance(rb_bytes, (bytes, bytearray)):
-                raise ValueError("get_artifact did not return raw bytes")
-            rb_sha = hashlib.sha256(rb_bytes).hexdigest()
-            if rb_sha != expected_sha:
-                raise ValueError(f"artifact readback SHA-256 mismatch: expected {expected_sha}, got {rb_sha}")
-            return expected_sha
-
-        stored = client.http.post(
-            "/v1/research/artifacts",
-            {
-                "artifact_id": artifact_id,
-                "sha256": expected_sha,
-                "content_sha256": expected_sha,
-                "media_type": media_type,
-                "canonicalization": canonicalization,
-                "compression": "none",
-                "uncompressed_size": len(data),
-                "kind": "report",
-                "run_id": run_id,
-                "content": base64.b64encode(data).decode("ascii"),
-            },
-        )
-        if stored.get("sha256") and stored["sha256"] != expected_sha:
-            raise ValueError("server artifact sha256 mismatch")
-        got_art = client.http.get(f"/v1/research/artifacts/{expected_sha}")
-        if isinstance(got_art, (bytes, bytearray)):
-            raw_rb = bytes(got_art)
-        elif isinstance(got_art, Mapping) and "content" in got_art:
-            raw_rb = base64.b64decode(got_art["content"])
-        else:
-            raise ValueError("artifact readback missing raw bytes")
-        if hashlib.sha256(raw_rb).hexdigest() != expected_sha:
-            raise ValueError("artifact readback SHA-256 mismatch")
-        return expected_sha
-
-    def sync_to_cloud(self, client: Any) -> list[SyncReceipt]:
-        """Execute `docs/research-sync.md` contract across both record and experiment planes.
-
-        Uploads Benchmark, aggregated Study, Experiment (with epistemic verdict and
-        failure_diagnosis), and EVERY local raw artifact + ExperimentRecordV2 JSON, then
-        verifies exact byte-for-byte SHA-256 read-back on every artifact. It files no run:
-        a run is made by the eval service (`POST /v1/eval/runs`), never by a caller.
-        """
-        all_recs = self.query(include_retracted=True)
-        by_study: dict[str, list[ExperimentRecordV2]] = {}
-        for r in all_recs:
-            if not r.is_retracted():
-                by_study.setdefault(r.study, []).append(r)
-
-        results: list[SyncReceipt] = []
-        for rec in all_recs:
-            safe = self._safe_name(rec.experiment_id)
-            receipt_path = self.receipts_dir / f"{safe}.receipt.json"
-            if receipt_path.is_file():
-                existing = SyncReceipt.load(json.loads(receipt_path.read_text(encoding="utf-8")))
-                if existing.status == "synced_verified" and existing.readback_verified:
-                    results.append(existing)
-                    continue
-            rec_path = self.records_dir / f"{safe}.json"
-            rec_bytes = rec_path.read_bytes()
-            rec_sha = hashlib.sha256(rec_bytes).hexdigest()
-            uploaded_arts: dict[str, str] = {}
-            try:
-                study_recs = by_study.get(rec.study, [rec])
-                study_runs = [sr.experiment_id for sr in study_recs]
-                wins = [sr for sr in study_recs if epistemic_verdict(sr.statistical_comparison.verdict) == "proven"]
-                refuted = [sr for sr in study_recs if epistemic_verdict(sr.statistical_comparison.verdict) == "refuted"]
-                finding = (
-                    f"{len(wins)}/{len(study_recs)} proven, {len(refuted)} refuted; latest: {rec.conclusion}"
-                )
-                bench = Benchmark(
-                    project=rec.project,
-                    id=rec.study,
-                    title=rec.objective,
-                    dataset=rec.workload_manifest.dataset or rec.workload_manifest.manifest_id,
-                    metric=rec.statistical_comparison.metric,
-                )
-                study = Study(
-                    project=rec.project,
-                    id=rec.study,
-                    title=rec.objective,
-                    question=rec.hypothesis,
-                    method="paired_anytime_valid_ab",
-                    runs=study_runs,
-                    finding=finding,
-                    limits=rec.failure_diagnosis,
-                    when=rec.recorded_at,
-                )
-                client.record(benchmarks=[bench], studies=[study])
-                if hasattr(client, "ingest"):
-                    client.ingest(experiments=[rec.to_experiment_wire()])
-
-                # Upload and byte-verify every raw artifact whose bytes exist locally in self.artifacts_dir.
-                for art_name, art_sha in sorted(rec.artifact_hashes.items()):
-                    art_file = self.artifacts_dir / art_sha
-                    if art_file.is_file():
-                        raw_data = art_file.read_bytes()
-                        mtype = "application/json" if art_name.endswith("json") else "application/octet-stream"
-                        verified_sha = self._upload_and_verify_artifact(
-                            client,
-                            artifact_id=f"{rec.experiment_id}:{art_name}",
-                            run_id=rec.experiment_id,
-                            data=raw_data,
-                            media_type=mtype,
-                            canonicalization="raw",
-                        )
-                        uploaded_arts[art_name] = verified_sha
-
-                # Upload and byte-verify canonical ExperimentRecordV2 JSON record itself.
-                verified_rec_sha = self._upload_and_verify_artifact(
-                    client,
-                    artifact_id=f"{rec.experiment_id}:record",
-                    run_id=rec.experiment_id,
-                    data=rec_bytes,
-                    media_type="application/json",
-                    canonicalization="json",
-                )
-                uploaded_arts["record"] = verified_rec_sha
-
-                if rec.is_retracted():
-                    got_study = True
-                    got_exp = True
-                else:
-                    got_study = any(getattr(s, "id", "") == rec.study for s in client.studies(id=rec.study))
-
-                    got_exp = True
-                    if hasattr(client, "query"):
-                        exp_rows = client.query()
-                        got_exp = any(getattr(e, "id", "") == rec.experiment_id for e in exp_rows)
-
-                all_ok = bool(got_study and got_exp and verified_rec_sha == rec_sha)
-                receipt = SyncReceipt(
-                    experiment_id=rec.experiment_id,
-                    record_sha256=rec_sha,
-                    artifact_sha256=rec_sha,
-                    uploaded_artifacts=uploaded_arts,
-                    status="synced_verified" if all_ok else "partial_sync",
-                    readback_verified=all_ok,
-                    error="" if all_ok else "readback verification incomplete",
-                )
-            except Exception as exc:
-                receipt = SyncReceipt(
-                    experiment_id=rec.experiment_id,
-                    record_sha256=rec_sha,
-                    artifact_sha256=rec_sha,
-                    uploaded_artifacts=uploaded_arts,
-                    status="pending_sync",
-                    readback_verified=False,
-                    error=str(exc)[:500],
-                )
-            self._write_receipt(receipt)
-            results.append(receipt)
-        return results

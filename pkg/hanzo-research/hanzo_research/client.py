@@ -1,10 +1,9 @@
 """`Research`: every route hanzo-inc/cloud `apps/research` serves at `/v1/research`.
 
-Two planes on one client. The RECORD plane names what a number needs to be believed:
-benchmarks (the task), runs (the execution, its completion derived by the server),
-studies (the question) and papers (the writing that cites runs). The EXPERIMENT plane is
-the older stream of one measured number per id plus its attempts and diary artifacts; the
-`experiment()` handle files to it.
+The RECORD plane names what a number needs to be believed: benchmarks (the task), runs (the
+execution, its completion derived by the server), studies (the question) and papers (the
+writing that cites runs). The experiment plane is read here: a benchmark experiment names the
+ledger run its accuracy is read from, and a client sends no number to it.
 
 A client reads runs and never files one. A scored run has one producer, the eval service
 (`Research.eval`, `POST /v1/eval/runs`): it picks the items, has a worker answer them, grades
@@ -23,12 +22,10 @@ from __future__ import annotations
 
 import base64
 import hashlib
-import time
 from typing import Any, Mapping, Sequence, TypeVar, Iterable
 
 from . import wire, canonical, provenance
 from .wire import (
-    Ack,
     Run,
     Link,
     Batch,
@@ -50,7 +47,7 @@ from .eval import Eval
 from .errors import Error, Invalid, Missing
 from .transport import Transport
 
-__all__ = ["Research", "Experiment", "DEFAULT_LIBS"]
+__all__ = ["Research", "DEFAULT_LIBS"]
 
 DEFAULT_LIBS = [
     "hanzo-kernel",
@@ -63,9 +60,11 @@ DEFAULT_LIBS = [
     "torch",
     "transformers",
 ]
-VERDICTS = ("proven", "refuted", "inconclusive")
 
 R = TypeVar("R", Benchmark, Study, Paper)
+
+# What only the eval service measures: no request of this client carries one.
+_NUMBERS = frozenset({"value", "score", "correct", "confidence", "confidence_lo", "confidence_hi", "tolerance", "attempts"})
 # the batch key, and route, of each record a client files: never a run
 _KEYS: dict[type, str] = {Benchmark: "benchmarks", Study: "studies", Paper: "papers"}
 
@@ -154,11 +153,11 @@ class Research:
 
         if not study_id:
             raise ValueError("study_id must be non-empty")
-        body: dict[str, Any] = {
-            "study_id": study_id,
-            "expected_runs": [dict(r) for r in expected_runs],
-            "project": project or self.project,
-        }
+        rows = [dict(r) for r in expected_runs]
+        for row in rows:
+            if _NUMBERS & row.keys():
+                raise ValueError(f"an expected run names a run and carries no number: {sorted(_NUMBERS & row.keys())}")
+        body: dict[str, Any] = {"study_id": study_id, "expected_runs": rows, "project": project or self.project}
         return self.http.post(f"/v1/research/studies/{quote(study_id, safe='')}/expected-runs", body)
 
     def _write(self, batches: Mapping[str, Iterable[Any]]) -> dict[str, Batch]:
@@ -315,22 +314,6 @@ class Research:
         return Comparison.load(self.http.get("/v1/research/compare", {"a": a, "b": b, "project": project}))
 
     # ── experiment plane ─────────────────────────────────────────────────────────
-
-    def ingest(
-        self, experiments: list[Mapping[str, Any]] | None = None, attempts: list[Mapping[str, Any]] | None = None
-    ) -> Ack:
-        """File experiment and attempt versions in one batch, idempotent by content."""
-        stamped_exps: list[dict[str, Any]] = []
-        for exp in experiments or []:
-            row = dict(exp)
-            if not row.get("ts"):
-                row["ts"] = int(time.time())
-            stamped_exps.append(row)
-        ack = Ack.load(
-            self.http.post("/v1/research/experiments", {"experiments": stamped_exps, "attempts": attempts or []})
-        )
-        self._filed(ack.project, "experiments and attempts")
-        return ack
 
     def query(
         self,
@@ -997,44 +980,10 @@ class Research:
 
         return _tasks.delete_schedule(self, schedule_id, namespace=namespace)
 
-    def experiment(
-        self,
-        kind: str,
-        subject: str,
-        task: str,
-        metric: str = "accuracy",
-        n_total: int = 0,
-        note: str = "",
-        hypothesis: str = "",
-        predict: str = "",
-        tags: list[str] | None = None,
-        ts: int = 0,
-    ) -> Experiment:
-        """Get or create the experiment `kind:subject:task` and post it in flight (see `Experiment`)."""
-        return Experiment(
-            self,
-            kind,
-            subject,
-            task,
-            metric=metric,
-            n_total=n_total,
-            note=note,
-            hypothesis=hypothesis,
-            predict=predict,
-            tags=tags,
-            ts=ts,
-        )
-
     def _state(self) -> dict[str, Any]:
         if self._git is None:
             self._git = provenance.git_state(self.repo)
         return self._git
-
-    def _last_run_sha(self, exp_id: str) -> str:
-        try:
-            return next((e.git_sha for e in self.query() if e.id == exp_id), "")
-        except Exception:
-            return ""
 
 
 def _check_limit(limit: int | None) -> None:
@@ -1050,152 +999,3 @@ def _one(rows: list[Any], what: str, id: str) -> Any:
     if not rows:
         raise Missing(f"no canonical {what} {id!r}", 404)
     return rows[0]
-
-
-class Experiment:
-    """One experiment `kind:subject:task` on the experiment plane, structured as a falsifiable test.
-
-    Posts itself in flight on creation; `record` files attempts, `snapshot`/`report` file
-    artifacts, `log` keeps a running trail, `conclude`/`finish` seal it. The git state, the
-    commit subjects since its last recorded run, the installed versions and the host are
-    stamped without being asked for. A context manager seals it complete, or faulted on an
-    exception.
-    """
-
-    def __init__(
-        self,
-        client: Research,
-        kind: str,
-        subject: str,
-        task: str,
-        metric: str = "accuracy",
-        n_total: int = 0,
-        note: str = "",
-        hypothesis: str = "",
-        predict: str = "",
-        tags: list[str] | None = None,
-        ts: int = 0,
-    ):
-        self.c = client
-        self.kind, self.subject, self.task, self.metric = kind, subject, task, metric
-        self.id = f"{kind}:{subject}:{task}"
-        self.n_total = n_total
-        self._ok = 0
-        self._n = 0
-        self.hypothesis = hypothesis
-        self.predict = predict
-        self.verdict = ""
-        self.because = ""
-        self._log: list[str] = []
-        self.tags: list[str] = list(tags or [])
-        self.ts = ts
-        self.prov = client._state()
-        self.doc = provenance.caller_doc()
-        self.note = note
-        self.commits = provenance.commit_narrative(client.repo, since_sha=client._last_run_sha(self.id))
-        self.libs = provenance.lib_versions(client.libs)
-        self.host = provenance.host()
-        self._post(status="running", value=0.0)
-
-    def tag(self, *tags: str) -> Experiment:
-        """Attach searchable tags to subsequent experiment posts."""
-        for t in tags:
-            if t and t not in self.tags:
-                self.tags.append(t)
-        return self
-
-    def log(self, text: str) -> Experiment:
-        """Append to the running log that travels with the run."""
-        self._log.append(text)
-        return self
-
-    def conclude(self, verdict: str, because: str = "", value: float | None = None) -> Ack:
-        """Seal with a verdict (proven, refuted or inconclusive) and the reasoning that earns it."""
-        if verdict not in VERDICTS:
-            raise ValueError(f"verdict must be proven|refuted|inconclusive, got {verdict!r}")
-        self.verdict = verdict
-        self.because = because
-        return self.finish(value=value)
-
-    def record(self, item: str, model: str, result: Mapping[str, Any]) -> Ack:
-        """File one attempt: `result` holds answer, correct, and optionally response, gold, source, status.
-        A `faulted` or `failed` attempt is kept and left out of the score."""
-        a = {
-            "benchmark": self.task,
-            "item": item,
-            "model": model,
-            "answer": result.get("answer", ""),
-            "correct": bool(result.get("correct")),
-            "response": result.get("response", ""),
-            "gold": result.get("gold", ""),
-            "source": result.get("source", "hanzo-measured"),
-            "status": result.get("status", "complete"),
-        }
-        if a["status"] not in ("faulted", "failed"):
-            self._n += 1
-            self._ok += int(a["correct"])
-        return self.c.ingest(attempts=[a])
-
-    def snapshot(self, data: bytes | str, run_id: str | None = None) -> Stored:
-        """File PNG bytes (or a path to them) as a snapshot of this run."""
-        raw = data if isinstance(data, (bytes, bytearray)) else open(data, "rb").read()
-        return self.c.upload_artifact(
-            "snapshot", run_id or self.id, bytes(raw), "image/png", artifact_id=f"{self.id}:snapshot"
-        )
-
-    def report(self, data: bytes | str, run_id: str | None = None) -> Stored:
-        """File HTML or Markdown as a report of this run."""
-        raw = data if isinstance(data, (bytes, bytearray)) else str(data).encode()
-        return self.c.upload_artifact(
-            "report", run_id or self.id, bytes(raw), "text/plain", artifact_id=f"{self.id}:report"
-        )
-
-    def finish(self, value: float | None = None) -> Ack:
-        """Seal complete with the final number (from the recorded attempts when not given). A stated
-        hypothesis with no verdict seals inconclusive: a finished run never reads as a proof by default."""
-        if value is None:
-            value = round(100.0 * self._ok / self._n, 2) if self._n else 0.0
-        if self.hypothesis and not self.verdict:
-            self.verdict = "inconclusive"
-        return self._post(status="complete", value=value)
-
-    def _post(self, status: str, value: float) -> Ack:
-        e = {
-            "id": self.id,
-            "kind": self.kind,
-            "subject": self.subject,
-            "task": self.task,
-            "metric": self.metric,
-            "value": value,
-            "n": self._n,
-            "n_total": self.n_total,
-            "status": status,
-            "git_sha": self.prov["git_sha"],
-            "git_branch": self.prov["git_branch"],
-            "git_dirty": self.prov["git_dirty"],
-            "lib_versions": self.libs,
-            "ts": self.ts if self.ts else int(time.time()),
-            "meta": {
-                "doc": self.doc,
-                "commits": self.commits,
-                "note": self.note,
-                "host": self.host,
-                "hypothesis": self.hypothesis,
-                "predict": self.predict,
-                "verdict": self.verdict,
-                "because": self.because,
-                "log": self._log,
-            },
-        }
-        if self.tags:
-            e["tags"] = list(self.tags)
-        return self.c.ingest(experiments=[e])
-
-    def __enter__(self) -> Experiment:
-        return self
-
-    def __exit__(self, exc_type: Any, exc: Any, tb: Any) -> None:
-        if exc_type is not None:
-            self._post(status="faulted", value=0.0)
-        else:
-            self.finish()

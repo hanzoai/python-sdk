@@ -34,10 +34,8 @@ def held(server, org="hanzo", visibility="private", **kw):
 def test_reads(server):
     a = arena(server)
     assert [e.id for e in a.catalog()] == ["gpqa_diamond", "livecodebench"] and a.catalog()[0].items == 198
-    assert a.compare("x", "y").mcnemar_p == 1.0
-    assert a.history("gpqa_diamond", model="x") == []
     assert a.presets()[0].panel == 3
-    assert server.fake.requests[-3]["query"] == {"benchmark": "gpqa_diamond", "a": "x", "b": "y"}
+    assert not hasattr(Arena, "compare") and not hasattr(Arena, "history")
 
 
 def test_the_board_reads_the_claims_the_server_holds(server):

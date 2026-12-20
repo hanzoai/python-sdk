@@ -302,12 +302,11 @@ def test_hip1403_types_dedup_key_and_4axis_transfer():
     assert fix_opps[0].trigger_rule.startswith("mechanism_fix_after_refutation:")
 
 
-def test_dual_plane_sync_readback_and_gb10_32k_query(server, tmp_path):
-    r = _client(server)
-    ledger = LocalResearchLedger.open(tmp_path / "ledger", run_id="gb10-sync")
+def test_local_ledger_records_artifacts_and_answers_gb10_32k_queries(tmp_path):
+    ledger = LocalResearchLedger.open(tmp_path / "ledger", run_id="gb10-local")
     backfill_verified_history(ledger)
 
-    # Query GB10 32K decode findings locally before sync.
+    # Query GB10 32K decode findings locally from the local ledger.
     gb10_hits = ledger.query_experiments(search="32k gb10")
     assert len(gb10_hits) >= 2
     blob = " ".join(x.hypothesis + " " + x.conclusion for x in gb10_hits)
@@ -356,21 +355,9 @@ def test_dual_plane_sync_readback_and_gb10_32k_query(server, tmp_path):
     refuted_rec.failure_diagnosis = "shared memory bank conflict"
     ledger.record_experiment(refuted_rec, artifacts={"diag_json": b'{"reason":"bank_conflict"}\n'})
 
-    receipts = ledger.sync_to_cloud(r)
-    assert len(receipts) == len(ledger.query_all())
-    assert all(rc.readback_verified for rc in receipts)
-
-    custom_rc = next(rc for rc in receipts if rc.experiment_id == "ml:custom:multi-art")
-    assert "nsys_trace" in custom_rc.uploaded_artifacts
-    assert "workload_json" in custom_rc.uploaded_artifacts
-    assert r.get_artifact(custom_rc.uploaded_artifacts["nsys_trace"]) == raw_trace
-    assert r.get_artifact(custom_rc.uploaded_artifacts["workload_json"]) == raw_manifest
-
-    # Verify cloud rich queries return proven & refuted experiments with failure_diagnosis.
-    cloud_gb10 = r.query_experiments(search="32k")
-    assert len(cloud_gb10) >= 2
-    cloud_failures = r.prior_failures()
-    assert len(cloud_failures) >= 1
+    ids = {x.experiment_id for x in ledger.query_all()}
+    assert {"ml:custom:multi-art", "ml:custom:refuted-tile"} <= ids
+    assert [x.experiment_id for x in ledger.query_experiments(verdict="refuted") if x.experiment_id == "ml:custom:refuted-tile"]
 
 
 def test_progressive_ab_checkpoint_resume_and_kai22_power_analysis(tmp_path):
@@ -433,8 +420,9 @@ def test_cloud_938_timestamps_tags_artifacts_and_gpu_job(server):
     dumped = art.dump()
     assert dumped["ts"] > 1_700_000_000 and dumped["tags"] == ["gb10"] and "received_at" not in dumped
 
-    with r.experiment("kernel-perf", "bitcos", "gb10", tags=["gb10", "ternary"], hypothesis="LUT wins") as exp:
-        exp.conclude("proven", because="1.6x faster", value=1.6)
+    server.fake.hold(
+        {"id": "kernel-perf:bitcos:gb10", "kind": "kernel-perf", "subject": "bitcos", "ts": 1_700_000_100, "tags": ["gb10", "ternary"]}
+    )
 
     rows = r.query()
     assert len(rows) >= 1
@@ -548,7 +536,7 @@ json.dump(out, open(args.output, "w", encoding="utf-8"))
         worker_id="py-worker-1",
     )
 
-    t1 = ctrl.tick(exec_script, auto_sync=True, client=_client(server))
+    t1 = ctrl.tick(exec_script, client=_client(server))
     assert t1["verdict"] == "refuted" and t1["early_stopped"] is True and t1["stopped_stage"] == 1
 
     loop_res = ctrl.loop(
@@ -556,7 +544,6 @@ json.dump(out, open(args.output, "w", encoding="utf-8"))
         max_ticks=1,
         budget_minutes=5.0,
         idle_exit=True,
-        auto_sync=True,
         client=_client(server),
     )
     assert loop_res["ticks"] == 1
@@ -1027,7 +1014,7 @@ json.dump(out, open(args.output, "w", encoding="utf-8"))
     )
 
     # Tick 1: +3.0pp dev gain -> promising_inconclusive, skips sealed qualification, enqueues 1 bounded continuation!
-    t1 = ctrl.tick(exec_py, auto_sync=False)
+    t1 = ctrl.tick(exec_py, pull=False)
     assert t1["verdict"] == "promising_inconclusive"
     assert t1["epistemic_verdict"] == "inconclusive"
     assert t1["early_stopped"] is True and t1["stopped_stage"] == 1
@@ -1037,7 +1024,7 @@ json.dump(out, open(args.output, "w", encoding="utf-8"))
 
     # Tick 2: executes continuation #1 on independent dev evidence (shifted seed & continuation_depth=1);
     # because max_continuations=1 is reached, generates 0 further continuations!
-    t2 = ctrl.tick(exec_py, auto_sync=False)
+    t2 = ctrl.tick(exec_py, pull=False)
     assert t2["verdict"] == "promising_inconclusive"
     assert t2["generated_opportunities"] == []
     recs = ctrl.ledger.query()
@@ -1157,8 +1144,6 @@ def test_paired_trace_guard_authentic_manifest_and_retracted_queryability(server
         conclusion="+7.5pp verified",
     )
     ledger.record_experiment(exp, artifacts={"trace_json": b'{"n":200}\n'})
-    client = _client(server)
-    assert ledger.sync_to_cloud(client)[0].readback_verified is True
     assert len(ledger.query_experiments(verdict="proven")) == 1
 
     # Retract due to holdout contamination discovery
@@ -1170,13 +1155,6 @@ def test_paired_trace_guard_authentic_manifest_and_retracted_queryability(server
     hist = ledger.query_experiments(include_retracted=True)
     assert len(hist) == 1 and hist[0].retracted_reason == "holdout prompt overlap discovered in audit"
     assert generate_transfer_hypotheses(retracted) == []
-
-    # Sync retraction to cloud -> withdrawn from canonical cloud query, retained in include_retracted / versions!
-    assert ledger.sync_to_cloud(client)[0].readback_verified is True
-    assert [r.id for r in client.query()] == []
-    assert [r.id for r in client.query(include_retracted=True)] == ["kai:gpqa:v1", "kai:gpqa:v1"]
-    vers = client.experiment_versions("kai:gpqa:v1")
-    assert len(vers) == 2 and vers[-1].revision == "retracted"
 
 
 def test_wait_gpu_job_precheck_sse_timeout_and_401_refresh(server, monkeypatch) -> None:

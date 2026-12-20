@@ -146,7 +146,7 @@ def test_a_word_that_is_no_verb_is_refused_in_one_line_naming_the_right_one(caps
         (["job"], "hanzo-research: no verb `job`; use `jobs`. Verbs: post"),
         (["queue"], "hanzo-research: no verb `queue`; use `jobs`. Verbs: post"),
         (["jobs", "get"], "hanzo-research jobs: no verb `get`; use `status`. Verbs: list, submit, dupes, cancel"),
-        (["sync-wal"], "hanzo-research: no verb `sync-wal`; use `sync`. Verbs: post"),
+        (["sync"], "hanzo-research: no verb `sync`. Verbs: post"),
         (["controller", "tick"], "hanzo-research controller: no verb `tick`; use `tick`. Verbs: status, validate"),
         (["frobnicate"], "hanzo-research: no verb `frobnicate`. Verbs: post, runs"),
     ):
@@ -187,8 +187,6 @@ def test_provenance_and_arena(cli, server):
     assert code == 0 and out["model"] == "m" and out["weights"] == "sha256:" + "c" * 64 and "pytest" in out["packages"]
     code, out, _ = cli("arena", "catalog")
     assert out[0]["id"] == "gpqa_diamond"
-    code, out, _ = cli("arena", "compare", "a", "b", "--benchmark", "livecodebench")
-    assert out["benchmark"] == "livecodebench"
     code, out, _ = cli("arena", "leaderboard")
     assert out["rows"] == []
 
@@ -621,7 +619,7 @@ def _ledger_experiment(i: int):
     )
 
 
-def test_sync_defaults_to_the_home_ledger_and_ledger_reads_the_cloud(cli, server, monkeypatch, tmp_path):
+def test_ledger_reads_the_cloud_and_query_reads_the_home_ledger(cli, server, monkeypatch, tmp_path):
     from hanzo_research import LocalResearchLedger
 
     monkeypatch.setenv("HOME", str(tmp_path))
@@ -629,10 +627,7 @@ def test_sync_defaults_to_the_home_ledger_and_ledger_reads_the_cloud(cli, server
     ledger = LocalResearchLedger(tmp_path / ".hanzo" / "research")
     for i in range(3):
         ledger.record_experiment(_ledger_experiment(i), artifacts={"trace": b'{"ok":true}'})
-
-    code, out, err = cli("sync")
-    assert code == 0, err
-    assert len(out) == 3
+    n = len(server.fake.requests)
 
     code, out, err = cli("ledger")
     assert code == 0, err
@@ -641,6 +636,7 @@ def test_sync_defaults_to_the_home_ledger_and_ledger_reads_the_cloud(cli, server
     code, out, err = cli("query", "--dir", str(tmp_path / ".hanzo" / "research"), "--limit", "1")
     assert code == 0, err
     assert len(out) == 1
+    assert {q["method"] for q in server.fake.requests[n:]} == {"GET"}
 
 
 def test_bare_jobs_defaults_to_list_and_respects_limit(cli, server):
@@ -671,8 +667,6 @@ def test_bare_jobs_defaults_to_list_and_respects_limit(cli, server):
 
 
 def test_plural_nouns_query_limit_and_status(cli, server, tmp_path):
-    from hanzo_research import Research
-
     plan_doc = {
         "benchmarks": [{"id": f"bench-{i}", "metric": "accuracy"} for i in range(3)],
         "studies": [{"id": f"study-{i}", "title": f"Study {i}"} for i in range(3)],
@@ -683,12 +677,11 @@ def test_plural_nouns_query_limit_and_status(cli, server, tmp_path):
     code, _, err = cli("post", str(f))
     assert code == 0, err
 
-    client = Research(base=server.url, api_key=HANZO, repo=".")
-    client.ingest(
-        experiments=[
+    server.fake.hold(
+        *(
             {"id": f"cloud-exp-{i}", "kind": "bench", "subject": "hanzoai/python-sdk", "meta": {"verdict": "proven"}}
             for i in range(3)
-        ]
+        )
     )
 
     code, out, err = cli("runs", "--limit", "2")
@@ -759,26 +752,12 @@ def test_plural_nouns_query_limit_and_status(cli, server, tmp_path):
     assert code == 1 and "no run, study, or job" in err
 
 
-def test_sync_honors_hanzo_research_dir_env_and_a_negative_limit_is_refused(cli, monkeypatch, tmp_path):
-    from hanzo_research import LocalResearchLedger
-
-    env_dir = tmp_path / "custom-research-dir"
-    ledger = LocalResearchLedger(env_dir)
-    for i in range(3):
-        ledger.record_experiment(_ledger_experiment(i), artifacts={"trace": b'{"ok":true}'})
-    monkeypatch.setenv("HANZO_RESEARCH_DIR", str(env_dir))
-
-    code, out, err = cli("sync")
-    assert code == 0, err
-    assert len(out) == 3
-
+def test_a_negative_limit_is_refused(cli):
     code, _, err = cli("ledger", "--limit", "-1")
     assert code == 2 and "non-negative" in err
 
 
 def test_limit_forwarding_one_spelling_and_status_distinct_run_id(cli, server, tmp_path):
-    from hanzo_research import Research
-
     plan_doc = {
         "studies": [{"id": f"study-{i}", "title": f"Study {i}"} for i in range(3)],
     }
@@ -787,9 +766,8 @@ def test_limit_forwarding_one_spelling_and_status_distinct_run_id(cli, server, t
     seed(server, *({**run(i), "study": f"study-{i}"} for i in range(3)))
     assert cli("post", str(f))[0] == 0
 
-    client = Research(base=server.url, api_key=HANZO, repo=".")
-    client.ingest(
-        experiments=[
+    server.fake.hold(
+        *(
             {
                 "id": f"cloud-exp-{i}",
                 "kind": "bench",
@@ -797,7 +775,7 @@ def test_limit_forwarding_one_spelling_and_status_distinct_run_id(cli, server, t
                 "meta": {"verdict": "proven" if i % 2 == 0 else "refuted"},
             }
             for i in range(4)
-        ]
+        )
     )
 
     # Forwarding `limit` query parameter on list / runs / studies / query.

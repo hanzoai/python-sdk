@@ -63,6 +63,9 @@ DEFAULT_API_BASE = "https://api.hanzo.ai"
 
 _TOKEN_RE = re.compile(r"[a-z0-9]+")
 
+# What only the eval service measures: no request of this client carries one.
+_NUMBERS = frozenset({"value", "score", "correct", "confidence", "confidence_lo", "confidence_hi", "tolerance", "attempts"})
+
 
 # ---------------------------------------------------------------------------
 # 1. 7-tuple SQLite EvalCache
@@ -680,10 +683,12 @@ class HanzoScienceClient:
         """Register expected runs for a study upfront for completeness auditing."""
         if not study_id:
             raise ValueError("study_id must be non-empty")
-        payload: dict[str, Any] = {
-            "study_id": study_id,
-            "expected_runs": [dict(r) for r in expected_runs],
-        }
+        rows = [dict(r) for r in expected_runs]
+        for row in rows:
+            held = _NUMBERS & row.keys()
+            if held:
+                raise ValueError(f"an expected run names a run and carries no number: {sorted(held)}")
+        payload: dict[str, Any] = {"study_id": study_id, "expected_runs": rows}
         if project or self.project:
             payload["project"] = project or self.project
         return self._post(f"/v1/research/studies/{quote(study_id, safe='')}/expected-runs", payload)

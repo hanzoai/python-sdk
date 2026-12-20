@@ -114,7 +114,6 @@ from .protocol import (
     OpportunityQueue,
     ResearchBudget,
     StatisticalComparison,
-    SyncReceipt,
     WorkloadManifest,
     epistemic_verdict,
     research_yield,
@@ -153,7 +152,6 @@ from .transfer import (
 )
 from .wire import (
     IDENTITY,
-    Ack,
     Gap,
     Run,
     Batch,
@@ -182,7 +180,7 @@ from .wire import (
     claimed,
     completion,
 )
-from .client import DEFAULT_LIBS, Research, Experiment
+from .client import DEFAULT_LIBS, Research
 from .eval import Eval, EvalRun
 from .errors import Error, Denied, Invalid, Limited, Missing, Unavailable
 from .benchmark import Arena
@@ -194,7 +192,6 @@ __version__ = VERSION
 
 __all__ = [
     "Research",
-    "Experiment",
     "Eval",
     "EvalRun",
     "eval",
@@ -217,7 +214,6 @@ __all__ = [
     "Artifact",
     "ResearchArtifact",
     "Record",
-    "Ack",
     "KindTotal",
     "Totals",
     "Summary",
@@ -258,7 +254,6 @@ __all__ = [
     "ExperimentRecordV2",
     "Opportunity",
     "OpportunityQueue",
-    "SyncReceipt",
     "LocalResearchLedger",
     "epistemic_verdict",
     "TransferCatalog",
@@ -371,22 +366,6 @@ def client() -> Research:
     if _default is None:
         _default = Research()
     return _default
-
-
-def experiment(
-    kind: str,
-    subject: str,
-    task: str,
-    metric: str = "accuracy",
-    n_total: int = 0,
-    note: str = "",
-    hypothesis: str = "",
-    predict: str = "",
-) -> Experiment:
-    """An experiment handle on the default client (see `Experiment`)."""
-    return client().experiment(
-        kind, subject, task, metric=metric, n_total=n_total, note=note, hypothesis=hypothesis, predict=predict
-    )
 
 
 def query(project: str | None = None, kind: str | None = None) -> list[Record]:

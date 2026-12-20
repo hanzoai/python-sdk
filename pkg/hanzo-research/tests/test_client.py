@@ -245,32 +245,19 @@ def test_no_answer_is_unavailable():
         Research(base="http://127.0.0.1:9", api_key=HANZO, repo=".", timeout=2).runs()
 
 
-def test_the_experiment_plane(server, tmp_path):
+def test_the_experiment_plane_is_read_only(server):
     r = client(server)
-    with r.experiment("benchmark", "grok-4.5", "gpqa_diamond", n_total=2, hypothesis="H", predict="P") as e:
-        e.record("q1", "grok-4.5", {"answer": "A", "correct": True})
-        e.record("q2", "grok-4.5", {"answer": "B", "correct": False, "gold": "C"})
-        e.record("q3", "grok-4.5", {"answer": "", "correct": False, "status": "faulted"})
-        e.log("one seed")
-    posts = [
-        q["body"] for q in server.fake.requests if q["path"] == "/v1/research/experiments" and q["method"] == "POST"
-    ]
-    running, done = posts[0]["experiments"][0], posts[-1]["experiments"][0]
-    assert running["status"] == "running" and running["meta"]["log"] == [] and running["meta"]["hypothesis"] == "H"
-    assert done["status"] == "complete" and done["value"] == 50.0 and done["meta"]["verdict"] == "inconclusive"
-    assert done["meta"]["log"] == ["one seed"] and done["id"] == "benchmark:grok-4.5:gpqa_diamond"
-    assert posts[1]["attempts"][0]["source"] == "hanzo-measured"
-    k = r.experiment("kernel-perf", "matvec", "vulkan/6144", metric="ratio_vs_hand")
-    ack = k.conclude("refuted", because="0.79x", value=0.79)
-    assert ack.experiments_ingested == 1
-    with pytest.raises(ValueError):
-        k.conclude("maybe")
-    with pytest.raises(RuntimeError):
-        with r.experiment("training", "a7", "stage-a") as t:
-            raise RuntimeError("boom")
-    assert server.fake.requests[-1]["body"]["experiments"][0]["status"] == "faulted"
-    assert {x.id for x in r.query()} >= {"benchmark:grok-4.5:gpqa_diamond", "kernel-perf:matvec:vulkan/6144"}
-    assert r.totals().experiments == 3 and r.projects()[0].project == "default"
+    assert not hasattr(Research, "ingest") and not hasattr(Research, "experiment")
+    server.fake.hold(
+        {"id": "benchmark:grok-4.5:gpqa_diamond", "kind": "benchmark", "subject": "grok-4.5", "meta": {"run": "r1"}},
+        {"id": "kernel-perf:matvec:vulkan/6144", "kind": "kernel-perf", "subject": "matvec", "status": "complete"},
+    )
+    n = len(server.fake.requests)
+    assert {x.id for x in r.query()} == {"benchmark:grok-4.5:gpqa_diamond", "kernel-perf:matvec:vulkan/6144"}
+    assert r.totals().experiments == 2 and r.projects()[0].project == "default"
+    assert {q["method"] for q in server.fake.requests[n:]} == {"GET"}
+    with pytest.raises(Invalid, match="files no experiment"):
+        r.http.post("/v1/research/experiments", {"experiments": []})
 
 
 def test_artifacts_are_addressed_by_their_bytes(server):

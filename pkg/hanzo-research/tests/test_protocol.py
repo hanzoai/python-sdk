@@ -4,7 +4,6 @@ from __future__ import annotations
 import hashlib
 import json
 from pathlib import Path
-from typing import Any
 
 import pytest
 
@@ -120,7 +119,7 @@ def test_rejects_bare_pass_or_missing_samples(tmp_path: Path) -> None:
         ledger.record_experiment(bad2)
 
 
-def test_wal_ledger_records_queries_and_syncs_offline_safely(tmp_path: Path) -> None:
+def test_wal_ledger_records_and_queries(tmp_path: Path) -> None:
     ledger = LocalResearchLedger(tmp_path, run_id="shared-test")
     ml_exp = _sample_experiment(exp_id="ml:bitcos:v1", repo="hanzoai/ml", historical=False)
     eng_exp = _sample_experiment(exp_id="engine:qmm:v1", repo="hanzoai/engine", study="qmm-cuda", historical=False)
@@ -133,37 +132,6 @@ def test_wal_ledger_records_queries_and_syncs_offline_safely(tmp_path: Path) -> 
 
     assert len(ledger.query()) == 2
     assert [r.experiment_id for r in ledger.query(repo="hanzoai/engine")] == ["engine:qmm:v1"]
-
-    # Sync with mock client verifying read-back
-    class _FakeHttp:
-        def __init__(self) -> None:
-            self.arts: dict[str, dict[str, Any]] = {}
-
-        def post(self, path: str, body: dict[str, Any]) -> dict[str, Any]:
-            if path == "/v1/research/artifacts":
-                self.arts[body["sha256"]] = body
-                return {"sha256": body["sha256"], "created": True}
-            return {"recorded": 1, "canonical": 1, "project": "default"}
-
-        def get(self, path: str) -> Any:
-            sha = path.rsplit("/", 1)[-1]
-            return self.arts[sha]
-
-    class _FakeClient:
-        def __init__(self) -> None:
-            self.http = _FakeHttp()
-            self.stored_studies: list[Any] = []
-
-        def record(self, benchmarks=(), studies=(), papers=()):
-            self.stored_studies.extend(studies)
-            return {}
-
-        def studies(self, id=None):
-            return [s for s in self.stored_studies if s.id == id]
-
-    receipts = ledger.sync_to_cloud(_FakeClient())
-    assert len(receipts) == 2
-    assert all(r.status == "synced_verified" and r.readback_verified for r in receipts)
 
 
 def test_opportunity_queue_propagation_and_statistical_helpers(tmp_path: Path) -> None:

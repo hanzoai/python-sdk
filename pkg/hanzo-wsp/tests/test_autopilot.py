@@ -10,6 +10,8 @@ from typing import Any
 from pathlib import Path
 from dataclasses import replace
 
+import pytest
+
 from hanzo_wsp.autopilot import (
     AUTOPILOT_SCHEMA_VERSION,
     EvalCache,
@@ -172,6 +174,8 @@ def test_hanzo_science_client_helpers():
     raw = b'{"delta": 0.05}'
     art = upload_artifact("wsp_patch", "run-1", raw, media_type="application/json", client=client)
 
+    with pytest.raises(ValueError, match="carries no number"):
+        register_expected_runs("study-1", [{"benchmark": "rsi.code", "value": 0.9}], client=client)
     assert len(calls) == 3
     assert calls[0][1] == "https://api.hanzo.ai/v1/research/studies/study-1/expected-runs"
     assert calls[1][1] == "https://api.hanzo.ai/v1/workflow/namespaces/gpu-jobs/activities"

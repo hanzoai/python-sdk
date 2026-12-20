@@ -1,7 +1,7 @@
 """An in-process stand-in for api.hanzo.ai's `/v1/research` and `/v1/benchmark`.
 
 It answers as hanzo-inc/cloud `apps/research` (research.go, record.go, store.go) and
-`apps/benchmark` (benchmark.go, claims.go, presets.go, history.go) do at the rules a client
+`apps/benchmark` (benchmark.go, claims.go, presets.go) do at the rules a client
 can observe: the batch keys and their bounds, required fields, versions appended by
 content and read back canonical (the latest that is not retracted), completion derived,
 writes forced private, grants on every version, the public `?org=` read only to a caller
@@ -98,7 +98,6 @@ class Fake:
     def __init__(self) -> None:
         self.versions: dict[tuple[str, str], list[dict[str, Any]]] = {}  # (org, kind) -> versions
         self.experiments: dict[str, list[dict[str, Any]]] = {}
-        self.attempts: dict[str, list[dict[str, Any]]] = {}
         self.artifacts: dict[str, dict[str, dict[str, Any]]] = {}
         self.evidences: dict[tuple[str, str], list[dict[str, Any]]] = {}
         self.idempotency: dict[tuple[str, str], dict[str, Any]] = {}
@@ -221,6 +220,10 @@ class Fake:
     def serve(self, run: dict[str, Any], org: str = "hanzo", project: str = "default") -> None:
         """The ledger's own write of a scored run: the eval service's, never a request's."""
         self.store(org, project, "runs", [run])
+
+    def hold(self, *experiments: dict[str, Any], org: str = "hanzo", project: str = "default") -> None:
+        """An experiment the server holds: its own row, since no client files one."""
+        self.experiments.setdefault(org, []).extend({**e, "project": project} for e in experiments)
 
     def eval_put(self, who: dict[str, Any], body: dict[str, Any], key: str | None = None) -> dict[str, Any]:
         keys = {"benchmark", "model", "arms", "n", "candidate", "hypothesis", "study"}
@@ -425,38 +428,6 @@ class Fake:
 
     # ── research: experiments and artifacts ─────────────────────────────────────
 
-    def ingest(self, who: dict[str, Any], body: dict[str, Any]) -> dict[str, Any]:
-        exps, atts = body.get("experiments") or [], body.get("attempts") or []
-        if not exps and not atts:
-            raise Problem(400, "ingest needs at least one experiment or attempt")
-        for e in exps:
-            if not (e.get("id") and e.get("kind") and e.get("subject")):
-                raise Problem(422, "experiment needs id, kind, and subject")
-        for a in atts:
-            if not (a.get("benchmark") and a.get("item") and a.get("model")):
-                raise Problem(422, "attempt needs benchmark, item, and model")
-        ex = self.experiments.setdefault(who["org"], [])
-        at = self.attempts.setdefault(who["org"], [])
-        e_added = a_added = 0
-        for e in exps:
-            if {**e, "project": who["project"]} not in ex:
-                ex.append({**e, "project": who["project"]})
-                e_added += 1
-        for a in atts:
-            if a not in at:
-                at.append(a)
-                a_added += 1
-        return {
-            "project": who["project"],
-            "experiments_ingested": e_added,
-            "attempts_ingested": a_added,
-            "canonical_experiments": len({e["id"] for e in ex}),
-            "experiments_retained": len(ex),
-            "canonical_attempts": len(at),
-            "attempts_retained": len(at),
-            "rolled_up": True,
-        }
-
     def put_artifact(self, who: dict[str, Any], a: dict[str, Any]) -> dict[str, Any]:
         if a.get("kind") not in ("snapshot", "report"):
             raise Problem(422, "kind must be snapshot or report")
@@ -503,41 +474,6 @@ class Fake:
         return {"sha256": h, "ref": "sha256:" + h, "created": created, "rolled_up": True}
 
     # ── the arena ───────────────────────────────────────────────────────────────
-
-    def put_claims(self, who: dict[str, Any] | None, body: dict[str, Any]) -> dict[str, Any]:
-        if who is None:
-            raise Problem(401, "sign in")
-        if who["org"] == "admin" and not who["super"]:
-            raise Problem(403, "SuperAdmin required")
-        vis = body.get("visibility") or "private"
-        if vis not in ("private", "public"):
-            raise Problem(400, 'visibility is "private" or "public"')
-        out = {"recorded": 0, "rejected": [], "org": who["org"], "visibility": vis}
-        known = {c["id"] for c in CATALOG}
-        for i, c in enumerate(body.get("data") or []):
-            if not c.get("benchmark") or not c.get("model"):
-                out["rejected"].append(f"row {i}: needs a benchmark and a model")
-            elif c["benchmark"] not in known:
-                out["rejected"].append(f"row {i}: unknown benchmark")
-            elif not str(c.get("source") or "").strip():
-                out["rejected"].append(f"row {i}: a claim needs its source")
-            elif not 0 <= float(c.get("score", -1)) <= 100:
-                out["rejected"].append(f"row {i}: a score is a percentage from 0 to 100")
-            else:
-                self.claims.append(
-                    {
-                        **c,
-                        "org": who["org"],
-                        "visibility": vis,
-                        "origin": "stored",
-                        "at": "2026-10-15T00:00:00Z",
-                        "by": who["user"],
-                    }
-                )
-                out["recorded"] += 1
-        if not out["rejected"]:
-            del out["rejected"]
-        return out
 
     def leaderboard(self, q: dict[str, str]) -> dict[str, Any]:
         bench = q.get("benchmark") or "gpqa_diamond"
@@ -918,8 +854,8 @@ class Fake:
                 if e.get("id") == exp_id and (not q.get("project") or e["project"] == q["project"])
             ]
             return ok({"project": q.get("project") or who["project"], "id": exp_id, "versions": rows})
-        if name == "experiments" and method == "POST":
-            return ok(self.ingest(who, body or {}))
+        if name == "experiments" and method != "GET":
+            raise Problem(422, "a client files no experiment: the eval service makes the run it names")
         if name == "experiments":
             all_rows = [
                 e for e in self.experiments.get(who["org"], []) if not q.get("project") or e["project"] == q["project"]
@@ -944,7 +880,7 @@ class Fake:
                     "projects": 1,
                     "experiments": len({e["id"] for e in ex}),
                     "experiments_retained": len(ex),
-                    "attempts": len(self.attempts.get(who["org"], [])),
+                    "attempts": 0,
                     "by_kind": None,
                 }
             )
@@ -974,25 +910,6 @@ class Fake:
             return 200, {"data": CATALOG, "total": len(CATALOG)}
         if name == "leaderboard":
             return 200, self.leaderboard(q)
-        if name == "compare":
-            if not q.get("a") or not q.get("b"):
-                raise Problem(400, "compare needs ?a= and ?b= model ids")
-            return 200, {
-                "benchmark": q.get("benchmark") or "gpqa_diamond",
-                "a": q["a"],
-                "b": q["b"],
-                "n_common": 0,
-                "a_correct": 0,
-                "b_correct": 0,
-                "rescue_a_over_b": 0,
-                "rescue_b_over_a": 0,
-                "net_a_minus_b": 0,
-                "mcnemar_p": 1,
-            }
-        if name == "history":
-            return 200, {"benchmark": q.get("benchmark") or "gpqa_diamond", "data": [], "total": 0}
-        if name == "claims" and method == "POST":
-            return 200, self.put_claims(who, body or {})
         if name == "claims":
             rows = [c for c in self.claims if c["visibility"] == "public" or (who and c["org"] == who["org"])]
             for f in ("benchmark", "model", "provider", "source", "protocol", "org"):

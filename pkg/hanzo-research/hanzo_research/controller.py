@@ -6,7 +6,7 @@ Drives self-improving R&D across `hanzoai/ml`, `hanzoai/engine`, and `hanzo-inc/
 - Progressive anytime-valid A/B execution (`micro -> medium -> qualification`),
 - Write-ahead sealed final-qualification exposure ledger (`ExposureLedger`),
 - Non-blocking file-locked (`flock`) single-GPU mutual exclusion + `ResearchWal` crash recovery,
-- Turnkey `tick` and `loop` modes syncing canonical state and enqueuing 4-axis follow-ups.
+- Turnkey `tick` and `loop` modes reading canonical state and enqueuing 4-axis follow-ups.
 """
 from __future__ import annotations
 
@@ -695,14 +695,14 @@ class AutonomousController:
         lineage: Mapping[str, Mapping[str, Sequence[str]]] | None = None,
         changed_artifacts: Sequence[str] | None = None,
         timeout_minutes: int = 30,
-        auto_sync: bool = True,
+        pull: bool = True,
         client: Research | None = None,
         lease_ttl_sec: int = 600,
         via_tasks: bool = False,
         remote_target: str | None = None,
         poll_interval_sec: float = 1.0,
     ) -> dict[str, Any]:
-        """Run one full autonomous research cycle: pull -> lease -> progressive A/B -> WAL -> transfer -> sync."""
+        """Run one full autonomous research cycle: pull -> lease -> progressive A/B -> WAL -> transfer."""
         use_tasks = bool(via_tasks or (remote_target and remote_target.strip()))
         resolved_target = (remote_target or "").strip() or ("any" if use_tasks else "")
 
@@ -723,7 +723,7 @@ class AutonomousController:
 
         # Step 2: Pull cloud state if credentials or an explicit client exist.
         active_client = client
-        if active_client is None and (auto_sync or use_tasks):
+        if active_client is None and (pull or use_tasks):
             try:
                 tok = token()
                 if tok or use_tasks:
@@ -1080,10 +1080,6 @@ class AutonomousController:
                         "completed" if ev == "proven" else ("refuted" if ev == "refuted" else "explored"),
                     )
 
-                sync_receipts = []
-                if active_client is not None and auto_sync:
-                    sync_receipts = [rc.dump() for rc in self.ledger.sync_to_cloud(active_client)]
-
                 return {
                     "status": trial.state,
                     "trial_id": trial_id,
@@ -1097,7 +1093,6 @@ class AutonomousController:
                     "candidate_mean": recorded_exp.statistical_comparison.candidate_mean,
                     "baseline_mean": recorded_exp.statistical_comparison.baseline_mean,
                     "generated_opportunities": rec_meta["generated_opportunities"],
-                    "sync_receipts": sync_receipts,
                 }
         finally:
             try:
@@ -1116,7 +1111,7 @@ class AutonomousController:
         changed_paths: Sequence[str] | None = None,
         lineage: Mapping[str, Mapping[str, Sequence[str]]] | None = None,
         changed_artifacts: Sequence[str] | None = None,
-        auto_sync: bool = True,
+        pull: bool = True,
         client: Research | None = None,
         via_tasks: bool = False,
         remote_target: str | None = None,
@@ -1141,7 +1136,7 @@ class AutonomousController:
                 lineage=lineage,
                 changed_artifacts=changed_artifacts,
                 timeout_minutes=rem_minutes,
-                auto_sync=auto_sync,
+                pull=pull,
                 client=client,
                 via_tasks=via_tasks,
                 remote_target=remote_target,

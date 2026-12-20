@@ -14,13 +14,12 @@
     hanzo-research impact --lineage bench_lineage.json --changed-paths changed.txt
     hanzo-research tick --dir ~/.hanzo/research --campaign campaigns/ml_kernels_and_quant.json --executor scripts/ml_research_executor.py
     hanzo-research loop --dir ~/.hanzo/research --campaign campaigns/ml_kernels_and_quant.json --executor scripts/ml_research_executor.py --max-ticks 10 --budget-minutes 60 --idle-exit
-    hanzo-research sync --dir ~/.hanzo/research
 
 Every answer is JSON on stdout, shaped as the `hanzo` CLI and the hanzo-mcp `research` tool answer it:
 `machines` is `{count, data}`, `jobs` is `{namespace, count, data}`, `status` is `{kind, id, data}`.
 `--json` is accepted on every command so one command line runs on all three. A word that is no verb is
 refused in one line that names the right one. `dispatch` is the managed Science job (`/v1/research/dispatch`),
-`ledger` the cloud evidence (`/v1/research/evidence`), `sync` the local write-ahead log filed to the cloud.
+`ledger` the cloud evidence (`/v1/research/evidence`), `spool` the local write-ahead log sent as opaque evidence.
 The token is HANZO_API_KEY, else `hanzo auth token`.
 """
 
@@ -72,7 +71,6 @@ MEANT = {
     "hanzo-research fleet": "use `machines`",
     "hanzo-research workers": "use `machines`",
     "hanzo-research queue": "use `jobs`",
-    "hanzo-research sync-wal": "use `sync`",
     "hanzo-research submit": "use `jobs submit`",
     "hanzo-research create": "use `post`",
     "hanzo-research jobs get": "use `status`",
@@ -151,7 +149,7 @@ def _add_auto_args(s: argparse.ArgumentParser, *, require_executor: bool = False
     s.add_argument("--lineage", help="bench_lineage.json dependency manifest")
     s.add_argument("--max-trials", type=int, default=64, help="maximum trials per objective")
     s.add_argument("--timeout-minutes", type=int, default=30, help="per-stage timeout in minutes")
-    s.add_argument("--auto-sync", action=argparse.BooleanOptionalAction, default=True)
+    s.add_argument("--pull", action=argparse.BooleanOptionalAction, default=True, help="read cloud state before the cycle")
     s.add_argument(
         "--via-tasks",
         action="store_true",
@@ -254,8 +252,7 @@ def main(argv: Iterable[str] | None = None) -> int:
     s.add_argument("--no-gpu", action="store_true")
 
     s = cmd("arena", help="the /v1/benchmark arena")
-    s.add_argument("what", choices=("catalog", "leaderboard", "claims", "history", "compare", "presets"))
-    s.add_argument("models", nargs="*", help="compare: two model ids")
+    s.add_argument("what", choices=("catalog", "leaderboard", "claims", "presets"))
     for f in ("benchmark", "model", "provider", "source", "protocol"):
         s.add_argument(f"--{f}")
     s.add_argument("--of", dest="owner", help="claims: only this org's")
@@ -289,9 +286,6 @@ def main(argv: Iterable[str] | None = None) -> int:
     s.add_argument("--changed-paths", help="newline file or comma-separated changed repo paths")
     s.add_argument("--changed-artifacts", help="newline file or comma-separated changed artifact hashes")
 
-    s = cmd("sync", help="file the local write-ahead ledger to /v1/research across record and experiment planes, with SHA-256 readback")
-    s.add_argument("--dir", default=_default_ledger_dir(), help="shared ledger directory (default: $HANZO_RESEARCH_DIR or ~/.hanzo/research)")
-
     s = cmd("spool", help="drain local ResearchWal to /v1/research/evidence with fsynced cursor")
     s.add_argument("--wal", required=True, help="path to wal.jsonl")
     s.add_argument("--cursor", required=True, help="path to spool cursor json")
@@ -301,7 +295,7 @@ def main(argv: Iterable[str] | None = None) -> int:
     s.add_argument("--domain")
     s.add_argument("--limit", type=int, help="the first N opportunities")
 
-    s = cmd("tick", help="run one autonomous research cycle (pull -> select -> progressive A/B -> sync)")
+    s = cmd("tick", help="run one autonomous research cycle (pull -> select -> progressive A/B -> local ledger)")
     _add_auto_args(s, require_executor=True)
 
     s = cmd("loop", help="run continuous autonomous research cycles until budget or queue exhaustion")
@@ -694,7 +688,7 @@ def run(a: argparse.Namespace) -> Any:
                 lineage=lin,
                 changed_artifacts=_read_lines_arg(a.changed_artifacts),
                 timeout_minutes=a.timeout_minutes,
-                auto_sync=a.auto_sync,
+                pull=a.pull,
                 client=opt_client,
                 via_tasks=a.via_tasks,
                 remote_target=a.remote_target,
@@ -708,7 +702,7 @@ def run(a: argparse.Namespace) -> Any:
             changed_paths=_read_lines_arg(a.changed_paths),
             lineage=lin,
             changed_artifacts=_read_lines_arg(a.changed_artifacts),
-            auto_sync=a.auto_sync,
+            pull=a.pull,
             client=opt_client,
             via_tasks=a.via_tasks,
             remote_target=a.remote_target,
@@ -877,9 +871,6 @@ def run(a: argparse.Namespace) -> Any:
         if act == "resume":
             return r.resume_schedule(a.schedule_id, namespace=a.namespace)
         return r.delete_schedule(a.schedule_id, namespace=a.namespace)
-    if cmd == "sync":
-        ledger = LocalResearchLedger(a.dir)
-        return [rc.dump() for rc in ledger.sync_to_cloud(r)]
     if cmd == "spool":
         from .spool import Spooler
 
@@ -991,12 +982,6 @@ def run(a: argparse.Namespace) -> Any:
         return arena.claims(
             benchmark=a.benchmark, model=a.model, provider=a.provider, source=a.source, protocol=a.protocol, org=a.owner
         )
-    if a.what == "history":
-        return arena.history(bench, a.model)
-    if a.what == "compare":
-        if len(a.models) != 2:
-            raise ValueError("arena compare needs two model ids")
-        return arena.compare(a.models[0], a.models[1], bench)
     return arena.presets()
 
 

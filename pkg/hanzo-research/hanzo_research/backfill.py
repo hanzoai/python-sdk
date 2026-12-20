@@ -303,8 +303,7 @@ def backfill_verified_history(ledger: LocalResearchLedger) -> dict[str, Any]:
 
     recorded = []
     for exp in historical_records:
-        receipt = ledger.record_experiment(exp)
-        recorded.append({"experiment_id": exp.experiment_id, "historical": exp.historical, "receipt": receipt})
+        recorded.append({"experiment_id": exp.experiment_id, "historical": exp.historical, "recorded": ledger.record_experiment(exp)})
 
     opportunities = [
         Opportunity(

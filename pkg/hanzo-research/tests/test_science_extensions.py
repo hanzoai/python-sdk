@@ -5,6 +5,8 @@ from __future__ import annotations
 import math
 from typing import Any
 
+import pytest
+
 from hanzo_research import Missing, Research, wilson_ci95
 
 
@@ -25,8 +27,6 @@ class _StubTransport:
 
     def post(self, path: str, body: Any = None, *, extra_headers: Any = None) -> Any:
         self.calls.append(("POST", path, body))
-        if path == "/v1/research/runs":
-            return {"project": "default", "recorded": len(body["runs"]), "canonical": len(body["runs"])}
         return {"ok": True, "path": path, "body": body}
 
 
@@ -40,6 +40,9 @@ def test_register_expected_runs():
     assert path == "/v1/research/studies/study-rsi-1/expected-runs"
     assert body["study_id"] == "study-rsi-1"
     assert len(body["expected_runs"]) == 1
+    with pytest.raises(ValueError, match="carries no number"):
+        client.register_expected_runs("study-rsi-1", [{"benchmark": "rsi.code", "correct": True}])
+    assert len(stub.calls) == 1
 
 
 def test_dispatch_fleet_job_routes_to_gpu_jobs_activities():
