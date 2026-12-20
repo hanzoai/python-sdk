@@ -241,10 +241,13 @@ class Research:
 
     # ── record plane: reads ──────────────────────────────────────────────────────
 
-    def benchmarks(self, id: str | None = None, project: str | None = None) -> list[Benchmark]:
+    def benchmarks(
+        self, id: str | None = None, project: str | None = None, limit: int | None = None
+    ) -> list[Benchmark]:
         """Canonical benchmark definitions of the org (`project` narrows; empty reads every project)."""
-        out = self.http.get("/v1/research/benchmarks", {"id": id, "project": project})
-        return [Benchmark.load(x) for x in out.get("data") or []]
+        _check_limit(limit)
+        out = self.http.get("/v1/research/benchmarks", {"id": id, "project": project, "limit": limit})
+        return _cap([Benchmark.load(x) for x in out.get("data") or []], limit)
 
     def get_benchmark(self, id: str, project: str | None = None) -> Benchmark:
         """One benchmark's canonical version in a project (default this client's), or `Missing`."""
@@ -262,6 +265,7 @@ class Research:
         until: str | None = None,
         project: str | None = None,
         org: str | None = None,
+        limit: int | None = None,
     ) -> Listing:
         """Canonical runs, with the completion census and the fields runs leave unstated.
 
@@ -270,6 +274,7 @@ class Research:
         that names no org of its own. `key` narrows to one measurement identity (`key(run)`);
         `since`/`until` bound `when` (RFC 3339).
         """
+        _check_limit(limit)
         q = {
             "id": id,
             "key": key,
@@ -281,9 +286,10 @@ class Research:
             "until": until,
             "project": project,
             "org": org,
+            "limit": limit,
         }
         out = Listing.load(self.http.get("/v1/research/runs", q, auth=not org))
-        out.data = [Run.load(x) for x in out.data]
+        out.data = _cap([Run.load(x) for x in out.data], limit)
         return out
 
     def get_run(self, id: str, org: str | None = None, project: str | None = None) -> Run:
@@ -323,15 +329,24 @@ class Research:
         self.record(runs=[run])
         return _one(self.runs(id=run.id, key=want, project=self.project).data, "run", run.id)
 
-    def studies(self, id: str | None = None, project: str | None = None) -> list[Study]:
-        out = self.http.get("/v1/research/studies", {"id": id, "project": project})
-        return [Study.load(x) for x in out.get("data") or []]
+    def studies(self, id: str | None = None, project: str | None = None, limit: int | None = None) -> list[Study]:
+        _check_limit(limit)
+        out = self.http.get("/v1/research/studies", {"id": id, "project": project, "limit": limit})
+        return _cap([Study.load(x) for x in out.get("data") or []], limit)
 
     def papers(
-        self, id: str | None = None, study: str | None = None, cites: str | None = None, project: str | None = None
+        self,
+        id: str | None = None,
+        study: str | None = None,
+        cites: str | None = None,
+        project: str | None = None,
+        limit: int | None = None,
     ) -> list[Paper]:
-        out = self.http.get("/v1/research/papers", {"id": id, "study": study, "cites": cites, "project": project})
-        return [Paper.load(x) for x in out.get("data") or []]
+        _check_limit(limit)
+        out = self.http.get(
+            "/v1/research/papers", {"id": id, "study": study, "cites": cites, "project": project, "limit": limit}
+        )
+        return _cap([Paper.load(x) for x in out.get("data") or []], limit)
 
     def compare(self, a: str, b: str, project: str | None = None) -> Comparison:
         """Two canonical runs side by side: what blocks the comparison, the config they differ in, the deltas."""
@@ -361,9 +376,11 @@ class Research:
         kind: str | None = None,
         *,
         include_retracted: bool = False,
+        limit: int | None = None,
     ) -> list[Record]:
         """Canonical experiments of a project (default the client's), narrowed to one kind."""
-        params: dict[str, Any] = {"project": project or self.project, "kind": kind}
+        _check_limit(limit)
+        params: dict[str, Any] = {"project": project or self.project, "kind": kind, "limit": limit}
         if include_retracted:
             params["include_retracted"] = True
         out = self.http.get("/v1/research/experiments", params)
@@ -376,7 +393,7 @@ class Research:
                 and r.status.strip().lower() != "retracted"
                 and not (isinstance(r.meta, Mapping) and bool(r.meta.get("retracted")))
             ]
-        return rows
+        return _cap(rows, limit)
 
     def experiment_versions(self, id: str, project: str | None = None) -> list[Record]:
         """Read all retained versions (including retracted/superseded) of an experiment id."""
@@ -395,17 +412,24 @@ class Research:
         include_failures: bool = True,
         include_retracted: bool = False,
         project: str | None = None,
+        limit: int | None = None,
     ) -> list[Record]:
         """Rich query across canonical cloud experiments by study, verdict, repo, backend, and search."""
         import json as _json
         from .protocol import epistemic_verdict
 
+        _check_limit(limit)
         raw_want = verdict.strip().lower() if verdict else None
         want_v = epistemic_verdict(verdict) if verdict else None
         want_b = backend.strip().lower() if backend else None
         tokens = [t.lower() for t in (search or "").split() if t.strip()]
+        has_client_filters = any((study, verdict, repo, backend, tokens)) or not include_failures
         out: list[Record] = []
-        for rec in self.query(project=project, include_retracted=include_retracted):
+        for rec in self.query(
+            project=project,
+            include_retracted=include_retracted,
+            limit=None if has_client_filters else limit,
+        ):
             meta = rec.meta if isinstance(rec.meta, Mapping) else {}
             is_ret = (
                 rec.revision.strip().lower() == "retracted"
@@ -437,7 +461,7 @@ class Research:
                 if not all(tok in blob for tok in tokens):
                     continue
             out.append(rec)
-        return out
+        return _cap(out, limit)
 
     def prior_failures(self, domain_or_study: str | None = None, *, project: str | None = None) -> list[Record]:
         """Return refuted cloud experiments carrying failure_diagnosis / because."""
@@ -564,10 +588,17 @@ class Research:
         """File a value as RFC 8785 JSON; its SHA-256 is `canonical.digest(value)`."""
         return self.upload_artifact(kind, run_id, canonical.canonicalize(value), "application/json", "rfc8785")
 
-    def artifacts(self, run: str | None = None, since: int | None = None, project: str | None = None) -> list[Artifact]:
+    def artifacts(
+        self,
+        run: str | None = None,
+        since: int | None = None,
+        project: str | None = None,
+        limit: int | None = None,
+    ) -> list[Artifact]:
         """The diary feed, newest first, as metadata; bytes are read by `get_artifact`."""
-        out = self.http.get("/v1/research/artifacts", {"run": run, "since": since, "project": project})
-        return [Artifact.load(x) for x in out.get("data") or []]
+        _check_limit(limit)
+        out = self.http.get("/v1/research/artifacts", {"run": run, "since": since, "project": project, "limit": limit})
+        return _cap([Artifact.load(x) for x in out.get("data") or []], limit)
 
     def get_artifact(self, sha256: str, project: str | None = None) -> bytes:
         """An artifact's bytes by content hash, within the caller's org and project."""
@@ -1042,6 +1073,15 @@ class Research:
             return next((e.git_sha for e in self.query() if e.id == exp_id), "")
         except Exception:
             return ""
+
+
+def _check_limit(limit: int | None) -> None:
+    if limit is not None and limit < 0:
+        raise ValueError("limit must be non-negative")
+
+
+def _cap(rows: list[Any], limit: int | None) -> list[Any]:
+    return rows if limit is None else rows[:limit]
 
 
 def _one(rows: list[Any], what: str, id: str) -> Any:

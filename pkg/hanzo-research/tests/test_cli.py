@@ -653,3 +653,115 @@ def test_list_query_limit_and_studies_runs_status_shorthands(cli, server, tmp_pa
 
     code, out, err = cli("status", "missing-id-xyz")
     assert code == 1 and "no run, study, or job" in err
+
+
+def test_ledger_honors_hanzo_research_dir_env_and_rejects_negative_limit(cli, monkeypatch, tmp_path):
+    from hanzo_research import LocalResearchLedger
+
+    env_dir = tmp_path / "custom-research-dir"
+    ledger = LocalResearchLedger(env_dir)
+    for i in range(3):
+        ledger.record_experiment(_ledger_experiment(i), artifacts={"trace": b'{"ok":true}'})
+    monkeypatch.setenv("HANZO_RESEARCH_DIR", str(env_dir))
+
+    code, out, err = cli("ledger")
+    assert code == 0, err
+    assert len(out) == 3
+
+    code, out, err = cli("ledger", "--limit", "1")
+    assert code == 0, err
+    assert len(out) == 1
+
+    code, _, err = cli("ledger", "--limit", "-1")
+    assert code == 2 and "non-negative" in err
+
+
+def test_singular_aliases_limit_forwarding_and_status_distinct_run_id(cli, server, tmp_path):
+    from hanzo_research import Research
+
+    plan_doc = {
+        "studies": [{"id": f"study-{i}", "title": f"Study {i}"} for i in range(3)],
+        "runs": [{**run(i), "study": f"study-{i}"} for i in range(3)],
+    }
+    f = tmp_path / "plan.json"
+    f.write_text(json.dumps(plan_doc))
+    assert cli("post", str(f))[0] == 0
+
+    client = Research(base=server.url, api_key=HANZO, repo=".")
+    client.ingest(
+        experiments=[
+            {
+                "id": f"cloud-exp-{i}",
+                "kind": "bench",
+                "subject": "hanzoai/python-sdk",
+                "meta": {"verdict": "proven" if i % 2 == 0 else "refuted"},
+            }
+            for i in range(4)
+        ]
+    )
+
+    # Forwarding `limit` query parameter on list / runs / studies / query.
+    code, out, err = cli("runs", "--limit", "2")
+    assert code == 0, err
+    assert len(out["data"]) == 2 and out["total"] == 3
+    assert server.fake.requests[-1]["query"].get("limit") == "2"
+
+    code, out, err = cli("studies", "--limit", "2")
+    assert code == 0, err
+    assert len(out) == 2
+    assert server.fake.requests[-1]["query"].get("limit") == "2"
+
+    code, out, err = cli("query", "--limit", "2")
+    assert code == 0, err
+    assert len(out) == 2
+    assert server.fake.requests[-1]["query"].get("limit") == "2"
+
+    code, out, err = cli("query", "--verdict", "proven", "--limit", "2")
+    assert code == 0, err
+    assert len(out) == 2 and all(r["meta"]["verdict"] == "proven" for r in out)
+
+    # Singular aliases: `study`, `run`, `machine`, `job`.
+    code, s_sing, err = cli("study", "--id", "study-1")
+    assert code == 0, err
+    assert [s["id"] for s in s_sing] == ["study-1"]
+
+    code, r_sing, err = cli("run", "--id", "demo-dev-c-s1")
+    assert code == 0, err
+    assert [r["id"] for r in r_sing["data"]] == ["demo-dev-c-s1"]
+
+    server.fake.fleet_workers[:] = [
+        {"id": "dgx", "hostname": "dgx", "status": "online", "backends": ["CUDA"], "busy": True, "busy_reason": "gpu_busy"},
+    ]
+    code, m_plural, err = cli("machines")
+    assert code == 0, err
+    code, m_sing, err = cli("machine")
+    assert code == 0, err
+    assert m_sing == m_plural and [m["id"] for m in m_sing] == ["dgx"]
+
+    for i in range(3):
+        c, d, e = cli("dispatch", "--target", "dgx", "--command", f"echo alias-{i}")
+        assert c == 0, e
+        server.fake.workflow_jobs[("gpu-jobs", d["id"])]["forced_status"] = "ACTIVITY_TASK_STATE_SCHEDULED"
+
+    code, j_sing, err = cli("job", "--active", "--limit", "2")
+    assert code == 0, err
+    assert len(j_sing) == 2
+
+    # `status` resolves workflow jobs whose `runId` differs from `activityId` and annotates `waiting_on`.
+    server.fake.workflow_jobs[("gpu-jobs", "sched-act-9")] = {
+        "id": "sched-act-9",
+        "activityId": "sched-act-9",
+        "runId": "sched-run-999",
+        "type": "research.tick",
+        "taskQueue": "gpu:dgx",
+        "input": {"command": "echo tick"},
+        "polls": 0,
+        "forced_status": "ACTIVITY_TASK_STATE_SCHEDULED",
+        "startTime": "2026-12-20T00:00:00Z",
+    }
+    code, st_sched, err = cli("status", "sched-act-9")
+    assert code == 0, err
+    assert st_sched["kind"] == "job"
+    assert st_sched["id"] == "sched-act-9"
+    assert st_sched["runId"] == "sched-run-999"
+    assert "dgx is busy" in st_sched.get("waiting_on", "")

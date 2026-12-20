@@ -33,6 +33,16 @@ from .wire import dump
 
 KINDS = {"run": "runs", "benchmark": "benchmarks", "study": "studies", "paper": "papers"}
 DEFAULT_LEDGER = os.path.expanduser("~/.hanzo/research")
+_CMD_ALIASES = {
+    "study": "studies",
+    "run": "runs",
+    "machine": "machines",
+    "job": "jobs",
+}
+
+
+def _default_ledger_dir() -> str:
+    return os.environ.get("HANZO_RESEARCH_DIR") or os.path.expanduser("~/.hanzo/research")
 
 
 def read(path: str) -> Any:
@@ -83,14 +93,20 @@ def _add_auto_args(s: argparse.ArgumentParser, *, require_executor: bool = False
     )
 
 
+def _validate_limit(limit: int | None) -> int | None:
+    if limit is not None and limit < 0:
+        raise ValueError("--limit must be non-negative")
+    return limit
+
+
 def _cap(out: Any, limit: int | None) -> Any:
+    limit = _validate_limit(limit)
     if limit is None:
         return out
-    n = max(0, limit)
     if isinstance(out, list):
-        return out[:n]
+        return out[:limit]
     if hasattr(out, "data") and isinstance(out.data, list):
-        out.data = out.data[:n]
+        out.data = out.data[:limit]
     return out
 
 
@@ -124,12 +140,12 @@ def main(argv: Iterable[str] | None = None) -> int:
     s.add_argument("--in", dest="scope", help="narrow to one project of the org")
     s.add_argument("--limit", type=int, help="maximum records to return")
 
-    s = sub.add_parser("studies", help="canonical studies (shorthand for `list studies`)")
+    s = sub.add_parser("studies", aliases=["study"], help="canonical studies (shorthand for `list studies`)")
     s.add_argument("--id")
     s.add_argument("--project", "--scope", "--in", dest="scope", help="narrow to one project of the org")
     s.add_argument("--limit", type=int, help="maximum records to return")
 
-    s = sub.add_parser("runs", help="canonical runs (shorthand for `list runs`)")
+    s = sub.add_parser("runs", aliases=["run"], help="canonical runs (shorthand for `list runs`)")
     for f in ("id", "benchmark", "system", "study", "completion", "since", "until"):
         s.add_argument(f"--{f}")
     s.add_argument("--public", metavar="ORG", help="that org's public runs, read with no credential")
@@ -140,6 +156,7 @@ def main(argv: Iterable[str] | None = None) -> int:
     s.add_argument("id")
     s.add_argument("--namespace", default="gpu-jobs", help="hanzoai/tasks namespace for job lookup (default gpu-jobs)")
     s.add_argument("--run-id", help="optional task run id for job lookup")
+    s.add_argument("--project", "--scope", "--in", dest="scope", help="narrow run/study lookup to one project of the org")
 
     s = sub.add_parser("get", help="one record's canonical version")
     s.add_argument("id")
@@ -180,8 +197,8 @@ def main(argv: Iterable[str] | None = None) -> int:
     s = sub.add_parser("ledger", help="query the local shared WAL-backed research ledger")
     s.add_argument(
         "--dir",
-        default=str(Path.home() / ".hanzo" / "research"),
-        help="shared ledger directory (default ~/.hanzo/research)",
+        default=_default_ledger_dir(),
+        help="shared ledger directory (default: $HANZO_RESEARCH_DIR or ~/.hanzo/research)",
     )
     s.add_argument("--repo")
     s.add_argument("--study")
@@ -245,7 +262,11 @@ def main(argv: Iterable[str] | None = None) -> int:
     s.add_argument("--idle-exit", action=argparse.BooleanOptionalAction, default=True)
     s.add_argument("--sleep-seconds", type=float, default=0.0)
 
-    s = sub.add_parser("machines", help="discover linked hanzod / hanzo link machines from /v1/compute/fleet/workers")
+    s = sub.add_parser(
+        "machines",
+        aliases=["machine"],
+        help="discover linked hanzod / hanzo link machines from /v1/compute/fleet/workers",
+    )
     s.add_argument("--capability", help="filter by worker capability (e.g. research.bench, hanzod.run)")
     s.add_argument("--backend", help="filter by execution backend (CUDA, METAL, ROCM, VULKAN, CPU)")
     s.add_argument("--include-offline", action="store_true", help="include offline machines")
@@ -294,7 +315,11 @@ def main(argv: Iterable[str] | None = None) -> int:
         help="client wait timeout in seconds when --wait is set (does NOT set worker compute budget; use --max-compute-seconds)",
     )
 
-    s = sub.add_parser("jobs", help="inspect, deduplicate, and cancel queued/running tasks in hanzoai/tasks")
+    s = sub.add_parser(
+        "jobs",
+        aliases=["job"],
+        help="inspect, deduplicate, and cancel queued/running tasks in hanzoai/tasks",
+    )
     s.add_argument("action", nargs="?", default="list", choices=("list", "get", "dupes", "cancel"))
     s.add_argument("--namespace", default="gpu-jobs", help="hanzoai/tasks namespace (default gpu-jobs)")
     s.add_argument("--id", dest="job_id", help="job/activity id (for `jobs get` / `jobs cancel`)")
@@ -363,11 +388,75 @@ def _build_controller(a: argparse.Namespace) -> tuple[AutonomousController, dict
     return ctrl, lin
 
 
+def _resolve_status(
+    r: Research,
+    target_id: str,
+    *,
+    namespace: str = "gpu-jobs",
+    run_id: str | None = None,
+    project: str | None = None,
+) -> dict[str, Any]:
+    from .tasks import _resolve_run_id, annotate_waiting
+
+    try:
+        runs = r.runs(id=target_id, project=project).data
+    except Missing:
+        runs = []
+    if runs:
+        rec = runs[0]
+        return {"kind": "run", **dump(rec)}
+    try:
+        studies = r.studies(id=target_id, project=project)
+    except Missing:
+        studies = []
+    if studies:
+        return {"kind": "study", **dump(studies[0])}
+
+    job: dict[str, Any] | None = None
+    try:
+        job = r.describe_activity(target_id, run_id=run_id, namespace=namespace)
+    except Missing:
+        job = None
+    except Error as err:
+        if getattr(err, "status", 0) not in (404, 405, 501):
+            raise
+        job = None
+    if job is None and not run_id:
+        try:
+            resolved_run_id = _resolve_run_id(r, namespace, target_id)
+        except Missing:
+            resolved_run_id = target_id
+        except Error as err:
+            if getattr(err, "status", 0) not in (404, 405, 501):
+                raise
+            resolved_run_id = target_id
+        if resolved_run_id != target_id:
+            try:
+                job = r.describe_activity(target_id, run_id=resolved_run_id, namespace=namespace)
+            except Missing:
+                job = None
+            except Error as err:
+                if getattr(err, "status", 0) not in (404, 405, 501):
+                    raise
+                job = None
+    if job is not None:
+        out = dict(annotate_waiting(r, job))
+        exec_ref = out.get("execution") if isinstance(out.get("execution"), dict) else {}
+        out.setdefault("id", str(exec_ref.get("workflowId") or target_id))
+        if exec_ref.get("runId") or run_id:
+            out.setdefault("runId", str(exec_ref.get("runId") or run_id))
+        return {"kind": "job", **out}
+
+    raise Missing(f"no run, study, or job {target_id!r}", 404)
+
+
 def run(a: argparse.Namespace) -> Any:
-    if a.cmd == "ledger":
+    cmd = _CMD_ALIASES.get(a.cmd, a.cmd)
+    if cmd == "ledger":
+        limit = _validate_limit(a.limit)
         ledger = LocalResearchLedger(os.path.expanduser(a.dir))
-        return _cap([x.dump() for x in ledger.query(repo=a.repo, study=a.study, historical=a.historical)], a.limit)
-    if a.cmd == "opportunities":
+        return _cap([x.dump() for x in ledger.query(repo=a.repo, study=a.study, historical=a.historical)], limit)
+    if cmd == "opportunities":
         ledger = LocalResearchLedger(a.dir)
         ops = [
             dict(op.dump(), priority_score=op.priority_score)
@@ -375,7 +464,8 @@ def run(a: argparse.Namespace) -> Any:
             if a.domain is None or op.domain == a.domain
         ]
         return sorted(ops, key=lambda o: (-o["priority_score"], o["opportunity_id"]))
-    if a.cmd == "query" and a.dir:
+    if cmd == "query" and a.dir:
+        limit = _validate_limit(a.limit)
         ledger = LocalResearchLedger(os.path.expanduser(a.dir))
         return _cap(
             [
@@ -389,18 +479,18 @@ def run(a: argparse.Namespace) -> Any:
                     include_failures=a.include_failures,
                 )
             ],
-            a.limit,
+            limit,
         )
-    if a.cmd == "failures" and a.dir:
+    if cmd == "failures" and a.dir:
         ledger = LocalResearchLedger(a.dir)
         return [x.dump() for x in ledger.prior_failures(a.domain)]
-    if a.cmd == "next" and a.dir:
+    if cmd == "next" and a.dir:
         ledger = LocalResearchLedger(a.dir)
         return [
             dict(op.dump(), priority_score=op.priority_score)
             for op in ledger.recommended_experiments(domain=a.domain, top_k=a.top_k)
         ]
-    if a.cmd == "impact":
+    if cmd == "impact":
         lin = json.loads(Path(a.lineage).read_text(encoding="utf-8")) if a.lineage else {}
         tasks = [x.strip() for x in a.tasks.split(",") if x.strip()] if a.tasks else sorted(lin.keys())
         if not tasks:
@@ -411,8 +501,8 @@ def run(a: argparse.Namespace) -> Any:
             lin,
             changed_artifacts=_read_lines_arg(a.changed_artifacts),
         )
-    if a.cmd in ("tick", "loop", "controller"):
-        action = a.action if a.cmd == "controller" else a.cmd
+    if cmd in ("tick", "loop", "controller"):
+        action = a.action if cmd == "controller" else cmd
         if action == "validate":
             if not a.campaign:
                 raise ValueError("controller validate requires --campaign")
@@ -462,7 +552,7 @@ def run(a: argparse.Namespace) -> Any:
         )
 
     r = Research(base=a.base, project=a.project, org=a.org, repo=".")
-    if a.cmd == "machines":
+    if cmd == "machines":
         return [
             m.dump()
             for m in r.list_machines(
@@ -472,7 +562,7 @@ def run(a: argparse.Namespace) -> Any:
                 exclude_busy=a.exclude_busy,
             )
         ]
-    if a.cmd == "dispatch":
+    if cmd == "dispatch":
         from .tasks import parse_targets
 
         try:
@@ -547,20 +637,24 @@ def run(a: argparse.Namespace) -> Any:
                 waited["dedup_reason"] = dispatched["dedup_reason"]
             return waited
         return dispatched
-    if a.cmd == "jobs":
+    if cmd == "jobs":
         from .tasks import annotate_waiting
 
         if a.action == "list":
-            if a.limit is not None and a.limit <= 0:
+            limit = _validate_limit(a.limit)
+            if limit == 0:
                 return []
-            return annotate_waiting(
-                r,
-                r.list_activities(
-                    namespace=a.namespace,
-                    active_only=a.active,
-                    target=a.target,
-                    limit=a.limit,
+            return _cap(
+                annotate_waiting(
+                    r,
+                    r.list_activities(
+                        namespace=a.namespace,
+                        active_only=a.active,
+                        target=a.target,
+                        limit=limit if limit is not None else 20,
+                    ),
                 ),
+                limit,
             )
         if a.action == "dupes":
             return r.find_duplicate_activities(
@@ -574,7 +668,7 @@ def run(a: argparse.Namespace) -> Any:
         if a.action == "cancel":
             return r.cancel_activity(a.job_id, run_id=a.run_id, reason=a.reason, namespace=a.namespace)
         return annotate_waiting(r, r.describe_activity(a.job_id, run_id=a.run_id, namespace=a.namespace))
-    if a.cmd == "schedule":
+    if cmd == "schedule":
         act = a.action
         if act == "list":
             return r.list_schedules(namespace=a.namespace)
@@ -607,14 +701,15 @@ def run(a: argparse.Namespace) -> Any:
         if act == "resume":
             return r.resume_schedule(a.schedule_id, namespace=a.namespace)
         return r.delete_schedule(a.schedule_id, namespace=a.namespace)
-    if a.cmd in ("sync-wal", "sync"):
+    if cmd in ("sync-wal", "sync"):
         ledger = LocalResearchLedger(a.dir)
         return [rc.dump() for rc in ledger.sync_to_cloud(r)]
-    if a.cmd == "spool":
+    if cmd == "spool":
         from .spool import Spooler
 
         return Spooler.drain(r, a.wal, a.cursor).dump()
-    if a.cmd == "query":
+    if cmd == "query":
+        limit = _validate_limit(a.limit)
         return _cap(
             [
                 x.dump()
@@ -625,18 +720,19 @@ def run(a: argparse.Namespace) -> Any:
                     backend=a.backend,
                     search=a.search,
                     include_failures=a.include_failures,
+                    limit=limit,
                 )
             ],
-            a.limit,
+            limit,
         )
-    if a.cmd == "failures":
+    if cmd == "failures":
         return [x.dump() for x in r.prior_failures(a.domain)]
-    if a.cmd == "next":
+    if cmd == "next":
         return [
             dict(op.dump(), priority_score=op.priority_score)
             for op in r.recommended_experiments(domain=a.domain, top_k=a.top_k)
         ]
-    if a.cmd == "post":
+    if cmd == "post":
         filed = plan(read(a.file), a.kind)
         if a.dry:
             return filed
@@ -647,8 +743,9 @@ def run(a: argparse.Namespace) -> Any:
                 i: r.grant(i, visibility=a.grant, publishable=a.publishable, trainable=a.trainable) for i in ids
             }
         return out
-    if a.cmd in ("list", "studies", "runs"):
-        w = a.what if a.cmd == "list" else a.cmd
+    if cmd in ("list", "studies", "runs"):
+        w = a.what if cmd == "list" else cmd
+        limit = _validate_limit(a.limit)
         if w == "runs":
             return _cap(
                 r.runs(
@@ -661,43 +758,32 @@ def run(a: argparse.Namespace) -> Any:
                     until=a.until,
                     project=a.scope,
                     org=a.public,
+                    limit=limit,
                 ),
-                a.limit,
+                limit,
             )
         if w == "benchmarks":
-            return _cap(r.benchmarks(id=a.id, project=a.scope), a.limit)
+            return _cap(r.benchmarks(id=a.id, project=a.scope, limit=limit), limit)
         if w == "studies":
-            return _cap(r.studies(id=a.id, project=a.scope), a.limit)
+            return _cap(r.studies(id=a.id, project=a.scope, limit=limit), limit)
         if w == "papers":
-            return _cap(r.papers(id=a.id, study=a.study, cites=a.cites, project=a.scope), a.limit)
+            return _cap(r.papers(id=a.id, study=a.study, cites=a.cites, project=a.scope, limit=limit), limit)
         if w == "experiments":
-            return _cap(r.query(project=a.scope, kind=a.kind), a.limit)
+            return _cap(r.query(project=a.scope, kind=a.kind, limit=limit), limit)
         if w == "artifacts":
-            return _cap(r.artifacts(run=a.run, project=a.scope), a.limit)
+            return _cap(r.artifacts(run=a.run, project=a.scope, limit=limit), limit)
         if w == "projects":
-            return _cap(r.projects(), a.limit)
+            return _cap(r.projects(), limit)
         return r.totals(project=a.scope)
-    if a.cmd == "status":
-        from .tasks import annotate_waiting
-
-        try:
-            return {"kind": "run", **dump(r.get_run(a.id))}
-        except Missing:
-            pass
-        try:
-            studies = r.studies(id=a.id)
-        except Missing:
-            studies = []
-        if studies:
-            return {"kind": "study", **dump(studies[0])}
-        try:
-            return {
-                "kind": "job",
-                **annotate_waiting(r, r.describe_activity(a.id, run_id=a.run_id, namespace=a.namespace)),
-            }
-        except Missing:
-            raise Missing(f"no run, study, or job {a.id!r}", 404)
-    if a.cmd == "get":
+    if cmd == "status":
+        return _resolve_status(
+            r,
+            a.id,
+            namespace=a.namespace,
+            run_id=a.run_id,
+            project=a.scope,
+        )
+    if cmd == "get":
         if a.public and a.kind != "run":
             raise ValueError("--public reads runs only")
         if a.kind == "run":
@@ -708,7 +794,7 @@ def run(a: argparse.Namespace) -> Any:
         if not rows:
             raise Error(f"no canonical {a.kind} {a.id!r}", 404)
         return rows[0]
-    if a.cmd == "grant":
+    if cmd == "grant":
         if a.visibility is None and a.publishable is None and a.trainable is None:
             raise ValueError("grant needs --visibility, --publishable or --trainable")
         if a.sha256:
@@ -716,11 +802,11 @@ def run(a: argparse.Namespace) -> Any:
         if not a.ids:
             raise ValueError("grant needs run ids or --sha256")
         return {i: r.grant(i, visibility=a.visibility, publishable=a.publishable, trainable=a.trainable) for i in a.ids}
-    if a.cmd == "retract":
+    if cmd == "retract":
         return r.retract(a.id, a.why)
-    if a.cmd == "compare":
+    if cmd == "compare":
         return r.compare(a.a, a.b)
-    if a.cmd == "provenance":
+    if cmd == "provenance":
         return capture(
             repo=a.repo,
             model=a.model,
