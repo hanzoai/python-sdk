@@ -803,6 +803,7 @@ def test_jobs_defaults_to_list_and_status_checks_run_study_then_job(cli, server,
         code, item, err = cli("--json", "status", record_id)
         assert code == 0, err
         assert item["id"] == record_id
+        assert item["kind"] == ("run", "study", "job")[n - 1]
         assert [r["path"] for r in server.fake.requests[before:]] == paths[:n]
 
 

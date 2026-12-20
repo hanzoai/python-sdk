@@ -161,14 +161,14 @@ def _status(client: Research, args: argparse.Namespace) -> Any:
         raise ValueError("status requires a valid id")
     project = args.scope or args.project or os.environ.get("RESEARCH_PROJECT")
     query = {"id": record_id, "project": project}
-    for kind in ("runs", "studies"):
+    for kind, label in (("runs", "run"), ("studies", "study")):
         try:
             result = client.http.get(f"/v1/research/{kind}", query)
         except Missing:
             continue
         record = _exact_record(result, record_id, project)
         if record is not None:
-            return {**record, "kind": kind[:-1]}
+            return {**record, "kind": label}
 
     # A point lookup must not re-resolve a denied request through the default login.
     parts = (args.namespace, record_id, args.run_id or record_id)
