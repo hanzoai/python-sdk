@@ -1,7 +1,11 @@
 """`hanzo-research`: file, grant, read, compare, and autonomously run research from a shell.
 
     hanzo-research post runs.jsonl --grant public --publishable
-    hanzo-research list runs --benchmark decision.latency
+    hanzo-research runs --benchmark decision.latency --limit 10
+    hanzo-research studies --json
+    hanzo-research status RUN_STUDY_OR_JOB_ID
+    hanzo-research jobs --active --limit 5
+    hanzo-research ledger --limit 10
     hanzo-research query --dir ~/.hanzo/research --study bitcos --verdict proven
     hanzo-research failures --dir ~/.hanzo/research --domain bitcos
     hanzo-research next --dir ~/.hanzo/research --top-k 5
@@ -21,11 +25,12 @@ import os
 from pathlib import Path
 import sys
 from typing import Any, Iterable
+from urllib.parse import quote
 
 from .benchmark import Arena
 from .client import Research
 from .controller import AutonomousController, CampaignRegistry
-from .errors import Error
+from .errors import Error, Missing
 from .protocol import LocalResearchLedger
 from .provenance import capture
 from .testing import impacted_benchmarks
@@ -83,6 +88,104 @@ def _add_auto_args(s: argparse.ArgumentParser, *, require_executor: bool = False
     )
 
 
+def _positive_limit(raw: str) -> int:
+    value = int(raw)
+    if value <= 0:
+        raise argparse.ArgumentTypeError("limit must be positive")
+    return value
+
+
+def _check_reply(value: Any) -> None:
+    if isinstance(value, dict) and (
+        value.get("error") is not None or value.get("ok") is False or value.get("status") == "error"
+    ):
+        raise Error("research lookup returned an error")
+
+
+def _exact_record(result: Any, record_id: str, project: str | None) -> Any:
+    # The typed wire decoder defaults absent lists to []. Validate the original
+    # response first so API failures never become evidence that a record is absent.
+    _check_reply(result)
+    envelope = result if isinstance(result, dict) else {}
+    rows = envelope.get("data", result)
+    if rows is None and envelope.get("total") == 0:
+        rows = []
+    if isinstance(rows, dict) and "id" in rows:
+        rows = [rows]
+    if not isinstance(rows, list):
+        raise Error("invalid research status response")
+    if envelope.get("total", len(rows)) != len(rows) or envelope.get("next") or envelope.get("truncated"):
+        raise Error("incomplete research status response")
+    if not rows:
+        return None
+    if len(rows) != 1 or not isinstance(rows[0], dict) or rows[0].get("id") != record_id:
+        raise Error("ambiguous or mismatched research record")
+    if project and rows[0].get("project") != project:
+        raise Error("unexpected project in research record")
+    return rows[0]
+
+
+def _status(client: Research, args: argparse.Namespace) -> Any:
+    """Only explicit misses permit a fallback, using the same authenticated transport."""
+    from .tasks import annotate_waiting
+
+    record_id = args.id.strip()
+    if record_id in ("", ".", ".."):
+        raise ValueError("status requires a valid id")
+    project = args.project or os.environ.get("RESEARCH_PROJECT")
+    query = {"id": record_id, "project": project}
+    for kind in ("runs", "studies"):
+        try:
+            result = client.http.get(f"/v1/research/{kind}", query)
+        except Missing:
+            continue
+        record = _exact_record(result, record_id, project)
+        if record is not None:
+            return record
+
+    # A point lookup must not re-resolve a denied request through the default login.
+    parts = (args.namespace, record_id, args.run_id or record_id)
+    if any(not part.strip() or part in (".", "..") for part in parts):
+        raise ValueError("invalid job path")
+    ns, job_id, execution = (quote(part, safe="") for part in parts)
+    path = f"/v1/workflow/namespaces/{ns}/activities"
+    try:
+        job = client.http.get(f"{path}/{job_id}/{execution}")
+    except Missing:
+        # Scheduled activities can have an execution ID different from the job ID.
+        # Resolve it once from the queue, never by polling or switching accounts.
+        if args.run_id:
+            raise
+        rows = client.list_activities(namespace=args.namespace, limit=5000)
+        matches = [row for row in rows if record_id in (row.get("id"), row.get("runId"))]
+        if len(matches) != 1:
+            raise Error("unable to resolve a unique job execution, specify --run-id") from None
+        wf, run = matches[0].get("id"), matches[0].get("runId")
+        if not all(isinstance(v, str) and v.strip() and v not in (".", "..") for v in (wf, run)):
+            raise Error("invalid job execution") from None
+        if wf == run == record_id:
+            raise
+        job = client.http.get(f"{path}/{quote(wf, safe='')}/{quote(run, safe='')}")
+    _check_reply(job)
+    if not isinstance(job, dict) or not (job.get("status") or job.get("state")):
+        raise Error("invalid job lookup response")
+    ref = job["execution"] if isinstance(job.get("execution"), dict) else {}
+    if record_id not in (job.get("id"), job.get("activityId"), ref.get("workflowId"), ref.get("runId")):
+        raise Error("mismatched job lookup")
+    if args.run_id and args.run_id not in (ref.get("runId"), job.get("runId")):
+        raise Error("mismatched job execution")
+    payload = job["input"] if isinstance(job.get("input"), dict) else {}
+    if project and project not in (job.get("project"), payload.get("project")):
+        raise Error("unexpected project in job lookup")
+    return annotate_waiting(client, job)
+
+
+CORRELATION_FILTERS = (
+    "experiment_group", "benchmark", "study", "metric", "category", "agent_model",
+    "agent_harness", "mcp_client", "completion", "baseline_model", "baseline_harness", "source",
+)
+
+
 def main(argv: Iterable[str] | None = None) -> int:
     p = argparse.ArgumentParser(
         prog="hanzo-research", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
@@ -100,17 +203,25 @@ def main(argv: Iterable[str] | None = None) -> int:
     s.add_argument("--trainable", action=argparse.BooleanOptionalAction, help="with the grant: training consent")
     s.add_argument("--dry", action="store_true", help="print the bodies, file nothing")
 
-    s = sub.add_parser("list", help="canonical records")
+    listing = argparse.ArgumentParser(add_help=False)
+    for f in ("id", "benchmark", "system", "study", "completion", "since", "until", "kind", "run", "cites"):
+        listing.add_argument(f"--{f}")
+    listing.add_argument("--public", metavar="ORG", help="runs: public runs of that org, read without a credential")
+    listing.add_argument("--in", dest="scope", help="narrow to one project of the org")
+    s = sub.add_parser("list", parents=[listing], help="canonical records")
     s.add_argument(
         "what",
         nargs="?",
         default="runs",
         choices=("runs", "benchmarks", "studies", "papers", "experiments", "artifacts", "projects", "totals"),
     )
-    for f in ("id", "benchmark", "system", "study", "completion", "since", "until", "kind", "run", "cites"):
-        s.add_argument(f"--{f}")
-    s.add_argument("--public", metavar="ORG", help="runs: that org's public runs, read with no credential")
-    s.add_argument("--in", dest="scope", help="narrow to one project of the org")
+    for kind in ("runs", "studies"):
+        sub.add_parser(kind, parents=[listing], help=f"shorthand for list {kind}").set_defaults(what=kind)
+
+    s = sub.add_parser("status", help="look up one run, study or managed job, in that order")
+    s.add_argument("id", help="run, study or job id")
+    s.add_argument("--namespace", default="gpu-jobs", help="job namespace (default gpu-jobs)")
+    s.add_argument("--run-id", help="execution run id for a scheduled job")
 
     s = sub.add_parser("get", help="one record's canonical version")
     s.add_argument("id")
@@ -132,6 +243,13 @@ def main(argv: Iterable[str] | None = None) -> int:
     s.add_argument("a")
     s.add_argument("b")
 
+    s = sub.add_parser("correlate", help="compare agents across runs in the selected organization")
+    for key in CORRELATION_FILTERS:
+        s.add_argument("--" + key.replace("_", "-"))
+
+    s = sub.add_parser("cancel", help="cancel a managed science dispatch by ID (use jobs cancel for a workflow activity)")
+    s.add_argument("id", help="managed dispatch ID")
+
     s = sub.add_parser("provenance", help="print what capture() reads here")
     s.add_argument("--repo")
     s.add_argument("--model", default="")
@@ -149,7 +267,7 @@ def main(argv: Iterable[str] | None = None) -> int:
     s.add_argument("--of", dest="owner", help="claims: only this org's")
 
     s = sub.add_parser("ledger", help="query the local shared WAL-backed research ledger")
-    s.add_argument("--dir", required=True, help="shared ledger directory")
+    s.add_argument("--dir", default=DEFAULT_LEDGER, help="shared ledger directory (default ~/.hanzo/research)")
     s.add_argument("--repo")
     s.add_argument("--study")
     s.add_argument("--historical", action="store_true", default=None)
@@ -260,13 +378,16 @@ def main(argv: Iterable[str] | None = None) -> int:
     )
 
     s = sub.add_parser("jobs", help="inspect, deduplicate, and cancel queued/running tasks in hanzoai/tasks")
-    s.add_argument("action", choices=("list", "get", "dupes", "cancel"))
+    s.add_argument(
+        "action", nargs="?", default="list", choices=("list", "get", "dupes", "cancel"),
+        help="action to perform (default list)",
+    )
     s.add_argument("--namespace", default="gpu-jobs", help="hanzoai/tasks namespace (default gpu-jobs)")
     s.add_argument("--id", dest="job_id", help="job/activity id (for `jobs get` / `jobs cancel`)")
     s.add_argument("--run-id", help="optional run id (resolved from the queue when omitted)")
     s.add_argument("--active", action="store_true", help="show only non-terminal (queued/running) jobs")
     s.add_argument("--target", "--gpu", dest="target", help="filter by target machine id (e.g. dgx)")
-    s.add_argument("--limit", type=int, default=20, help="maximum jobs to return (default 20)")
+    s.add_argument("--limit", type=_positive_limit, default=20, help="maximum jobs to return (default 20)")
     s.add_argument("--reason", default="", help="audit reason recorded on cancel")
     s.add_argument(
         "--apply",
@@ -293,9 +414,24 @@ def main(argv: Iterable[str] | None = None) -> int:
     s.add_argument("--note", default="", help="schedule or pause note")
     s.add_argument("--request-id", default="", help="idempotency request id for trigger")
 
+    paged = ("list", "runs", "studies", "query", "ledger", "machines", "correlate", "compare")
+    for name in paged:
+        sub.choices[name].add_argument("--limit", type=_positive_limit, help="maximum matching rows to return")
+    for parser in dict.fromkeys((p, *sub.choices.values())):
+        parser.add_argument("--json", action="store_true", help="write JSON (the default)")
+        parser.add_argument("-o", "--output", choices=("json",), help="output format (default json)")
+
     a = p.parse_args(list(argv) if argv is not None else None)
     try:
-        out = run(a)
+        out = dump(run(a))
+        if a.cmd in paged and a.limit is not None:
+            # Preserve run census, gaps and total even when displaying only a page.
+            if isinstance(out, list):
+                out = out[:a.limit]
+            elif isinstance(out, dict):
+                for key in ("data", "rows", "rankings", "results"):
+                    if isinstance(out.get(key), list):
+                        out[key] = out[key][:a.limit]
     except Error as e:
         print(f"hanzo-research: {e}", file=sys.stderr)
         return 1
@@ -303,7 +439,7 @@ def main(argv: Iterable[str] | None = None) -> int:
         print(f"hanzo-research: {e}", file=sys.stderr)
         return 2
     try:
-        json.dump(dump(out), sys.stdout, indent=1, ensure_ascii=False)
+        json.dump(out, sys.stdout, indent=1, ensure_ascii=False)
         sys.stdout.write("\n")
         sys.stdout.flush()
     except BrokenPipeError:
@@ -424,6 +560,24 @@ def run(a: argparse.Namespace) -> Any:
         )
 
     r = Research(base=a.base, project=a.project, org=a.org, repo=".")
+    if a.cmd == "status":
+        return _status(r, a)
+    if a.cmd == "correlate":
+        filters = {key: getattr(a, key) for key in CORRELATION_FILTERS if getattr(a, key)}
+        if a.project:
+            filters["project"] = a.project
+        result = r.http.get("/v1/research/correlate", filters)
+        _check_reply(result)
+        return result
+    if a.cmd == "cancel":
+        dispatch = a.id.strip()
+        if not dispatch or dispatch == "." or ".." in dispatch or not all(
+            c.isascii() and (c.isalnum() or c in "._:-") for c in dispatch
+        ):
+            raise ValueError("invalid dispatch id")
+        result = r.http.post(f"/v1/research/dispatch/{quote(dispatch, safe='')}/cancel", None)
+        _check_reply(result)
+        return result
     if a.cmd == "machines":
         return [
             m.dump()
@@ -604,8 +758,25 @@ def run(a: argparse.Namespace) -> Any:
                 i: r.grant(i, visibility=a.grant, publishable=a.publishable, trainable=a.trainable) for i in ids
             }
         return out
-    if a.cmd == "list":
+    if a.cmd in ("list", "runs", "studies"):
         w = a.what
+        if w in ("runs", "studies") and (a.limit is not None or a.cmd != "list"):
+            # Keep the server's cursor and census. Studies do not accept ?limit.
+            params: dict[str, Any] = {"id": a.id, "project": a.scope or a.project}
+            if w == "runs":
+                if a.limit is not None and a.limit > 200:
+                    raise ValueError("runs limit must be 1 to 200")
+                params.update(
+                    benchmark=a.benchmark, system=a.system, study=a.study, completion=a.completion,
+                    since=a.since, until=a.until, org=a.public, limit=a.limit,
+                )
+            page = r.http.get(f"/v1/research/{w}", params, auth=not (w == "runs" and a.public))
+            _check_reply(page)
+            if not isinstance(page, dict) or "data" not in page:
+                raise Error("invalid research listing")
+            if not isinstance(page["data"], list) and not (page["data"] is None and page.get("total") == 0):
+                raise Error("invalid research listing rows")
+            return page
         if w == "runs":
             return r.runs(
                 id=a.id,

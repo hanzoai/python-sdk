@@ -251,6 +251,18 @@ test:
       sys.exit(1 if hits else 0)
       '
 
+  # Exercise the CLI against the local fake service and the login code from this checkout.
+  - name: research-cli
+    run: |
+      set -e
+      if command -v uv >/dev/null 2>&1; then UV=uv; else
+        curl -fsSL https://astral.sh/uv/install.sh | sh
+        UV="$HOME/.local/bin/uv"
+      fi
+      cd pkg/hanzo-research
+      PYTHONPATH=../hanzo-login PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 \
+        "$UV" run --no-project --python 3.12 --with pytest==8.4.2 python -m pytest -q tests/test_cli.py
+
   - name: hanzo-gen
     # The Python sketch of hanzoai/gen's harness passes the shared spec/ fixtures, and
     # the copy of spec/ it carries is the one gen published at the commit its ORIGIN

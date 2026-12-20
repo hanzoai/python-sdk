@@ -475,3 +475,169 @@ def test_jobs_list_and_cancel_traverse_beyond_10_pages(cli, server):
     assert code2 == 0, err2
     assert canceled["runId"] == "late-sched-run-99"
     assert server.fake.workflow_jobs[("gpu-jobs", "zzz-active-late")]["forced_status"] == "ACTIVITY_TASK_STATE_CANCELED"
+
+
+def test_list_shorthands_limit_rows_without_changing_totals(cli, server, tmp_path):
+    f = tmp_path / "plan.json"
+    f.write_text(json.dumps({"runs": [run(1), run(2)], "studies": [{"id": "a"}, {"id": "b"}]}))
+    assert cli("post", str(f))[0] == 0
+    for kind in ("runs", "studies"):
+        code, page, err = cli(kind, "--limit", "1", "--json")
+        assert code == 0, err
+        assert page == cli("-o", "json", "list", kind, "--limit", "1")[1]
+        assert len(page["data"]) == 1
+        assert page["total"] == 2
+        query = server.fake.requests[-1]["query"]
+        if kind == "studies":
+            assert "limit" not in query
+        if kind == "runs":
+            assert query["limit"] == "1"
+            assert page["completion"]["complete"] == 2
+
+
+def test_jobs_defaults_to_list_and_status_checks_run_study_then_job(cli, server, tmp_path):
+    f = tmp_path / "plan.json"
+    f.write_text(json.dumps({"runs": [run(1)], "studies": [{"id": "s"}]}))
+    assert cli("post", str(f))[0] == 0
+    for jid in ("j1", "j2"):
+        server.fake.workflow_jobs[("gpu-jobs", jid)] = {
+            "id": jid, "runId": jid, "type": "research.bench", "taskQueue": "gpu:dgx", "input": {}, "polls": 2,
+        }
+    code, jobs, err = cli("jobs", "--limit", "1", "-o", "json")
+    assert code == 0, err
+    assert len(jobs) == 1 and jobs == cli("jobs", "list", "--limit", "1")[1]
+
+    paths = ["/v1/research/runs", "/v1/research/studies", "/v1/workflow/namespaces/gpu-jobs/activities/j1/j1"]
+    for n, record_id in enumerate(("demo-dev-c-s1", "s", "j1"), start=1):
+        before = len(server.fake.requests)
+        code, item, err = cli("--json", "status", record_id)
+        assert code == 0, err
+        assert item["id"] == record_id
+        assert [r["path"] for r in server.fake.requests[before:]] == paths[:n]
+
+
+def test_status_never_treats_errors_or_mismatches_as_misses(cli, monkeypatch):
+    from hanzo_research.errors import Denied, Missing
+    from hanzo_research.transport import Transport
+
+    for reply in (
+        Denied("forbidden", 403), {}, {"data": [{"id": "wrong"}]}, {"data": None},
+        {"data": [], "total": 2}, {"data": [], "next": "more"}, {"data": [], "truncated": True},
+        {"data": [], "ok": False}, {"data": [], "error": "denied"},
+    ):
+        paths = []
+
+        def get(self, path, query=None, auth=True):
+            paths.append(path)
+            if isinstance(reply, Denied):
+                raise reply
+            return reply
+
+        monkeypatch.setattr(Transport, "get", get)
+        assert cli("status", "test")[0] == 1
+        assert paths == ["/v1/research/runs"]
+
+    def lookup(self, path, query=None, auth=True):
+        if path == "/v1/research/runs":
+            raise Missing("missing", 404)
+        if path == "/v1/research/studies":
+            return {"data": None, "total": 0}
+        assert path == "/v1/workflow/namespaces/gpu-jobs/activities/test/sched-1"
+        return {"execution": {"workflowId": "test", "runId": "sched-1"}, "state": "ACTIVITY_TASK_STATE_COMPLETED"}
+
+    monkeypatch.setattr(Transport, "get", lookup)
+    assert cli("status", "test", "--run-id", "sched-1")[1]["execution"]["workflowId"] == "test"
+
+
+def test_scheduled_status_resolves_execution_only_after_missing(cli, monkeypatch):
+    from hanzo_research.errors import Missing
+    from hanzo_research.transport import Transport
+
+    base = "/v1/workflow/namespaces/gpu-jobs/activities"
+    routes = []
+
+    def get(self, path, query=None, auth=True):
+        if path.startswith("/v1/research/"):
+            return {"data": []}
+        routes.append(path)
+        if path == f"{base}/job/job":
+            raise Missing("missing", 404)
+        if path.startswith(f"{base}?"):
+            return {"activities": [{"execution": {"workflowId": "job", "runId": "scheduled"}}]}
+        return {"activityId": "job", "runId": "scheduled", "state": "ACTIVITY_TASK_STATE_STARTED"}
+
+    monkeypatch.setattr(Transport, "get", get)
+    assert cli("status", "job")[1]["runId"] == "scheduled"
+    assert routes == [f"{base}/job/job", f"{base}?pageSize=100", f"{base}/job/scheduled"]
+
+
+@pytest.mark.parametrize("job", [{}, {"id": "other"}, {"activityId": "test", "ok": False}, {"id": "test", "error": "x"}])
+def test_status_rejects_missing_mismatched_and_failed_job_identity(cli, monkeypatch, job):
+    from hanzo_research.transport import Transport
+
+    def get(self, path, query=None, auth=True):
+        if path.startswith("/v1/research/"):
+            assert query["project"] is None
+            return {"data": []}
+        return dict(job, state="ACTIVITY_TASK_STATE_STARTED")
+
+    monkeypatch.setattr(Transport, "get", get)
+    assert cli("status", "test")[0] == 1
+
+
+def test_ledger_default_and_filtered_query_limits(cli, monkeypatch, tmp_path):
+    from hanzo_research import cli as module
+
+    monkeypatch.setattr(module, "DEFAULT_LEDGER", str(tmp_path))
+    seen = []
+
+    class Row:
+        def dump(self):
+            return {"id": "row"}
+
+    class Ledger:
+        def __init__(self, path):
+            seen.append(path)
+
+        def query(self, **filters):
+            assert filters["study"] == "s"
+            return [Row(), Row()]
+
+        query_experiments = query
+
+    monkeypatch.setattr(module, "LocalResearchLedger", Ledger)
+    for cmd in [("ledger",), ("query", "--dir", str(tmp_path))]:
+        assert cli(*cmd, "--study", "s", "--limit", "1", "--json")[1] == [{"id": "row"}]
+    assert seen == [str(tmp_path), str(tmp_path)]
+
+
+@pytest.mark.parametrize("command", ["list", "studies", "runs", "jobs", "ledger", "machines", "query"])
+def test_limit_must_be_positive(command, server):
+    with pytest.raises(SystemExit) as exc:
+        main([command, "--limit", "0"])
+    assert exc.value.code == 2
+    assert server.fake.requests == []
+
+
+def test_correlate_and_dispatch_cancel_use_separate_science_routes(cli, monkeypatch):
+    from hanzo_research.transport import Transport
+
+    calls = []
+
+    def read(self, path, query=None, auth=True):
+        assert auth and path == "/v1/research/correlate"
+        assert query == {"agent_model": "zen", "project": "research"}
+        return {"rankings": [1, 2], "total": 2}
+
+    def write(self, path, body):
+        calls.append(path)
+        return {"id": "disp-1"}
+
+    monkeypatch.setattr(Transport, "get", read)
+    monkeypatch.setattr(Transport, "post", write)
+    assert cli("--project", "research", "correlate", "--agent-model", "zen", "--limit", "1")[1] == {
+        "rankings": [1], "total": 2,
+    }
+    assert cli("cancel", "../x")[0] == 2
+    assert cli("cancel", "disp-1", "--json")[1] == {"id": "disp-1"}
+    assert calls == ["/v1/research/dispatch/disp-1/cancel"]
