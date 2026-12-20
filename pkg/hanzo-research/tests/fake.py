@@ -480,6 +480,22 @@ class Fake:
             raise Problem(403, "a validated principal is required")
         if path == "/v1/compute/fleet/workers" and method == "GET":
             return ok({"workers": list(self.fleet_workers)})
+        if path.startswith("/v1/compute/fleet/workers/") and method == "POST":
+            wid, _, verb = path.removeprefix("/v1/compute/fleet/workers/").partition("/")
+            if verb in ("pause", "resume"):
+                return ok({"worker": wid, "paused": verb == "pause", "reason": (body or {}).get("reason", "")})
+        if path.startswith("/v1/compute/fleet/jobs/") and method == "POST":
+            jid, _, verb = path.removeprefix("/v1/compute/fleet/jobs/").partition("/")
+            if verb in ("priority", "pause", "resume", "retry"):
+                return ok({"id": jid, "action": verb, **(body or {})})
+        if path == "/v1/research/missions":
+            return ok({"data": [], "total": 0} if method == "GET" else dict(body or {}))
+        if path.startswith("/v1/research/missions/"):
+            parts = path.removeprefix("/v1/research/missions/").split("/")
+            if len(parts) == 2 and parts[1] == "tasks" and method == "GET":
+                return ok({"data": [], "total": 0})
+            if len(parts) == 4 and parts[1] == "tasks" and method == "POST":
+                return ok({"mission": parts[0], "task": parts[2], "action": parts[3], **(body or {})})
         if path == "/v1/agent/targets" and method == "GET":
             return ok({"targets": list(self.agent_targets)})
         if path == "/v1/workflow/namespaces" and method == "POST":
