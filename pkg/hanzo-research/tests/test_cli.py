@@ -399,3 +399,38 @@ def test_jobs_dupes_finds_and_cancels_newer_copies_and_cancel_resolves_run_id(cl
     assert canceled["canceled"] is True
     assert canceled["runId"] == "sched-run-7"
     assert server.fake.workflow_jobs[("gpu-jobs", other["id"])]["forced_status"] == "ACTIVITY_TASK_STATE_CANCELED"
+
+
+def test_jobs_list_and_cancel_traverse_beyond_10_pages(cli, server):
+    # Populate 1,105 historical completed jobs so active jobs sit on page 12 (>10 pages of 100).
+    for idx in range(1105):
+        jid = f"hist-{idx:04d}"
+        server.fake.workflow_jobs[("gpu-jobs", jid)] = {
+            "id": jid,
+            "activityId": jid,
+            "runId": jid,
+            "type": "research.bench",
+            "taskQueue": "gpu:dgx",
+            "input": {"command": f"echo {idx}"},
+            "polls": 2,
+            "forced_status": "ACTIVITY_TASK_STATE_COMPLETED",
+            "startTime": "2026-11-23T00:00:00Z",
+        }
+    server.fake.workflow_jobs[("gpu-jobs", "zzz-active-late")] = {
+        "id": "zzz-active-late",
+        "activityId": "zzz-active-late",
+        "runId": "late-sched-run-99",
+        "type": "research.tick",
+        "taskQueue": "gpu:dgx",
+        "input": {"command": "echo late"},
+        "polls": 0,
+        "forced_status": "ACTIVITY_TASK_STATE_SCHEDULED",
+        "startTime": "2026-12-19T20:00:00Z",
+    }
+    code, active, err = cli("jobs", "list", "--active", "--target", "dgx")
+    assert code == 0, err
+    assert [j["id"] for j in active] == ["zzz-active-late"]
+    code2, canceled, err2 = cli("jobs", "cancel", "--id", "zzz-active-late", "--reason", "deep page")
+    assert code2 == 0, err2
+    assert canceled["runId"] == "late-sched-run-99"
+    assert server.fake.workflow_jobs[("gpu-jobs", "zzz-active-late")]["forced_status"] == "ACTIVITY_TASK_STATE_CANCELED"
