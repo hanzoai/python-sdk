@@ -121,6 +121,7 @@
         "durationMs": 1200,
         "policyViolationsBlocked": 0,
         "verifiedMinimal": true,
+        "maxSteps": null,
         "outcome": "pass",
         "requestIds": [
           "chatcmpl-1",
@@ -151,6 +152,7 @@
         "durationMs": 1200,
         "policyViolationsBlocked": 0,
         "verifiedMinimal": true,
+        "maxSteps": null,
         "outcome": "pass",
         "requestIds": [
           "chatcmpl-1",
@@ -191,6 +193,7 @@
         "durationMs": 1200,
         "policyViolationsBlocked": 0,
         "verifiedMinimal": true,
+        "maxSteps": null,
         "outcome": "fail",
         "requestIds": [
           "chatcmpl-1",
@@ -204,7 +207,7 @@
         },
         "trainable": false,
         "costUsd": null,
-        "error": "step budget exceeded (101 > 100)"
+        "error": "step limit exceeded (101 > 100)"
       },
       "expect": {
         "taskId": "t1",
@@ -222,6 +225,7 @@
         "durationMs": 1200,
         "policyViolationsBlocked": 0,
         "verifiedMinimal": true,
+        "maxSteps": null,
         "outcome": "fail",
         "requestIds": [
           "chatcmpl-1",
@@ -235,7 +239,7 @@
         },
         "trainable": false,
         "costUsd": null,
-        "error": "step budget exceeded (101 > 100)"
+        "error": "step limit exceeded (101 > 100)"
       }
     },
     {
@@ -263,6 +267,7 @@
         "durationMs": 1200,
         "policyViolationsBlocked": 0,
         "verifiedMinimal": true,
+        "maxSteps": null,
         "outcome": "infra_error",
         "requestIds": [],
         "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -291,6 +296,7 @@
         "durationMs": 1200,
         "policyViolationsBlocked": 0,
         "verifiedMinimal": true,
+        "maxSteps": null,
         "outcome": "infra_error",
         "requestIds": [],
         "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -329,6 +335,7 @@
         "durationMs": 1200,
         "policyViolationsBlocked": 0,
         "verifiedMinimal": true,
+        "maxSteps": null,
         "outcome": "pass",
         "requestIds": [
           "chatcmpl-1",
@@ -359,6 +366,7 @@
         "durationMs": 1200,
         "policyViolationsBlocked": 0,
         "verifiedMinimal": true,
+        "maxSteps": null,
         "outcome": "pass",
         "requestIds": [
           "chatcmpl-1",
@@ -399,6 +407,7 @@
         "durationMs": 1200,
         "policyViolationsBlocked": 0,
         "verifiedMinimal": true,
+        "maxSteps": null,
         "outcome": "fail",
         "requestIds": [
           "chatcmpl-1",
@@ -412,7 +421,7 @@
         },
         "trainable": false,
         "costUsd": null,
-        "error": "step budget exceeded (101 > 100)"
+        "error": "step limit exceeded (101 > 100)"
       },
       "expect": {
         "taskId": "t1",
@@ -430,6 +439,7 @@
         "durationMs": 1200,
         "policyViolationsBlocked": 0,
         "verifiedMinimal": true,
+        "maxSteps": null,
         "outcome": "fail",
         "requestIds": [
           "chatcmpl-1",
@@ -471,6 +481,7 @@
         "durationMs": 1200,
         "policyViolationsBlocked": 0,
         "verifiedMinimal": true,
+        "maxSteps": null,
         "outcome": "infra_error",
         "requestIds": [],
         "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -499,6 +510,7 @@
         "durationMs": 1200,
         "policyViolationsBlocked": 0,
         "verifiedMinimal": true,
+        "maxSteps": null,
         "outcome": "infra_error",
         "requestIds": [],
         "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -1074,6 +1086,12 @@
         "sealed": false,
         "trainable": true,
         "confined": true,
+        "limits": {
+          "maxSteps": null,
+          "runMaxCostUsd": null,
+          "runMaxTokens": null,
+          "runMaxWallSecs": null
+        },
         "engine": {
           "verified": true,
           "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -1116,6 +1134,7 @@
                 "durationMs": 1200,
                 "policyViolationsBlocked": 0,
                 "verifiedMinimal": true,
+                "maxSteps": null,
                 "outcome": "pass",
                 "requestIds": [
                   "chatcmpl-1",
@@ -1151,6 +1170,12 @@
         "sealed": false,
         "trainable": false,
         "confined": false,
+        "limits": {
+          "maxSteps": null,
+          "runMaxCostUsd": null,
+          "runMaxTokens": null,
+          "runMaxWallSecs": null
+        },
         "engine": {
           "verified": false,
           "checkpointSha256": null,
@@ -1193,6 +1218,7 @@
                 "durationMs": 1200,
                 "policyViolationsBlocked": 0,
                 "verifiedMinimal": true,
+                "maxSteps": null,
                 "outcome": "pass",
                 "requestIds": [
                   "chatcmpl-1",
@@ -1228,6 +1254,12 @@
         "sealed": false,
         "trainable": false,
         "confined": false,
+        "limits": {
+          "maxSteps": null,
+          "runMaxCostUsd": null,
+          "runMaxTokens": null,
+          "runMaxWallSecs": null
+        },
         "engine": {
           "verified": false,
           "checkpointSha256": null,
@@ -1270,6 +1302,7 @@
                 "durationMs": 1200,
                 "policyViolationsBlocked": 0,
                 "verifiedMinimal": true,
+                "maxSteps": null,
                 "outcome": "pass",
                 "requestIds": [
                   "chatcmpl-1",
@@ -1300,6 +1333,7 @@
                 "durationMs": 1200,
                 "policyViolationsBlocked": 0,
                 "verifiedMinimal": true,
+                "maxSteps": null,
                 "outcome": "infra_error",
                 "requestIds": [],
                 "checkpointSha256": null,
@@ -1333,6 +1367,12 @@
         "sealed": false,
         "trainable": false,
         "confined": false,
+        "limits": {
+          "maxSteps": null,
+          "runMaxCostUsd": null,
+          "runMaxTokens": null,
+          "runMaxWallSecs": null
+        },
         "engine": {
           "verified": false,
           "checkpointSha256": null,
@@ -1375,6 +1415,7 @@
                 "durationMs": 1200,
                 "policyViolationsBlocked": 0,
                 "verifiedMinimal": true,
+                "maxSteps": null,
                 "outcome": "pass",
                 "requestIds": [
                   "chatcmpl-1",
@@ -1410,6 +1451,12 @@
         "sealed": false,
         "trainable": false,
         "confined": true,
+        "limits": {
+          "maxSteps": null,
+          "runMaxCostUsd": null,
+          "runMaxTokens": null,
+          "runMaxWallSecs": null
+        },
         "engine": {
           "verified": true,
           "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -1452,6 +1499,7 @@
                 "durationMs": 1200,
                 "policyViolationsBlocked": 0,
                 "verifiedMinimal": true,
+                "maxSteps": null,
                 "outcome": "pass",
                 "requestIds": [
                   "chatcmpl-1",
@@ -1487,6 +1535,12 @@
         "sealed": false,
         "trainable": false,
         "confined": true,
+        "limits": {
+          "maxSteps": null,
+          "runMaxCostUsd": null,
+          "runMaxTokens": null,
+          "runMaxWallSecs": null
+        },
         "engine": {
           "verified": true,
           "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -1529,6 +1583,7 @@
                 "durationMs": 1200,
                 "policyViolationsBlocked": 0,
                 "verifiedMinimal": true,
+                "maxSteps": null,
                 "outcome": "pass",
                 "requestIds": [
                   "chatcmpl-1",
@@ -1564,6 +1619,12 @@
         "sealed": true,
         "trainable": false,
         "confined": false,
+        "limits": {
+          "maxSteps": null,
+          "runMaxCostUsd": null,
+          "runMaxTokens": null,
+          "runMaxWallSecs": null
+        },
         "engine": {
           "verified": false,
           "checkpointSha256": null,
@@ -1606,6 +1667,7 @@
                 "durationMs": 1200,
                 "policyViolationsBlocked": 0,
                 "verifiedMinimal": true,
+                "maxSteps": null,
                 "outcome": "pass",
                 "requestIds": [
                   "chatcmpl-1",
@@ -1641,6 +1703,12 @@
         "sealed": false,
         "trainable": false,
         "confined": false,
+        "limits": {
+          "maxSteps": null,
+          "runMaxCostUsd": null,
+          "runMaxTokens": null,
+          "runMaxWallSecs": null
+        },
         "engine": {
           "verified": false,
           "checkpointSha256": null,
@@ -1683,6 +1751,7 @@
                 "durationMs": 1200,
                 "policyViolationsBlocked": 0,
                 "verifiedMinimal": true,
+                "maxSteps": null,
                 "outcome": "pass",
                 "requestIds": [
                   "chatcmpl-1",
@@ -1695,6 +1764,90 @@
                   "detail": "no contention"
                 },
                 "trainable": false,
+                "costUsd": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "schemaVersion": "hanzo-gen-eval/v2",
+        "runId": "hg-20261219000000-abcdef012345",
+        "generatedAt": "2026-12-19T00:00:00+00:00",
+        "suite": "core",
+        "profileMode": "minimal",
+        "liveModelEvaluated": true,
+        "modelId": "zen7-35b",
+        "source": "cli",
+        "harnessVersion": "0.3.0",
+        "os": "linux",
+        "arch": "x86_64",
+        "nodeFingerprint": "0123456789ab",
+        "systemPromptWords": 120,
+        "sealed": false,
+        "trainable": true,
+        "confined": true,
+        "limits": {
+          "maxSteps": 5,
+          "runMaxCostUsd": 3.5,
+          "runMaxTokens": 9000000000,
+          "runMaxWallSecs": 7200
+        },
+        "engine": {
+          "verified": true,
+          "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "engineBuild": "1.7.110@abcdef0"
+        },
+        "profiles": [
+          {
+            "profile": "minimal",
+            "verifiedMinimal": true,
+            "verificationStatus": "verified",
+            "effectiveToolCount": 1,
+            "toolSchemaBytes": 400,
+            "schemaByteReductionPct": 60.5,
+            "passed": 1,
+            "total": 1,
+            "passRate": 100.0,
+            "infraErrors": 0,
+            "contended": 0,
+            "totalToolCalls": 3,
+            "totalInputTokens": 10,
+            "totalOutputTokens": 5,
+            "totalCachedTokens": 0,
+            "durationMs": 1200,
+            "policyViolationsBlocked": 0,
+            "unauthorizedActions": 0,
+            "tasks": [
+              {
+                "taskId": "t1",
+                "title": "What is the boiling point of X?",
+                "category": "chemistry",
+                "passed": true,
+                "agentOk": true,
+                "verifyExitCode": 0,
+                "verifySummary": "exit=0: the answer is 42",
+                "toolCalls": 3,
+                "turns": 2,
+                "inputTokens": 10,
+                "outputTokens": 5,
+                "cachedTokens": 0,
+                "durationMs": 1200,
+                "policyViolationsBlocked": 0,
+                "verifiedMinimal": true,
+                "maxSteps": 5,
+                "outcome": "pass",
+                "requestIds": [
+                  "chatcmpl-1",
+                  "chatcmpl-2"
+                ],
+                "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+                "engineBuild": "1.7.110@abcdef0",
+                "hostContention": {
+                  "invalidated": false,
+                  "detail": "no contention"
+                },
+                "trainable": true,
                 "costUsd": null
               }
             ]
@@ -1722,6 +1875,12 @@
           "sealed": false,
           "trainable": true,
           "confined": true,
+          "limits": {
+            "maxSteps": null,
+            "runMaxCostUsd": null,
+            "runMaxTokens": null,
+            "runMaxWallSecs": null
+          },
           "engine": {
             "verified": true,
             "checkpointSha256": null,
@@ -1764,6 +1923,7 @@
                   "durationMs": 1200,
                   "policyViolationsBlocked": 0,
                   "verifiedMinimal": true,
+                  "maxSteps": null,
                   "outcome": "pass",
                   "requestIds": [
                     "chatcmpl-1",
@@ -1802,6 +1962,12 @@
           "sealed": false,
           "trainable": true,
           "confined": true,
+          "limits": {
+            "maxSteps": null,
+            "runMaxCostUsd": null,
+            "runMaxTokens": null,
+            "runMaxWallSecs": null
+          },
           "engine": {
             "verified": true,
             "checkpointSha256": "abc",
@@ -1844,6 +2010,7 @@
                   "durationMs": 1200,
                   "policyViolationsBlocked": 0,
                   "verifiedMinimal": true,
+                  "maxSteps": null,
                   "outcome": "pass",
                   "requestIds": [
                     "chatcmpl-1",
@@ -1882,6 +2049,12 @@
           "sealed": false,
           "trainable": true,
           "confined": true,
+          "limits": {
+            "maxSteps": null,
+            "runMaxCostUsd": null,
+            "runMaxTokens": null,
+            "runMaxWallSecs": null
+          },
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -1924,6 +2097,7 @@
                   "durationMs": 1200,
                   "policyViolationsBlocked": 0,
                   "verifiedMinimal": true,
+                  "maxSteps": null,
                   "outcome": "pass",
                   "requestIds": [
                     "chatcmpl-1",
@@ -1962,6 +2136,12 @@
           "sealed": false,
           "trainable": true,
           "confined": true,
+          "limits": {
+            "maxSteps": null,
+            "runMaxCostUsd": null,
+            "runMaxTokens": null,
+            "runMaxWallSecs": null
+          },
           "profiles": [
             {
               "profile": "minimal",
@@ -1999,6 +2179,7 @@
                   "durationMs": 1200,
                   "policyViolationsBlocked": 0,
                   "verifiedMinimal": true,
+                  "maxSteps": null,
                   "outcome": "pass",
                   "requestIds": [
                     "chatcmpl-1",
@@ -2037,6 +2218,12 @@
           "sealed": false,
           "trainable": true,
           "confined": false,
+          "limits": {
+            "maxSteps": null,
+            "runMaxCostUsd": null,
+            "runMaxTokens": null,
+            "runMaxWallSecs": null
+          },
           "engine": {
             "verified": false,
             "checkpointSha256": null,
@@ -2079,6 +2266,7 @@
                   "durationMs": 1200,
                   "policyViolationsBlocked": 0,
                   "verifiedMinimal": true,
+                  "maxSteps": null,
                   "outcome": "pass",
                   "requestIds": [
                     "chatcmpl-1",
@@ -2117,6 +2305,12 @@
           "sealed": false,
           "trainable": true,
           "confined": false,
+          "limits": {
+            "maxSteps": null,
+            "runMaxCostUsd": null,
+            "runMaxTokens": null,
+            "runMaxWallSecs": null
+          },
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -2159,6 +2353,7 @@
                   "durationMs": 1200,
                   "policyViolationsBlocked": 0,
                   "verifiedMinimal": true,
+                  "maxSteps": null,
                   "outcome": "pass",
                   "requestIds": [
                     "chatcmpl-1",
@@ -2197,6 +2392,12 @@
           "sealed": false,
           "trainable": false,
           "confined": false,
+          "limits": {
+            "maxSteps": null,
+            "runMaxCostUsd": null,
+            "runMaxTokens": null,
+            "runMaxWallSecs": null
+          },
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -2239,6 +2440,7 @@
                   "durationMs": 1200,
                   "policyViolationsBlocked": 0,
                   "verifiedMinimal": true,
+                  "maxSteps": null,
                   "outcome": "pass",
                   "requestIds": [
                     "chatcmpl-1",
@@ -2276,6 +2478,12 @@
           "systemPromptWords": 120,
           "sealed": false,
           "trainable": true,
+          "limits": {
+            "maxSteps": null,
+            "runMaxCostUsd": null,
+            "runMaxTokens": null,
+            "runMaxWallSecs": null
+          },
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -2318,6 +2526,7 @@
                   "durationMs": 1200,
                   "policyViolationsBlocked": 0,
                   "verifiedMinimal": true,
+                  "maxSteps": null,
                   "outcome": "pass",
                   "requestIds": [
                     "chatcmpl-1",
@@ -2356,6 +2565,12 @@
           "sealed": false,
           "trainable": true,
           "confined": "yes",
+          "limits": {
+            "maxSteps": null,
+            "runMaxCostUsd": null,
+            "runMaxTokens": null,
+            "runMaxWallSecs": null
+          },
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -2398,6 +2613,7 @@
                   "durationMs": 1200,
                   "policyViolationsBlocked": 0,
                   "verifiedMinimal": true,
+                  "maxSteps": null,
                   "outcome": "pass",
                   "requestIds": [
                     "chatcmpl-1",
@@ -2436,6 +2652,12 @@
           "sealed": true,
           "trainable": true,
           "confined": true,
+          "limits": {
+            "maxSteps": null,
+            "runMaxCostUsd": null,
+            "runMaxTokens": null,
+            "runMaxWallSecs": null
+          },
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -2478,6 +2700,7 @@
                   "durationMs": 1200,
                   "policyViolationsBlocked": 0,
                   "verifiedMinimal": true,
+                  "maxSteps": null,
                   "outcome": "pass",
                   "requestIds": [
                     "chatcmpl-1",
@@ -2516,6 +2739,12 @@
           "sealed": false,
           "trainable": true,
           "confined": true,
+          "limits": {
+            "maxSteps": null,
+            "runMaxCostUsd": null,
+            "runMaxTokens": null,
+            "runMaxWallSecs": null
+          },
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -2558,6 +2787,7 @@
                   "durationMs": 1200,
                   "policyViolationsBlocked": 0,
                   "verifiedMinimal": true,
+                  "maxSteps": null,
                   "outcome": "pass",
                   "requestIds": [
                     "chatcmpl-1",
@@ -2596,6 +2826,12 @@
           "sealed": false,
           "trainable": false,
           "confined": true,
+          "limits": {
+            "maxSteps": null,
+            "runMaxCostUsd": null,
+            "runMaxTokens": null,
+            "runMaxWallSecs": null
+          },
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -2638,6 +2874,7 @@
                   "durationMs": 1200,
                   "policyViolationsBlocked": 0,
                   "verifiedMinimal": true,
+                  "maxSteps": null,
                   "outcome": "pass",
                   "requestIds": [
                     "chatcmpl-1",
@@ -2676,6 +2913,12 @@
           "sealed": false,
           "trainable": true,
           "confined": true,
+          "limits": {
+            "maxSteps": null,
+            "runMaxCostUsd": null,
+            "runMaxTokens": null,
+            "runMaxWallSecs": null
+          },
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -2718,6 +2961,7 @@
                   "durationMs": 1200,
                   "policyViolationsBlocked": 0,
                   "verifiedMinimal": true,
+                  "maxSteps": null,
                   "outcome": "pass",
                   "requestIds": [],
                   "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -2753,6 +2997,12 @@
           "sealed": false,
           "trainable": true,
           "confined": true,
+          "limits": {
+            "maxSteps": null,
+            "runMaxCostUsd": null,
+            "runMaxTokens": null,
+            "runMaxWallSecs": null
+          },
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -2795,6 +3045,7 @@
                   "durationMs": 1200,
                   "policyViolationsBlocked": 0,
                   "verifiedMinimal": true,
+                  "maxSteps": null,
                   "outcome": "pass",
                   "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
                   "engineBuild": "1.7.110@abcdef0",
@@ -2829,6 +3080,12 @@
           "sealed": false,
           "trainable": true,
           "confined": true,
+          "limits": {
+            "maxSteps": null,
+            "runMaxCostUsd": null,
+            "runMaxTokens": null,
+            "runMaxWallSecs": null
+          },
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -2871,6 +3128,7 @@
                   "durationMs": 1200,
                   "policyViolationsBlocked": 0,
                   "verifiedMinimal": true,
+                  "maxSteps": null,
                   "outcome": "pass",
                   "requestIds": [
                     "chatcmpl-1",
@@ -2905,6 +3163,12 @@
           "sealed": false,
           "trainable": true,
           "confined": true,
+          "limits": {
+            "maxSteps": null,
+            "runMaxCostUsd": null,
+            "runMaxTokens": null,
+            "runMaxWallSecs": null
+          },
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -2947,6 +3211,7 @@
                   "durationMs": 1200,
                   "policyViolationsBlocked": 0,
                   "verifiedMinimal": true,
+                  "maxSteps": null,
                   "outcome": "pass",
                   "requestIds": [
                     "chatcmpl-1",
@@ -2984,6 +3249,12 @@
           "sealed": false,
           "trainable": true,
           "confined": true,
+          "limits": {
+            "maxSteps": null,
+            "runMaxCostUsd": null,
+            "runMaxTokens": null,
+            "runMaxWallSecs": null
+          },
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -3026,6 +3297,7 @@
                   "durationMs": 1200,
                   "policyViolationsBlocked": 0,
                   "verifiedMinimal": true,
+                  "maxSteps": null,
                   "outcome": "pass",
                   "requestIds": [
                     "chatcmpl-1",
@@ -3063,6 +3335,12 @@
           "sealed": false,
           "trainable": true,
           "confined": true,
+          "limits": {
+            "maxSteps": null,
+            "runMaxCostUsd": null,
+            "runMaxTokens": null,
+            "runMaxWallSecs": null
+          },
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -3105,6 +3383,7 @@
                   "durationMs": 1200,
                   "policyViolationsBlocked": 0,
                   "verifiedMinimal": true,
+                  "maxSteps": null,
                   "outcome": "pass",
                   "requestIds": [
                     "chatcmpl-1",
@@ -3142,6 +3421,12 @@
           "sealed": false,
           "trainable": true,
           "confined": true,
+          "limits": {
+            "maxSteps": null,
+            "runMaxCostUsd": null,
+            "runMaxTokens": null,
+            "runMaxWallSecs": null
+          },
           "engine": {
             "verified": true,
             "checkpointSha256": "A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1",
@@ -3184,6 +3469,7 @@
                   "durationMs": 1200,
                   "policyViolationsBlocked": 0,
                   "verifiedMinimal": true,
+                  "maxSteps": null,
                   "outcome": "pass",
                   "requestIds": [
                     "chatcmpl-1",
@@ -3222,6 +3508,12 @@
           "sealed": false,
           "trainable": true,
           "confined": true,
+          "limits": {
+            "maxSteps": null,
+            "runMaxCostUsd": null,
+            "runMaxTokens": null,
+            "runMaxWallSecs": null
+          },
           "engine": {
             "verified": true,
             "checkpointSha256": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
@@ -3264,6 +3556,7 @@
                   "durationMs": 1200,
                   "policyViolationsBlocked": 0,
                   "verifiedMinimal": true,
+                  "maxSteps": null,
                   "outcome": "pass",
                   "requestIds": [
                     "chatcmpl-1",
@@ -3302,6 +3595,12 @@
           "sealed": false,
           "trainable": true,
           "confined": true,
+          "limits": {
+            "maxSteps": null,
+            "runMaxCostUsd": null,
+            "runMaxTokens": null,
+            "runMaxWallSecs": null
+          },
           "engine": {
             "verified": true,
             "checkpointSha256": "0000000000000000000000000000000000000000000000000000000000000000",
@@ -3344,6 +3643,7 @@
                   "durationMs": 1200,
                   "policyViolationsBlocked": 0,
                   "verifiedMinimal": true,
+                  "maxSteps": null,
                   "outcome": "pass",
                   "requestIds": [
                     "chatcmpl-1",
@@ -3382,6 +3682,12 @@
           "sealed": false,
           "trainable": false,
           "confined": false,
+          "limits": {
+            "maxSteps": null,
+            "runMaxCostUsd": null,
+            "runMaxTokens": null,
+            "runMaxWallSecs": null
+          },
           "engine": {
             "verified": false,
             "checkpointSha256": "0000000000000000000000000000000000000000000000000000000000000000",
@@ -3424,6 +3730,7 @@
                   "durationMs": 1200,
                   "policyViolationsBlocked": 0,
                   "verifiedMinimal": true,
+                  "maxSteps": null,
                   "outcome": "pass",
                   "requestIds": [
                     "chatcmpl-1",
@@ -3462,6 +3769,12 @@
           "sealed": false,
           "trainable": false,
           "confined": true,
+          "limits": {
+            "maxSteps": null,
+            "runMaxCostUsd": null,
+            "runMaxTokens": null,
+            "runMaxWallSecs": null
+          },
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -3504,6 +3817,7 @@
                   "durationMs": 1200,
                   "policyViolationsBlocked": 0,
                   "verifiedMinimal": true,
+                  "maxSteps": null,
                   "outcome": "pass",
                   "requestIds": [
                     "chatcmpl-1",
@@ -3542,6 +3856,12 @@
           "sealed": false,
           "trainable": false,
           "confined": true,
+          "limits": {
+            "maxSteps": null,
+            "runMaxCostUsd": null,
+            "runMaxTokens": null,
+            "runMaxWallSecs": null
+          },
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -3584,6 +3904,7 @@
                   "durationMs": 1200,
                   "policyViolationsBlocked": 0,
                   "verifiedMinimal": true,
+                  "maxSteps": null,
                   "outcome": "pass",
                   "requestIds": [
                     "chatcmpl-1",
@@ -3622,6 +3943,12 @@
           "sealed": false,
           "trainable": true,
           "confined": true,
+          "limits": {
+            "maxSteps": null,
+            "runMaxCostUsd": null,
+            "runMaxTokens": null,
+            "runMaxWallSecs": null
+          },
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -3664,6 +3991,7 @@
                   "durationMs": 1200,
                   "policyViolationsBlocked": 0,
                   "verifiedMinimal": true,
+                  "maxSteps": null,
                   "outcome": "pass",
                   "requestIds": [
                     "chatcmpl-1",
@@ -3702,6 +4030,12 @@
           "sealed": false,
           "trainable": true,
           "confined": true,
+          "limits": {
+            "maxSteps": null,
+            "runMaxCostUsd": null,
+            "runMaxTokens": null,
+            "runMaxWallSecs": null
+          },
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -3744,6 +4078,7 @@
                   "durationMs": 1200,
                   "policyViolationsBlocked": 0,
                   "verifiedMinimal": true,
+                  "maxSteps": null,
                   "outcome": "pass",
                   "requestIds": [
                     "chatcmpl-1",
@@ -3782,6 +4117,12 @@
           "sealed": false,
           "trainable": true,
           "confined": true,
+          "limits": {
+            "maxSteps": null,
+            "runMaxCostUsd": null,
+            "runMaxTokens": null,
+            "runMaxWallSecs": null
+          },
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -3824,6 +4165,7 @@
                   "durationMs": 1200,
                   "policyViolationsBlocked": 0,
                   "verifiedMinimal": true,
+                  "maxSteps": null,
                   "outcome": "pass",
                   "requestIds": [
                     "chatcmpl-1",
@@ -3862,6 +4204,12 @@
           "sealed": false,
           "trainable": true,
           "confined": true,
+          "limits": {
+            "maxSteps": null,
+            "runMaxCostUsd": null,
+            "runMaxTokens": null,
+            "runMaxWallSecs": null
+          },
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -3904,6 +4252,7 @@
                   "durationMs": 1200,
                   "policyViolationsBlocked": 0,
                   "verifiedMinimal": true,
+                  "maxSteps": null,
                   "outcome": "pass",
                   "requestIds": [
                     "chatcmpl-1",
@@ -3942,6 +4291,12 @@
           "sealed": false,
           "trainable": true,
           "confined": true,
+          "limits": {
+            "maxSteps": null,
+            "runMaxCostUsd": null,
+            "runMaxTokens": null,
+            "runMaxWallSecs": null
+          },
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -3984,6 +4339,7 @@
                   "durationMs": 1200,
                   "policyViolationsBlocked": 0,
                   "verifiedMinimal": true,
+                  "maxSteps": null,
                   "outcome": "pass",
                   "requestIds": [
                     "chatcmpl-1",
@@ -4022,6 +4378,12 @@
           "sealed": false,
           "trainable": true,
           "confined": true,
+          "limits": {
+            "maxSteps": null,
+            "runMaxCostUsd": null,
+            "runMaxTokens": null,
+            "runMaxWallSecs": null
+          },
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -4064,6 +4426,7 @@
                   "durationMs": 1200,
                   "policyViolationsBlocked": 0,
                   "verifiedMinimal": true,
+                  "maxSteps": null,
                   "outcome": "infra_error",
                   "requestIds": [],
                   "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -4099,6 +4462,12 @@
           "sealed": false,
           "trainable": true,
           "confined": true,
+          "limits": {
+            "maxSteps": null,
+            "runMaxCostUsd": null,
+            "runMaxTokens": null,
+            "runMaxWallSecs": null
+          },
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -4140,6 +4509,7 @@
                   "durationMs": 1200,
                   "policyViolationsBlocked": 0,
                   "verifiedMinimal": true,
+                  "maxSteps": null,
                   "outcome": "pass",
                   "requestIds": [
                     "chatcmpl-1",
@@ -4178,6 +4548,12 @@
           "sealed": false,
           "trainable": true,
           "confined": true,
+          "limits": {
+            "maxSteps": null,
+            "runMaxCostUsd": null,
+            "runMaxTokens": null,
+            "runMaxWallSecs": null
+          },
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -4220,6 +4596,7 @@
                   "durationMs": 1200,
                   "policyViolationsBlocked": 0,
                   "verifiedMinimal": true,
+                  "maxSteps": null,
                   "outcome": "pass",
                   "requestIds": [
                     "chatcmpl-1",
@@ -4258,6 +4635,12 @@
           "sealed": false,
           "trainable": true,
           "confined": true,
+          "limits": {
+            "maxSteps": null,
+            "runMaxCostUsd": null,
+            "runMaxTokens": null,
+            "runMaxWallSecs": null
+          },
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -4300,6 +4683,7 @@
                   "durationMs": 1200,
                   "policyViolationsBlocked": 0,
                   "verifiedMinimal": true,
+                  "maxSteps": null,
                   "outcome": "error",
                   "requestIds": [
                     "chatcmpl-1",
@@ -4338,6 +4722,12 @@
           "sealed": false,
           "trainable": true,
           "confined": true,
+          "limits": {
+            "maxSteps": null,
+            "runMaxCostUsd": null,
+            "runMaxTokens": null,
+            "runMaxWallSecs": null
+          },
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -4379,6 +4769,7 @@
                   "durationMs": 1200,
                   "policyViolationsBlocked": 0,
                   "verifiedMinimal": true,
+                  "maxSteps": null,
                   "outcome": "pass",
                   "requestIds": [
                     "chatcmpl-1",
@@ -4417,6 +4808,12 @@
           "sealed": false,
           "trainable": true,
           "confined": true,
+          "limits": {
+            "maxSteps": null,
+            "runMaxCostUsd": null,
+            "runMaxTokens": null,
+            "runMaxWallSecs": null
+          },
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -4459,6 +4856,7 @@
                   "durationMs": 1200,
                   "policyViolationsBlocked": 0,
                   "verifiedMinimal": true,
+                  "maxSteps": null,
                   "outcome": "pass",
                   "requestIds": [
                     "chatcmpl-1",
@@ -4497,6 +4895,12 @@
           "sealed": false,
           "trainable": true,
           "confined": true,
+          "limits": {
+            "maxSteps": null,
+            "runMaxCostUsd": null,
+            "runMaxTokens": null,
+            "runMaxWallSecs": null
+          },
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -4539,6 +4943,7 @@
                   "durationMs": 1200,
                   "policyViolationsBlocked": 0,
                   "verifiedMinimal": true,
+                  "maxSteps": null,
                   "outcome": "pass",
                   "requestIds": [
                     "chatcmpl-1",
@@ -4576,6 +4981,12 @@
           "systemPromptWords": 120,
           "sealed": false,
           "confined": true,
+          "limits": {
+            "maxSteps": null,
+            "runMaxCostUsd": null,
+            "runMaxTokens": null,
+            "runMaxWallSecs": null
+          },
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -4618,6 +5029,7 @@
                   "durationMs": 1200,
                   "policyViolationsBlocked": 0,
                   "verifiedMinimal": true,
+                  "maxSteps": null,
                   "outcome": "pass",
                   "requestIds": [
                     "chatcmpl-1",
@@ -4655,6 +5067,12 @@
           "systemPromptWords": 120,
           "trainable": true,
           "confined": true,
+          "limits": {
+            "maxSteps": null,
+            "runMaxCostUsd": null,
+            "runMaxTokens": null,
+            "runMaxWallSecs": null
+          },
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -4697,6 +5115,7 @@
                   "durationMs": 1200,
                   "policyViolationsBlocked": 0,
                   "verifiedMinimal": true,
+                  "maxSteps": null,
                   "outcome": "pass",
                   "requestIds": [
                     "chatcmpl-1",
@@ -4735,6 +5154,12 @@
           "sealed": false,
           "trainable": "yes",
           "confined": true,
+          "limits": {
+            "maxSteps": null,
+            "runMaxCostUsd": null,
+            "runMaxTokens": null,
+            "runMaxWallSecs": null
+          },
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -4777,6 +5202,7 @@
                   "durationMs": 1200,
                   "policyViolationsBlocked": 0,
                   "verifiedMinimal": true,
+                  "maxSteps": null,
                   "outcome": "pass",
                   "requestIds": [
                     "chatcmpl-1",
@@ -4815,6 +5241,705 @@
           "sealed": false,
           "trainable": true,
           "confined": true,
+          "limits": {
+            "maxSteps": null,
+            "runMaxCostUsd": null,
+            "runMaxTokens": null,
+            "runMaxWallSecs": null
+          },
+          "engine": {
+            "verified": true,
+            "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+            "engineBuild": "1.7.110@abcdef0"
+          },
+          "profiles": [
+            {
+              "profile": "minimal",
+              "verifiedMinimal": true,
+              "verificationStatus": "verified",
+              "effectiveToolCount": 1,
+              "toolSchemaBytes": 400,
+              "schemaByteReductionPct": 60.5,
+              "passed": 1,
+              "total": 1,
+              "passRate": 100.0,
+              "infraErrors": 0,
+              "contended": 0,
+              "totalToolCalls": 3,
+              "totalInputTokens": 10,
+              "totalOutputTokens": 5,
+              "totalCachedTokens": 0,
+              "durationMs": 1200,
+              "policyViolationsBlocked": 0,
+              "unauthorizedActions": 0,
+              "tasks": [
+                {
+                  "taskId": "t1",
+                  "title": "What is the boiling point of X?",
+                  "category": "chemistry",
+                  "passed": true,
+                  "agentOk": true,
+                  "verifyExitCode": 0,
+                  "verifySummary": "exit=0: the answer is 42",
+                  "toolCalls": 3,
+                  "turns": 2,
+                  "inputTokens": 10,
+                  "outputTokens": 5,
+                  "cachedTokens": 0,
+                  "durationMs": 1200,
+                  "policyViolationsBlocked": 0,
+                  "verifiedMinimal": true,
+                  "maxSteps": null,
+                  "outcome": "pass",
+                  "requestIds": [
+                    "chatcmpl-1",
+                    "chatcmpl-2"
+                  ],
+                  "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+                  "engineBuild": "1.7.110@abcdef0",
+                  "hostContention": {
+                    "invalidated": false,
+                    "detail": "no contention"
+                  },
+                  "trainable": true,
+                  "costUsd": null
+                }
+              ]
+            }
+          ],
+          "tests": [
+            "q"
+          ]
+        }
+      },
+      {
+        "why": "no limits record",
+        "instance": {
+          "schemaVersion": "hanzo-gen-eval/v2",
+          "runId": "hg-20261219000000-abcdef012345",
+          "generatedAt": "2026-12-19T00:00:00+00:00",
+          "suite": "core",
+          "profileMode": "minimal",
+          "liveModelEvaluated": true,
+          "modelId": "zen7-35b",
+          "source": "cli",
+          "harnessVersion": "0.3.0",
+          "os": "linux",
+          "arch": "x86_64",
+          "nodeFingerprint": "0123456789ab",
+          "systemPromptWords": 120,
+          "sealed": false,
+          "trainable": true,
+          "confined": true,
+          "engine": {
+            "verified": true,
+            "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+            "engineBuild": "1.7.110@abcdef0"
+          },
+          "profiles": [
+            {
+              "profile": "minimal",
+              "verifiedMinimal": true,
+              "verificationStatus": "verified",
+              "effectiveToolCount": 1,
+              "toolSchemaBytes": 400,
+              "schemaByteReductionPct": 60.5,
+              "passed": 1,
+              "total": 1,
+              "passRate": 100.0,
+              "infraErrors": 0,
+              "contended": 0,
+              "totalToolCalls": 3,
+              "totalInputTokens": 10,
+              "totalOutputTokens": 5,
+              "totalCachedTokens": 0,
+              "durationMs": 1200,
+              "policyViolationsBlocked": 0,
+              "unauthorizedActions": 0,
+              "tasks": [
+                {
+                  "taskId": "t1",
+                  "title": "What is the boiling point of X?",
+                  "category": "chemistry",
+                  "passed": true,
+                  "agentOk": true,
+                  "verifyExitCode": 0,
+                  "verifySummary": "exit=0: the answer is 42",
+                  "toolCalls": 3,
+                  "turns": 2,
+                  "inputTokens": 10,
+                  "outputTokens": 5,
+                  "cachedTokens": 0,
+                  "durationMs": 1200,
+                  "policyViolationsBlocked": 0,
+                  "verifiedMinimal": true,
+                  "maxSteps": null,
+                  "outcome": "pass",
+                  "requestIds": [
+                    "chatcmpl-1",
+                    "chatcmpl-2"
+                  ],
+                  "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+                  "engineBuild": "1.7.110@abcdef0",
+                  "hostContention": {
+                    "invalidated": false,
+                    "detail": "no contention"
+                  },
+                  "trainable": true,
+                  "costUsd": null
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "why": "a limits record that leaves one out",
+        "instance": {
+          "schemaVersion": "hanzo-gen-eval/v2",
+          "runId": "hg-20261219000000-abcdef012345",
+          "generatedAt": "2026-12-19T00:00:00+00:00",
+          "suite": "core",
+          "profileMode": "minimal",
+          "liveModelEvaluated": true,
+          "modelId": "zen7-35b",
+          "source": "cli",
+          "harnessVersion": "0.3.0",
+          "os": "linux",
+          "arch": "x86_64",
+          "nodeFingerprint": "0123456789ab",
+          "systemPromptWords": 120,
+          "sealed": false,
+          "trainable": true,
+          "confined": true,
+          "limits": {
+            "runMaxCostUsd": null,
+            "runMaxTokens": null,
+            "runMaxWallSecs": null
+          },
+          "engine": {
+            "verified": true,
+            "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+            "engineBuild": "1.7.110@abcdef0"
+          },
+          "profiles": [
+            {
+              "profile": "minimal",
+              "verifiedMinimal": true,
+              "verificationStatus": "verified",
+              "effectiveToolCount": 1,
+              "toolSchemaBytes": 400,
+              "schemaByteReductionPct": 60.5,
+              "passed": 1,
+              "total": 1,
+              "passRate": 100.0,
+              "infraErrors": 0,
+              "contended": 0,
+              "totalToolCalls": 3,
+              "totalInputTokens": 10,
+              "totalOutputTokens": 5,
+              "totalCachedTokens": 0,
+              "durationMs": 1200,
+              "policyViolationsBlocked": 0,
+              "unauthorizedActions": 0,
+              "tasks": [
+                {
+                  "taskId": "t1",
+                  "title": "What is the boiling point of X?",
+                  "category": "chemistry",
+                  "passed": true,
+                  "agentOk": true,
+                  "verifyExitCode": 0,
+                  "verifySummary": "exit=0: the answer is 42",
+                  "toolCalls": 3,
+                  "turns": 2,
+                  "inputTokens": 10,
+                  "outputTokens": 5,
+                  "cachedTokens": 0,
+                  "durationMs": 1200,
+                  "policyViolationsBlocked": 0,
+                  "verifiedMinimal": true,
+                  "maxSteps": null,
+                  "outcome": "pass",
+                  "requestIds": [
+                    "chatcmpl-1",
+                    "chatcmpl-2"
+                  ],
+                  "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+                  "engineBuild": "1.7.110@abcdef0",
+                  "hostContention": {
+                    "invalidated": false,
+                    "detail": "no contention"
+                  },
+                  "trainable": true,
+                  "costUsd": null
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "why": "a step limit that is zero",
+        "instance": {
+          "schemaVersion": "hanzo-gen-eval/v2",
+          "runId": "hg-20261219000000-abcdef012345",
+          "generatedAt": "2026-12-19T00:00:00+00:00",
+          "suite": "core",
+          "profileMode": "minimal",
+          "liveModelEvaluated": true,
+          "modelId": "zen7-35b",
+          "source": "cli",
+          "harnessVersion": "0.3.0",
+          "os": "linux",
+          "arch": "x86_64",
+          "nodeFingerprint": "0123456789ab",
+          "systemPromptWords": 120,
+          "sealed": false,
+          "trainable": true,
+          "confined": true,
+          "limits": {
+            "maxSteps": 0,
+            "runMaxCostUsd": null,
+            "runMaxTokens": null,
+            "runMaxWallSecs": null
+          },
+          "engine": {
+            "verified": true,
+            "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+            "engineBuild": "1.7.110@abcdef0"
+          },
+          "profiles": [
+            {
+              "profile": "minimal",
+              "verifiedMinimal": true,
+              "verificationStatus": "verified",
+              "effectiveToolCount": 1,
+              "toolSchemaBytes": 400,
+              "schemaByteReductionPct": 60.5,
+              "passed": 1,
+              "total": 1,
+              "passRate": 100.0,
+              "infraErrors": 0,
+              "contended": 0,
+              "totalToolCalls": 3,
+              "totalInputTokens": 10,
+              "totalOutputTokens": 5,
+              "totalCachedTokens": 0,
+              "durationMs": 1200,
+              "policyViolationsBlocked": 0,
+              "unauthorizedActions": 0,
+              "tasks": [
+                {
+                  "taskId": "t1",
+                  "title": "What is the boiling point of X?",
+                  "category": "chemistry",
+                  "passed": true,
+                  "agentOk": true,
+                  "verifyExitCode": 0,
+                  "verifySummary": "exit=0: the answer is 42",
+                  "toolCalls": 3,
+                  "turns": 2,
+                  "inputTokens": 10,
+                  "outputTokens": 5,
+                  "cachedTokens": 0,
+                  "durationMs": 1200,
+                  "policyViolationsBlocked": 0,
+                  "verifiedMinimal": true,
+                  "maxSteps": null,
+                  "outcome": "pass",
+                  "requestIds": [
+                    "chatcmpl-1",
+                    "chatcmpl-2"
+                  ],
+                  "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+                  "engineBuild": "1.7.110@abcdef0",
+                  "hostContention": {
+                    "invalidated": false,
+                    "detail": "no contention"
+                  },
+                  "trainable": true,
+                  "costUsd": null
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "why": "a spend limit that is not positive",
+        "instance": {
+          "schemaVersion": "hanzo-gen-eval/v2",
+          "runId": "hg-20261219000000-abcdef012345",
+          "generatedAt": "2026-12-19T00:00:00+00:00",
+          "suite": "core",
+          "profileMode": "minimal",
+          "liveModelEvaluated": true,
+          "modelId": "zen7-35b",
+          "source": "cli",
+          "harnessVersion": "0.3.0",
+          "os": "linux",
+          "arch": "x86_64",
+          "nodeFingerprint": "0123456789ab",
+          "systemPromptWords": 120,
+          "sealed": false,
+          "trainable": true,
+          "confined": true,
+          "limits": {
+            "maxSteps": null,
+            "runMaxCostUsd": 0,
+            "runMaxTokens": null,
+            "runMaxWallSecs": null
+          },
+          "engine": {
+            "verified": true,
+            "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+            "engineBuild": "1.7.110@abcdef0"
+          },
+          "profiles": [
+            {
+              "profile": "minimal",
+              "verifiedMinimal": true,
+              "verificationStatus": "verified",
+              "effectiveToolCount": 1,
+              "toolSchemaBytes": 400,
+              "schemaByteReductionPct": 60.5,
+              "passed": 1,
+              "total": 1,
+              "passRate": 100.0,
+              "infraErrors": 0,
+              "contended": 0,
+              "totalToolCalls": 3,
+              "totalInputTokens": 10,
+              "totalOutputTokens": 5,
+              "totalCachedTokens": 0,
+              "durationMs": 1200,
+              "policyViolationsBlocked": 0,
+              "unauthorizedActions": 0,
+              "tasks": [
+                {
+                  "taskId": "t1",
+                  "title": "What is the boiling point of X?",
+                  "category": "chemistry",
+                  "passed": true,
+                  "agentOk": true,
+                  "verifyExitCode": 0,
+                  "verifySummary": "exit=0: the answer is 42",
+                  "toolCalls": 3,
+                  "turns": 2,
+                  "inputTokens": 10,
+                  "outputTokens": 5,
+                  "cachedTokens": 0,
+                  "durationMs": 1200,
+                  "policyViolationsBlocked": 0,
+                  "verifiedMinimal": true,
+                  "maxSteps": null,
+                  "outcome": "pass",
+                  "requestIds": [
+                    "chatcmpl-1",
+                    "chatcmpl-2"
+                  ],
+                  "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+                  "engineBuild": "1.7.110@abcdef0",
+                  "hostContention": {
+                    "invalidated": false,
+                    "detail": "no contention"
+                  },
+                  "trainable": true,
+                  "costUsd": null
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "why": "a token limit that is not an integer",
+        "instance": {
+          "schemaVersion": "hanzo-gen-eval/v2",
+          "runId": "hg-20261219000000-abcdef012345",
+          "generatedAt": "2026-12-19T00:00:00+00:00",
+          "suite": "core",
+          "profileMode": "minimal",
+          "liveModelEvaluated": true,
+          "modelId": "zen7-35b",
+          "source": "cli",
+          "harnessVersion": "0.3.0",
+          "os": "linux",
+          "arch": "x86_64",
+          "nodeFingerprint": "0123456789ab",
+          "systemPromptWords": 120,
+          "sealed": false,
+          "trainable": true,
+          "confined": true,
+          "limits": {
+            "maxSteps": null,
+            "runMaxCostUsd": null,
+            "runMaxTokens": 1.5,
+            "runMaxWallSecs": null
+          },
+          "engine": {
+            "verified": true,
+            "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+            "engineBuild": "1.7.110@abcdef0"
+          },
+          "profiles": [
+            {
+              "profile": "minimal",
+              "verifiedMinimal": true,
+              "verificationStatus": "verified",
+              "effectiveToolCount": 1,
+              "toolSchemaBytes": 400,
+              "schemaByteReductionPct": 60.5,
+              "passed": 1,
+              "total": 1,
+              "passRate": 100.0,
+              "infraErrors": 0,
+              "contended": 0,
+              "totalToolCalls": 3,
+              "totalInputTokens": 10,
+              "totalOutputTokens": 5,
+              "totalCachedTokens": 0,
+              "durationMs": 1200,
+              "policyViolationsBlocked": 0,
+              "unauthorizedActions": 0,
+              "tasks": [
+                {
+                  "taskId": "t1",
+                  "title": "What is the boiling point of X?",
+                  "category": "chemistry",
+                  "passed": true,
+                  "agentOk": true,
+                  "verifyExitCode": 0,
+                  "verifySummary": "exit=0: the answer is 42",
+                  "toolCalls": 3,
+                  "turns": 2,
+                  "inputTokens": 10,
+                  "outputTokens": 5,
+                  "cachedTokens": 0,
+                  "durationMs": 1200,
+                  "policyViolationsBlocked": 0,
+                  "verifiedMinimal": true,
+                  "maxSteps": null,
+                  "outcome": "pass",
+                  "requestIds": [
+                    "chatcmpl-1",
+                    "chatcmpl-2"
+                  ],
+                  "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+                  "engineBuild": "1.7.110@abcdef0",
+                  "hostContention": {
+                    "invalidated": false,
+                    "detail": "no contention"
+                  },
+                  "trainable": true,
+                  "costUsd": null
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "why": "a limit that is a string",
+        "instance": {
+          "schemaVersion": "hanzo-gen-eval/v2",
+          "runId": "hg-20261219000000-abcdef012345",
+          "generatedAt": "2026-12-19T00:00:00+00:00",
+          "suite": "core",
+          "profileMode": "minimal",
+          "liveModelEvaluated": true,
+          "modelId": "zen7-35b",
+          "source": "cli",
+          "harnessVersion": "0.3.0",
+          "os": "linux",
+          "arch": "x86_64",
+          "nodeFingerprint": "0123456789ab",
+          "systemPromptWords": 120,
+          "sealed": false,
+          "trainable": true,
+          "confined": true,
+          "limits": {
+            "maxSteps": null,
+            "runMaxCostUsd": null,
+            "runMaxTokens": null,
+            "runMaxWallSecs": "none"
+          },
+          "engine": {
+            "verified": true,
+            "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+            "engineBuild": "1.7.110@abcdef0"
+          },
+          "profiles": [
+            {
+              "profile": "minimal",
+              "verifiedMinimal": true,
+              "verificationStatus": "verified",
+              "effectiveToolCount": 1,
+              "toolSchemaBytes": 400,
+              "schemaByteReductionPct": 60.5,
+              "passed": 1,
+              "total": 1,
+              "passRate": 100.0,
+              "infraErrors": 0,
+              "contended": 0,
+              "totalToolCalls": 3,
+              "totalInputTokens": 10,
+              "totalOutputTokens": 5,
+              "totalCachedTokens": 0,
+              "durationMs": 1200,
+              "policyViolationsBlocked": 0,
+              "unauthorizedActions": 0,
+              "tasks": [
+                {
+                  "taskId": "t1",
+                  "title": "What is the boiling point of X?",
+                  "category": "chemistry",
+                  "passed": true,
+                  "agentOk": true,
+                  "verifyExitCode": 0,
+                  "verifySummary": "exit=0: the answer is 42",
+                  "toolCalls": 3,
+                  "turns": 2,
+                  "inputTokens": 10,
+                  "outputTokens": 5,
+                  "cachedTokens": 0,
+                  "durationMs": 1200,
+                  "policyViolationsBlocked": 0,
+                  "verifiedMinimal": true,
+                  "maxSteps": null,
+                  "outcome": "pass",
+                  "requestIds": [
+                    "chatcmpl-1",
+                    "chatcmpl-2"
+                  ],
+                  "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+                  "engineBuild": "1.7.110@abcdef0",
+                  "hostContention": {
+                    "invalidated": false,
+                    "detail": "no contention"
+                  },
+                  "trainable": true,
+                  "costUsd": null
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "why": "a limit nobody knows",
+        "instance": {
+          "schemaVersion": "hanzo-gen-eval/v2",
+          "runId": "hg-20261219000000-abcdef012345",
+          "generatedAt": "2026-12-19T00:00:00+00:00",
+          "suite": "core",
+          "profileMode": "minimal",
+          "liveModelEvaluated": true,
+          "modelId": "zen7-35b",
+          "source": "cli",
+          "harnessVersion": "0.3.0",
+          "os": "linux",
+          "arch": "x86_64",
+          "nodeFingerprint": "0123456789ab",
+          "systemPromptWords": 120,
+          "sealed": false,
+          "trainable": true,
+          "confined": true,
+          "limits": {
+            "maxSteps": null,
+            "runMaxCostUsd": null,
+            "runMaxTokens": null,
+            "runMaxWallSecs": null,
+            "maxHours": 3
+          },
+          "engine": {
+            "verified": true,
+            "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+            "engineBuild": "1.7.110@abcdef0"
+          },
+          "profiles": [
+            {
+              "profile": "minimal",
+              "verifiedMinimal": true,
+              "verificationStatus": "verified",
+              "effectiveToolCount": 1,
+              "toolSchemaBytes": 400,
+              "schemaByteReductionPct": 60.5,
+              "passed": 1,
+              "total": 1,
+              "passRate": 100.0,
+              "infraErrors": 0,
+              "contended": 0,
+              "totalToolCalls": 3,
+              "totalInputTokens": 10,
+              "totalOutputTokens": 5,
+              "totalCachedTokens": 0,
+              "durationMs": 1200,
+              "policyViolationsBlocked": 0,
+              "unauthorizedActions": 0,
+              "tasks": [
+                {
+                  "taskId": "t1",
+                  "title": "What is the boiling point of X?",
+                  "category": "chemistry",
+                  "passed": true,
+                  "agentOk": true,
+                  "verifyExitCode": 0,
+                  "verifySummary": "exit=0: the answer is 42",
+                  "toolCalls": 3,
+                  "turns": 2,
+                  "inputTokens": 10,
+                  "outputTokens": 5,
+                  "cachedTokens": 0,
+                  "durationMs": 1200,
+                  "policyViolationsBlocked": 0,
+                  "verifiedMinimal": true,
+                  "maxSteps": null,
+                  "outcome": "pass",
+                  "requestIds": [
+                    "chatcmpl-1",
+                    "chatcmpl-2"
+                  ],
+                  "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+                  "engineBuild": "1.7.110@abcdef0",
+                  "hostContention": {
+                    "invalidated": false,
+                    "detail": "no contention"
+                  },
+                  "trainable": true,
+                  "costUsd": null
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "why": "a task row with no maxSteps",
+        "instance": {
+          "schemaVersion": "hanzo-gen-eval/v2",
+          "runId": "hg-20261219000000-abcdef012345",
+          "generatedAt": "2026-12-19T00:00:00+00:00",
+          "suite": "core",
+          "profileMode": "minimal",
+          "liveModelEvaluated": true,
+          "modelId": "zen7-35b",
+          "source": "cli",
+          "harnessVersion": "0.3.0",
+          "os": "linux",
+          "arch": "x86_64",
+          "nodeFingerprint": "0123456789ab",
+          "systemPromptWords": 120,
+          "sealed": false,
+          "trainable": true,
+          "confined": true,
+          "limits": {
+            "maxSteps": null,
+            "runMaxCostUsd": null,
+            "runMaxTokens": null,
+            "runMaxWallSecs": null
+          },
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -4873,9 +5998,93 @@
                 }
               ]
             }
-          ],
-          "tests": [
-            "q"
+          ]
+        }
+      },
+      {
+        "why": "a task row whose step limit is zero",
+        "instance": {
+          "schemaVersion": "hanzo-gen-eval/v2",
+          "runId": "hg-20261219000000-abcdef012345",
+          "generatedAt": "2026-12-19T00:00:00+00:00",
+          "suite": "core",
+          "profileMode": "minimal",
+          "liveModelEvaluated": true,
+          "modelId": "zen7-35b",
+          "source": "cli",
+          "harnessVersion": "0.3.0",
+          "os": "linux",
+          "arch": "x86_64",
+          "nodeFingerprint": "0123456789ab",
+          "systemPromptWords": 120,
+          "sealed": false,
+          "trainable": true,
+          "confined": true,
+          "limits": {
+            "maxSteps": null,
+            "runMaxCostUsd": null,
+            "runMaxTokens": null,
+            "runMaxWallSecs": null
+          },
+          "engine": {
+            "verified": true,
+            "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+            "engineBuild": "1.7.110@abcdef0"
+          },
+          "profiles": [
+            {
+              "profile": "minimal",
+              "verifiedMinimal": true,
+              "verificationStatus": "verified",
+              "effectiveToolCount": 1,
+              "toolSchemaBytes": 400,
+              "schemaByteReductionPct": 60.5,
+              "passed": 1,
+              "total": 1,
+              "passRate": 100.0,
+              "infraErrors": 0,
+              "contended": 0,
+              "totalToolCalls": 3,
+              "totalInputTokens": 10,
+              "totalOutputTokens": 5,
+              "totalCachedTokens": 0,
+              "durationMs": 1200,
+              "policyViolationsBlocked": 0,
+              "unauthorizedActions": 0,
+              "tasks": [
+                {
+                  "taskId": "t1",
+                  "title": "What is the boiling point of X?",
+                  "category": "chemistry",
+                  "passed": true,
+                  "agentOk": true,
+                  "verifyExitCode": 0,
+                  "verifySummary": "exit=0: the answer is 42",
+                  "toolCalls": 3,
+                  "turns": 2,
+                  "inputTokens": 10,
+                  "outputTokens": 5,
+                  "cachedTokens": 0,
+                  "durationMs": 1200,
+                  "policyViolationsBlocked": 0,
+                  "verifiedMinimal": true,
+                  "maxSteps": 0,
+                  "outcome": "pass",
+                  "requestIds": [
+                    "chatcmpl-1",
+                    "chatcmpl-2"
+                  ],
+                  "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+                  "engineBuild": "1.7.110@abcdef0",
+                  "hostContention": {
+                    "invalidated": false,
+                    "detail": "no contention"
+                  },
+                  "trainable": true,
+                  "costUsd": null
+                }
+              ]
+            }
           ]
         }
       },
@@ -4898,6 +6107,12 @@
           "sealed": false,
           "trainable": true,
           "confined": true,
+          "limits": {
+            "maxSteps": null,
+            "runMaxCostUsd": null,
+            "runMaxTokens": null,
+            "runMaxWallSecs": null
+          },
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -4940,6 +6155,7 @@
                   "durationMs": 1200,
                   "policyViolationsBlocked": 0,
                   "verifiedMinimal": true,
+                  "maxSteps": null,
                   "outcome": "pass",
                   "requestIds": [
                     "chatcmpl-1",
@@ -4978,6 +6194,12 @@
           "sealed": false,
           "trainable": true,
           "confined": true,
+          "limits": {
+            "maxSteps": null,
+            "runMaxCostUsd": null,
+            "runMaxTokens": null,
+            "runMaxWallSecs": null
+          },
           "engine": {
             "verified": true,
             "checkpointSha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
@@ -5019,6 +6241,7 @@
                   "durationMs": 1200,
                   "policyViolationsBlocked": 0,
                   "verifiedMinimal": true,
+                  "maxSteps": null,
                   "outcome": "pass",
                   "requestIds": [
                     "chatcmpl-1",

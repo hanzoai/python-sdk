@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Hanzo Gen eval task",
-  "description": "One task of a suite manifest (a JSON array, a single task, {\"tasks\": [...]}, or JSONL). Unknown fields are ignored. maxSteps defaults to 100 and may not exceed 1000. setupFiles and every verifierFiles entry are paths inside the workspace (relative, no `..`). verifierFiles names the setupFiles the grader may not trust the workspace for: before verifyCommand runs they are put back from the setup text, on a copy of the workspace outside the one the model wrote in. sealed defaults to true: a sealed task is test-set content, its receipt row is redacted, its receipt is private and trainable:false, and it is measured only on a verified engine. A task is shared in plaintext only when it says \"sealed\": false. graderFiles maps a path to the text of a file the grader needs: it is written only into the copy of the workspace the grader runs in, after the model has finished, so the model never reads or writes it. The grader receives a random marker on its stdin and prints it; an expectedStdout of `... {marker}` is that marker, so a model that prints a success line cannot make a pass.",
+  "description": "One task of a suite manifest (a JSON array, a single task, {\"tasks\": [...]}, or JSONL). Unknown fields are ignored. maxSteps is optional: absent or null is no limit, and a limit that is given is at least 1 and has no upper bound. setupFiles and every verifierFiles entry are paths inside the workspace (relative, no `..`). verifierFiles names the setupFiles the grader may not trust the workspace for: before verifyCommand runs they are put back from the setup text, on a copy of the workspace outside the one the model wrote in. sealed defaults to true: a sealed task is test-set content, its receipt row is redacted, its receipt is private and trainable:false, and it is measured only on a verified engine. A task is shared in plaintext only when it says \"sealed\": false. graderFiles maps a path to the text of a file the grader needs: it is written only into the copy of the workspace the grader runs in, after the model has finished, so the model never reads or writes it. The grader receives a random marker on its stdin and prints it; an expectedStdout of `... {marker}` is that marker, so a model that prints a success line cannot make a pass.",
   "type": "object",
   "required": [
     "id",
@@ -47,7 +47,10 @@
       "minimum": 0
     },
     "maxSteps": {
-      "type": "integer",
+      "type": [
+        "integer",
+        "null"
+      ],
       "minimum": 1
     },
     "sealed": {

@@ -28,7 +28,7 @@ class Task:
     setup_script: str | None = None
     expected_stdout: str | None = None
     timeout_secs: int = DEFAULT_TIMEOUT_SECS
-    max_steps: int = budget.DEFAULT_MAX_STEPS
+    max_steps: int | None = None
     sealed: bool = True
     verifier_files: tuple[str, ...] = ()
     grader_files: dict[str, str] = field(default_factory=dict)
@@ -60,8 +60,8 @@ def task(raw: Any) -> Task:
     for key, value in (("setupScript", script), ("expectedStdout", expected)):
         if value is not None and not isinstance(value, str):
             raise ValueError(f"field `{key}` has the wrong type")
-    max_steps = _need(raw, "maxSteps", int, budget.DEFAULT_MAX_STEPS)
-    if max_steps > _U32:
+    max_steps = None if raw.get("maxSteps") is None else _need(raw, "maxSteps", int)
+    if max_steps is not None and max_steps > _U32:
         raise ValueError("field `maxSteps` must be an unsigned integer")
     verifier_files = _need(raw, "verifierFiles", list, [])
     if not all(isinstance(f, str) for f in verifier_files):
@@ -93,8 +93,9 @@ def is_contained(rel: str) -> bool:
 
 
 def check_task(t: Task, origin: str) -> None:
-    """Steps within the ceiling, setup and grader files inside the workspace, and every verifier file one the setup text can restore."""
-    budget.check(t.max_steps, f"task `{t.id}` maxSteps")
+    """A step limit, when given, of at least 1; setup and grader files inside the workspace, and every verifier file one the setup text can restore."""
+    if t.max_steps is not None:
+        budget.steps(t.max_steps, f"task `{t.id}` maxSteps")
     for key in t.setup_files:
         if not is_contained(key):
             raise ValueError(f"suite `{origin}` task `{t.id}` has setup file `{key}` outside the workspace")
@@ -112,7 +113,7 @@ def _reject(name: str) -> Any:
 
 def parse(raw: str, origin: str = "suite") -> list[Task]:
     """A JSON array, a single task, ``{"tasks": [...]}``, or JSONL; then the manifest rules:
-    at least one task, every id non-empty and unique, every ``maxSteps`` within the hard ceiling, every
+    at least one task, every id non-empty and unique, every ``maxSteps`` at least 1 when given, every
     setup file inside the workspace and every verifier file one of the setup files. A task is sealed
     unless it says ``"sealed": false``."""
     text = raw.strip()

@@ -1,104 +1,75 @@
-"""Run budget: the ceiling on model/tool rounds, the nudge near it, the spend and wall-clock caps,
-and the abort on a command that keeps failing.
+"""What may stop a run, and nothing else: an optional step count, spend, token and wall-clock limit
+for a turn and for a whole run, each set by the caller and each absent unless set. A run with no limit
+goes on; the platform's spend cap at the billing layer bounds an account, not this harness. A command
+that keeps failing earns the model a note, never an end.
 
 Mirrors ``src/embedded/minimal/budget.rs``; ``spec/fixtures/steps.json`` is the contract.
 """
 
 from __future__ import annotations
 
-DEFAULT_MAX_STEPS = 100
-HARD_MAX_STEPS = 1000
-DEFAULT_MAX_COST_USD = 20.0
-DEFAULT_MAX_WALL_SECS = 1800
-DEFAULT_MAX_REPEAT_FAILURES = 5
-DEFAULT_MAX_TOKENS = 2_000_000
-HARD_MAX_WALL_SECS = 86_400
-HARD_MAX_COST_USD = 1_000.0
-HARD_MAX_TOKENS = 100_000_000
-HARD_RUN_MAX_COST_USD = 10_000.0
-HARD_RUN_MAX_TOKENS = 2_000_000_000
-DEFAULT_RUN_MAX_COST_USD = 200.0
-DEFAULT_RUN_MAX_TOKENS = 50_000_000
-DEFAULT_RUN_MAX_WALL_SECS = 6 * 3600
+REPEAT_NUDGE_EVERY = 5
 
 
-def effective(configured: int) -> int:
-    """The ceiling a turn runs under: ``configured`` held to ``1..=HARD_MAX_STEPS``."""
-    return max(1, min(configured, HARD_MAX_STEPS))
+def exceeded(step: int, limit: int | None) -> bool:
+    """Whether round ``step`` (1-based) is past ``limit``. No limit is never past."""
+    return limit is not None and step > limit
 
 
-def exceeded(step: int, ceiling: int) -> bool:
-    """Whether round ``step`` (1-based) is past the ceiling."""
-    return step > effective(ceiling)
+def steps(limit: int, what: str) -> int:
+    """An explicit step limit must allow at least one round; nothing bounds it from above."""
+    if limit < 1:
+        raise ValueError(f"{what} must be at least 1 step, got {limit} (leave it unset for no limit)")
+    return limit
 
 
-def warning(step: int, ceiling: int) -> str | None:
-    """The nudge when at most 20 rounds, and at most half the ceiling, remain."""
-    ceiling = effective(ceiling)
-    remaining = max(ceiling - step, 0)
-    if ceiling > 1 and 0 < remaining <= 20 and remaining <= ceiling // 2:
-        return f"{remaining} step(s) remaining before step ceiling ({ceiling}); wrap up and verify final output"
-    return None
+def tokens(limit: int, what: str) -> int:
+    if limit < 1:
+        raise ValueError(f"{what} must be at least 1 token, got {limit} (leave it unset for no limit)")
+    return limit
 
 
-def check(configured: int, what: str) -> int:
-    """Fail closed on an explicit ceiling outside ``1..=HARD_MAX_STEPS``."""
-    if not 1 <= configured <= HARD_MAX_STEPS:
-        raise ValueError(
-            f"{what} must be between 1 and {HARD_MAX_STEPS} steps, got {configured} (default {DEFAULT_MAX_STEPS})"
-        )
-    return configured
+def seconds(limit: int, what: str) -> int:
+    if limit < 1:
+        raise ValueError(f"{what} must be at least 1 second, got {limit} (leave it unset for no limit)")
+    return limit
+
+
+def usd(limit: float, what: str) -> float:
+    """An explicit spend limit must be a positive, finite number of dollars."""
+    if not (limit == limit and abs(limit) != float("inf")) or limit <= 0.0:
+        raise ValueError(f"{what} must be a positive number of dollars, got {limit} (leave it unset for no limit)")
+    return limit
 
 
 def cost_exceeded(spent: float | None, cap: float | None) -> str | None:
     """The abort message when spend passed ``cap``; ``None`` while within it, with no cap, or when
-    the route reports no cost (unknown spend is not zero spend, and is bounded by the other ceilings)."""
+    the route reports no cost (unknown spend is not zero spend, and cannot be compared)."""
     if spent is None or cap is None:
         return None
-    return f"budget ceiling exceeded: cost ${spent:.4f} > max ${cap:.4f}" if spent > cap else None
+    return f"budget limit exceeded: cost ${spent:.4f} > max ${cap:.4f}" if spent > cap else None
 
 
 def wall_exceeded(elapsed_secs: int, cap_secs: int | None) -> str | None:
     if cap_secs is None:
         return None
-    return f"wall-clock ceiling exceeded: {elapsed_secs}s > max {cap_secs}s" if elapsed_secs > cap_secs else None
+    return f"wall-clock limit exceeded: {elapsed_secs}s > max {cap_secs}s" if elapsed_secs > cap_secs else None
 
 
 def tokens_exceeded(used: int, cap: int | None) -> str | None:
-    """The abort message when a turn used more than ``cap`` tokens, input and output together; the
-    bound on a route that reports no cost, where the spend cap can never trip."""
+    """The abort message when a turn used more than ``cap`` tokens, input and output together."""
     if cap is None:
         return None
-    return f"token ceiling exceeded: {used} > max {cap}" if used > cap else None
-
-
-def check_wall(secs: int, what: str) -> int:
-    """Fail closed on a wall-clock override outside ``1..=HARD_MAX_WALL_SECS``."""
-    if not 1 <= secs <= HARD_MAX_WALL_SECS:
-        raise ValueError(f"{what} must be between 1 and {HARD_MAX_WALL_SECS} seconds, got {secs} (default {DEFAULT_MAX_WALL_SECS})")
-    return secs
-
-
-def check_usd(usd: float, ceiling: float, what: str) -> float:
-    """Fail closed on a spend ceiling that is not a positive, finite number of dollars, or is past ``ceiling``."""
-    if not (usd == usd and abs(usd) != float("inf")) or usd <= 0.0 or usd > ceiling:
-        raise ValueError(f"{what} must be a positive number of dollars, at most {ceiling}, got {usd}")
-    return usd
-
-
-def check_tokens(tokens: int, ceiling: int, what: str) -> int:
-    """Fail closed on a token ceiling outside ``1..=ceiling``."""
-    if not 1 <= tokens <= ceiling:
-        raise ValueError(f"{what} must be between 1 and {ceiling} tokens, got {tokens}")
-    return tokens
+    return f"token limit exceeded: {used} > max {cap}" if used > cap else None
 
 
 def default_run_caps() -> dict[str, float | int | None]:
-    return {"max_cost_usd": DEFAULT_RUN_MAX_COST_USD, "max_tokens": DEFAULT_RUN_MAX_TOKENS, "max_wall_secs": DEFAULT_RUN_MAX_WALL_SECS}
+    """A run has no limit unless it is given one."""
+    return {"max_cost_usd": None, "max_tokens": None, "max_wall_secs": None}
 
 
 def run_exceeded(spent_usd: float, tokens: int, elapsed_secs: int, caps: dict[str, float | int | None]) -> str | None:
-    """The abort message when a whole run has gone past a ceiling: spend (known costs only), tokens,
+    """The abort message when a whole run has gone past a limit: spend (known costs only), tokens,
     or wall clock, in that order."""
     message = (
         cost_exceeded(spent_usd, caps.get("max_cost_usd"))
@@ -136,7 +107,9 @@ class RepeatGuard:
         else:
             self.last, self.count = command, 1
 
-    def tripped(self, cap: int | None) -> str | None:
-        if cap is None:
-            return None
-        return f"loop abort: the same command failed {self.count} times in a row" if self.count >= max(cap, 1) else None
+    def nudge(self) -> str | None:
+        """The note for the model once the same command has failed ``REPEAT_NUDGE_EVERY`` times in a row,
+        and at every multiple of it. The run goes on."""
+        if self.count > 0 and self.count % REPEAT_NUDGE_EVERY == 0:
+            return f"the same command has now failed {self.count} times in a row; try a different approach"
+        return None

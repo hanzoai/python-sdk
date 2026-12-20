@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent / "spec"
 
-PINNED_DIGEST = "0a77a27666757fe24f25a5a73677ca4901e7ef785077291287d3276adddb4337"
+PINNED_DIGEST = "7c0b5d0dd36435fd8892466518101549c46869ccc8364f78ad19539446a4e36d"
 
 
 def digest(root: Path = ROOT) -> str:
@@ -67,7 +67,7 @@ def _pattern_matches(pattern: str, value: str) -> bool:
 def check(instance: Any, sch: dict[str, Any], at: str = "$") -> list[str]:
     """The violations of ``instance`` against the subset of JSON Schema the spec uses:
     ``type``, ``const``, ``enum``, ``required``, ``properties``, ``additionalProperties: false``,
-    ``items``, ``minimum``, ``minLength``, ``maxLength``, ``minItems``, ``pattern``, ``not``, ``allOf`` and
+    ``items``, ``minimum``, ``exclusiveMinimum``, ``minLength``, ``maxLength``, ``minItems``, ``pattern``, ``not``, ``allOf`` and
     ``if``/``then``/``else``. ``pattern`` is the one form ``^[<class>]{<n>}$``; any other is an error."""
     bad: list[str] = []
     if "type" in sch:
@@ -80,6 +80,8 @@ def check(instance: Any, sch: dict[str, Any], at: str = "$") -> list[str]:
         bad.append(f"{at}: not one of {sch['enum']}")
     if isinstance(instance, (int, float)) and not isinstance(instance, bool) and "minimum" in sch and instance < sch["minimum"]:
         bad.append(f"{at}: below {sch['minimum']}")
+    if isinstance(instance, (int, float)) and not isinstance(instance, bool) and "exclusiveMinimum" in sch and instance <= sch["exclusiveMinimum"]:
+        bad.append(f"{at}: not above {sch['exclusiveMinimum']}")
     if isinstance(instance, str):
         if len(instance) < sch.get("minLength", 0):
             bad.append(f"{at}: shorter than {sch['minLength']}")

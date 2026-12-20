@@ -1,179 +1,71 @@
 {
   "name": "steps",
-  "default_max_steps": 100,
-  "hard_max_steps": 1000,
-  "effective": [
-    {
-      "configured": 0,
-      "effective": 1
-    },
-    {
-      "configured": 1,
-      "effective": 1
-    },
-    {
-      "configured": 50,
-      "effective": 50
-    },
-    {
-      "configured": 100,
-      "effective": 100
-    },
-    {
-      "configured": 1000,
-      "effective": 1000
-    },
-    {
-      "configured": 1001,
-      "effective": 1000
-    },
-    {
-      "configured": 5000,
-      "effective": 1000
-    }
-  ],
+  "default_max_steps": null,
   "exceeded": [
     {
       "step": 1,
-      "ceiling": 100,
+      "limit": 100,
       "exceeded": false
     },
     {
       "step": 100,
-      "ceiling": 100,
+      "limit": 100,
       "exceeded": false
     },
     {
       "step": 101,
-      "ceiling": 100,
+      "limit": 100,
       "exceeded": true
     },
     {
       "step": 1000,
-      "ceiling": 5000,
+      "limit": 5000,
+      "exceeded": false
+    },
+    {
+      "step": 5001,
+      "limit": 5000,
+      "exceeded": true
+    },
+    {
+      "step": 1,
+      "limit": 0,
+      "exceeded": true
+    },
+    {
+      "step": 1,
+      "limit": 1,
+      "exceeded": false
+    },
+    {
+      "step": 2,
+      "limit": 1,
+      "exceeded": true
+    },
+    {
+      "step": 1,
+      "limit": null,
+      "exceeded": false
+    },
+    {
+      "step": 1000,
+      "limit": null,
       "exceeded": false
     },
     {
       "step": 1001,
-      "ceiling": 5000,
-      "exceeded": true
-    },
-    {
-      "step": 1,
-      "ceiling": 0,
+      "limit": null,
       "exceeded": false
     },
     {
-      "step": 2,
-      "ceiling": 0,
-      "exceeded": true
-    },
-    {
-      "step": 1,
-      "ceiling": 1,
+      "step": 4294967295,
+      "limit": null,
       "exceeded": false
     },
     {
-      "step": 2,
-      "ceiling": 1,
-      "exceeded": true
-    }
-  ],
-  "warning": [
-    {
-      "step": 1,
-      "ceiling": 100,
-      "warning": null
-    },
-    {
-      "step": 79,
-      "ceiling": 100,
-      "warning": null
-    },
-    {
-      "step": 80,
-      "ceiling": 100,
-      "warning": "20 step(s) remaining before step ceiling (100); wrap up and verify final output"
-    },
-    {
-      "step": 99,
-      "ceiling": 100,
-      "warning": "1 step(s) remaining before step ceiling (100); wrap up and verify final output"
-    },
-    {
-      "step": 100,
-      "ceiling": 100,
-      "warning": null
-    },
-    {
-      "step": 101,
-      "ceiling": 100,
-      "warning": null
-    },
-    {
-      "step": 4,
-      "ceiling": 10,
-      "warning": null
-    },
-    {
-      "step": 5,
-      "ceiling": 10,
-      "warning": "5 step(s) remaining before step ceiling (10); wrap up and verify final output"
-    },
-    {
-      "step": 9,
-      "ceiling": 10,
-      "warning": "1 step(s) remaining before step ceiling (10); wrap up and verify final output"
-    },
-    {
-      "step": 10,
-      "ceiling": 10,
-      "warning": null
-    },
-    {
-      "step": 0,
-      "ceiling": 1,
-      "warning": null
-    },
-    {
-      "step": 1,
-      "ceiling": 1,
-      "warning": null
-    },
-    {
-      "step": 10,
-      "ceiling": 30,
-      "warning": null
-    },
-    {
-      "step": 15,
-      "ceiling": 30,
-      "warning": "15 step(s) remaining before step ceiling (30); wrap up and verify final output"
-    },
-    {
-      "step": 29,
-      "ceiling": 30,
-      "warning": "1 step(s) remaining before step ceiling (30); wrap up and verify final output"
-    },
-    {
-      "step": 980,
-      "ceiling": 2000,
-      "warning": "20 step(s) remaining before step ceiling (1000); wrap up and verify final output"
-    },
-    {
-      "step": 979,
-      "ceiling": 2000,
-      "warning": null
-    },
-    {
-      "step": 0,
-      "ceiling": 2,
-      "warning": null
-    },
-    {
-      "step": 1,
-      "ceiling": 2,
-      "warning": "1 step(s) remaining before step ceiling (2); wrap up and verify final output"
+      "step": 4294967295,
+      "limit": 4294967295,
+      "exceeded": false
     }
   ],
   "check": [
@@ -195,17 +87,27 @@
     },
     {
       "value": 1001,
-      "ok": false
+      "ok": true
     },
     {
       "value": 5000,
-      "ok": false
+      "ok": true
+    },
+    {
+      "value": 1000000,
+      "ok": true
+    },
+    {
+      "value": 4294967295,
+      "ok": true
     }
   ],
   "caps": {
-    "default_max_cost_usd": 20.0,
-    "default_max_wall_secs": 1800,
-    "default_max_repeat_failures": 5,
+    "default_caps": {
+      "max_cost_usd": null,
+      "max_tokens": null,
+      "max_wall_secs": null
+    },
     "cost": [
       {
         "spent": 0.0,
@@ -220,7 +122,7 @@
       {
         "spent": 20.0001,
         "cap": 20.0,
-        "message": "budget ceiling exceeded: cost $20.0001 > max $20.0000"
+        "message": "budget limit exceeded: cost $20.0001 > max $20.0000"
       },
       {
         "spent": 50.0,
@@ -240,7 +142,12 @@
       {
         "spent": 1.5,
         "cap": 1.0,
-        "message": "budget ceiling exceeded: cost $1.5000 > max $1.0000"
+        "message": "budget limit exceeded: cost $1.5000 > max $1.0000"
+      },
+      {
+        "spent": 1000000000000.0,
+        "cap": null,
+        "message": null
       }
     ],
     "wall": [
@@ -257,7 +164,7 @@
       {
         "elapsed_secs": 1801,
         "cap_secs": 1800,
-        "message": "wall-clock ceiling exceeded: 1801s > max 1800s"
+        "message": "wall-clock limit exceeded: 1801s > max 1800s"
       },
       {
         "elapsed_secs": 99999,
@@ -267,18 +174,18 @@
       {
         "elapsed_secs": 5,
         "cap_secs": 4,
-        "message": "wall-clock ceiling exceeded: 5s > max 4s"
+        "message": "wall-clock limit exceeded: 5s > max 4s"
+      },
+      {
+        "elapsed_secs": 1000000000,
+        "cap_secs": null,
+        "message": null
       }
     ],
     "repeat": [
       {
-        "name": "five identical failures trip it",
-        "cap": 5,
+        "name": "four identical failures earn no note",
         "sequence": [
-          {
-            "command": "make",
-            "failed": true
-          },
           {
             "command": "make",
             "failed": true
@@ -296,12 +203,15 @@
             "failed": true
           }
         ],
-        "message": "loop abort: the same command failed 5 times in a row"
+        "note": null
       },
       {
-        "name": "four do not",
-        "cap": 5,
+        "name": "five identical failures earn a note",
         "sequence": [
+          {
+            "command": "make",
+            "failed": true
+          },
           {
             "command": "make",
             "failed": true
@@ -319,11 +229,106 @@
             "failed": true
           }
         ],
-        "message": null
+        "note": "the same command has now failed 5 times in a row; try a different approach"
+      },
+      {
+        "name": "the note comes again at ten",
+        "sequence": [
+          {
+            "command": "make",
+            "failed": true
+          },
+          {
+            "command": "make",
+            "failed": true
+          },
+          {
+            "command": "make",
+            "failed": true
+          },
+          {
+            "command": "make",
+            "failed": true
+          },
+          {
+            "command": "make",
+            "failed": true
+          },
+          {
+            "command": "make",
+            "failed": true
+          },
+          {
+            "command": "make",
+            "failed": true
+          },
+          {
+            "command": "make",
+            "failed": true
+          },
+          {
+            "command": "make",
+            "failed": true
+          },
+          {
+            "command": "make",
+            "failed": true
+          }
+        ],
+        "note": "the same command has now failed 10 times in a row; try a different approach"
+      },
+      {
+        "name": "and not at eleven",
+        "sequence": [
+          {
+            "command": "make",
+            "failed": true
+          },
+          {
+            "command": "make",
+            "failed": true
+          },
+          {
+            "command": "make",
+            "failed": true
+          },
+          {
+            "command": "make",
+            "failed": true
+          },
+          {
+            "command": "make",
+            "failed": true
+          },
+          {
+            "command": "make",
+            "failed": true
+          },
+          {
+            "command": "make",
+            "failed": true
+          },
+          {
+            "command": "make",
+            "failed": true
+          },
+          {
+            "command": "make",
+            "failed": true
+          },
+          {
+            "command": "make",
+            "failed": true
+          },
+          {
+            "command": "make",
+            "failed": true
+          }
+        ],
+        "note": null
       },
       {
         "name": "a success resets",
-        "cap": 5,
         "sequence": [
           {
             "command": "make",
@@ -362,11 +367,10 @@
             "failed": true
           }
         ],
-        "message": null
+        "note": null
       },
       {
         "name": "a different command resets",
-        "cap": 5,
         "sequence": [
           {
             "command": "make",
@@ -405,240 +409,10 @@
             "failed": true
           }
         ],
-        "message": null
+        "note": null
       },
       {
-        "name": "a cap of one",
-        "cap": 1,
-        "sequence": [
-          {
-            "command": "x",
-            "failed": true
-          }
-        ],
-        "message": "loop abort: the same command failed 1 times in a row"
-      },
-      {
-        "name": "a cap of zero behaves as one",
-        "cap": 0,
-        "sequence": [
-          {
-            "command": "x",
-            "failed": true
-          }
-        ],
-        "message": "loop abort: the same command failed 1 times in a row"
-      },
-      {
-        "name": "no cap",
-        "cap": null,
-        "sequence": [
-          {
-            "command": "x",
-            "failed": true
-          },
-          {
-            "command": "x",
-            "failed": true
-          },
-          {
-            "command": "x",
-            "failed": true
-          },
-          {
-            "command": "x",
-            "failed": true
-          },
-          {
-            "command": "x",
-            "failed": true
-          },
-          {
-            "command": "x",
-            "failed": true
-          },
-          {
-            "command": "x",
-            "failed": true
-          },
-          {
-            "command": "x",
-            "failed": true
-          },
-          {
-            "command": "x",
-            "failed": true
-          },
-          {
-            "command": "x",
-            "failed": true
-          },
-          {
-            "command": "x",
-            "failed": true
-          },
-          {
-            "command": "x",
-            "failed": true
-          },
-          {
-            "command": "x",
-            "failed": true
-          },
-          {
-            "command": "x",
-            "failed": true
-          },
-          {
-            "command": "x",
-            "failed": true
-          },
-          {
-            "command": "x",
-            "failed": true
-          },
-          {
-            "command": "x",
-            "failed": true
-          },
-          {
-            "command": "x",
-            "failed": true
-          },
-          {
-            "command": "x",
-            "failed": true
-          },
-          {
-            "command": "x",
-            "failed": true
-          },
-          {
-            "command": "x",
-            "failed": true
-          },
-          {
-            "command": "x",
-            "failed": true
-          },
-          {
-            "command": "x",
-            "failed": true
-          },
-          {
-            "command": "x",
-            "failed": true
-          },
-          {
-            "command": "x",
-            "failed": true
-          },
-          {
-            "command": "x",
-            "failed": true
-          },
-          {
-            "command": "x",
-            "failed": true
-          },
-          {
-            "command": "x",
-            "failed": true
-          },
-          {
-            "command": "x",
-            "failed": true
-          },
-          {
-            "command": "x",
-            "failed": true
-          },
-          {
-            "command": "x",
-            "failed": true
-          },
-          {
-            "command": "x",
-            "failed": true
-          },
-          {
-            "command": "x",
-            "failed": true
-          },
-          {
-            "command": "x",
-            "failed": true
-          },
-          {
-            "command": "x",
-            "failed": true
-          },
-          {
-            "command": "x",
-            "failed": true
-          },
-          {
-            "command": "x",
-            "failed": true
-          },
-          {
-            "command": "x",
-            "failed": true
-          },
-          {
-            "command": "x",
-            "failed": true
-          },
-          {
-            "command": "x",
-            "failed": true
-          },
-          {
-            "command": "x",
-            "failed": true
-          },
-          {
-            "command": "x",
-            "failed": true
-          },
-          {
-            "command": "x",
-            "failed": true
-          },
-          {
-            "command": "x",
-            "failed": true
-          },
-          {
-            "command": "x",
-            "failed": true
-          },
-          {
-            "command": "x",
-            "failed": true
-          },
-          {
-            "command": "x",
-            "failed": true
-          },
-          {
-            "command": "x",
-            "failed": true
-          },
-          {
-            "command": "x",
-            "failed": true
-          },
-          {
-            "command": "x",
-            "failed": true
-          }
-        ],
-        "message": null
-      },
-      {
-        "name": "failures of different commands never trip",
-        "cap": 5,
+        "name": "failures of different commands never earn one",
         "sequence": [
           {
             "command": "c0",
@@ -761,11 +535,10 @@
             "failed": true
           }
         ],
-        "message": null
+        "note": null
       },
       {
-        "name": "spellings of one command trip it",
-        "cap": 5,
+        "name": "spellings of one command count together",
         "sequence": [
           {
             "command": "make test",
@@ -788,11 +561,10 @@
             "failed": true
           }
         ],
-        "message": "loop abort: the same command failed 5 times in a row"
+        "note": "the same command has now failed 5 times in a row; try a different approach"
       },
       {
         "name": "a different argument is a different command",
-        "cap": 5,
         "sequence": [
           {
             "command": "make a",
@@ -819,10 +591,116 @@
             "failed": true
           }
         ],
-        "message": null
+        "note": null
+      },
+      {
+        "name": "twenty-five failures go on being counted",
+        "sequence": [
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          },
+          {
+            "command": "x",
+            "failed": true
+          }
+        ],
+        "note": "the same command has now failed 25 times in a row; try a different approach"
       }
     ],
-    "default_max_tokens": 2000000,
+    "repeat_nudge_every": 5,
     "tokens": [
       {
         "used": 0,
@@ -837,7 +715,7 @@
       {
         "used": 101,
         "cap": 100,
-        "message": "token ceiling exceeded: 101 > max 100"
+        "message": "token limit exceeded: 101 > max 100"
       },
       {
         "used": 1000000000,
@@ -847,11 +725,10 @@
       {
         "used": 3000000,
         "cap": 2000000,
-        "message": "token ceiling exceeded: 3000000 > max 2000000"
+        "message": "token limit exceeded: 3000000 > max 2000000"
       }
     ],
-    "hard_max_wall_secs": 86400,
-    "check_wall": [
+    "check_seconds": [
       {
         "secs": 0,
         "ok": false
@@ -870,176 +747,94 @@
       },
       {
         "secs": 86401,
-        "ok": false
+        "ok": true
+      },
+      {
+        "secs": 1000000000000,
+        "ok": true
       }
     ],
-    "hard_max_cost_usd": 1000.0,
-    "hard_max_tokens": 100000000,
-    "hard_run_max_cost_usd": 10000.0,
-    "hard_run_max_tokens": 2000000000,
     "check_usd": [
       {
         "usd": 0.01,
-        "ceiling": 1000.0,
         "ok": true
       },
       {
         "usd": 20.0,
-        "ceiling": 1000.0,
         "ok": true
       },
       {
         "usd": 1000.0,
-        "ceiling": 1000.0,
         "ok": true
       },
       {
         "usd": 1000.01,
-        "ceiling": 1000.0,
-        "ok": false
-      },
-      {
-        "usd": 0.0,
-        "ceiling": 1000.0,
-        "ok": false
-      },
-      {
-        "usd": -1.0,
-        "ceiling": 1000.0,
-        "ok": false
-      },
-      {
-        "usd": 10000.0,
-        "ceiling": 10000.0,
         "ok": true
       },
       {
         "usd": 10000.5,
-        "ceiling": 10000.0,
+        "ok": true
+      },
+      {
+        "usd": 1000000000000.0,
+        "ok": true
+      },
+      {
+        "usd": 0.0,
+        "ok": false
+      },
+      {
+        "usd": -1.0,
         "ok": false
       },
       {
         "usd": 1e+300,
-        "ceiling": 1000000000000.0,
-        "ok": false
+        "ok": true
       }
     ],
     "check_tokens": [
       {
         "tokens": 0,
-        "ceiling": 100000000,
         "ok": false
       },
       {
         "tokens": 1,
-        "ceiling": 100000000,
         "ok": true
       },
       {
         "tokens": 2000000,
-        "ceiling": 100000000,
         "ok": true
       },
       {
         "tokens": 100000000,
-        "ceiling": 100000000,
         "ok": true
       },
       {
         "tokens": 100000001,
-        "ceiling": 100000000,
-        "ok": false
+        "ok": true
       },
       {
         "tokens": 2000000000,
-        "ceiling": 2000000000,
         "ok": true
       },
       {
         "tokens": 2000000001,
-        "ceiling": 2000000000,
-        "ok": false
+        "ok": true
+      },
+      {
+        "tokens": 18446744073709551615,
+        "ok": true
       }
     ],
     "run": {
-      "default_max_cost_usd": 200.0,
-      "default_max_tokens": 50000000,
-      "default_max_wall_secs": 21600,
+      "default_caps": {
+        "max_cost_usd": null,
+        "max_tokens": null,
+        "max_wall_secs": null
+      },
       "cases": [
         {
-          "name": "within every default",
-          "spent_usd": 10.0,
-          "tokens": 1000,
-          "elapsed_secs": 60,
-          "caps": {
-            "max_cost_usd": 200.0,
-            "max_tokens": 50000000,
-            "max_wall_secs": 21600
-          },
-          "message": null
-        },
-        {
-          "name": "exactly the spend cap",
-          "spent_usd": 200.0,
-          "tokens": 0,
-          "elapsed_secs": 0,
-          "caps": {
-            "max_cost_usd": 200.0,
-            "max_tokens": 50000000,
-            "max_wall_secs": 21600
-          },
-          "message": null
-        },
-        {
-          "name": "over the spend cap",
-          "spent_usd": 200.5,
-          "tokens": 0,
-          "elapsed_secs": 0,
-          "caps": {
-            "max_cost_usd": 200.0,
-            "max_tokens": 50000000,
-            "max_wall_secs": 21600
-          },
-          "message": "run budget ceiling exceeded: cost $200.5000 > max $200.0000"
-        },
-        {
-          "name": "over the token cap",
-          "spent_usd": 0.0,
-          "tokens": 50000001,
-          "elapsed_secs": 0,
-          "caps": {
-            "max_cost_usd": 200.0,
-            "max_tokens": 50000000,
-            "max_wall_secs": 21600
-          },
-          "message": "run token ceiling exceeded: 50000001 > max 50000000"
-        },
-        {
-          "name": "over the wall cap",
-          "spent_usd": 0.0,
-          "tokens": 0,
-          "elapsed_secs": 21601,
-          "caps": {
-            "max_cost_usd": 200.0,
-            "max_tokens": 50000000,
-            "max_wall_secs": 21600
-          },
-          "message": "run wall-clock ceiling exceeded: 21601s > max 21600s"
-        },
-        {
-          "name": "spend is checked before tokens and wall",
-          "spent_usd": 300.0,
-          "tokens": 60000000,
-          "elapsed_secs": 99999,
-          "caps": {
-            "max_cost_usd": 200.0,
-            "max_tokens": 50000000,
-            "max_wall_secs": 21600
-          },
-          "message": "run budget ceiling exceeded: cost $300.0000 > max $200.0000"
-        },
-        {
-          "name": "no caps",
+          "name": "no limit stops nothing",
           "spent_usd": 1000000000.0,
           "tokens": 1000000000000,
           "elapsed_secs": 10000000,
@@ -1051,7 +846,91 @@
           "message": null
         },
         {
-          "name": "a route that reports no cost is bounded by tokens",
+          "name": "no limit stops nothing, the same with every cap written null",
+          "spent_usd": 1000000000.0,
+          "tokens": 1000000000000,
+          "elapsed_secs": 10000000,
+          "caps": {
+            "max_cost_usd": null,
+            "max_tokens": null,
+            "max_wall_secs": null
+          },
+          "message": null
+        },
+        {
+          "name": "within every limit",
+          "spent_usd": 10.0,
+          "tokens": 1000,
+          "elapsed_secs": 60,
+          "caps": {
+            "max_cost_usd": 200.0,
+            "max_tokens": 50000000,
+            "max_wall_secs": 21600
+          },
+          "message": null
+        },
+        {
+          "name": "exactly the spend limit",
+          "spent_usd": 200.0,
+          "tokens": 0,
+          "elapsed_secs": 0,
+          "caps": {
+            "max_cost_usd": 200.0,
+            "max_tokens": null,
+            "max_wall_secs": null
+          },
+          "message": null
+        },
+        {
+          "name": "over the spend limit",
+          "spent_usd": 200.5,
+          "tokens": 0,
+          "elapsed_secs": 0,
+          "caps": {
+            "max_cost_usd": 200.0,
+            "max_tokens": null,
+            "max_wall_secs": null
+          },
+          "message": "run budget limit exceeded: cost $200.5000 > max $200.0000"
+        },
+        {
+          "name": "over the token limit",
+          "spent_usd": 0.0,
+          "tokens": 50000001,
+          "elapsed_secs": 0,
+          "caps": {
+            "max_cost_usd": null,
+            "max_tokens": 50000000,
+            "max_wall_secs": null
+          },
+          "message": "run token limit exceeded: 50000001 > max 50000000"
+        },
+        {
+          "name": "over the wall limit",
+          "spent_usd": 0.0,
+          "tokens": 0,
+          "elapsed_secs": 21601,
+          "caps": {
+            "max_cost_usd": null,
+            "max_tokens": null,
+            "max_wall_secs": 21600
+          },
+          "message": "run wall-clock limit exceeded: 21601s > max 21600s"
+        },
+        {
+          "name": "spend is checked before tokens and wall",
+          "spent_usd": 300.0,
+          "tokens": 60000000,
+          "elapsed_secs": 99999,
+          "caps": {
+            "max_cost_usd": 200.0,
+            "max_tokens": 50000000,
+            "max_wall_secs": 21600
+          },
+          "message": "run budget limit exceeded: cost $300.0000 > max $200.0000"
+        },
+        {
+          "name": "a route that reports no cost is bounded by tokens when tokens are limited",
           "spent_usd": 0.0,
           "tokens": 3000,
           "elapsed_secs": 0,
@@ -1060,7 +939,7 @@
             "max_tokens": 2500,
             "max_wall_secs": null
           },
-          "message": "run token ceiling exceeded: 3000 > max 2500"
+          "message": "run token limit exceeded: 3000 > max 2500"
         }
       ]
     },

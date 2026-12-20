@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Hanzo Gen eval receipt",
-  "description": "What `hanzo eval run --json` prints. sealed: a task of the suite is test-set content (every task of a suite read from a file is, unless it says otherwise), so no row below carries its text or verifier output and the receipt is never shared in plaintext. engine: what the run measured; verified means the checkpoint was read from the engine's own port, never a gateway alias or a mock, and every sample names that checkpoint and build. trainable: only a live, verified run of a built-in suite (core, quick) with no sealed task, in which every sample was scored and trainable and none ran on a contended host. A sample that was scored (pass or fail) names the model call behind it; an infra_error is neither a pass nor a fail and is left out of every rate; a contended sample (host busy or unmeasured) is likewise left out of passed, total and passRate and counted in contended. confined: every setup and grader command of the run ran inside the kernel sandbox (a private filesystem view, no network, a cleared environment); a run against an engine, and a trainable one, are made only when it is true.",
+  "description": "What `hanzo eval run --json` prints. sealed: a task of the suite is test-set content (every task of a suite read from a file is, unless it says otherwise), so no row below carries its text or verifier output and the receipt is never shared in plaintext. engine: what the run measured; verified means the checkpoint was read from the engine's own port, never a gateway alias or a mock, and every sample names that checkpoint and build. trainable: only a live, verified run of a built-in suite (core, quick) with no sealed task, in which every sample was scored and trainable and none ran on a contended host. A sample that was scored (pass or fail) names the model call behind it; an infra_error is neither a pass nor a fail and is left out of every rate; a contended sample (host busy or unmeasured) is likewise left out of passed, total and passRate and counted in contended. confined: every setup and grader command of the run ran inside the kernel sandbox (a private filesystem view, no network, a cleared environment); a run against an engine, and a trainable one, are made only when it is true. limits: what the run was held to, written whether or not any was set; null is no limit, and a run with none goes on until it is done. Each task row names the step limit it ran under (maxSteps, null for none).",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -21,6 +21,7 @@
     "sealed",
     "trainable",
     "confined",
+    "limits",
     "engine",
     "profiles"
   ],
@@ -196,6 +197,7 @@
                 "durationMs",
                 "policyViolationsBlocked",
                 "verifiedMinimal",
+                "maxSteps",
                 "outcome",
                 "requestIds",
                 "checkpointSha256",
@@ -257,6 +259,13 @@
                 },
                 "verifiedMinimal": {
                   "type": "boolean"
+                },
+                "maxSteps": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 1
                 },
                 "error": {
                   "type": "string"
@@ -352,6 +361,46 @@
             "type": "integer",
             "minimum": 0
           }
+        }
+      }
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "maxSteps",
+        "runMaxCostUsd",
+        "runMaxTokens",
+        "runMaxWallSecs"
+      ],
+      "properties": {
+        "maxSteps": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "runMaxCostUsd": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "runMaxTokens": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "runMaxWallSecs": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
         }
       }
     },

@@ -7,7 +7,7 @@
       "tasks": [
         {
           "id": "a",
-          "maxSteps": 100,
+          "maxSteps": null,
           "timeoutSecs": 60,
           "sealed": true,
           "expectedStdout": null,
@@ -29,7 +29,7 @@
       "tasks": [
         {
           "id": "a",
-          "maxSteps": 100,
+          "maxSteps": null,
           "timeoutSecs": 60,
           "sealed": true,
           "expectedStdout": null,
@@ -51,7 +51,7 @@
       "tasks": [
         {
           "id": "a",
-          "maxSteps": 100,
+          "maxSteps": null,
           "timeoutSecs": 60,
           "sealed": true,
           "expectedStdout": null,
@@ -73,7 +73,7 @@
       "tasks": [
         {
           "id": "a",
-          "maxSteps": 100,
+          "maxSteps": null,
           "timeoutSecs": 60,
           "sealed": true,
           "expectedStdout": null,
@@ -109,7 +109,7 @@
       "tasks": [
         {
           "id": "a",
-          "maxSteps": 100,
+          "maxSteps": null,
           "timeoutSecs": 60,
           "sealed": true,
           "expectedStdout": null,
@@ -123,7 +123,7 @@
       "tasks": [
         {
           "id": "u",
-          "maxSteps": 100,
+          "maxSteps": null,
           "timeoutSecs": 60,
           "sealed": true,
           "expectedStdout": null,
@@ -132,12 +132,48 @@
       ]
     },
     {
-      "name": "maxSteps at the hard ceiling",
-      "raw": "[{\"id\": \"m\", \"title\": \"Task m\", \"category\": \"c\", \"prompt\": \"do m\", \"verifyCommand\": \"true\", \"maxSteps\": 1000}]",
+      "name": "maxSteps past any old ceiling",
+      "raw": "[{\"id\": \"m\", \"title\": \"Task m\", \"category\": \"c\", \"prompt\": \"do m\", \"verifyCommand\": \"true\", \"maxSteps\": 1000}, {\"id\": \"n\", \"title\": \"Task n\", \"category\": \"c\", \"prompt\": \"do n\", \"verifyCommand\": \"true\", \"maxSteps\": 1000000}]",
       "tasks": [
         {
           "id": "m",
           "maxSteps": 1000,
+          "timeoutSecs": 60,
+          "sealed": true,
+          "expectedStdout": null,
+          "verifierFiles": []
+        },
+        {
+          "id": "n",
+          "maxSteps": 1000000,
+          "timeoutSecs": 60,
+          "sealed": true,
+          "expectedStdout": null,
+          "verifierFiles": []
+        }
+      ]
+    },
+    {
+      "name": "maxSteps null is no limit",
+      "raw": "[{\"id\": \"m\", \"title\": \"Task m\", \"category\": \"c\", \"prompt\": \"do m\", \"verifyCommand\": \"true\", \"maxSteps\": null}]",
+      "tasks": [
+        {
+          "id": "m",
+          "maxSteps": null,
+          "timeoutSecs": 60,
+          "sealed": true,
+          "expectedStdout": null,
+          "verifierFiles": []
+        }
+      ]
+    },
+    {
+      "name": "maxSteps 1",
+      "raw": "[{\"id\": \"m\", \"title\": \"Task m\", \"category\": \"c\", \"prompt\": \"do m\", \"verifyCommand\": \"true\", \"maxSteps\": 1}]",
+      "tasks": [
+        {
+          "id": "m",
+          "maxSteps": 1,
           "timeoutSecs": 60,
           "sealed": true,
           "expectedStdout": null,
@@ -151,7 +187,7 @@
       "tasks": [
         {
           "id": "s1",
-          "maxSteps": 100,
+          "maxSteps": null,
           "timeoutSecs": 60,
           "sealed": true,
           "expectedStdout": null,
@@ -159,7 +195,7 @@
         },
         {
           "id": "s2",
-          "maxSteps": 100,
+          "maxSteps": null,
           "timeoutSecs": 60,
           "sealed": false,
           "expectedStdout": null,
@@ -173,7 +209,7 @@
       "tasks": [
         {
           "id": "v",
-          "maxSteps": 100,
+          "maxSteps": null,
           "timeoutSecs": 60,
           "sealed": true,
           "expectedStdout": null,
@@ -250,8 +286,13 @@
       "tasks": null
     },
     {
-      "name": "maxSteps over the hard ceiling",
-      "raw": "[{\"id\": \"z\", \"title\": \"Task z\", \"category\": \"c\", \"prompt\": \"do z\", \"verifyCommand\": \"true\", \"maxSteps\": 1001}]",
+      "name": "maxSteps past what an unsigned 32-bit integer holds",
+      "raw": "[{\"id\": \"z\", \"title\": \"Task z\", \"category\": \"c\", \"prompt\": \"do z\", \"verifyCommand\": \"true\", \"maxSteps\": 4294967296}]",
+      "tasks": null
+    },
+    {
+      "name": "maxSteps negative",
+      "raw": "[{\"id\": \"z\", \"title\": \"Task z\", \"category\": \"c\", \"prompt\": \"do z\", \"verifyCommand\": \"true\", \"maxSteps\": -1}]",
       "tasks": null
     },
     {
@@ -431,7 +472,7 @@
     }
   ],
   "builtin": {
-    "max_steps": 100,
+    "max_steps": null,
     "suites": {
       "core": [
         "shell-discover",

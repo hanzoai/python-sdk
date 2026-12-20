@@ -105,43 +105,45 @@ def test_comparisons_are_refused() -> None:
 # ---------------------------------------------------------------- budget, caps, retry, sse
 def test_step_budget() -> None:
     f = fx("steps")
-    assert (budget.DEFAULT_MAX_STEPS, budget.HARD_MAX_STEPS) == (f["default_max_steps"], f["hard_max_steps"])
-    assert all(budget.effective(c["configured"]) == c["effective"] for c in f["effective"])
-    assert all(budget.exceeded(c["step"], c["ceiling"]) == c["exceeded"] for c in f["exceeded"])
-    assert all(budget.warning(c["step"], c["ceiling"]) == c["warning"] for c in f["warning"])
+    assert f["default_max_steps"] is None
+    assert all(budget.exceeded(c["step"], c["limit"]) == c["exceeded"] for c in f["exceeded"])
     for c in f["check"]:
         if c["ok"]:
-            budget.check(c["value"], "v")
+            budget.steps(c["value"], "v")
         else:
             with pytest.raises(ValueError):
-                budget.check(c["value"], "v")
+                budget.steps(c["value"], "v")
+
+
+def test_a_run_with_no_limit_is_never_stopped() -> None:
+    assert not budget.exceeded(2**32 - 1, None)
+    assert budget.default_run_caps() == {"max_cost_usd": None, "max_tokens": None, "max_wall_secs": None}
+    assert budget.run_exceeded(1e12, 2**64 - 1, 2**64 - 1, budget.default_run_caps()) is None
 
 
 def test_caps() -> None:
     caps = fx("steps")["caps"]
-    assert (budget.DEFAULT_MAX_COST_USD, budget.DEFAULT_MAX_WALL_SECS, budget.DEFAULT_MAX_REPEAT_FAILURES) == (caps["default_max_cost_usd"], caps["default_max_wall_secs"], caps["default_max_repeat_failures"])
+    assert budget.default_run_caps() == caps["default_caps"]
     assert all(budget.cost_exceeded(c["spent"], c["cap"]) == c["message"] for c in caps["cost"])
     assert all(budget.wall_exceeded(c["elapsed_secs"], c["cap_secs"]) == c["message"] for c in caps["wall"])
-    assert budget.DEFAULT_MAX_TOKENS == caps["default_max_tokens"] and budget.HARD_MAX_WALL_SECS == caps["hard_max_wall_secs"]
     assert all(budget.tokens_exceeded(c["used"], c["cap"]) == c["message"] for c in caps["tokens"])
-    assert (budget.HARD_MAX_COST_USD, budget.HARD_MAX_TOKENS, budget.HARD_RUN_MAX_COST_USD, budget.HARD_RUN_MAX_TOKENS) == (caps["hard_max_cost_usd"], caps["hard_max_tokens"], caps["hard_run_max_cost_usd"], caps["hard_run_max_tokens"])
-    for kind, check, key in (("check_wall", budget.check_wall, "secs"), ("check_usd", budget.check_usd, "usd"), ("check_tokens", budget.check_tokens, "tokens")):
+    for kind, check, key in (("check_seconds", budget.seconds, "secs"), ("check_usd", budget.usd, "usd"), ("check_tokens", budget.tokens, "tokens")):
         for c in caps[kind]:
-            args = (c[key], c["ceiling"], "v") if "ceiling" in c else (c[key], "v")
             if c["ok"]:
-                check(*args)
+                check(c[key], "v")
             else:
                 with pytest.raises(ValueError):
-                    check(*args)
+                    check(c[key], "v")
     assert all(budget.normalise_command(c["command"]) == c["normalised"] for c in caps["normalise"])
     run = caps["run"]
-    assert budget.default_run_caps() == {"max_cost_usd": run["default_max_cost_usd"], "max_tokens": run["default_max_tokens"], "max_wall_secs": run["default_max_wall_secs"]}
+    assert budget.default_run_caps() == run["default_caps"]
     assert all(budget.run_exceeded(c["spent_usd"], c["tokens"], c["elapsed_secs"], c["caps"]) == c["message"] for c in run["cases"])
+    assert budget.REPEAT_NUDGE_EVERY == caps["repeat_nudge_every"]
     for c in caps["repeat"]:
         g = budget.RepeatGuard()
         for s in c["sequence"]:
             g.observe(s["command"], s["failed"])
-        assert g.tripped(c["cap"]) == c["message"], c["name"]
+        assert g.nudge() == c["note"], c["name"]
 
 
 def test_retry() -> None:
@@ -181,7 +183,7 @@ def test_manifests_and_grading() -> None:
             assert got == c["tasks"], c["name"]
     for c in f["grade"]:
         assert suite.grade(c["code"], c["stdout"], c["stderr"], c["expected_stdout"], c["marker"]) == (c["passed"], c["summary"]), c
-    assert f["builtin"]["max_steps"] == budget.DEFAULT_MAX_STEPS
+    assert f["builtin"]["max_steps"] is None
 
 
 def test_sealed_rows_provenance_and_schema() -> None:

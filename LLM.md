@@ -531,7 +531,7 @@ re-locks `uv.lock` with the local uv and syncs a `.venv` on every checkout and c
 `pkg/hanzo-gen` (`import hanzo_gen`) is a stdlib-only sketch of the harness kernels in
 hanzoai/gen, the authoritative Rust crate behind the `hanzo` CLI. Users run `hanzo`
 (`hanzo eval`, `hanzo gen`, `hanzo dev`); nothing here runs a model. What is mirrored:
-step budget, run caps and their hard ceilings (`budget`), SSE reassembly and the retry judge
+opt-in step, spend, token and wall limits with no default and no ceiling, the repeat-failure note (`budget`), SSE reassembly and the retry judge
 (`sse`, `retry`), eval manifests, `graderFiles` and grading with the per-run marker
 (`suite`), sealed receipts, sample provenance and trainable, which needs a confined run
 (`receipt`), Wilson, exact McNemar with its Newcombe interval (method 10, corrected phi, so 12/0/0/12 has width), comparison refusals and
@@ -552,7 +552,7 @@ spec: copy gen's `spec/` over, write the gen commit to `ORIGIN` (a commit that i
 GitHub, or the check cannot read it), set the pin to `spec.digest()`, make the tests pass.
 If gen squash-merges, `ORIGIN` moves to the commit on main. Never edit a vendored fixture
 here; change it in gen. The validator in `spec.py` mirrors gen's keyword list (`pattern`
-only as `^[class]{n}$`, `not`, `allOf`, `if/then/else`); a schema keyword it does not
+only as `^[class]{n}$`, `exclusiveMinimum`, `not`, `allOf`, `if/then/else`); a schema keyword it does not
 know raises.
 
 Tests: `cd pkg/hanzo-gen && uv run --no-project --python 3.12 --with pytest pytest -q`.
