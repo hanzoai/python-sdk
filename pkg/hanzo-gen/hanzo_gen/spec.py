@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent / "spec"
 
-PINNED_DIGEST = "7c0b5d0dd36435fd8892466518101549c46869ccc8364f78ad19539446a4e36d"
+PINNED_DIGEST = "35c6be7a7d8fc2479b5f493e82e75500a8410fd1db9e6a9db347306b60fd5af1"
 
 
 def digest(root: Path = ROOT) -> str:
@@ -29,6 +29,11 @@ def digest(root: Path = ROOT) -> str:
 
 def fixture(name: str) -> dict[str, Any]:
     return json.loads((ROOT / "fixtures" / f"{name}.json").read_text(encoding="utf-8"))
+
+
+def read_data(name: str) -> dict[str, Any]:
+    """A reference data file of ``spec/`` (decontamination checkers, baselines, plausibility floors)."""
+    return json.loads((ROOT / f"{name}.json").read_text())
 
 
 def schema(name: str) -> dict[str, Any]:
@@ -67,28 +72,51 @@ def _pattern_matches(pattern: str, value: str) -> bool:
 def check(instance: Any, sch: dict[str, Any], at: str = "$") -> list[str]:
     """The violations of ``instance`` against the subset of JSON Schema the spec uses:
     ``type``, ``const``, ``enum``, ``required``, ``properties``, ``additionalProperties: false``,
-    ``items``, ``minimum``, ``exclusiveMinimum``, ``minLength``, ``maxLength``, ``minItems``, ``pattern``, ``not``, ``allOf`` and
-    ``if``/``then``/``else``. ``pattern`` is the one form ``^[<class>]{<n>}$``; any other is an error."""
+    ``items``, ``minimum``, ``maximum``, ``exclusiveMinimum``, ``minLength``, ``maxLength``, ``minItems``, ``pattern``,
+    ``not``, ``allOf``, ``if``/``then``/``else`` and ``$ref`` to ``#/$defs/<name>``. ``pattern`` is the one form
+    ``^[<class>]{<n>}$``; any other pattern, type or ``$ref`` is a violation, never a pass."""
+    return _walk(sch, instance, sch, at)
+
+
+def _num(instance: Any) -> bool:
+    return isinstance(instance, (int, float)) and not isinstance(instance, bool)
+
+
+def _walk(root: dict[str, Any], instance: Any, sch: dict[str, Any], at: str) -> list[str]:
     bad: list[str] = []
+    if "$ref" in sch:
+        name = sch["$ref"].removeprefix("#/$defs/") if sch["$ref"].startswith("#/$defs/") else None
+        target = root.get("$defs", {}).get(name) if name else None
+        return _walk(root, instance, target, at) if target is not None else [f"{at}: spec error, unknown $ref {sch['$ref']}"]
     if "type" in sch:
         kinds = sch["type"] if isinstance(sch["type"], list) else [sch["type"]]
+        for k in kinds:
+            if k not in ("object", "array", "string", "boolean", "integer", "number", "null"):
+                return [f"{at}: spec error, unsupported type {k}"]
         if not any(_is(instance, k) for k in kinds):
             return [f"{at}: expected {sch['type']}"]
     if "const" in sch and instance != sch["const"]:
         bad.append(f"{at}: expected {sch['const']!r}")
     if "enum" in sch and instance not in sch["enum"]:
         bad.append(f"{at}: not one of {sch['enum']}")
-    if isinstance(instance, (int, float)) and not isinstance(instance, bool) and "minimum" in sch and instance < sch["minimum"]:
-        bad.append(f"{at}: below {sch['minimum']}")
-    if isinstance(instance, (int, float)) and not isinstance(instance, bool) and "exclusiveMinimum" in sch and instance <= sch["exclusiveMinimum"]:
-        bad.append(f"{at}: not above {sch['exclusiveMinimum']}")
+    if _num(instance):
+        if "minimum" in sch and instance < sch["minimum"]:
+            bad.append(f"{at}: below the minimum")
+        if "maximum" in sch and instance > sch["maximum"]:
+            bad.append(f"{at}: above the maximum")
+        if "exclusiveMinimum" in sch and instance <= sch["exclusiveMinimum"]:
+            bad.append(f"{at}: not above the exclusive minimum")
     if isinstance(instance, str):
         if len(instance) < sch.get("minLength", 0):
-            bad.append(f"{at}: shorter than {sch['minLength']}")
+            bad.append(f"{at}: too short")
         if len(instance) > sch.get("maxLength", len(instance)):
-            bad.append(f"{at}: longer than {sch['maxLength']}")
-        if "pattern" in sch and not _pattern_matches(sch["pattern"], instance):
-            bad.append(f"{at}: does not match {sch['pattern']}")
+            bad.append(f"{at}: too long")
+        if "pattern" in sch:
+            shape = _PATTERN.fullmatch(sch["pattern"])
+            if shape is None:
+                bad.append(f"{at}: spec error, unsupported pattern {sch['pattern']}")
+            elif not _pattern_matches(sch["pattern"], instance):
+                bad.append(f"{at}: does not match {sch['pattern']}")
     if isinstance(instance, dict):
         props = sch.get("properties", {})
         bad += [f"{at}.{k}: required" for k in sch.get("required", []) if k not in instance]
@@ -96,19 +124,19 @@ def check(instance: Any, sch: dict[str, Any], at: str = "$") -> list[str]:
             bad += [f"{at}.{k}: not allowed" for k in instance if k not in props]
         for k, sub in props.items():
             if k in instance:
-                bad += check(instance[k], sub, f"{at}.{k}")
+                bad += _walk(root, instance[k], sub, f"{at}.{k}")
     if isinstance(instance, list):
         if len(instance) < sch.get("minItems", 0):
-            bad.append(f"{at}: fewer than {sch['minItems']} items")
+            bad.append(f"{at}: too few items")
         if "items" in sch:
             for i, item in enumerate(instance):
-                bad += check(item, sch["items"], f"{at}[{i}]")
-    if "not" in sch and not check(instance, sch["not"], at):
+                bad += _walk(root, item, sch["items"], f"{at}[{i}]")
+    if "not" in sch and not _walk(root, instance, sch["not"], at):
         bad.append(f"{at}: matches what the schema forbids")
     for sub in sch.get("allOf", []):
-        bad += check(instance, sub, at)
+        bad += _walk(root, instance, sub, at)
     if "if" in sch:
-        branch = "then" if not check(instance, sch["if"], at) else "else"
+        branch = "then" if not _walk(root, instance, sch["if"], at) else "else"
         if branch in sch:
-            bad += check(instance, sch[branch], at)
+            bad += _walk(root, instance, sch[branch], at)
     return bad

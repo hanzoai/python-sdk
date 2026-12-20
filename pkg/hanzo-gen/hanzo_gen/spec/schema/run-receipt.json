@@ -1,0 +1,315 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "hanzo-run-receipt/v1",
+  "description": "One receipt for an eval or RSI run, written by the harness that ran it. Every digest is 64 lowercase hex (never all zero), with no `sha256:` prefix; `hypothesis_id` is the ledger's own opaque id. Hashed objects hold no floats: rates are integers (ppm, ppt, micros) and decimal parameters are strings. `limits` is recorded and never enforced: null is no limit. `claim.hypothesis_id` is null only for the roles select and smoke. `kind` rsi requires `compute_matched`. `started_at` is the harness clock at the first request.",
+  "type": "object",
+  "required": [
+    "schema",
+    "run_id",
+    "kind",
+    "created_at",
+    "started_at",
+    "claim",
+    "benchmark",
+    "engine",
+    "harness",
+    "arms",
+    "samples",
+    "chain",
+    "host"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "hanzo-run-receipt/v1"},
+    "run_id": {"type": "string", "minLength": 1},
+    "kind": {"enum": ["eval", "rsi"]},
+    "created_at": {"type": "string", "minLength": 1},
+    "claim": {
+      "type": "object",
+      "required": ["role", "hypothesis_id", "study_id", "design_hash", "design"],
+      "additionalProperties": false,
+      "properties": {
+        "role": {"enum": ["report", "select", "smoke"]},
+        "hypothesis_id": {"type": ["string", "null"]},
+        "study_id": {"type": "string"},
+        "design_hash": {"$ref": "#/$defs/hex"},
+        "design": {"type": "object"}
+      }
+    },
+    "benchmark": {
+      "type": "object",
+      "required": ["id", "source", "dataset", "grader", "items", "split"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "source": {
+          "type": "object",
+          "required": ["repo", "commit", "dirty"],
+          "properties": {
+            "repo": {"type": "string"},
+            "commit": {"type": ["string", "null"], "pattern": "^[0-9a-f]{40}$"},
+            "dirty": {"type": ["boolean", "null"]},
+            "upstream_commit": {"type": ["string", "null"], "pattern": "^[0-9a-f]{40}$"}
+          }
+        },
+        "dataset": {
+          "type": "object",
+          "required": ["name", "revision", "license", "sealed"],
+          "properties": {
+            "name": {"type": "string"},
+            "revision": {"type": "string"},
+            "license": {"type": "string"},
+            "sealed": {"type": "boolean"}
+          }
+        },
+        "grader": {
+          "type": "object",
+          "required": ["id", "digest", "kind", "pass_rule"],
+          "properties": {
+            "id": {"type": ["string", "null"]},
+            "digest": {"$ref": "#/$defs/hexnull"},
+            "kind": {"enum": ["program", "llm_judge", "rubric"]},
+            "pass_rule": {"type": "string"}
+          }
+        },
+        "items": {"$ref": "#/$defs/list"},
+        "split": {
+          "type": "object",
+          "required": ["seed", "rule", "report", "select"],
+          "properties": {
+            "seed": {"type": "integer"},
+            "rule": {"type": "string"},
+            "report": {"$ref": "#/$defs/list"},
+            "select": {"$ref": "#/$defs/listnull"}
+          }
+        }
+      }
+    },
+    "engine": {
+      "type": "object",
+      "required": ["verified", "url_class", "model_id", "base_model_sha256", "tokenizer_sha256", "engine_build", "probes"],
+      "properties": {
+        "verified": {"type": "boolean"},
+        "url_class": {"enum": ["loopback", "lan", "gateway", "mock"]},
+        "model_id": {"type": "string", "minLength": 1},
+        "base_model_sha256": {"$ref": "#/$defs/hexnull"},
+        "tokenizer_sha256": {"$ref": "#/$defs/hexnull"},
+        "engine_build": {"type": ["string", "null"]},
+        "probes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["model_id", "base_model_sha256", "tokenizer_sha256", "engine_build"],
+            "properties": {
+              "model_id": {"type": "string"},
+              "base_model_sha256": {"$ref": "#/$defs/hex"},
+              "tokenizer_sha256": {"$ref": "#/$defs/hex"},
+              "engine_build": {"type": "string", "minLength": 1}
+            }
+          }
+        }
+      }
+    },
+    "harness": {
+      "type": "object",
+      "required": ["name", "version", "binary_sha256", "source_commit", "source_dirty", "agent"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "version": {"type": "string"},
+        "binary_sha256": {"$ref": "#/$defs/hex"},
+        "source_commit": {"type": ["string", "null"], "pattern": "^[0-9a-f]{40}$"},
+        "source_dirty": {"type": ["boolean", "null"]},
+        "agent": {"type": "object"}
+      }
+    },
+    "limits": {
+      "type": "object",
+      "required": [
+        "max_steps",
+        "max_wall_secs",
+        "max_cost_usd_micros",
+        "max_turn_tokens",
+        "run_max_cost_usd_micros",
+        "run_max_tokens",
+        "run_max_wall_secs",
+        "max_output_tokens",
+        "harness_imposed"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "max_steps": {"type": ["integer", "null"], "minimum": 1},
+        "max_wall_secs": {"type": ["integer", "null"], "minimum": 1},
+        "max_cost_usd_micros": {"type": ["integer", "null"], "minimum": 1},
+        "max_turn_tokens": {"type": ["integer", "null"], "minimum": 1},
+        "run_max_cost_usd_micros": {"type": ["integer", "null"], "minimum": 1},
+        "run_max_tokens": {"type": ["integer", "null"], "minimum": 1},
+        "run_max_wall_secs": {"type": ["integer", "null"], "minimum": 1},
+        "max_output_tokens": {"type": ["integer", "null"], "minimum": 1},
+        "harness_imposed": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "value", "source"],
+            "properties": {"name": {"type": "string"}, "value": {"type": "string"}, "source": {"type": "string"}}
+          }
+        }
+      }
+    },
+    "arms": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "role", "treatment", "config", "config_hash", "lineage"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "role": {"enum": ["control", "treatment"]},
+          "treatment": {"type": ["string", "null"]},
+          "config": {"type": "object"},
+          "config_hash": {"$ref": "#/$defs/hex"},
+          "lineage": {"type": ["object", "null"]},
+          "infra_reported": {"type": ["integer", "null"], "minimum": 0}
+        }
+      }
+    },
+    "samples": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "seq",
+          "arm",
+          "item_id",
+          "item_input_sha256",
+          "family",
+          "norm_prompt_sha256",
+          "split",
+          "repeat",
+          "outcome",
+          "score_micros",
+          "native_score_micros",
+          "infra",
+          "limit_hit",
+          "calls",
+          "completion_sha256",
+          "grader_out_sha256",
+          "tokens",
+          "cost_usd_micros",
+          "duration_ms",
+          "checkpoint_sha256",
+          "engine_build",
+          "host_contention",
+          "trainable",
+          "prev_sha256",
+          "sample_sha256"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "seq": {"type": "integer", "minimum": 0},
+          "arm": {"type": "string", "minLength": 1},
+          "item_id": {"type": "string", "minLength": 1},
+          "item_input_sha256": {"$ref": "#/$defs/hex"},
+          "family": {"type": ["string", "null"]},
+          "norm_prompt_sha256": {"$ref": "#/$defs/hexnull"},
+          "split": {"enum": ["select", "report"]},
+          "repeat": {"type": "integer", "minimum": 0},
+          "outcome": {"enum": ["pass", "fail", "infra_error"]},
+          "score_micros": {"type": ["integer", "null"], "minimum": 0, "maximum": 1000000},
+          "native_score_micros": {"type": ["integer", "null"], "minimum": 0},
+          "infra": {
+            "type": ["object", "null"],
+            "required": ["class", "detail_sha256"],
+            "properties": {
+              "class": {"enum": ["transport", "engine", "grader", "harness"]},
+              "detail_sha256": {"$ref": "#/$defs/hex"},
+              "detail": {"type": ["string", "null"]}
+            }
+          },
+          "limit_hit": {"enum": [null, "steps", "wall", "cost", "tokens"]},
+          "calls": {
+            "type": "object",
+            "required": ["n", "request_ids"],
+            "properties": {"n": {"type": "integer"}, "request_ids": {"type": "array", "items": {"type": "string", "minLength": 1}}}
+          },
+          "completion_sha256": {"$ref": "#/$defs/hex"},
+          "grader_out_sha256": {"$ref": "#/$defs/hex"},
+          "tokens": {
+            "type": "object",
+            "required": ["in", "out", "cached"],
+            "properties": {
+              "in": {"type": "integer", "minimum": 0},
+              "out": {"type": "integer", "minimum": 0},
+              "cached": {"type": "integer", "minimum": 0}
+            }
+          },
+          "cost_usd_micros": {"type": ["integer", "null"], "minimum": 0},
+          "duration_ms": {"type": "integer", "minimum": 0},
+          "checkpoint_sha256": {"$ref": "#/$defs/hex"},
+          "engine_build": {"type": "string", "minLength": 1},
+          "host_contention": {
+            "type": "object",
+            "required": ["invalidated", "detail"],
+            "properties": {"invalidated": {"type": "boolean"}, "detail": {"type": "string"}}
+          },
+          "trainable": {"type": "boolean"},
+          "prev_sha256": {"$ref": "#/$defs/hex"},
+          "sample_sha256": {"$ref": "#/$defs/hex"}
+        }
+      }
+    },
+    "chain": {
+      "type": "object",
+      "required": ["genesis_sha256", "samples_head_sha256", "receipt_sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "genesis_sha256": {"$ref": "#/$defs/hex"},
+        "samples_head_sha256": {"$ref": "#/$defs/hex"},
+        "receipt_sha256": {"$ref": "#/$defs/hex"}
+      }
+    },
+    "stats": {"type": ["object", "null"]},
+    "host": {
+      "type": "object",
+      "required": ["hostname_sha256", "os", "arch"],
+      "properties": {"hostname_sha256": {"$ref": "#/$defs/hex"}, "os": {"type": "string"}, "arch": {"type": "string"}}
+    },
+    "started_at": {"type": "string", "minLength": 1}
+  },
+  "allOf": [
+    {
+      "if": {"required": ["claim"], "properties": {"claim": {"required": ["role"], "properties": {"role": {"const": "report"}}}}},
+      "then": {"properties": {"claim": {"properties": {"hypothesis_id": {"type": "string", "minLength": 1}}}}}
+    },
+    {
+      "if": {"required": ["kind"], "properties": {"kind": {"const": "rsi"}}},
+      "then": {
+        "properties": {
+          "claim": {"properties": {"design": {"required": ["compute_matched"], "properties": {"compute_matched": {"const": true}}}}}
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "not": {"const": "0000000000000000000000000000000000000000000000000000000000000000"}
+    },
+    "hexnull": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{64}$",
+      "not": {"const": "0000000000000000000000000000000000000000000000000000000000000000"}
+    },
+    "list": {
+      "type": "object",
+      "required": ["list_sha256", "n"],
+      "properties": {"list_sha256": {"$ref": "#/$defs/hex"}, "n": {"type": "integer", "minimum": 0}}
+    },
+    "listnull": {
+      "type": "object",
+      "required": ["list_sha256", "n"],
+      "properties": {"list_sha256": {"$ref": "#/$defs/hexnull"}, "n": {"type": "integer", "minimum": 0}}
+    }
+  }
+}

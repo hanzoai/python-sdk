@@ -1,14 +1,11 @@
-"""RecursiveSI v1: tracks, ablation arms, the isolation gate, the anti-tamper seal, and the report.
+"""RecursiveSI v1: tracks, ablation arms, the isolation gate, and the report.
 
-Mirrors ``src/rsi/{spec,runner}.rs``; ``spec/fixtures/rsi.json`` and ``spec/schema/rsi-*.json``
-are the contract. Statistics read ``report`` outcomes only; ``select`` outcomes are sealed with
+Mirrors ``src/rsi/{spec,runner}.rs``; ``spec/fixtures/rsi.json`` is the contract. Statistics read ``report`` outcomes only; ``select`` outcomes are in the receipt with
 the rest but never counted, so nothing reported was chosen on.
 """
 
 from __future__ import annotations
 
-import struct
-import hashlib
 from typing import Any, Mapping, Sequence
 
 from . import split as splits, stats
@@ -50,64 +47,6 @@ def validate_sandbox(runtime: str) -> None:
         raise ValueError(f"sandbox runtime '{runtime}' is FORBIDDEN by RecursiveSI v1 isolation policy")
     if rt not in _ALLOWED:
         raise ValueError(f"unsupported sandbox runtime '{runtime}' (fail-closed: must be one of {list(_ALLOWED)})")
-
-
-def _field(out: bytearray, value: str) -> None:
-    raw = value.encode("utf-8")
-    out += struct.pack("<Q", len(raw)) + raw
-
-
-def outcomes_digest(outcomes: Sequence[Mapping[str, Any]]) -> str:
-    """SHA-256 over outcomes sorted by (track, arm, item id) in declaration order of track and arm."""
-    ordered = sorted(outcomes, key=lambda o: (TRACKS.index(o["track"]), ARMS.index(o["arm"]), o["item_id"].encode("utf-8")))
-    h = bytearray()
-    for o in ordered:
-        for s in (o["track"], o["arm"], o["item_id"], o.get("split", splits.REPORT), o["engine_build"], o["host_contention"]["detail"]):
-            _field(h, s)
-        h += bytes([1 if o["passed"] else 0])
-        err = o.get("infra_error")
-        if err is None:
-            h += b"\x00"
-        else:
-            h += b"\x01"
-            _field(h, err)
-        h += struct.pack("<I", o["model_calls"]) + struct.pack("<Q", len(o["request_ids"]))
-        for rid in o["request_ids"]:
-            _field(h, rid)
-        h += bytes([1 if o["host_contention"]["invalidated"] else 0, 1 if o["trainable"] else 0])
-        for v in (o["usd_cost_micros"], o["watt_hours_micros"], o["tokens"]):
-            h += b"\x00" if v is None else b"\x01" + struct.pack("<Q", v)
-    return hashlib.sha256(bytes(h)).hexdigest()
-
-
-def _seal_hash(fields: Sequence[str]) -> str:
-    h = bytearray()
-    for f in fields:
-        _field(h, f)
-    return hashlib.sha256(bytes(h)).hexdigest()
-
-
-def seal(run_id: str, model_id: str, checkpoint_sha256: str, harness_sha256: str, sandbox_runtime: str, outcomes: Sequence[Mapping[str, Any]]) -> dict[str, str]:
-    digest = outcomes_digest(outcomes)
-    return {
-        "spec_version": SPEC_VERSION,
-        "run_id": run_id,
-        "model_id": model_id,
-        "checkpoint_sha256": checkpoint_sha256,
-        "harness_sha256": harness_sha256,
-        "sandbox_runtime": sandbox_runtime,
-        "outcomes_sha256": digest,
-        "seal_sha256": _seal_hash([SPEC_VERSION, run_id, model_id, checkpoint_sha256, harness_sha256, sandbox_runtime, digest]),
-    }
-
-
-def verify_seal(sealed: Mapping[str, str], outcomes: Sequence[Mapping[str, Any]]) -> None:
-    """Raise unless neither the metadata nor any outcome was touched."""
-    if outcomes_digest(outcomes) != sealed["outcomes_sha256"]:
-        raise ValueError("anti-tamper seal FAILED: outcomes digest mismatch")
-    fields = [sealed[k] for k in ("spec_version", "run_id", "model_id", "checkpoint_sha256", "harness_sha256", "sandbox_runtime", "outcomes_sha256")]
-    if _seal_hash(fields) != sealed["seal_sha256"]:
-        raise ValueError("anti-tamper seal FAILED: header digest mismatch")
 
 
 MAX_INFRA_PER_MILLE = 50

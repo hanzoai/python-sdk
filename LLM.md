@@ -541,6 +541,14 @@ cache key and decontamination (`autopilot`), the checkpoint pin and identity gat
 (`identity`). Not mirrored: the turn loop, tool dispatch, the live RSI executor, the WSP
 primitive numerics.
 
+`hanzo eval verify` runs here too (`run_receipt`, `verify`, `chain`, `power`): the eleven ordered
+checks of a `hanzo-run-receipt/v1`, each pass, fail, unknown or skip, and the verdict INVALID >
+INCONCLUSIVE > SMOKE-ONLY > VERIFIED@L1|L2. Every case of `spec/fixtures/verify.json` gets the verdict
+gen gives it (`tests/test_verify.py` holds the patch interpreter), and the stats, power, sign-test
+and Keccak-256 vectors hold. `chain.py` is a pure-Python Keccak-f[1600] and the A-Chain receipt
+reader; it was written from gen's reader and never run against a live chain. Not mirrored: the
+ledger routes, `register` and the receipt emitters.
+
 The contract is hanzoai/gen `spec/`, vendored byte for byte under
 `pkg/hanzo-gen/hanzo_gen/spec/`. `spec/ORIGIN` names the gen commit it came from
 (`hanzoai/gen <40 hex>`) and `PINNED_DIGEST` in `hanzo_gen/spec.py` pins it (SHA-256 over

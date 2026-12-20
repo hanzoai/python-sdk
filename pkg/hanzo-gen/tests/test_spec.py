@@ -30,8 +30,7 @@ def test_the_validator_applies_pattern_and_not() -> None:
     assert spec.check("ab12", sch) == [] and spec.check(None, sch) == []
     for bad in ("AB12", "ab1", "ab123", "zz12", "0000", ""):
         assert spec.check(bad, sch), bad
-    with pytest.raises(ValueError):
-        spec.check("x", {"pattern": "^(a|b)$"})
+    assert any("spec error" in v for v in spec.check("x", {"pattern": "^(a|b)$"})), "an unsupported pattern is a violation, never a pass"
 
 
 def test_the_validator_applies_conditionals() -> None:
@@ -186,7 +185,7 @@ def test_manifests_and_grading() -> None:
     assert f["builtin"]["max_steps"] is None
 
 
-def test_sealed_rows_provenance_and_schema() -> None:
+def test_sealed_rows_and_provenance() -> None:
     f = fx("receipt")
     for c in f["conceal"]:
         assert receipt.conceal(suite.parse(json.dumps([c["task"]]), "fx")[0], c["result"]) == c["expect"]
@@ -211,9 +210,6 @@ def test_sealed_rows_provenance_and_schema() -> None:
         assert receipt.scored(c["outcome"], c["invalidated"]) == c["scored"], c
         assert receipt.sample_trainable(c["run_trainable"], c["invalidated"], c["outcome"]) == c["trainable"], c
     assert all(receipt.request_id([tuple(h) for h in c["headers"]], c["body"]) == c["expect"] for c in f["request_id"])
-    sch = spec.schema("eval-receipt")
-    assert all(spec.check(i, sch) == [] for i in f["schema"]["receipt_valid"])
-    assert all(spec.check(c["instance"], sch) for c in f["schema"]["receipt_invalid"])
 
 
 # ---------------------------------------------------------------- split, rsi
@@ -256,23 +252,6 @@ def test_rsi_vocabulary_sandbox_and_checkpoint() -> None:
             else:
                 with pytest.raises(ValueError):
                     validate(c["sha"])
-
-
-def test_rsi_seal_and_schemas() -> None:
-    s = fx("rsi")["seal"]
-    a = s["args"]
-    sealed = rsi.seal(a["run_id"], a["model_id"], a["checkpoint_sha256"], a["harness_sha256"], a["sandbox_runtime"], s["outcomes"])
-    assert sealed == s["expect"]
-    rsi.verify_seal(sealed, s["outcomes"])
-    for t in s["tamper"]:
-        with pytest.raises(ValueError):
-            rsi.verify_seal(sealed, t["outcomes"])
-    assert all(spec.check(o, spec.schema("rsi-outcome")) == [] for o in s["outcomes"])
-    assert spec.check(sealed, spec.schema("rsi-seal")) == []
-    assert spec.check({**s["outcomes"][0], "model_calls": 0}, spec.schema("rsi-outcome"))
-    busy = {**s["outcomes"][2], "host_contention": {"invalidated": True, "detail": "x"}}
-    assert s["outcomes"][2]["trainable"] and spec.check(busy, spec.schema("rsi-outcome"))
-    assert spec.check({**s["outcomes"][4], "trainable": True}, spec.schema("rsi-outcome"))
 
 
 def test_rsi_analysis() -> None:

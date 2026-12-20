@@ -2053,5 +2053,136 @@
       "mcnemar": null,
       "inconclusive": null
     }
+  ],
+  "power": {
+    "n_required": [
+      {
+        "delta_ppt": 10,
+        "d_ppm": 260000,
+        "target_ppm": 800000,
+        "n_required": 215
+      },
+      {
+        "delta_ppt": 10,
+        "d_ppm": 340000,
+        "target_ppm": 800000,
+        "n_required": 281
+      },
+      {
+        "delta_ppt": 20,
+        "d_ppm": 240000,
+        "target_ppm": 800000,
+        "n_required": 47
+      },
+      {
+        "delta_ppt": 5,
+        "d_ppm": 250000,
+        "target_ppm": 800000,
+        "n_required": 817
+      },
+      {
+        "delta_ppt": 10,
+        "d_ppm": 500000,
+        "target_ppm": 800000,
+        "n_required": 408
+      },
+      {
+        "delta_ppt": 15,
+        "d_ppm": 300000,
+        "target_ppm": 900000,
+        "n_required": 143
+      },
+      {
+        "delta_ppt": 30,
+        "d_ppm": 200000,
+        "target_ppm": 800000,
+        "n_required": null
+      },
+      {
+        "delta_ppt": 50,
+        "d_ppm": 500000,
+        "target_ppm": 800000,
+        "n_required": 15
+      }
+    ],
+    "power": [
+      {
+        "n": 40,
+        "delta_ppt": 10,
+        "d_ppm": 260000,
+        "power_ppm": 146341
+      },
+      {
+        "n": 400,
+        "delta_ppt": 10,
+        "d_ppm": 260000,
+        "power_ppm": 974430
+      },
+      {
+        "n": 100,
+        "delta_ppt": 50,
+        "d_ppm": 500000,
+        "power_ppm": 1000000
+      },
+      {
+        "n": 20,
+        "delta_ppt": 100,
+        "d_ppm": 500000,
+        "power_ppm": 0
+      },
+      {
+        "n": 211,
+        "delta_ppt": 10,
+        "d_ppm": 500000,
+        "power_ppm": 501478
+      }
+    ]
+  },
+  "sign_test": [
+    {
+      "positive": 5,
+      "n": 5,
+      "p_ppm": 62500
+    },
+    {
+      "positive": 6,
+      "n": 6,
+      "p_ppm": 31250
+    },
+    {
+      "positive": 5,
+      "n": 6,
+      "p_ppm": 218750
+    },
+    {
+      "positive": 3,
+      "n": 10,
+      "p_ppm": 343750
+    },
+    {
+      "positive": 0,
+      "n": 0,
+      "p_ppm": 1000000
+    },
+    {
+      "positive": 10,
+      "n": 20,
+      "p_ppm": 1000000
+    },
+    {
+      "positive": 0,
+      "n": 5,
+      "p_ppm": 62500
+    },
+    {
+      "positive": 7,
+      "n": 7,
+      "p_ppm": 15625
+    },
+    {
+      "positive": 60,
+      "n": 100,
+      "p_ppm": 56887
+    }
   ]
 }
