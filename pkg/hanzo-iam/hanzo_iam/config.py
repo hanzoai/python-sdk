@@ -35,9 +35,6 @@ class IAMConfig(BaseModel):
     client_secret: str = Field(default="", description="OAuth2 client secret")
     organization: str = Field(description="IAM organization name — the tenant this client acts in")
     application: str = Field(default="app", description="IAM application name")
-    certificate: str = Field(
-        default="", description="JWT verification certificate (PEM)"
-    )
 
     @classmethod
     def from_env(cls, org: Organization = Organization.HANZO, prefix: str | None = None) -> IAMConfig:
@@ -54,15 +51,8 @@ class IAMConfig(BaseModel):
             IAM_CLIENT_SECRET   OAuth2 client secret
             IAM_ORG             tenant, default ``org.value``
             IAM_APP             application, default ``app``
-            IAM_CERT            JWT verification certificate, content or path
         """
         p = prefix or cls.ENV_PREFIX
-
-        cert = os.environ.get(f"{p}CERT", "")
-        if cert and not cert.startswith("-----BEGIN"):
-            path = os.path.expanduser(cert)
-            if os.path.isfile(path):
-                cert = open(path).read()
 
         return cls(
             server_url=os.environ.get(f"{p}ENDPOINT", org.iam_url),
@@ -70,7 +60,6 @@ class IAMConfig(BaseModel):
             client_secret=os.environ.get(f"{p}CLIENT_SECRET", ""),
             organization=os.environ.get(f"{p}ORG", org.value),
             application=os.environ.get(f"{p}APP", "app"),
-            certificate=cert,
         )
 
     @property

@@ -23,12 +23,6 @@ import jwt
 
 from . import mldsa, routes
 
-# Signature algorithms iam issues: ML-DSA-65, which PyJWT does not know, so it is
-# read by `mldsa` — and, until the issuer stops signing anything else, the
-# classical algorithms below. `none` is absent by construction — an unsigned
-# token is an unauthenticated token, and listing it here is the classic JWT bypass.
-ALGORITHMS = ["RS256", "ES256"]
-
 # Reason codes. A caller branches on these; the human string is for the user.
 OK = "ok"
 NO_CREDENTIAL = "no_credential"
@@ -54,18 +48,6 @@ class Verification:
     def __bool__(self) -> bool:
         return self.valid
 
-
-def _jwks_client(jwks_uri: str) -> jwt.PyJWKClient:
-    # PyJWKClient caches signing keys in-process, so a long-lived session pays
-    # for the fetch once. Cached per URI so multiple issuers do not collide.
-    client = _JWKS_CLIENTS.get(jwks_uri)
-    if client is None:
-        client = jwt.PyJWKClient(jwks_uri, cache_keys=True, lifespan=600)
-        _JWKS_CLIENTS[jwks_uri] = client
-    return client
-
-
-_JWKS_CLIENTS: dict[str, jwt.PyJWKClient] = {}
 
 _KEYS_TTL = 600.0
 _KEYS_COOLDOWN = 30.0
@@ -112,7 +94,6 @@ def _keys_of(jwks_uri: str) -> Callable[[str], list[Any]]:
 
 def reset_jwks_cache() -> None:
     """Drop cached signing keys — for tests and for key rotation."""
-    _JWKS_CLIENTS.clear()
     _PUBLISHED.clear()
 
 
@@ -126,7 +107,7 @@ def is_jwt(token: str) -> bool:
     return len(parts) == 3 and all(parts)
 
 
-def _verify_mldsa(
+def _check(
     token: str, jwks_uri: str, issuer: str | None, audience: str | None, leeway: float
 ) -> Verification:
     try:
@@ -185,48 +166,25 @@ def verify(
         # callers that accept API keys must confirm them against the server.
         return Verification(False, OPAQUE, "credential is not a JWT; verify server-side")
 
-    if mldsa.header_alg(token) == mldsa.ALG:
-        return _verify_mldsa(token, jwks_uri, issuer, audience, leeway)
+    return _check(token, jwks_uri, issuer, audience, leeway)
 
-    try:
-        signing_key = _jwks_client(jwks_uri).get_signing_key_from_jwt(token)
-    except jwt.exceptions.PyJWKClientConnectionError as e:
-        return Verification(False, JWKS_UNREACHABLE, f"cannot reach {jwks_uri}: {e}")
-    except jwt.exceptions.PyJWKClientError as e:
-        # Covers "no key for this kid" and a JWKS document that did not parse —
-        # which is what an HTML sign-in page deserialises to.
-        return Verification(False, UNKNOWN_KEY, f"no usable signing key from {jwks_uri}: {e}")
-    except Exception as e:  # malformed header, unparseable token
-        return Verification(False, MALFORMED, str(e))
 
-    try:
-        claims = jwt.decode(
-            token,
-            signing_key.key,
-            algorithms=ALGORITHMS,
-            issuer=issuer,
-            audience=audience,
-            leeway=leeway,
-            options={
-                "verify_signature": True,
-                "verify_exp": True,
-                "verify_iss": issuer is not None,
-                "verify_aud": audience is not None,
-                "require": ["exp"],
-            },
-        )
-    except jwt.ExpiredSignatureError as e:
-        return Verification(False, EXPIRED, str(e))
-    except jwt.InvalidIssuerError as e:
-        return Verification(False, WRONG_ISSUER, str(e))
-    except jwt.InvalidAudienceError as e:
-        return Verification(False, WRONG_AUDIENCE, str(e))
-    except jwt.InvalidSignatureError as e:
-        return Verification(False, BAD_SIGNATURE, str(e))
-    except jwt.InvalidTokenError as e:
-        return Verification(False, MALFORMED, str(e))
-
-    return Verification(True, OK, claims=claims)
+def require(
+    token: str | None,
+    *,
+    jwks_uri: str,
+    issuer: str | None = None,
+    audience: str | None = None,
+    leeway: float = 30.0,
+) -> dict[str, Any]:
+    """The claims of a valid token. Anything else raises: `jwt.ExpiredSignatureError`
+    for an expired one, `jwt.InvalidTokenError` for the rest."""
+    result = verify(token, jwks_uri=jwks_uri, issuer=issuer, audience=audience, leeway=leeway)
+    if result.valid:
+        return result.claims
+    if result.reason == EXPIRED:
+        raise jwt.ExpiredSignatureError(result.detail)
+    raise jwt.InvalidTokenError(f"{result.reason}: {result.detail}")
 
 
 def unverified_claims(token: str) -> dict[str, Any]:

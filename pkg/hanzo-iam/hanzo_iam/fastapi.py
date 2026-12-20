@@ -32,9 +32,8 @@ import httpx
 import jwt
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from jwt import PyJWKClient
 
-from hanzo_iam import routes
+from hanzo_iam import routes, tokens
 from hanzo_iam.config import IAMConfig
 from hanzo_iam.models import (
     OIDC_USERINFO_PATH,
@@ -45,7 +44,6 @@ from hanzo_iam.models import (
 
 # Global state
 _config: IAMConfig | None = None
-_jwks_client: PyJWKClient | None = None
 
 # Security scheme
 _bearer = HTTPBearer(auto_error=False)
@@ -70,7 +68,7 @@ def configure(
     Raises:
         ValueError: If client_id is not provided
     """
-    global _config, _jwks_client
+    global _config
 
     # Resolve organization
     if isinstance(org, str):
@@ -90,9 +88,6 @@ def configure(
         }
     )
 
-    # Reset JWKS client to pick up new config
-    _jwks_client = None
-
     return _config
 
 
@@ -108,16 +103,6 @@ def get_config() -> IAMConfig:
     if _config is None:
         raise RuntimeError("IAM not configured. Call configure() first.")
     return _config
-
-
-def _get_jwks_client() -> PyJWKClient:
-    """Get or create the JWKS client."""
-    global _jwks_client
-
-    if _jwks_client is None:
-        _jwks_client = PyJWKClient(get_config().jwks_uri)
-
-    return _jwks_client
 
 
 # =============================================================================
@@ -165,17 +150,11 @@ def _validate_token(token: str) -> JWTClaims:
         HTTPException: If token is invalid or expired
     """
     config = get_config()
-    jwks_client = _get_jwks_client()
 
     try:
-        # Get signing key from JWKS
-        signing_key = jwks_client.get_signing_key_from_jwt(token)
-
-        # Decode and verify token
-        payload = jwt.decode(
+        payload = tokens.require(
             token,
-            signing_key.key,
-            algorithms=["RS256", "ES256"],
+            jwks_uri=config.jwks_uri,
             audience=config.client_id,
             issuer=config.server_url,
         )

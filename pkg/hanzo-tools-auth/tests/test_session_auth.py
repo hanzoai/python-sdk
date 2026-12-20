@@ -12,12 +12,10 @@ every tool that gated on it believed the caller was signed in.
 
 from __future__ import annotations
 
-import json
 import time
 
-import jwt
 import pytest
-from cryptography.hazmat.primitives.asymmetric import rsa
+from mldsa_keys import Key
 
 import hanzo_login as login
 from hanzo_iam import store
@@ -30,13 +28,11 @@ FAKE = "fake.not.a.real.jwt"
 
 @pytest.fixture(scope="module")
 def keypair():
-    return rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    return Key("test-key")
 
 
-def _jwks(key, kid="test-key"):
-    data = json.loads(jwt.algorithms.RSAAlgorithm.to_jwk(key.public_key()))
-    data.update({"kid": kid, "use": "sig", "alg": "RS256"})
-    return {"keys": [data]}
+def _jwks(key):
+    return {"keys": [key.jwk]}
 
 
 def _token(key, **overrides):
@@ -48,7 +44,7 @@ def _token(key, **overrides):
         "iat": int(time.time()),
     }
     claims.update(overrides)
-    return jwt.encode(claims, key, algorithm="RS256", headers={"kid": "test-key"})
+    return key.sign(claims)
 
 
 @pytest.fixture(autouse=True)
@@ -74,7 +70,7 @@ def clean_session(tmp_path, monkeypatch):
 @pytest.fixture
 def serve_jwks(monkeypatch):
     def _serve(document):
-        monkeypatch.setattr(jwt.PyJWKClient, "fetch_data", lambda self: document)
+        monkeypatch.setattr(tokens, "_fetch_jwks", lambda uri: document)
 
     return _serve
 
@@ -177,7 +173,7 @@ def test_token_from_another_issuer_is_rejected(serve_jwks, keypair, no_network):
 
 
 def test_self_signed_token_is_rejected(serve_jwks, keypair, no_network):
-    other = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    other = Key("test-key")
     serve_jwks(_jwks(keypair))
     _store(_token(other))
     assert HanzoSession.get().is_authenticated() is False
@@ -208,10 +204,10 @@ def test_offline_does_not_grant_access(monkeypatch, keypair):
     """No JWKS, no verification, no session — an unreachable IdP must not be a
     free pass."""
 
-    def down(self):
-        raise jwt.exceptions.PyJWKClientConnectionError("network down")
+    def down(uri):
+        raise tokens.JwksUnreachable("network down")
 
-    monkeypatch.setattr(jwt.PyJWKClient, "fetch_data", down)
+    monkeypatch.setattr(tokens, "_fetch_jwks", down)
     _store(_token(keypair))
     session = HanzoSession.get()
     assert session.is_authenticated() is False
@@ -223,9 +219,9 @@ def test_jwks_path_carries_the_v1_iam_prefix(serve_jwks, keypair, monkeypatch):
     verification would silently have nothing to check against."""
     seen: list[str] = []
     monkeypatch.setattr(
-        jwt.PyJWKClient,
-        "fetch_data",
-        lambda self: (seen.append(self.uri), _jwks(keypair))[1],
+        tokens,
+        "_fetch_jwks",
+        lambda uri: (seen.append(uri), _jwks(keypair))[1],
     )
     _store(_token(keypair))
     HanzoSession.get().verify()
@@ -263,9 +259,7 @@ def test_login_refuses_to_store_a_token_it_cannot_verify(monkeypatch, keypair):
         "login",
         lambda **kw: {"access_token": FAKE, "server_url": ISSUER, "client_id": "hanzo-app"},
     )
-    monkeypatch.setattr(
-        jwt.PyJWKClient, "fetch_data", lambda self: _jwks(keypair)
-    )
+    monkeypatch.setattr(tokens, "_fetch_jwks", lambda uri: _jwks(keypair))
     with pytest.raises(RuntimeError, match="cannot verify"):
         HanzoSession.get().login()
     assert store.load() is None

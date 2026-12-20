@@ -9,11 +9,9 @@ from __future__ import annotations
 import base64
 import os
 import secrets
-from typing import TYPE_CHECKING
 from urllib.parse import urlencode
 
 import httpx
-import jwt
 
 from .config import IAMConfig
 from . import routes
@@ -31,10 +29,6 @@ from .models import (
     User,
     UserInfo,
 )
-
-if TYPE_CHECKING:
-    from jwt import PyJWKClient
-
 
 def basic(client_id: str, client_secret: str) -> str:
     """The confidential client's own credential, as HTTP Basic (RFC 6749 2.3.1).
@@ -71,9 +65,6 @@ class IAMClient:
 
         # Exchange code for tokens
         tokens = client.exchange_code(code, redirect_uri)
-
-        # Validate token
-        claims = client.validate_token(tokens.access_token)
     """
 
     def __init__(
@@ -103,12 +94,10 @@ class IAMClient:
                 client_secret=client_secret or env_config.client_secret,
                 organization=env_config.organization,
                 application=env_config.application,
-                certificate=env_config.certificate,
             )
 
         self._bearer_token = bearer_token
         self._http: httpx.Client | None = None
-        self._jwks_client: PyJWKClient | None = None
         self._openid_config: dict | None = None
 
 
@@ -624,7 +613,6 @@ class IAMClient:
         if self._http:
             self._http.close()
             self._http = None
-        self._jwks_client = None
 
     def __enter__(self) -> IAMClient:
         return self

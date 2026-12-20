@@ -3,15 +3,15 @@
 from __future__ import annotations
 
 import secrets
-from typing import TYPE_CHECKING, Any
+from typing import Any
 from urllib.parse import urlencode
 
 import httpx
-import jwt
 
 from hanzo_iam.client import basic
 from hanzo_iam.config import IAMConfig
 from hanzo_iam import routes
+from hanzo_iam.tokens import require
 from hanzo_iam.models import (
     OIDC_AUTHORIZE_PATH,
     OIDC_DISCOVERY_PATH,
@@ -26,10 +26,6 @@ from hanzo_iam.models import (
     User,
     UserInfo,
 )
-
-if TYPE_CHECKING:
-    from jwt import PyJWKClient
-
 
 
 class AsyncIAMClient:
@@ -87,12 +83,10 @@ class AsyncIAMClient:
                 client_secret=client_secret or env_config.client_secret,
                 organization=env_config.organization,
                 application=env_config.application,
-                certificate=env_config.certificate,
             )
 
         self._bearer_token = bearer_token
         self._http: httpx.AsyncClient | None = None
-        self._jwks_client: PyJWKClient | None = None
         self._openid_config: dict[str, Any] | None = None
 
     @property
@@ -302,78 +296,30 @@ class AsyncIAMClient:
     def validate_token(
         self,
         token: str,
-        verify_exp: bool = True,
         verify_aud: bool = True,
     ) -> JWTClaims:
-        """Validate JWT token using JWKS.
+        """Validate a JWT against the ML-DSA-65 keys the issuer publishes.
 
-        Note: JWT validation is CPU-bound, so this remains synchronous.
-        The JWKS client handles caching internally.
+        Note: validation is CPU-bound, so this remains synchronous; the key set
+        is cached for ten minutes.
 
         Args:
             token: JWT access token or ID token
-            verify_exp: Verify expiration (default: True)
             verify_aud: Verify audience matches client_id (default: True)
 
         Returns:
             JWTClaims with decoded token claims.
 
         Raises:
-            jwt.InvalidTokenError: If token is invalid or expired.
+            jwt.ExpiredSignatureError: If the token has expired.
+            jwt.InvalidTokenError: If the token is not a valid ML-DSA-65 token
+                from this issuer's keys.
         """
-        if self._jwks_client is None:
-            jwks_url = self._config.jwks_uri
-            self._jwks_client = jwt.PyJWKClient(jwks_url)
-
-        signing_key = self._jwks_client.get_signing_key_from_jwt(token)
-
-        options = {
-            "verify_exp": verify_exp,
-            "verify_aud": verify_aud,
-        }
-
-        audience = self._config.client_id if verify_aud else None
-
-        claims = jwt.decode(
+        claims = require(
             token,
-            signing_key.key,
-            algorithms=["RS256", "ES256"],
-            audience=audience,
-            options=options,
+            jwks_uri=self._config.jwks_uri,
+            audience=self._config.client_id if verify_aud else None,
         )
-
-        return JWTClaims.model_validate(claims)
-
-    def validate_token_with_cert(
-        self,
-        token: str,
-        verify_exp: bool = True,
-    ) -> JWTClaims:
-        """Validate JWT token using configured certificate.
-
-        Use this when you have the public certificate configured.
-
-        Args:
-            token: JWT access token or ID token
-            verify_exp: Verify expiration (default: True)
-
-        Returns:
-            JWTClaims with decoded token claims.
-        """
-        if not self._config.certificate:
-            raise ValueError(
-                "Certificate not configured. Use validate_token() with JWKS instead."
-            )
-
-        options = {"verify_exp": verify_exp}
-
-        claims = jwt.decode(
-            token,
-            self._config.certificate,
-            algorithms=["RS256"],
-            options=options,
-        )
-
         return JWTClaims.model_validate(claims)
 
     async def introspect_token(self, token: str) -> dict[str, Any]:
@@ -694,7 +640,6 @@ class AsyncIAMClient:
         if self._http:
             await self._http.aclose()
             self._http = None
-        self._jwks_client = None
 
     async def __aenter__(self) -> AsyncIAMClient:
         return self

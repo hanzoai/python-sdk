@@ -68,7 +68,6 @@ IAM_CLIENT_SECRET=your-client-secret
 # Optional (defaults shown)
 IAM_ORG=hanzo
 IAM_APP=app
-IAM_CERT=path/to/cert.pem    # PEM file or inline PEM content
 ```
 
 ## FastAPI Integration
