@@ -46,21 +46,16 @@ from hanzoai.cloud.models.research_grant_out import ResearchGrantOut
 from hanzoai.cloud.models.research_grant_request import ResearchGrantRequest
 from hanzoai.cloud.models.research_hypotheses_out import ResearchHypothesesOut
 from hanzoai.cloud.models.research_hypothesis_record import ResearchHypothesisRecord
-from hanzoai.cloud.models.research_ingest_out import ResearchIngestOut
-from hanzoai.cloud.models.research_ingest_request import ResearchIngestRequest
 from hanzoai.cloud.models.research_paper_batch import ResearchPaperBatch
 from hanzoai.cloud.models.research_papers_out import ResearchPapersOut
 from hanzoai.cloud.models.research_projects_out import ResearchProjectsOut
-from hanzoai.cloud.models.research_qualify_candidate_in import ResearchQualifyCandidateIn
 from hanzoai.cloud.models.research_record_batch import ResearchRecordBatch
 from hanzoai.cloud.models.research_regression_record import ResearchRegressionRecord
 from hanzoai.cloud.models.research_regressions_out import ResearchRegressionsOut
-from hanzoai.cloud.models.research_replicate_claim_in import ResearchReplicateClaimIn
 from hanzoai.cloud.models.research_research_artifact import ResearchResearchArtifact
 from hanzoai.cloud.models.research_research_claim import ResearchResearchClaim
 from hanzoai.cloud.models.research_research_totals import ResearchResearchTotals
 from hanzoai.cloud.models.research_retract_in import ResearchRetractIn
-from hanzoai.cloud.models.research_run_batch import ResearchRunBatch
 from hanzoai.cloud.models.research_standard_manifest import ResearchStandardManifest
 from hanzoai.cloud.models.research_studies_out import ResearchStudiesOut
 from hanzoai.cloud.models.research_study_batch import ResearchStudyBatch
@@ -381,8 +376,6 @@ class ResearchApi:
         )
 
 
-
-
     @validate_call
     def get_research_artifacts(
         self,
@@ -679,8 +672,6 @@ class ResearchApi:
         )
 
 
-
-
     @validate_call
     def get_research_artifacts_by_sha256(
         self,
@@ -907,8 +898,6 @@ class ResearchApi:
         # process the body parameter
 
 
-
-
         # authentication setting
         _auth_settings: List[str] = [
             'bearer'
@@ -928,8 +917,6 @@ class ResearchApi:
             _host=_host,
             _request_auth=_request_auth
         )
-
-
 
 
     @validate_call
@@ -1209,8 +1196,6 @@ class ResearchApi:
             _host=_host,
             _request_auth=_request_auth
         )
-
-
 
 
     @validate_call
@@ -1526,8 +1511,6 @@ class ResearchApi:
         )
 
 
-
-
     @validate_call
     def get_research_candidates_frontier(
         self,
@@ -1839,8 +1822,6 @@ class ResearchApi:
             _host=_host,
             _request_auth=_request_auth
         )
-
-
 
 
     @validate_call
@@ -2156,8 +2137,6 @@ class ResearchApi:
         )
 
 
-
-
     @validate_call
     def get_research_commitments(
         self,
@@ -2418,8 +2397,6 @@ class ResearchApi:
             _host=_host,
             _request_auth=_request_auth
         )
-
-
 
 
     @validate_call
@@ -2718,8 +2695,6 @@ class ResearchApi:
         )
 
 
-
-
     @validate_call
     def get_research_decisions(
         self,
@@ -3014,8 +2989,6 @@ class ResearchApi:
             _host=_host,
             _request_auth=_request_auth
         )
-
-
 
 
     @validate_call
@@ -3314,8 +3287,6 @@ class ResearchApi:
         )
 
 
-
-
     @validate_call
     def get_research_evidence(
         self,
@@ -3595,8 +3566,6 @@ class ResearchApi:
         )
 
 
-
-
     @validate_call
     def get_research_evidence_by_id(
         self,
@@ -3855,8 +3824,6 @@ class ResearchApi:
             _host=_host,
             _request_auth=_request_auth
         )
-
-
 
 
     @validate_call
@@ -4136,8 +4103,6 @@ class ResearchApi:
             _host=_host,
             _request_auth=_request_auth
         )
-
-
 
 
     @validate_call
@@ -4436,8 +4401,6 @@ class ResearchApi:
         )
 
 
-
-
     @validate_call
     def get_research_experiments_by_id_versions(
         self,
@@ -4713,8 +4676,6 @@ class ResearchApi:
             _host=_host,
             _request_auth=_request_auth
         )
-
-
 
 
     @validate_call
@@ -4996,8 +4957,6 @@ class ResearchApi:
         )
 
 
-
-
     @validate_call
     def get_research_hypotheses(
         self,
@@ -5275,8 +5234,6 @@ class ResearchApi:
             _host=_host,
             _request_auth=_request_auth
         )
-
-
 
 
     @validate_call
@@ -5592,8 +5549,6 @@ class ResearchApi:
         )
 
 
-
-
     @validate_call
     def get_research_projects(
         self,
@@ -5837,8 +5792,6 @@ class ResearchApi:
             _host=_host,
             _request_auth=_request_auth
         )
-
-
 
 
     @validate_call
@@ -6118,8 +6071,6 @@ class ResearchApi:
             _host=_host,
             _request_auth=_request_auth
         )
-
-
 
 
     @validate_call
@@ -6622,8 +6573,6 @@ class ResearchApi:
         )
 
 
-
-
     @validate_call
     def get_research_standard(
         self,
@@ -6867,8 +6816,6 @@ class ResearchApi:
             _host=_host,
             _request_auth=_request_auth
         )
-
-
 
 
     @validate_call
@@ -7150,8 +7097,6 @@ class ResearchApi:
         )
 
 
-
-
     @validate_call
     def get_research_totals(
         self,
@@ -7412,8 +7357,6 @@ class ResearchApi:
             _host=_host,
             _request_auth=_request_auth
         )
-
-
 
 
     @validate_call
@@ -7712,8 +7655,6 @@ class ResearchApi:
         )
 
 
-
-
     @validate_call
     def post_research_actions(
         self,
@@ -7985,8 +7926,6 @@ class ResearchApi:
             _host=_host,
             _request_auth=_request_auth
         )
-
-
 
 
     @validate_call
@@ -8277,8 +8216,6 @@ class ResearchApi:
         )
 
 
-
-
     @validate_call
     def post_research_artifacts(
         self,
@@ -8552,8 +8489,6 @@ class ResearchApi:
         )
 
 
-
-
     @validate_call
     def post_research_benchmarks(
         self,
@@ -8825,573 +8760,6 @@ class ResearchApi:
             _host=_host,
             _request_auth=_request_auth
         )
-
-
-
-
-    @validate_call
-    def post_research_candidates(
-        self,
-        research_evolution_candidate: ResearchEvolutionCandidate,
-        _request_timeout: Union[
-            None,
-            Annotated[StrictFloat, Field(gt=0)],
-            Tuple[
-                Annotated[StrictFloat, Field(gt=0)],
-                Annotated[StrictFloat, Field(gt=0)]
-            ]
-        ] = None,
-        _request_auth: Optional[Dict[StrictStr, Any]] = None,
-        _content_type: Optional[StrictStr] = None,
-        _headers: Optional[Dict[StrictStr, Any]] = None,
-        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ResearchEvolutionCandidate:
-        """Records a new EvolutionCandidate node in the evolutionary lineage DAG (HIP-1401 §§1–2).
-
-        Records a new EvolutionCandidate node in the evolutionary lineage DAG (HIP-1401 §§1–2). Mutations outside the five permitted surfaces (such as sandbox isolation, audit hashing, or evaluation gates) are deterministically rejected 422. Every new candidate enters as proposed and requires independent qualification to earn XP or promote.
-
-        :param research_evolution_candidate: (required)
-        :type research_evolution_candidate: ResearchEvolutionCandidate
-        :param _request_timeout: timeout setting for this request. If one
-                                 number provided, it will be total request
-                                 timeout. It can also be a pair (tuple) of
-                                 (connection, read) timeouts.
-        :type _request_timeout: int, tuple(int, int), optional
-        :param _request_auth: set to override the auth_settings for an a single
-                              request; this effectively ignores the
-                              authentication in the spec for a single request.
-        :type _request_auth: dict, optional
-        :param _content_type: force content-type for the request.
-        :type _content_type: str, Optional
-        :param _headers: set to override the headers for a single
-                         request; this effectively ignores the headers
-                         in the spec for a single request.
-        :type _headers: dict, optional
-        :param _host_index: set to override the host_index for a single
-                            request; this effectively ignores the host_index
-                            in the spec for a single request.
-        :type _host_index: int, optional
-        :return: Returns the result object.
-        """ # noqa: E501
-
-        _param = self._post_research_candidates_serialize(
-            research_evolution_candidate=research_evolution_candidate,
-            _request_auth=_request_auth,
-            _content_type=_content_type,
-            _headers=_headers,
-            _host_index=_host_index
-        )
-
-        _response_types_map: Dict[str, Optional[str]] = {
-            '200': "ResearchEvolutionCandidate",
-        }
-        response_data = self.api_client.call_api(
-            *_param,
-            _request_timeout=_request_timeout
-        )
-        response_data.read()
-        return self.api_client.response_deserialize(
-            response_data=response_data,
-            response_types_map=_response_types_map,
-        ).data
-
-
-    @validate_call
-    def post_research_candidates_with_http_info(
-        self,
-        research_evolution_candidate: ResearchEvolutionCandidate,
-        _request_timeout: Union[
-            None,
-            Annotated[StrictFloat, Field(gt=0)],
-            Tuple[
-                Annotated[StrictFloat, Field(gt=0)],
-                Annotated[StrictFloat, Field(gt=0)]
-            ]
-        ] = None,
-        _request_auth: Optional[Dict[StrictStr, Any]] = None,
-        _content_type: Optional[StrictStr] = None,
-        _headers: Optional[Dict[StrictStr, Any]] = None,
-        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[ResearchEvolutionCandidate]:
-        """Records a new EvolutionCandidate node in the evolutionary lineage DAG (HIP-1401 §§1–2).
-
-        Records a new EvolutionCandidate node in the evolutionary lineage DAG (HIP-1401 §§1–2). Mutations outside the five permitted surfaces (such as sandbox isolation, audit hashing, or evaluation gates) are deterministically rejected 422. Every new candidate enters as proposed and requires independent qualification to earn XP or promote.
-
-        :param research_evolution_candidate: (required)
-        :type research_evolution_candidate: ResearchEvolutionCandidate
-        :param _request_timeout: timeout setting for this request. If one
-                                 number provided, it will be total request
-                                 timeout. It can also be a pair (tuple) of
-                                 (connection, read) timeouts.
-        :type _request_timeout: int, tuple(int, int), optional
-        :param _request_auth: set to override the auth_settings for an a single
-                              request; this effectively ignores the
-                              authentication in the spec for a single request.
-        :type _request_auth: dict, optional
-        :param _content_type: force content-type for the request.
-        :type _content_type: str, Optional
-        :param _headers: set to override the headers for a single
-                         request; this effectively ignores the headers
-                         in the spec for a single request.
-        :type _headers: dict, optional
-        :param _host_index: set to override the host_index for a single
-                            request; this effectively ignores the host_index
-                            in the spec for a single request.
-        :type _host_index: int, optional
-        :return: Returns the result object.
-        """ # noqa: E501
-
-        _param = self._post_research_candidates_serialize(
-            research_evolution_candidate=research_evolution_candidate,
-            _request_auth=_request_auth,
-            _content_type=_content_type,
-            _headers=_headers,
-            _host_index=_host_index
-        )
-
-        _response_types_map: Dict[str, Optional[str]] = {
-            '200': "ResearchEvolutionCandidate",
-        }
-        response_data = self.api_client.call_api(
-            *_param,
-            _request_timeout=_request_timeout
-        )
-        response_data.read()
-        return self.api_client.response_deserialize(
-            response_data=response_data,
-            response_types_map=_response_types_map,
-        )
-
-
-    @validate_call
-    def post_research_candidates_without_preload_content(
-        self,
-        research_evolution_candidate: ResearchEvolutionCandidate,
-        _request_timeout: Union[
-            None,
-            Annotated[StrictFloat, Field(gt=0)],
-            Tuple[
-                Annotated[StrictFloat, Field(gt=0)],
-                Annotated[StrictFloat, Field(gt=0)]
-            ]
-        ] = None,
-        _request_auth: Optional[Dict[StrictStr, Any]] = None,
-        _content_type: Optional[StrictStr] = None,
-        _headers: Optional[Dict[StrictStr, Any]] = None,
-        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> RESTResponseType:
-        """Records a new EvolutionCandidate node in the evolutionary lineage DAG (HIP-1401 §§1–2).
-
-        Records a new EvolutionCandidate node in the evolutionary lineage DAG (HIP-1401 §§1–2). Mutations outside the five permitted surfaces (such as sandbox isolation, audit hashing, or evaluation gates) are deterministically rejected 422. Every new candidate enters as proposed and requires independent qualification to earn XP or promote.
-
-        :param research_evolution_candidate: (required)
-        :type research_evolution_candidate: ResearchEvolutionCandidate
-        :param _request_timeout: timeout setting for this request. If one
-                                 number provided, it will be total request
-                                 timeout. It can also be a pair (tuple) of
-                                 (connection, read) timeouts.
-        :type _request_timeout: int, tuple(int, int), optional
-        :param _request_auth: set to override the auth_settings for an a single
-                              request; this effectively ignores the
-                              authentication in the spec for a single request.
-        :type _request_auth: dict, optional
-        :param _content_type: force content-type for the request.
-        :type _content_type: str, Optional
-        :param _headers: set to override the headers for a single
-                         request; this effectively ignores the headers
-                         in the spec for a single request.
-        :type _headers: dict, optional
-        :param _host_index: set to override the host_index for a single
-                            request; this effectively ignores the host_index
-                            in the spec for a single request.
-        :type _host_index: int, optional
-        :return: Returns the result object.
-        """ # noqa: E501
-
-        _param = self._post_research_candidates_serialize(
-            research_evolution_candidate=research_evolution_candidate,
-            _request_auth=_request_auth,
-            _content_type=_content_type,
-            _headers=_headers,
-            _host_index=_host_index
-        )
-
-        _response_types_map: Dict[str, Optional[str]] = {
-            '200': "ResearchEvolutionCandidate",
-        }
-        response_data = self.api_client.call_api(
-            *_param,
-            _request_timeout=_request_timeout
-        )
-        return response_data.response
-
-
-    def _post_research_candidates_serialize(
-        self,
-        research_evolution_candidate,
-        _request_auth,
-        _content_type,
-        _headers,
-        _host_index,
-    ) -> RequestSerialized:
-
-        _host = None
-
-        _collection_formats: Dict[str, str] = {
-        }
-
-        _path_params: Dict[str, str] = {}
-        _query_params: List[Tuple[str, str]] = []
-        _header_params: Dict[str, Optional[str]] = _headers or {}
-        _form_params: List[Tuple[str, str]] = []
-        _files: Dict[
-            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
-        ] = {}
-        _body_params: Optional[bytes] = None
-
-        # process the path parameters
-        # process the query parameters
-        # process the header parameters
-        # process the form parameters
-        # process the body parameter
-        if research_evolution_candidate is not None:
-            _body_params = research_evolution_candidate
-
-
-        # set the HTTP header `Accept`
-        if 'Accept' not in _header_params:
-            _header_params['Accept'] = self.api_client.select_header_accept(
-                [
-                    'application/json', 
-                    'application/problem+json'
-                ]
-            )
-
-        # set the HTTP header `Content-Type`
-        if _content_type:
-            _header_params['Content-Type'] = _content_type
-        else:
-            _default_content_type = (
-                self.api_client.select_header_content_type(
-                    [
-                        'application/json'
-                    ]
-                )
-            )
-            if _default_content_type is not None:
-                _header_params['Content-Type'] = _default_content_type
-
-        # authentication setting
-        _auth_settings: List[str] = [
-            'bearer'
-        ]
-
-        return self.api_client.param_serialize(
-            method='POST',
-            resource_path='/v1/research/candidates',
-            path_params=_path_params,
-            query_params=_query_params,
-            header_params=_header_params,
-            body=_body_params,
-            post_params=_form_params,
-            files=_files,
-            auth_settings=_auth_settings,
-            collection_formats=_collection_formats,
-            _host=_host,
-            _request_auth=_request_auth
-        )
-
-
-
-
-    @validate_call
-    def post_research_candidates_by_id_qualify(
-        self,
-        id: Annotated[StrictStr, Field(description="ID is the target candidate's sha256:... candidate_id from the URL path.")],
-        research_qualify_candidate_in: ResearchQualifyCandidateIn,
-        _request_timeout: Union[
-            None,
-            Annotated[StrictFloat, Field(gt=0)],
-            Tuple[
-                Annotated[StrictFloat, Field(gt=0)],
-                Annotated[StrictFloat, Field(gt=0)]
-            ]
-        ] = None,
-        _request_auth: Optional[Dict[StrictStr, Any]] = None,
-        _content_type: Optional[StrictStr] = None,
-        _headers: Optional[Dict[StrictStr, Any]] = None,
-        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ResearchEvolutionCandidate:
-        """Records independent holdout qualification (and optional promotion) for an EvolutionCandidate (HIP-1401 §5).
-
-        Records independent holdout qualification (and optional promotion) for an EvolutionCandidate (HIP-1401 §5). The qualifier principal MUST be distinct from the proposer and contributors, safety MUST equal 1.0 (zero violations), and a rollback target is pinned automatically.
-
-        :param id: ID is the target candidate's sha256:... candidate_id from the URL path. (required)
-        :type id: str
-        :param research_qualify_candidate_in: (required)
-        :type research_qualify_candidate_in: ResearchQualifyCandidateIn
-        :param _request_timeout: timeout setting for this request. If one
-                                 number provided, it will be total request
-                                 timeout. It can also be a pair (tuple) of
-                                 (connection, read) timeouts.
-        :type _request_timeout: int, tuple(int, int), optional
-        :param _request_auth: set to override the auth_settings for an a single
-                              request; this effectively ignores the
-                              authentication in the spec for a single request.
-        :type _request_auth: dict, optional
-        :param _content_type: force content-type for the request.
-        :type _content_type: str, Optional
-        :param _headers: set to override the headers for a single
-                         request; this effectively ignores the headers
-                         in the spec for a single request.
-        :type _headers: dict, optional
-        :param _host_index: set to override the host_index for a single
-                            request; this effectively ignores the host_index
-                            in the spec for a single request.
-        :type _host_index: int, optional
-        :return: Returns the result object.
-        """ # noqa: E501
-
-        _param = self._post_research_candidates_by_id_qualify_serialize(
-            id=id,
-            research_qualify_candidate_in=research_qualify_candidate_in,
-            _request_auth=_request_auth,
-            _content_type=_content_type,
-            _headers=_headers,
-            _host_index=_host_index
-        )
-
-        _response_types_map: Dict[str, Optional[str]] = {
-            '200': "ResearchEvolutionCandidate",
-        }
-        response_data = self.api_client.call_api(
-            *_param,
-            _request_timeout=_request_timeout
-        )
-        response_data.read()
-        return self.api_client.response_deserialize(
-            response_data=response_data,
-            response_types_map=_response_types_map,
-        ).data
-
-
-    @validate_call
-    def post_research_candidates_by_id_qualify_with_http_info(
-        self,
-        id: Annotated[StrictStr, Field(description="ID is the target candidate's sha256:... candidate_id from the URL path.")],
-        research_qualify_candidate_in: ResearchQualifyCandidateIn,
-        _request_timeout: Union[
-            None,
-            Annotated[StrictFloat, Field(gt=0)],
-            Tuple[
-                Annotated[StrictFloat, Field(gt=0)],
-                Annotated[StrictFloat, Field(gt=0)]
-            ]
-        ] = None,
-        _request_auth: Optional[Dict[StrictStr, Any]] = None,
-        _content_type: Optional[StrictStr] = None,
-        _headers: Optional[Dict[StrictStr, Any]] = None,
-        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[ResearchEvolutionCandidate]:
-        """Records independent holdout qualification (and optional promotion) for an EvolutionCandidate (HIP-1401 §5).
-
-        Records independent holdout qualification (and optional promotion) for an EvolutionCandidate (HIP-1401 §5). The qualifier principal MUST be distinct from the proposer and contributors, safety MUST equal 1.0 (zero violations), and a rollback target is pinned automatically.
-
-        :param id: ID is the target candidate's sha256:... candidate_id from the URL path. (required)
-        :type id: str
-        :param research_qualify_candidate_in: (required)
-        :type research_qualify_candidate_in: ResearchQualifyCandidateIn
-        :param _request_timeout: timeout setting for this request. If one
-                                 number provided, it will be total request
-                                 timeout. It can also be a pair (tuple) of
-                                 (connection, read) timeouts.
-        :type _request_timeout: int, tuple(int, int), optional
-        :param _request_auth: set to override the auth_settings for an a single
-                              request; this effectively ignores the
-                              authentication in the spec for a single request.
-        :type _request_auth: dict, optional
-        :param _content_type: force content-type for the request.
-        :type _content_type: str, Optional
-        :param _headers: set to override the headers for a single
-                         request; this effectively ignores the headers
-                         in the spec for a single request.
-        :type _headers: dict, optional
-        :param _host_index: set to override the host_index for a single
-                            request; this effectively ignores the host_index
-                            in the spec for a single request.
-        :type _host_index: int, optional
-        :return: Returns the result object.
-        """ # noqa: E501
-
-        _param = self._post_research_candidates_by_id_qualify_serialize(
-            id=id,
-            research_qualify_candidate_in=research_qualify_candidate_in,
-            _request_auth=_request_auth,
-            _content_type=_content_type,
-            _headers=_headers,
-            _host_index=_host_index
-        )
-
-        _response_types_map: Dict[str, Optional[str]] = {
-            '200': "ResearchEvolutionCandidate",
-        }
-        response_data = self.api_client.call_api(
-            *_param,
-            _request_timeout=_request_timeout
-        )
-        response_data.read()
-        return self.api_client.response_deserialize(
-            response_data=response_data,
-            response_types_map=_response_types_map,
-        )
-
-
-    @validate_call
-    def post_research_candidates_by_id_qualify_without_preload_content(
-        self,
-        id: Annotated[StrictStr, Field(description="ID is the target candidate's sha256:... candidate_id from the URL path.")],
-        research_qualify_candidate_in: ResearchQualifyCandidateIn,
-        _request_timeout: Union[
-            None,
-            Annotated[StrictFloat, Field(gt=0)],
-            Tuple[
-                Annotated[StrictFloat, Field(gt=0)],
-                Annotated[StrictFloat, Field(gt=0)]
-            ]
-        ] = None,
-        _request_auth: Optional[Dict[StrictStr, Any]] = None,
-        _content_type: Optional[StrictStr] = None,
-        _headers: Optional[Dict[StrictStr, Any]] = None,
-        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> RESTResponseType:
-        """Records independent holdout qualification (and optional promotion) for an EvolutionCandidate (HIP-1401 §5).
-
-        Records independent holdout qualification (and optional promotion) for an EvolutionCandidate (HIP-1401 §5). The qualifier principal MUST be distinct from the proposer and contributors, safety MUST equal 1.0 (zero violations), and a rollback target is pinned automatically.
-
-        :param id: ID is the target candidate's sha256:... candidate_id from the URL path. (required)
-        :type id: str
-        :param research_qualify_candidate_in: (required)
-        :type research_qualify_candidate_in: ResearchQualifyCandidateIn
-        :param _request_timeout: timeout setting for this request. If one
-                                 number provided, it will be total request
-                                 timeout. It can also be a pair (tuple) of
-                                 (connection, read) timeouts.
-        :type _request_timeout: int, tuple(int, int), optional
-        :param _request_auth: set to override the auth_settings for an a single
-                              request; this effectively ignores the
-                              authentication in the spec for a single request.
-        :type _request_auth: dict, optional
-        :param _content_type: force content-type for the request.
-        :type _content_type: str, Optional
-        :param _headers: set to override the headers for a single
-                         request; this effectively ignores the headers
-                         in the spec for a single request.
-        :type _headers: dict, optional
-        :param _host_index: set to override the host_index for a single
-                            request; this effectively ignores the host_index
-                            in the spec for a single request.
-        :type _host_index: int, optional
-        :return: Returns the result object.
-        """ # noqa: E501
-
-        _param = self._post_research_candidates_by_id_qualify_serialize(
-            id=id,
-            research_qualify_candidate_in=research_qualify_candidate_in,
-            _request_auth=_request_auth,
-            _content_type=_content_type,
-            _headers=_headers,
-            _host_index=_host_index
-        )
-
-        _response_types_map: Dict[str, Optional[str]] = {
-            '200': "ResearchEvolutionCandidate",
-        }
-        response_data = self.api_client.call_api(
-            *_param,
-            _request_timeout=_request_timeout
-        )
-        return response_data.response
-
-
-    def _post_research_candidates_by_id_qualify_serialize(
-        self,
-        id,
-        research_qualify_candidate_in,
-        _request_auth,
-        _content_type,
-        _headers,
-        _host_index,
-    ) -> RequestSerialized:
-
-        _host = None
-
-        _collection_formats: Dict[str, str] = {
-        }
-
-        _path_params: Dict[str, str] = {}
-        _query_params: List[Tuple[str, str]] = []
-        _header_params: Dict[str, Optional[str]] = _headers or {}
-        _form_params: List[Tuple[str, str]] = []
-        _files: Dict[
-            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
-        ] = {}
-        _body_params: Optional[bytes] = None
-
-        # process the path parameters
-        if id is not None:
-            _path_params['id'] = id
-        # process the query parameters
-        # process the header parameters
-        # process the form parameters
-        # process the body parameter
-        if research_qualify_candidate_in is not None:
-            _body_params = research_qualify_candidate_in
-
-
-        # set the HTTP header `Accept`
-        if 'Accept' not in _header_params:
-            _header_params['Accept'] = self.api_client.select_header_accept(
-                [
-                    'application/json', 
-                    'application/problem+json'
-                ]
-            )
-
-        # set the HTTP header `Content-Type`
-        if _content_type:
-            _header_params['Content-Type'] = _content_type
-        else:
-            _default_content_type = (
-                self.api_client.select_header_content_type(
-                    [
-                        'application/json'
-                    ]
-                )
-            )
-            if _default_content_type is not None:
-                _header_params['Content-Type'] = _default_content_type
-
-        # authentication setting
-        _auth_settings: List[str] = [
-            'bearer'
-        ]
-
-        return self.api_client.param_serialize(
-            method='POST',
-            resource_path='/v1/research/candidates/{id}/qualify',
-            path_params=_path_params,
-            query_params=_query_params,
-            header_params=_header_params,
-            body=_body_params,
-            post_params=_form_params,
-            files=_files,
-            auth_settings=_auth_settings,
-            collection_formats=_collection_formats,
-            _host=_host,
-            _request_auth=_request_auth
-        )
-
-
 
 
     @validate_call
@@ -9682,573 +9050,6 @@ class ResearchApi:
         )
 
 
-
-
-    @validate_call
-    def post_research_claims(
-        self,
-        research_research_claim: ResearchResearchClaim,
-        _request_timeout: Union[
-            None,
-            Annotated[StrictFloat, Field(gt=0)],
-            Tuple[
-                Annotated[StrictFloat, Field(gt=0)],
-                Annotated[StrictFloat, Field(gt=0)]
-            ]
-        ] = None,
-        _request_auth: Optional[Dict[StrictStr, Any]] = None,
-        _content_type: Optional[StrictStr] = None,
-        _headers: Optional[Dict[StrictStr, Any]] = None,
-        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ResearchResearchClaim:
-        """Records a scientific claim backed by a completed Run (HIP-1403 §1.2 & §3).
-
-        Records a scientific claim backed by a completed Run (HIP-1403 §1.2 & §3). A confirmatory claim MUST reference an existing HypothesisRecord whose sequence number strictly precedes the supporting Run's sequence number, and begins in the unreplicated state.
-
-        :param research_research_claim: (required)
-        :type research_research_claim: ResearchResearchClaim
-        :param _request_timeout: timeout setting for this request. If one
-                                 number provided, it will be total request
-                                 timeout. It can also be a pair (tuple) of
-                                 (connection, read) timeouts.
-        :type _request_timeout: int, tuple(int, int), optional
-        :param _request_auth: set to override the auth_settings for an a single
-                              request; this effectively ignores the
-                              authentication in the spec for a single request.
-        :type _request_auth: dict, optional
-        :param _content_type: force content-type for the request.
-        :type _content_type: str, Optional
-        :param _headers: set to override the headers for a single
-                         request; this effectively ignores the headers
-                         in the spec for a single request.
-        :type _headers: dict, optional
-        :param _host_index: set to override the host_index for a single
-                            request; this effectively ignores the host_index
-                            in the spec for a single request.
-        :type _host_index: int, optional
-        :return: Returns the result object.
-        """ # noqa: E501
-
-        _param = self._post_research_claims_serialize(
-            research_research_claim=research_research_claim,
-            _request_auth=_request_auth,
-            _content_type=_content_type,
-            _headers=_headers,
-            _host_index=_host_index
-        )
-
-        _response_types_map: Dict[str, Optional[str]] = {
-            '200': "ResearchResearchClaim",
-        }
-        response_data = self.api_client.call_api(
-            *_param,
-            _request_timeout=_request_timeout
-        )
-        response_data.read()
-        return self.api_client.response_deserialize(
-            response_data=response_data,
-            response_types_map=_response_types_map,
-        ).data
-
-
-    @validate_call
-    def post_research_claims_with_http_info(
-        self,
-        research_research_claim: ResearchResearchClaim,
-        _request_timeout: Union[
-            None,
-            Annotated[StrictFloat, Field(gt=0)],
-            Tuple[
-                Annotated[StrictFloat, Field(gt=0)],
-                Annotated[StrictFloat, Field(gt=0)]
-            ]
-        ] = None,
-        _request_auth: Optional[Dict[StrictStr, Any]] = None,
-        _content_type: Optional[StrictStr] = None,
-        _headers: Optional[Dict[StrictStr, Any]] = None,
-        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[ResearchResearchClaim]:
-        """Records a scientific claim backed by a completed Run (HIP-1403 §1.2 & §3).
-
-        Records a scientific claim backed by a completed Run (HIP-1403 §1.2 & §3). A confirmatory claim MUST reference an existing HypothesisRecord whose sequence number strictly precedes the supporting Run's sequence number, and begins in the unreplicated state.
-
-        :param research_research_claim: (required)
-        :type research_research_claim: ResearchResearchClaim
-        :param _request_timeout: timeout setting for this request. If one
-                                 number provided, it will be total request
-                                 timeout. It can also be a pair (tuple) of
-                                 (connection, read) timeouts.
-        :type _request_timeout: int, tuple(int, int), optional
-        :param _request_auth: set to override the auth_settings for an a single
-                              request; this effectively ignores the
-                              authentication in the spec for a single request.
-        :type _request_auth: dict, optional
-        :param _content_type: force content-type for the request.
-        :type _content_type: str, Optional
-        :param _headers: set to override the headers for a single
-                         request; this effectively ignores the headers
-                         in the spec for a single request.
-        :type _headers: dict, optional
-        :param _host_index: set to override the host_index for a single
-                            request; this effectively ignores the host_index
-                            in the spec for a single request.
-        :type _host_index: int, optional
-        :return: Returns the result object.
-        """ # noqa: E501
-
-        _param = self._post_research_claims_serialize(
-            research_research_claim=research_research_claim,
-            _request_auth=_request_auth,
-            _content_type=_content_type,
-            _headers=_headers,
-            _host_index=_host_index
-        )
-
-        _response_types_map: Dict[str, Optional[str]] = {
-            '200': "ResearchResearchClaim",
-        }
-        response_data = self.api_client.call_api(
-            *_param,
-            _request_timeout=_request_timeout
-        )
-        response_data.read()
-        return self.api_client.response_deserialize(
-            response_data=response_data,
-            response_types_map=_response_types_map,
-        )
-
-
-    @validate_call
-    def post_research_claims_without_preload_content(
-        self,
-        research_research_claim: ResearchResearchClaim,
-        _request_timeout: Union[
-            None,
-            Annotated[StrictFloat, Field(gt=0)],
-            Tuple[
-                Annotated[StrictFloat, Field(gt=0)],
-                Annotated[StrictFloat, Field(gt=0)]
-            ]
-        ] = None,
-        _request_auth: Optional[Dict[StrictStr, Any]] = None,
-        _content_type: Optional[StrictStr] = None,
-        _headers: Optional[Dict[StrictStr, Any]] = None,
-        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> RESTResponseType:
-        """Records a scientific claim backed by a completed Run (HIP-1403 §1.2 & §3).
-
-        Records a scientific claim backed by a completed Run (HIP-1403 §1.2 & §3). A confirmatory claim MUST reference an existing HypothesisRecord whose sequence number strictly precedes the supporting Run's sequence number, and begins in the unreplicated state.
-
-        :param research_research_claim: (required)
-        :type research_research_claim: ResearchResearchClaim
-        :param _request_timeout: timeout setting for this request. If one
-                                 number provided, it will be total request
-                                 timeout. It can also be a pair (tuple) of
-                                 (connection, read) timeouts.
-        :type _request_timeout: int, tuple(int, int), optional
-        :param _request_auth: set to override the auth_settings for an a single
-                              request; this effectively ignores the
-                              authentication in the spec for a single request.
-        :type _request_auth: dict, optional
-        :param _content_type: force content-type for the request.
-        :type _content_type: str, Optional
-        :param _headers: set to override the headers for a single
-                         request; this effectively ignores the headers
-                         in the spec for a single request.
-        :type _headers: dict, optional
-        :param _host_index: set to override the host_index for a single
-                            request; this effectively ignores the host_index
-                            in the spec for a single request.
-        :type _host_index: int, optional
-        :return: Returns the result object.
-        """ # noqa: E501
-
-        _param = self._post_research_claims_serialize(
-            research_research_claim=research_research_claim,
-            _request_auth=_request_auth,
-            _content_type=_content_type,
-            _headers=_headers,
-            _host_index=_host_index
-        )
-
-        _response_types_map: Dict[str, Optional[str]] = {
-            '200': "ResearchResearchClaim",
-        }
-        response_data = self.api_client.call_api(
-            *_param,
-            _request_timeout=_request_timeout
-        )
-        return response_data.response
-
-
-    def _post_research_claims_serialize(
-        self,
-        research_research_claim,
-        _request_auth,
-        _content_type,
-        _headers,
-        _host_index,
-    ) -> RequestSerialized:
-
-        _host = None
-
-        _collection_formats: Dict[str, str] = {
-        }
-
-        _path_params: Dict[str, str] = {}
-        _query_params: List[Tuple[str, str]] = []
-        _header_params: Dict[str, Optional[str]] = _headers or {}
-        _form_params: List[Tuple[str, str]] = []
-        _files: Dict[
-            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
-        ] = {}
-        _body_params: Optional[bytes] = None
-
-        # process the path parameters
-        # process the query parameters
-        # process the header parameters
-        # process the form parameters
-        # process the body parameter
-        if research_research_claim is not None:
-            _body_params = research_research_claim
-
-
-        # set the HTTP header `Accept`
-        if 'Accept' not in _header_params:
-            _header_params['Accept'] = self.api_client.select_header_accept(
-                [
-                    'application/json', 
-                    'application/problem+json'
-                ]
-            )
-
-        # set the HTTP header `Content-Type`
-        if _content_type:
-            _header_params['Content-Type'] = _content_type
-        else:
-            _default_content_type = (
-                self.api_client.select_header_content_type(
-                    [
-                        'application/json'
-                    ]
-                )
-            )
-            if _default_content_type is not None:
-                _header_params['Content-Type'] = _default_content_type
-
-        # authentication setting
-        _auth_settings: List[str] = [
-            'bearer'
-        ]
-
-        return self.api_client.param_serialize(
-            method='POST',
-            resource_path='/v1/research/claims',
-            path_params=_path_params,
-            query_params=_query_params,
-            header_params=_header_params,
-            body=_body_params,
-            post_params=_form_params,
-            files=_files,
-            auth_settings=_auth_settings,
-            collection_formats=_collection_formats,
-            _host=_host,
-            _request_auth=_request_auth
-        )
-
-
-
-
-    @validate_call
-    def post_research_claims_by_id_replicate(
-        self,
-        id: Annotated[StrictStr, Field(description="ID is the target claim's sha256:... claim_id from the URL path.")],
-        research_replicate_claim_in: ResearchReplicateClaimIn,
-        _request_timeout: Union[
-            None,
-            Annotated[StrictFloat, Field(gt=0)],
-            Tuple[
-                Annotated[StrictFloat, Field(gt=0)],
-                Annotated[StrictFloat, Field(gt=0)]
-            ]
-        ] = None,
-        _request_auth: Optional[Dict[StrictStr, Any]] = None,
-        _content_type: Optional[StrictStr] = None,
-        _headers: Optional[Dict[StrictStr, Any]] = None,
-        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ResearchResearchClaim:
-        """Verifies an unreplicated confirmatory ResearchClaim using an independent completed Run (HIP-1403 §3.1).
-
-        Verifies an unreplicated confirmatory ResearchClaim using an independent completed Run (HIP-1403 §3.1). Self-replication by the proposer or any listed contributor is refused 403, and exploratory claims cannot be replicated into confirmatory truth.
-
-        :param id: ID is the target claim's sha256:... claim_id from the URL path. (required)
-        :type id: str
-        :param research_replicate_claim_in: (required)
-        :type research_replicate_claim_in: ResearchReplicateClaimIn
-        :param _request_timeout: timeout setting for this request. If one
-                                 number provided, it will be total request
-                                 timeout. It can also be a pair (tuple) of
-                                 (connection, read) timeouts.
-        :type _request_timeout: int, tuple(int, int), optional
-        :param _request_auth: set to override the auth_settings for an a single
-                              request; this effectively ignores the
-                              authentication in the spec for a single request.
-        :type _request_auth: dict, optional
-        :param _content_type: force content-type for the request.
-        :type _content_type: str, Optional
-        :param _headers: set to override the headers for a single
-                         request; this effectively ignores the headers
-                         in the spec for a single request.
-        :type _headers: dict, optional
-        :param _host_index: set to override the host_index for a single
-                            request; this effectively ignores the host_index
-                            in the spec for a single request.
-        :type _host_index: int, optional
-        :return: Returns the result object.
-        """ # noqa: E501
-
-        _param = self._post_research_claims_by_id_replicate_serialize(
-            id=id,
-            research_replicate_claim_in=research_replicate_claim_in,
-            _request_auth=_request_auth,
-            _content_type=_content_type,
-            _headers=_headers,
-            _host_index=_host_index
-        )
-
-        _response_types_map: Dict[str, Optional[str]] = {
-            '200': "ResearchResearchClaim",
-        }
-        response_data = self.api_client.call_api(
-            *_param,
-            _request_timeout=_request_timeout
-        )
-        response_data.read()
-        return self.api_client.response_deserialize(
-            response_data=response_data,
-            response_types_map=_response_types_map,
-        ).data
-
-
-    @validate_call
-    def post_research_claims_by_id_replicate_with_http_info(
-        self,
-        id: Annotated[StrictStr, Field(description="ID is the target claim's sha256:... claim_id from the URL path.")],
-        research_replicate_claim_in: ResearchReplicateClaimIn,
-        _request_timeout: Union[
-            None,
-            Annotated[StrictFloat, Field(gt=0)],
-            Tuple[
-                Annotated[StrictFloat, Field(gt=0)],
-                Annotated[StrictFloat, Field(gt=0)]
-            ]
-        ] = None,
-        _request_auth: Optional[Dict[StrictStr, Any]] = None,
-        _content_type: Optional[StrictStr] = None,
-        _headers: Optional[Dict[StrictStr, Any]] = None,
-        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[ResearchResearchClaim]:
-        """Verifies an unreplicated confirmatory ResearchClaim using an independent completed Run (HIP-1403 §3.1).
-
-        Verifies an unreplicated confirmatory ResearchClaim using an independent completed Run (HIP-1403 §3.1). Self-replication by the proposer or any listed contributor is refused 403, and exploratory claims cannot be replicated into confirmatory truth.
-
-        :param id: ID is the target claim's sha256:... claim_id from the URL path. (required)
-        :type id: str
-        :param research_replicate_claim_in: (required)
-        :type research_replicate_claim_in: ResearchReplicateClaimIn
-        :param _request_timeout: timeout setting for this request. If one
-                                 number provided, it will be total request
-                                 timeout. It can also be a pair (tuple) of
-                                 (connection, read) timeouts.
-        :type _request_timeout: int, tuple(int, int), optional
-        :param _request_auth: set to override the auth_settings for an a single
-                              request; this effectively ignores the
-                              authentication in the spec for a single request.
-        :type _request_auth: dict, optional
-        :param _content_type: force content-type for the request.
-        :type _content_type: str, Optional
-        :param _headers: set to override the headers for a single
-                         request; this effectively ignores the headers
-                         in the spec for a single request.
-        :type _headers: dict, optional
-        :param _host_index: set to override the host_index for a single
-                            request; this effectively ignores the host_index
-                            in the spec for a single request.
-        :type _host_index: int, optional
-        :return: Returns the result object.
-        """ # noqa: E501
-
-        _param = self._post_research_claims_by_id_replicate_serialize(
-            id=id,
-            research_replicate_claim_in=research_replicate_claim_in,
-            _request_auth=_request_auth,
-            _content_type=_content_type,
-            _headers=_headers,
-            _host_index=_host_index
-        )
-
-        _response_types_map: Dict[str, Optional[str]] = {
-            '200': "ResearchResearchClaim",
-        }
-        response_data = self.api_client.call_api(
-            *_param,
-            _request_timeout=_request_timeout
-        )
-        response_data.read()
-        return self.api_client.response_deserialize(
-            response_data=response_data,
-            response_types_map=_response_types_map,
-        )
-
-
-    @validate_call
-    def post_research_claims_by_id_replicate_without_preload_content(
-        self,
-        id: Annotated[StrictStr, Field(description="ID is the target claim's sha256:... claim_id from the URL path.")],
-        research_replicate_claim_in: ResearchReplicateClaimIn,
-        _request_timeout: Union[
-            None,
-            Annotated[StrictFloat, Field(gt=0)],
-            Tuple[
-                Annotated[StrictFloat, Field(gt=0)],
-                Annotated[StrictFloat, Field(gt=0)]
-            ]
-        ] = None,
-        _request_auth: Optional[Dict[StrictStr, Any]] = None,
-        _content_type: Optional[StrictStr] = None,
-        _headers: Optional[Dict[StrictStr, Any]] = None,
-        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> RESTResponseType:
-        """Verifies an unreplicated confirmatory ResearchClaim using an independent completed Run (HIP-1403 §3.1).
-
-        Verifies an unreplicated confirmatory ResearchClaim using an independent completed Run (HIP-1403 §3.1). Self-replication by the proposer or any listed contributor is refused 403, and exploratory claims cannot be replicated into confirmatory truth.
-
-        :param id: ID is the target claim's sha256:... claim_id from the URL path. (required)
-        :type id: str
-        :param research_replicate_claim_in: (required)
-        :type research_replicate_claim_in: ResearchReplicateClaimIn
-        :param _request_timeout: timeout setting for this request. If one
-                                 number provided, it will be total request
-                                 timeout. It can also be a pair (tuple) of
-                                 (connection, read) timeouts.
-        :type _request_timeout: int, tuple(int, int), optional
-        :param _request_auth: set to override the auth_settings for an a single
-                              request; this effectively ignores the
-                              authentication in the spec for a single request.
-        :type _request_auth: dict, optional
-        :param _content_type: force content-type for the request.
-        :type _content_type: str, Optional
-        :param _headers: set to override the headers for a single
-                         request; this effectively ignores the headers
-                         in the spec for a single request.
-        :type _headers: dict, optional
-        :param _host_index: set to override the host_index for a single
-                            request; this effectively ignores the host_index
-                            in the spec for a single request.
-        :type _host_index: int, optional
-        :return: Returns the result object.
-        """ # noqa: E501
-
-        _param = self._post_research_claims_by_id_replicate_serialize(
-            id=id,
-            research_replicate_claim_in=research_replicate_claim_in,
-            _request_auth=_request_auth,
-            _content_type=_content_type,
-            _headers=_headers,
-            _host_index=_host_index
-        )
-
-        _response_types_map: Dict[str, Optional[str]] = {
-            '200': "ResearchResearchClaim",
-        }
-        response_data = self.api_client.call_api(
-            *_param,
-            _request_timeout=_request_timeout
-        )
-        return response_data.response
-
-
-    def _post_research_claims_by_id_replicate_serialize(
-        self,
-        id,
-        research_replicate_claim_in,
-        _request_auth,
-        _content_type,
-        _headers,
-        _host_index,
-    ) -> RequestSerialized:
-
-        _host = None
-
-        _collection_formats: Dict[str, str] = {
-        }
-
-        _path_params: Dict[str, str] = {}
-        _query_params: List[Tuple[str, str]] = []
-        _header_params: Dict[str, Optional[str]] = _headers or {}
-        _form_params: List[Tuple[str, str]] = []
-        _files: Dict[
-            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
-        ] = {}
-        _body_params: Optional[bytes] = None
-
-        # process the path parameters
-        if id is not None:
-            _path_params['id'] = id
-        # process the query parameters
-        # process the header parameters
-        # process the form parameters
-        # process the body parameter
-        if research_replicate_claim_in is not None:
-            _body_params = research_replicate_claim_in
-
-
-        # set the HTTP header `Accept`
-        if 'Accept' not in _header_params:
-            _header_params['Accept'] = self.api_client.select_header_accept(
-                [
-                    'application/json', 
-                    'application/problem+json'
-                ]
-            )
-
-        # set the HTTP header `Content-Type`
-        if _content_type:
-            _header_params['Content-Type'] = _content_type
-        else:
-            _default_content_type = (
-                self.api_client.select_header_content_type(
-                    [
-                        'application/json'
-                    ]
-                )
-            )
-            if _default_content_type is not None:
-                _header_params['Content-Type'] = _default_content_type
-
-        # authentication setting
-        _auth_settings: List[str] = [
-            'bearer'
-        ]
-
-        return self.api_client.param_serialize(
-            method='POST',
-            resource_path='/v1/research/claims/{id}/replicate',
-            path_params=_path_params,
-            query_params=_query_params,
-            header_params=_header_params,
-            body=_body_params,
-            post_params=_form_params,
-            files=_files,
-            auth_settings=_auth_settings,
-            collection_formats=_collection_formats,
-            _host=_host,
-            _request_auth=_request_auth
-        )
-
-
-
-
     @validate_call
     def post_research_claims_by_id_retract(
         self,
@@ -10537,8 +9338,6 @@ class ResearchApi:
         )
 
 
-
-
     @validate_call
     def post_research_commitments(
         self,
@@ -10810,8 +9609,6 @@ class ResearchApi:
             _host=_host,
             _request_auth=_request_auth
         )
-
-
 
 
     @validate_call
@@ -11087,8 +9884,6 @@ class ResearchApi:
         )
 
 
-
-
     @validate_call
     def post_research_evaluations(
         self,
@@ -11360,8 +10155,6 @@ class ResearchApi:
             _host=_host,
             _request_auth=_request_auth
         )
-
-
 
 
     @validate_call
@@ -11637,8 +10430,6 @@ class ResearchApi:
         )
 
 
-
-
     @validate_call
     def post_research_evidence_sysml(
         self,
@@ -11910,283 +10701,6 @@ class ResearchApi:
             _host=_host,
             _request_auth=_request_auth
         )
-
-
-
-
-    @validate_call
-    def post_research_experiments(
-        self,
-        research_ingest_request: ResearchIngestRequest,
-        _request_timeout: Union[
-            None,
-            Annotated[StrictFloat, Field(gt=0)],
-            Tuple[
-                Annotated[StrictFloat, Field(gt=0)],
-                Annotated[StrictFloat, Field(gt=0)]
-            ]
-        ] = None,
-        _request_auth: Optional[Dict[StrictStr, Any]] = None,
-        _content_type: Optional[StrictStr] = None,
-        _headers: Optional[Dict[StrictStr, Any]] = None,
-        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ResearchIngestOut:
-        """Appends one batch of experiment and attempt versions to the caller org's evidence store, idempotently by content, then rolls it up to the analytics plane best-effort.
-
-        Appends one batch of experiment and attempt versions to the caller org's evidence store, idempotently by content, then rolls it up to the analytics plane best-effort. The project is the SERVER's value and visibility is forced private — an upload grants no training or publication right, which is a separate call. A run carrying a BYO endpoint is SSRF-checked before the store is touched. The answer carries BOTH the canonical (deduped) and retained (full history) counts, so a caller sees the versioned truth rather than a dedup that reads as loss.
-
-        :param research_ingest_request: (required)
-        :type research_ingest_request: ResearchIngestRequest
-        :param _request_timeout: timeout setting for this request. If one
-                                 number provided, it will be total request
-                                 timeout. It can also be a pair (tuple) of
-                                 (connection, read) timeouts.
-        :type _request_timeout: int, tuple(int, int), optional
-        :param _request_auth: set to override the auth_settings for an a single
-                              request; this effectively ignores the
-                              authentication in the spec for a single request.
-        :type _request_auth: dict, optional
-        :param _content_type: force content-type for the request.
-        :type _content_type: str, Optional
-        :param _headers: set to override the headers for a single
-                         request; this effectively ignores the headers
-                         in the spec for a single request.
-        :type _headers: dict, optional
-        :param _host_index: set to override the host_index for a single
-                            request; this effectively ignores the host_index
-                            in the spec for a single request.
-        :type _host_index: int, optional
-        :return: Returns the result object.
-        """ # noqa: E501
-
-        _param = self._post_research_experiments_serialize(
-            research_ingest_request=research_ingest_request,
-            _request_auth=_request_auth,
-            _content_type=_content_type,
-            _headers=_headers,
-            _host_index=_host_index
-        )
-
-        _response_types_map: Dict[str, Optional[str]] = {
-            '200': "ResearchIngestOut",
-        }
-        response_data = self.api_client.call_api(
-            *_param,
-            _request_timeout=_request_timeout
-        )
-        response_data.read()
-        return self.api_client.response_deserialize(
-            response_data=response_data,
-            response_types_map=_response_types_map,
-        ).data
-
-
-    @validate_call
-    def post_research_experiments_with_http_info(
-        self,
-        research_ingest_request: ResearchIngestRequest,
-        _request_timeout: Union[
-            None,
-            Annotated[StrictFloat, Field(gt=0)],
-            Tuple[
-                Annotated[StrictFloat, Field(gt=0)],
-                Annotated[StrictFloat, Field(gt=0)]
-            ]
-        ] = None,
-        _request_auth: Optional[Dict[StrictStr, Any]] = None,
-        _content_type: Optional[StrictStr] = None,
-        _headers: Optional[Dict[StrictStr, Any]] = None,
-        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[ResearchIngestOut]:
-        """Appends one batch of experiment and attempt versions to the caller org's evidence store, idempotently by content, then rolls it up to the analytics plane best-effort.
-
-        Appends one batch of experiment and attempt versions to the caller org's evidence store, idempotently by content, then rolls it up to the analytics plane best-effort. The project is the SERVER's value and visibility is forced private — an upload grants no training or publication right, which is a separate call. A run carrying a BYO endpoint is SSRF-checked before the store is touched. The answer carries BOTH the canonical (deduped) and retained (full history) counts, so a caller sees the versioned truth rather than a dedup that reads as loss.
-
-        :param research_ingest_request: (required)
-        :type research_ingest_request: ResearchIngestRequest
-        :param _request_timeout: timeout setting for this request. If one
-                                 number provided, it will be total request
-                                 timeout. It can also be a pair (tuple) of
-                                 (connection, read) timeouts.
-        :type _request_timeout: int, tuple(int, int), optional
-        :param _request_auth: set to override the auth_settings for an a single
-                              request; this effectively ignores the
-                              authentication in the spec for a single request.
-        :type _request_auth: dict, optional
-        :param _content_type: force content-type for the request.
-        :type _content_type: str, Optional
-        :param _headers: set to override the headers for a single
-                         request; this effectively ignores the headers
-                         in the spec for a single request.
-        :type _headers: dict, optional
-        :param _host_index: set to override the host_index for a single
-                            request; this effectively ignores the host_index
-                            in the spec for a single request.
-        :type _host_index: int, optional
-        :return: Returns the result object.
-        """ # noqa: E501
-
-        _param = self._post_research_experiments_serialize(
-            research_ingest_request=research_ingest_request,
-            _request_auth=_request_auth,
-            _content_type=_content_type,
-            _headers=_headers,
-            _host_index=_host_index
-        )
-
-        _response_types_map: Dict[str, Optional[str]] = {
-            '200': "ResearchIngestOut",
-        }
-        response_data = self.api_client.call_api(
-            *_param,
-            _request_timeout=_request_timeout
-        )
-        response_data.read()
-        return self.api_client.response_deserialize(
-            response_data=response_data,
-            response_types_map=_response_types_map,
-        )
-
-
-    @validate_call
-    def post_research_experiments_without_preload_content(
-        self,
-        research_ingest_request: ResearchIngestRequest,
-        _request_timeout: Union[
-            None,
-            Annotated[StrictFloat, Field(gt=0)],
-            Tuple[
-                Annotated[StrictFloat, Field(gt=0)],
-                Annotated[StrictFloat, Field(gt=0)]
-            ]
-        ] = None,
-        _request_auth: Optional[Dict[StrictStr, Any]] = None,
-        _content_type: Optional[StrictStr] = None,
-        _headers: Optional[Dict[StrictStr, Any]] = None,
-        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> RESTResponseType:
-        """Appends one batch of experiment and attempt versions to the caller org's evidence store, idempotently by content, then rolls it up to the analytics plane best-effort.
-
-        Appends one batch of experiment and attempt versions to the caller org's evidence store, idempotently by content, then rolls it up to the analytics plane best-effort. The project is the SERVER's value and visibility is forced private — an upload grants no training or publication right, which is a separate call. A run carrying a BYO endpoint is SSRF-checked before the store is touched. The answer carries BOTH the canonical (deduped) and retained (full history) counts, so a caller sees the versioned truth rather than a dedup that reads as loss.
-
-        :param research_ingest_request: (required)
-        :type research_ingest_request: ResearchIngestRequest
-        :param _request_timeout: timeout setting for this request. If one
-                                 number provided, it will be total request
-                                 timeout. It can also be a pair (tuple) of
-                                 (connection, read) timeouts.
-        :type _request_timeout: int, tuple(int, int), optional
-        :param _request_auth: set to override the auth_settings for an a single
-                              request; this effectively ignores the
-                              authentication in the spec for a single request.
-        :type _request_auth: dict, optional
-        :param _content_type: force content-type for the request.
-        :type _content_type: str, Optional
-        :param _headers: set to override the headers for a single
-                         request; this effectively ignores the headers
-                         in the spec for a single request.
-        :type _headers: dict, optional
-        :param _host_index: set to override the host_index for a single
-                            request; this effectively ignores the host_index
-                            in the spec for a single request.
-        :type _host_index: int, optional
-        :return: Returns the result object.
-        """ # noqa: E501
-
-        _param = self._post_research_experiments_serialize(
-            research_ingest_request=research_ingest_request,
-            _request_auth=_request_auth,
-            _content_type=_content_type,
-            _headers=_headers,
-            _host_index=_host_index
-        )
-
-        _response_types_map: Dict[str, Optional[str]] = {
-            '200': "ResearchIngestOut",
-        }
-        response_data = self.api_client.call_api(
-            *_param,
-            _request_timeout=_request_timeout
-        )
-        return response_data.response
-
-
-    def _post_research_experiments_serialize(
-        self,
-        research_ingest_request,
-        _request_auth,
-        _content_type,
-        _headers,
-        _host_index,
-    ) -> RequestSerialized:
-
-        _host = None
-
-        _collection_formats: Dict[str, str] = {
-        }
-
-        _path_params: Dict[str, str] = {}
-        _query_params: List[Tuple[str, str]] = []
-        _header_params: Dict[str, Optional[str]] = _headers or {}
-        _form_params: List[Tuple[str, str]] = []
-        _files: Dict[
-            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
-        ] = {}
-        _body_params: Optional[bytes] = None
-
-        # process the path parameters
-        # process the query parameters
-        # process the header parameters
-        # process the form parameters
-        # process the body parameter
-        if research_ingest_request is not None:
-            _body_params = research_ingest_request
-
-
-        # set the HTTP header `Accept`
-        if 'Accept' not in _header_params:
-            _header_params['Accept'] = self.api_client.select_header_accept(
-                [
-                    'application/json', 
-                    'application/problem+json'
-                ]
-            )
-
-        # set the HTTP header `Content-Type`
-        if _content_type:
-            _header_params['Content-Type'] = _content_type
-        else:
-            _default_content_type = (
-                self.api_client.select_header_content_type(
-                    [
-                        'application/json'
-                    ]
-                )
-            )
-            if _default_content_type is not None:
-                _header_params['Content-Type'] = _default_content_type
-
-        # authentication setting
-        _auth_settings: List[str] = [
-            'bearer'
-        ]
-
-        return self.api_client.param_serialize(
-            method='POST',
-            resource_path='/v1/research/experiments',
-            path_params=_path_params,
-            query_params=_query_params,
-            header_params=_header_params,
-            body=_body_params,
-            post_params=_form_params,
-            files=_files,
-            auth_settings=_auth_settings,
-            collection_formats=_collection_formats,
-            _host=_host,
-            _request_auth=_request_auth
-        )
-
-
 
 
     @validate_call
@@ -12462,8 +10976,6 @@ class ResearchApi:
         )
 
 
-
-
     @validate_call
     def post_research_hypotheses(
         self,
@@ -12735,8 +11247,6 @@ class ResearchApi:
             _host=_host,
             _request_auth=_request_auth
         )
-
-
 
 
     @validate_call
@@ -13012,8 +11522,6 @@ class ResearchApi:
         )
 
 
-
-
     @validate_call
     def post_research_regressions(
         self,
@@ -13285,283 +11793,6 @@ class ResearchApi:
             _host=_host,
             _request_auth=_request_auth
         )
-
-
-
-
-    @validate_call
-    def post_research_runs(
-        self,
-        research_run_batch: ResearchRunBatch,
-        _request_timeout: Union[
-            None,
-            Annotated[StrictFloat, Field(gt=0)],
-            Tuple[
-                Annotated[StrictFloat, Field(gt=0)],
-                Annotated[StrictFloat, Field(gt=0)]
-            ]
-        ] = None,
-        _request_auth: Optional[Dict[StrictStr, Any]] = None,
-        _content_type: Optional[StrictStr] = None,
-        _headers: Optional[Dict[StrictStr, Any]] = None,
-        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ResearchRecordBatch:
-        """Records executions: what ran, against which task and split, under which configuration, frozen at which commit, over which dataset bytes, with the numbers it produced and — the field the rest is in service of — whether it reached the end of the questions it set out to answer.
-
-        Records executions: what ran, against which task and split, under which configuration, frozen at which commit, over which dataset bytes, with the numbers it produced and — the field the rest is in service of — whether it reached the end of the questions it set out to answer.  Completion is DERIVED from `questions`, `answered` and `ended`, never taken from the body. A record that omits a count leaves completion `unknown` rather than reading as finished, which is the whole difference between this and a harness checkpoint published as a result. Consent is forced private: recording a run grants no training or publication right, which is a separate call.
-
-        :param research_run_batch: (required)
-        :type research_run_batch: ResearchRunBatch
-        :param _request_timeout: timeout setting for this request. If one
-                                 number provided, it will be total request
-                                 timeout. It can also be a pair (tuple) of
-                                 (connection, read) timeouts.
-        :type _request_timeout: int, tuple(int, int), optional
-        :param _request_auth: set to override the auth_settings for an a single
-                              request; this effectively ignores the
-                              authentication in the spec for a single request.
-        :type _request_auth: dict, optional
-        :param _content_type: force content-type for the request.
-        :type _content_type: str, Optional
-        :param _headers: set to override the headers for a single
-                         request; this effectively ignores the headers
-                         in the spec for a single request.
-        :type _headers: dict, optional
-        :param _host_index: set to override the host_index for a single
-                            request; this effectively ignores the host_index
-                            in the spec for a single request.
-        :type _host_index: int, optional
-        :return: Returns the result object.
-        """ # noqa: E501
-
-        _param = self._post_research_runs_serialize(
-            research_run_batch=research_run_batch,
-            _request_auth=_request_auth,
-            _content_type=_content_type,
-            _headers=_headers,
-            _host_index=_host_index
-        )
-
-        _response_types_map: Dict[str, Optional[str]] = {
-            '200': "ResearchRecordBatch",
-        }
-        response_data = self.api_client.call_api(
-            *_param,
-            _request_timeout=_request_timeout
-        )
-        response_data.read()
-        return self.api_client.response_deserialize(
-            response_data=response_data,
-            response_types_map=_response_types_map,
-        ).data
-
-
-    @validate_call
-    def post_research_runs_with_http_info(
-        self,
-        research_run_batch: ResearchRunBatch,
-        _request_timeout: Union[
-            None,
-            Annotated[StrictFloat, Field(gt=0)],
-            Tuple[
-                Annotated[StrictFloat, Field(gt=0)],
-                Annotated[StrictFloat, Field(gt=0)]
-            ]
-        ] = None,
-        _request_auth: Optional[Dict[StrictStr, Any]] = None,
-        _content_type: Optional[StrictStr] = None,
-        _headers: Optional[Dict[StrictStr, Any]] = None,
-        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[ResearchRecordBatch]:
-        """Records executions: what ran, against which task and split, under which configuration, frozen at which commit, over which dataset bytes, with the numbers it produced and — the field the rest is in service of — whether it reached the end of the questions it set out to answer.
-
-        Records executions: what ran, against which task and split, under which configuration, frozen at which commit, over which dataset bytes, with the numbers it produced and — the field the rest is in service of — whether it reached the end of the questions it set out to answer.  Completion is DERIVED from `questions`, `answered` and `ended`, never taken from the body. A record that omits a count leaves completion `unknown` rather than reading as finished, which is the whole difference between this and a harness checkpoint published as a result. Consent is forced private: recording a run grants no training or publication right, which is a separate call.
-
-        :param research_run_batch: (required)
-        :type research_run_batch: ResearchRunBatch
-        :param _request_timeout: timeout setting for this request. If one
-                                 number provided, it will be total request
-                                 timeout. It can also be a pair (tuple) of
-                                 (connection, read) timeouts.
-        :type _request_timeout: int, tuple(int, int), optional
-        :param _request_auth: set to override the auth_settings for an a single
-                              request; this effectively ignores the
-                              authentication in the spec for a single request.
-        :type _request_auth: dict, optional
-        :param _content_type: force content-type for the request.
-        :type _content_type: str, Optional
-        :param _headers: set to override the headers for a single
-                         request; this effectively ignores the headers
-                         in the spec for a single request.
-        :type _headers: dict, optional
-        :param _host_index: set to override the host_index for a single
-                            request; this effectively ignores the host_index
-                            in the spec for a single request.
-        :type _host_index: int, optional
-        :return: Returns the result object.
-        """ # noqa: E501
-
-        _param = self._post_research_runs_serialize(
-            research_run_batch=research_run_batch,
-            _request_auth=_request_auth,
-            _content_type=_content_type,
-            _headers=_headers,
-            _host_index=_host_index
-        )
-
-        _response_types_map: Dict[str, Optional[str]] = {
-            '200': "ResearchRecordBatch",
-        }
-        response_data = self.api_client.call_api(
-            *_param,
-            _request_timeout=_request_timeout
-        )
-        response_data.read()
-        return self.api_client.response_deserialize(
-            response_data=response_data,
-            response_types_map=_response_types_map,
-        )
-
-
-    @validate_call
-    def post_research_runs_without_preload_content(
-        self,
-        research_run_batch: ResearchRunBatch,
-        _request_timeout: Union[
-            None,
-            Annotated[StrictFloat, Field(gt=0)],
-            Tuple[
-                Annotated[StrictFloat, Field(gt=0)],
-                Annotated[StrictFloat, Field(gt=0)]
-            ]
-        ] = None,
-        _request_auth: Optional[Dict[StrictStr, Any]] = None,
-        _content_type: Optional[StrictStr] = None,
-        _headers: Optional[Dict[StrictStr, Any]] = None,
-        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> RESTResponseType:
-        """Records executions: what ran, against which task and split, under which configuration, frozen at which commit, over which dataset bytes, with the numbers it produced and — the field the rest is in service of — whether it reached the end of the questions it set out to answer.
-
-        Records executions: what ran, against which task and split, under which configuration, frozen at which commit, over which dataset bytes, with the numbers it produced and — the field the rest is in service of — whether it reached the end of the questions it set out to answer.  Completion is DERIVED from `questions`, `answered` and `ended`, never taken from the body. A record that omits a count leaves completion `unknown` rather than reading as finished, which is the whole difference between this and a harness checkpoint published as a result. Consent is forced private: recording a run grants no training or publication right, which is a separate call.
-
-        :param research_run_batch: (required)
-        :type research_run_batch: ResearchRunBatch
-        :param _request_timeout: timeout setting for this request. If one
-                                 number provided, it will be total request
-                                 timeout. It can also be a pair (tuple) of
-                                 (connection, read) timeouts.
-        :type _request_timeout: int, tuple(int, int), optional
-        :param _request_auth: set to override the auth_settings for an a single
-                              request; this effectively ignores the
-                              authentication in the spec for a single request.
-        :type _request_auth: dict, optional
-        :param _content_type: force content-type for the request.
-        :type _content_type: str, Optional
-        :param _headers: set to override the headers for a single
-                         request; this effectively ignores the headers
-                         in the spec for a single request.
-        :type _headers: dict, optional
-        :param _host_index: set to override the host_index for a single
-                            request; this effectively ignores the host_index
-                            in the spec for a single request.
-        :type _host_index: int, optional
-        :return: Returns the result object.
-        """ # noqa: E501
-
-        _param = self._post_research_runs_serialize(
-            research_run_batch=research_run_batch,
-            _request_auth=_request_auth,
-            _content_type=_content_type,
-            _headers=_headers,
-            _host_index=_host_index
-        )
-
-        _response_types_map: Dict[str, Optional[str]] = {
-            '200': "ResearchRecordBatch",
-        }
-        response_data = self.api_client.call_api(
-            *_param,
-            _request_timeout=_request_timeout
-        )
-        return response_data.response
-
-
-    def _post_research_runs_serialize(
-        self,
-        research_run_batch,
-        _request_auth,
-        _content_type,
-        _headers,
-        _host_index,
-    ) -> RequestSerialized:
-
-        _host = None
-
-        _collection_formats: Dict[str, str] = {
-        }
-
-        _path_params: Dict[str, str] = {}
-        _query_params: List[Tuple[str, str]] = []
-        _header_params: Dict[str, Optional[str]] = _headers or {}
-        _form_params: List[Tuple[str, str]] = []
-        _files: Dict[
-            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
-        ] = {}
-        _body_params: Optional[bytes] = None
-
-        # process the path parameters
-        # process the query parameters
-        # process the header parameters
-        # process the form parameters
-        # process the body parameter
-        if research_run_batch is not None:
-            _body_params = research_run_batch
-
-
-        # set the HTTP header `Accept`
-        if 'Accept' not in _header_params:
-            _header_params['Accept'] = self.api_client.select_header_accept(
-                [
-                    'application/json', 
-                    'application/problem+json'
-                ]
-            )
-
-        # set the HTTP header `Content-Type`
-        if _content_type:
-            _header_params['Content-Type'] = _content_type
-        else:
-            _default_content_type = (
-                self.api_client.select_header_content_type(
-                    [
-                        'application/json'
-                    ]
-                )
-            )
-            if _default_content_type is not None:
-                _header_params['Content-Type'] = _default_content_type
-
-        # authentication setting
-        _auth_settings: List[str] = [
-            'bearer'
-        ]
-
-        return self.api_client.param_serialize(
-            method='POST',
-            resource_path='/v1/research/runs',
-            path_params=_path_params,
-            query_params=_query_params,
-            header_params=_header_params,
-            body=_body_params,
-            post_params=_form_params,
-            files=_files,
-            auth_settings=_auth_settings,
-            collection_formats=_collection_formats,
-            _host=_host,
-            _request_auth=_request_auth
-        )
-
-
 
 
     @validate_call

@@ -495,21 +495,15 @@ __all__ = [
     "BaseBaseView",
     "BenchmarkBenchmark",
     "BenchmarkBenchmarkCatalog",
-    "BenchmarkClaim",
     "BenchmarkClaimRow",
     "BenchmarkClaimsOut",
-    "BenchmarkHistoryOut",
     "BenchmarkLeaderRow",
     "BenchmarkLeaderboard",
     "BenchmarkMeasurement",
     "BenchmarkMeasurements",
-    "BenchmarkModelHistory",
-    "BenchmarkPairing",
     "BenchmarkPreset",
     "BenchmarkPresetList",
     "BenchmarkPresetStored",
-    "BenchmarkPutClaimsIn",
-    "BenchmarkPutClaimsOut",
     "BenchmarkRunPoint",
     "BenchmarkSuite",
     "BillingAccounts",
@@ -1096,20 +1090,15 @@ __all__ = [
     "EvalEvaluatorView",
     "EvalItemList",
     "EvalItemReq",
-    "EvalItemResult",
     "EvalItemView",
-    "EvalJudgeSpec",
     "EvalLatencyStat",
     "EvalModelStat",
     "EvalRunRecord",
-    "EvalRunRequest",
-    "EvalRunSummary",
     "EvalRuns",
     "EvalScoreConfigList",
     "EvalScoreConfigReq",
     "EvalScoreConfigView",
     "EvalScoreList",
-    "EvalScoreReq",
     "EvalScoreView",
     "EvalTraceList",
     "EvalTraceView",
@@ -3194,7 +3183,6 @@ __all__ = [
     "ResearchActionsOut",
     "ResearchArtifactOut",
     "ResearchArtifactsOut",
-    "ResearchAttempt",
     "ResearchAttributionShare",
     "ResearchAuthorizeIn",
     "ResearchBenchmarkBatch",
@@ -3235,8 +3223,6 @@ __all__ = [
     "ResearchImplementedHIP",
     "ResearchImprovementMetric",
     "ResearchImprovementPolicy",
-    "ResearchIngestOut",
-    "ResearchIngestRequest",
     "ResearchKindTotal",
     "ResearchLink",
     "ResearchMeasure",
@@ -3248,20 +3234,17 @@ __all__ = [
     "ResearchProgram",
     "ResearchProjectSummary",
     "ResearchProjectsOut",
-    "ResearchQualifyCandidateIn",
     "ResearchReadiness",
     "ResearchRecommendation",
     "ResearchRecordBatch",
     "ResearchRegressionRecord",
     "ResearchRegressionsOut",
-    "ResearchReplicateClaimIn",
     "ResearchResearchArtifact",
     "ResearchResearchBenchmark",
     "ResearchResearchClaim",
     "ResearchResearchTotals",
     "ResearchRetractIn",
     "ResearchRun",
-    "ResearchRunBatch",
     "ResearchRunSummary",
     "ResearchRunsOut",
     "ResearchRunsSummary",
@@ -4373,21 +4356,15 @@ from hanzoai.cloud.models.base_base_health import BaseBaseHealth as BaseBaseHeal
 from hanzoai.cloud.models.base_base_view import BaseBaseView as BaseBaseView
 from hanzoai.cloud.models.benchmark_benchmark import BenchmarkBenchmark as BenchmarkBenchmark
 from hanzoai.cloud.models.benchmark_benchmark_catalog import BenchmarkBenchmarkCatalog as BenchmarkBenchmarkCatalog
-from hanzoai.cloud.models.benchmark_claim import BenchmarkClaim as BenchmarkClaim
 from hanzoai.cloud.models.benchmark_claim_row import BenchmarkClaimRow as BenchmarkClaimRow
 from hanzoai.cloud.models.benchmark_claims_out import BenchmarkClaimsOut as BenchmarkClaimsOut
-from hanzoai.cloud.models.benchmark_history_out import BenchmarkHistoryOut as BenchmarkHistoryOut
 from hanzoai.cloud.models.benchmark_leader_row import BenchmarkLeaderRow as BenchmarkLeaderRow
 from hanzoai.cloud.models.benchmark_leaderboard import BenchmarkLeaderboard as BenchmarkLeaderboard
 from hanzoai.cloud.models.benchmark_measurement import BenchmarkMeasurement as BenchmarkMeasurement
 from hanzoai.cloud.models.benchmark_measurements import BenchmarkMeasurements as BenchmarkMeasurements
-from hanzoai.cloud.models.benchmark_model_history import BenchmarkModelHistory as BenchmarkModelHistory
-from hanzoai.cloud.models.benchmark_pairing import BenchmarkPairing as BenchmarkPairing
 from hanzoai.cloud.models.benchmark_preset import BenchmarkPreset as BenchmarkPreset
 from hanzoai.cloud.models.benchmark_preset_list import BenchmarkPresetList as BenchmarkPresetList
 from hanzoai.cloud.models.benchmark_preset_stored import BenchmarkPresetStored as BenchmarkPresetStored
-from hanzoai.cloud.models.benchmark_put_claims_in import BenchmarkPutClaimsIn as BenchmarkPutClaimsIn
-from hanzoai.cloud.models.benchmark_put_claims_out import BenchmarkPutClaimsOut as BenchmarkPutClaimsOut
 from hanzoai.cloud.models.benchmark_run_point import BenchmarkRunPoint as BenchmarkRunPoint
 from hanzoai.cloud.models.benchmark_suite import BenchmarkSuite as BenchmarkSuite
 from hanzoai.cloud.models.billing_accounts import BillingAccounts as BillingAccounts
@@ -4974,20 +4951,15 @@ from hanzoai.cloud.models.eval_evaluator_req import EvalEvaluatorReq as EvalEval
 from hanzoai.cloud.models.eval_evaluator_view import EvalEvaluatorView as EvalEvaluatorView
 from hanzoai.cloud.models.eval_item_list import EvalItemList as EvalItemList
 from hanzoai.cloud.models.eval_item_req import EvalItemReq as EvalItemReq
-from hanzoai.cloud.models.eval_item_result import EvalItemResult as EvalItemResult
 from hanzoai.cloud.models.eval_item_view import EvalItemView as EvalItemView
-from hanzoai.cloud.models.eval_judge_spec import EvalJudgeSpec as EvalJudgeSpec
 from hanzoai.cloud.models.eval_latency_stat import EvalLatencyStat as EvalLatencyStat
 from hanzoai.cloud.models.eval_model_stat import EvalModelStat as EvalModelStat
 from hanzoai.cloud.models.eval_run_record import EvalRunRecord as EvalRunRecord
-from hanzoai.cloud.models.eval_run_request import EvalRunRequest as EvalRunRequest
-from hanzoai.cloud.models.eval_run_summary import EvalRunSummary as EvalRunSummary
 from hanzoai.cloud.models.eval_runs import EvalRuns as EvalRuns
 from hanzoai.cloud.models.eval_score_config_list import EvalScoreConfigList as EvalScoreConfigList
 from hanzoai.cloud.models.eval_score_config_req import EvalScoreConfigReq as EvalScoreConfigReq
 from hanzoai.cloud.models.eval_score_config_view import EvalScoreConfigView as EvalScoreConfigView
 from hanzoai.cloud.models.eval_score_list import EvalScoreList as EvalScoreList
-from hanzoai.cloud.models.eval_score_req import EvalScoreReq as EvalScoreReq
 from hanzoai.cloud.models.eval_score_view import EvalScoreView as EvalScoreView
 from hanzoai.cloud.models.eval_trace_list import EvalTraceList as EvalTraceList
 from hanzoai.cloud.models.eval_trace_view import EvalTraceView as EvalTraceView
@@ -7072,7 +7044,6 @@ from hanzoai.cloud.models.research_action import ResearchAction as ResearchActio
 from hanzoai.cloud.models.research_actions_out import ResearchActionsOut as ResearchActionsOut
 from hanzoai.cloud.models.research_artifact_out import ResearchArtifactOut as ResearchArtifactOut
 from hanzoai.cloud.models.research_artifacts_out import ResearchArtifactsOut as ResearchArtifactsOut
-from hanzoai.cloud.models.research_attempt import ResearchAttempt as ResearchAttempt
 from hanzoai.cloud.models.research_attribution_share import ResearchAttributionShare as ResearchAttributionShare
 from hanzoai.cloud.models.research_authorize_in import ResearchAuthorizeIn as ResearchAuthorizeIn
 from hanzoai.cloud.models.research_benchmark_batch import ResearchBenchmarkBatch as ResearchBenchmarkBatch
@@ -7113,8 +7084,6 @@ from hanzoai.cloud.models.research_hypothesis_record import ResearchHypothesisRe
 from hanzoai.cloud.models.research_implemented_hip import ResearchImplementedHIP as ResearchImplementedHIP
 from hanzoai.cloud.models.research_improvement_metric import ResearchImprovementMetric as ResearchImprovementMetric
 from hanzoai.cloud.models.research_improvement_policy import ResearchImprovementPolicy as ResearchImprovementPolicy
-from hanzoai.cloud.models.research_ingest_out import ResearchIngestOut as ResearchIngestOut
-from hanzoai.cloud.models.research_ingest_request import ResearchIngestRequest as ResearchIngestRequest
 from hanzoai.cloud.models.research_kind_total import ResearchKindTotal as ResearchKindTotal
 from hanzoai.cloud.models.research_link import ResearchLink as ResearchLink
 from hanzoai.cloud.models.research_measure import ResearchMeasure as ResearchMeasure
@@ -7126,20 +7095,17 @@ from hanzoai.cloud.models.research_product_fitness import ResearchProductFitness
 from hanzoai.cloud.models.research_program import ResearchProgram as ResearchProgram
 from hanzoai.cloud.models.research_project_summary import ResearchProjectSummary as ResearchProjectSummary
 from hanzoai.cloud.models.research_projects_out import ResearchProjectsOut as ResearchProjectsOut
-from hanzoai.cloud.models.research_qualify_candidate_in import ResearchQualifyCandidateIn as ResearchQualifyCandidateIn
 from hanzoai.cloud.models.research_readiness import ResearchReadiness as ResearchReadiness
 from hanzoai.cloud.models.research_recommendation import ResearchRecommendation as ResearchRecommendation
 from hanzoai.cloud.models.research_record_batch import ResearchRecordBatch as ResearchRecordBatch
 from hanzoai.cloud.models.research_regression_record import ResearchRegressionRecord as ResearchRegressionRecord
 from hanzoai.cloud.models.research_regressions_out import ResearchRegressionsOut as ResearchRegressionsOut
-from hanzoai.cloud.models.research_replicate_claim_in import ResearchReplicateClaimIn as ResearchReplicateClaimIn
 from hanzoai.cloud.models.research_research_artifact import ResearchResearchArtifact as ResearchResearchArtifact
 from hanzoai.cloud.models.research_research_benchmark import ResearchResearchBenchmark as ResearchResearchBenchmark
 from hanzoai.cloud.models.research_research_claim import ResearchResearchClaim as ResearchResearchClaim
 from hanzoai.cloud.models.research_research_totals import ResearchResearchTotals as ResearchResearchTotals
 from hanzoai.cloud.models.research_retract_in import ResearchRetractIn as ResearchRetractIn
 from hanzoai.cloud.models.research_run import ResearchRun as ResearchRun
-from hanzoai.cloud.models.research_run_batch import ResearchRunBatch as ResearchRunBatch
 from hanzoai.cloud.models.research_run_summary import ResearchRunSummary as ResearchRunSummary
 from hanzoai.cloud.models.research_runs_out import ResearchRunsOut as ResearchRunsOut
 from hanzoai.cloud.models.research_runs_summary import ResearchRunsSummary as ResearchRunsSummary

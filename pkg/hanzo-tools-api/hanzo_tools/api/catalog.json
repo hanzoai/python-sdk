@@ -126,11 +126,8 @@
   "ops": [
    "get_benchmark_catalog",
    "get_benchmark_claims",
-   "get_benchmark_compare",
-   "get_benchmark_history",
    "get_benchmark_leaderboard",
    "get_benchmark_presets",
-   "post_benchmark_claims",
    "post_benchmark_presets",
    "post_benchmark_runs"
   ]
@@ -546,9 +543,7 @@
    "post_eval_datasets",
    "post_eval_datasets_by_name_items",
    "post_eval_evaluators",
-   "post_eval_rubrics",
-   "post_eval_runs",
-   "post_eval_scores"
+   "post_eval_rubrics"
   ]
  },
  "event": {
