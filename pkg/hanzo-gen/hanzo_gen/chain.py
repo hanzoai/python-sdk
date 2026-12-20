@@ -125,8 +125,12 @@ def proof_holds(leaf: bytes, proof: Any, root: bytes) -> bool:
     return idx == 0 and cur == root
 
 
+_ABSENT = object()
+
+
 class ChainSnapshot:
-    """The chain as a file: ``{receipts: {<promptHash>: [{receipt, proof, root}]}, weights: {<modelSpecHash>:
+    """The chain as a file: ``{receipts: {<promptHash>: [{receipt, proof, root}]}, requesters: {<address>: [{receipt, proof,
+    root}]}, weights: {<modelSpecHash>:
     <weightHash>}, roots: [<receipt_root>], attested: {<height>: bool}, times: {<height>: <RFC 3339>}}``.
     A section absent is unreachable."""
 
@@ -138,17 +142,14 @@ class ChainSnapshot:
 
     @staticmethod
     def _by(section: Any, h: bytes) -> Any:
+        """The entry of a section keyed by a hash, tolerating the chain's ``0x`` prefix; ``_ABSENT`` for none (a JSON
+        null entry is an entry)."""
         if not isinstance(section, dict):
-            return None
-        return section.get(h.hex(), section.get("0x" + h.hex()))
+            return _ABSENT
+        return section[h.hex()] if h.hex() in section else section.get("0x" + h.hex(), _ABSENT)
 
-    def receipts(self, prompt: bytes) -> tuple[str, Any]:
-        sec = self._section("receipts")
-        if sec is None:
-            return UNREACHABLE, None
-        rows = self._by(sec, prompt)
-        if not isinstance(rows, list):
-            return MISSING, None
+    @staticmethod
+    def _exported(rows: list[Any]) -> tuple[str, Any]:
         out = []
         for r in rows:
             root = _bytes(ix(r, "root"), 32)
@@ -157,12 +158,27 @@ class ChainSnapshot:
             out.append({"receipt": ix(r, "receipt"), "proof": ix(r, "proof"), "root": root})
         return FOUND, out
 
+    def receipts(self, prompt: bytes) -> tuple[str, Any]:
+        sec = self._section("receipts")
+        if sec is None:
+            return UNREACHABLE, None
+        rows = self._by(sec, prompt)
+        return self._exported(rows) if isinstance(rows, list) else (MISSING, None)
+
+    def by_requester(self, requester: bytes) -> tuple[str, Any]:
+        """Every settled receipt an account requested, in settlement order: the attempts it made, whichever prompt they carried."""
+        sec = self._section("requesters")
+        if sec is None:
+            return UNREACHABLE, None
+        rows = sec[requester.hex()] if isinstance(sec, dict) and requester.hex() in sec else (sec.get("0x" + requester.hex()) if isinstance(sec, dict) else None)
+        return self._exported(rows) if isinstance(rows, list) else (MISSING, None)
+
     def weight_hash(self, model: bytes) -> tuple[str, Any]:
         sec = self._section("weights")
         if sec is None:
             return UNREACHABLE, None
         w = self._by(sec, model)
-        if w is None:
+        if w is _ABSENT:
             return MISSING, None
         w = _bytes(w, 32)
         return (FOUND, w) if w is not None else (UNREACHABLE, None)

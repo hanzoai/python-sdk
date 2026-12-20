@@ -548,9 +548,13 @@ readers that say where they read from (`Origin`, `network` or `local`); only net
 the result's `sources` names each. Every case of `spec/fixtures/verify.json` gets the verdict gen gives it
 (`tests/test_verify.py` holds the patch interpreter), the forged-input cases and the IFBench acceptance run
 included, and the stats, power, sign-test, preimage (engine and chain layers) and Keccak-256 vectors hold.
-`chain.py` is a pure-Python Keccak-f[1600] and the A-Chain receipt reader; it was written from gen's
-reader and never run against a live chain. `RegradeSnapshot` reads the grader's reruns from a file. Not
-mirrored: the ledger routes, `register` and the receipt emitters.
+`chain.py` is a pure-Python Keccak-f[1600] and the A-Chain receipt reader (receipts by prompt hash and
+by requester); it was written from gen's reader and never run against a live chain. `RegradeSnapshot`
+reads the grader's reruns from a file. `verify.loads` reads a receipt as gen's serde_json does (integers
+outside [-2^63, 2^64) and `-0` are floats, NaN, Infinity and 1e999 are refused, nesting past 127 is
+refused) and `_ns` reads an RFC 3339 time one way (capital `T` and `Z`, real calendar dates, 1-9 fraction
+digits); `verify` raises ValueError on a lone surrogate or too deep a document, as gen's reader
+does. Not mirrored: the ledger routes, `register` and the receipt emitters.
 
 The contract is hanzoai/gen `spec/`, vendored byte for byte under
 `pkg/hanzo-gen/hanzo_gen/spec/`. `spec/ORIGIN` names the gen commit it came from

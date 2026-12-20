@@ -65,14 +65,17 @@ class Snapshot:
             "proposer": ix(h, "proposer") if isinstance(ix(h, "proposer"), str) else "",
         }
 
-    def reports(self, benchmark: str) -> tuple[str, Any]:
-        st, rows = self._get("reports", benchmark)
-        if st == MISSING:
-            return FOUND, []
-        if st == UNREACHABLE:
-            return st, None
-        looks = [{"run": ix(r, "run") if isinstance(ix(r, "run"), str) else "", "items": strings(ix(r, "items")) if isinstance(ix(r, "items"), list) else None} for r in rows] if isinstance(rows, list) else []
-        return FOUND, looks
+    def registered_on(self, dataset_ref: str) -> tuple[str, Any]:
+        """Every hypothesis of the org whose ``dataset_refs`` carry this digest (``sha256:<hex>``): each is a registered
+        look at the items the digest names."""
+        all_ = ix(self.d, "hypotheses")
+        if all_ is None or not isinstance(all_, dict):
+            return UNREACHABLE, None
+        return FOUND, [
+            {"id": hid, "registered_at": ix(h, "registered_at") if isinstance(ix(h, "registered_at"), str) else ""}
+            for hid, h in all_.items()
+            if dataset_ref in strings(ix(h, "dataset_refs"))
+        ]
 
     def receipt(self, sha: str) -> tuple[str, Any]:
         return self._get("receipts", sha)

@@ -54,16 +54,48 @@ def receipt_hash(receipt: dict[str, Any]) -> str:
     return _tagged("hanzo-receipt-v1", canon(r).encode())
 
 
-def prompt_hash(nonce: Any, run_prompt_sha256: Any) -> str | None:
-    """The A-Chain ``PromptHash`` of one request: ``H("hanzo/attest/prompt/v1" 0 nonce run_prompt_sha256)``. The nonce is
-    the request's own, registered in the design; ``run_prompt_sha256`` is the engine's ``usage.run.prompt_sha256``."""
-    parts = [unhex(nonce), unhex(run_prompt_sha256)]
+def prompt_hash(nonce: Any, input_ids: Any, item: Any, request: Any) -> str | None:
+    """The A-Chain ``PromptHash`` of one request: ``H("hanzo/attest/prompt/v1" 0 nonce input_ids item request)``. The nonce
+    is the request's own (``nonce_of``); ``input_ids`` is the engine's ``usage.run.input_ids_sha256`` for the call, ``item``
+    and ``request`` are hanzod's ``item_sha256`` and ``request_sha256`` of the body it received, which the verifier derives
+    from the registered item input and the registered arm's request digest."""
+    parts = [unhex(nonce), unhex(input_ids), unhex(item), unhex(request)]
     return None if any(p is None for p in parts) else _tagged("hanzo/attest/prompt/v1", *parts)  # type: ignore[arg-type]
 
 
-def output_hash(completion_sha256: Any, run_output_sha256: Any) -> str | None:
-    """The A-Chain ``CanonicalOutputHash``: ``H("hanzo/attest/output/v1" 0 completion_sha256 run_output_sha256)``."""
-    parts = [unhex(completion_sha256), unhex(run_output_sha256)]
+def nonce_of(core: Any, arm: str, item: str, repeat: int) -> str | None:
+    """``H("hanzo/attest/nonce/v1" 0 core canon([arm, item, repeat]))``: a nonce belongs to one design and one request."""
+    c = unhex(core)
+    return None if c is None else _tagged("hanzo/attest/nonce/v1", c, canon([arm, item, repeat]).encode())
+
+
+def design_core_sha256(design: dict[str, Any]) -> str:
+    """``H(canon(design without requests))``: what the nonces of a design's requests are derived from."""
+    return canon_sha256(without(design, ["requests"]))
+
+
+def item_sha256(body: dict[str, Any]) -> str | None:
+    """The item digest of a chat request body: the SHA-256 of the content of its last message."""
+    msgs = body.get("messages") if isinstance(body, dict) else None
+    if not isinstance(msgs, list) or not msgs:
+        return None
+    content = msgs[-1].get("content") if isinstance(msgs[-1], dict) else None
+    return sha256(content.encode()) if isinstance(content, str) else canon_sha256(content)
+
+
+def request_sha256(body: dict[str, Any]) -> str | None:
+    """The request digest of a chat request body: ``H("hanzo/attest/request/v1" 0 canon(body without its last message,
+    stream, stream_options and user))``."""
+    msgs = body.get("messages") if isinstance(body, dict) else None
+    if not isinstance(msgs, list) or not msgs:
+        return None
+    rest = {**without(body, ["stream", "stream_options", "user"]), "messages": msgs[:-1]}
+    return _tagged("hanzo/attest/request/v1", canon(rest).encode())
+
+
+def output_hash(completion_sha256: Any, output_ids: Any) -> str | None:
+    """The A-Chain ``CanonicalOutputHash``: ``H("hanzo/attest/output/v1" 0 completion_sha256 output_ids_sha256)``."""
+    parts = [unhex(completion_sha256), unhex(output_ids)]
     return None if any(p is None for p in parts) else _tagged("hanzo/attest/output/v1", *parts)  # type: ignore[arg-type]
 
 
@@ -72,7 +104,9 @@ def list_sha256(items: list[tuple[str, str]]) -> str:
 
 
 def float_at(v: Any, at: str = "$") -> str | None:
-    if isinstance(v, float):
+    """The path of the first float anywhere in ``v``. An integer outside ``[-2**63, 2**64)`` is one: a reader
+    without arbitrary-precision integers reads it as a float."""
+    if isinstance(v, float) or (isinstance(v, int) and not isinstance(v, bool) and not -(1 << 63) <= v < 1 << 64):
         return at
     if isinstance(v, list):
         return next((p for i, x in enumerate(v) if (p := float_at(x, f"{at}[{i}]"))), None)

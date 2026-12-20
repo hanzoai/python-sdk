@@ -11,6 +11,8 @@ what it recomputes.
 from __future__ import annotations
 
 import datetime
+import json
+import math
 import re
 from dataclasses import dataclass, field
 from math import comb
@@ -19,10 +21,10 @@ from typing import Any
 from . import chain as chain_, power, spec
 from .ledger import FOUND, MISSING, UNREACHABLE, Origin, RegradeSnapshot, Snapshot, ix
 from .receipt import MAX_INFRA_PER_MILLE
-from .run_receipt import canon_sha256, float_at, genesis, list_sha256, output_hash, prompt_hash, receipt_hash, sample_link, sha256, unhex
+from .run_receipt import canon_sha256, design_core_sha256, float_at, genesis, list_sha256, nonce_of, output_hash, prompt_hash, receipt_hash, sample_link, sha256, unhex
 from .stats import MIN_DISCORDANT_PAIRS, MIN_PAIRED_ITEMS, paired_mcnemar, wilson_ci_95
 
-__all__ = ["Snapshot", "RegradeSnapshot", "Origin", "verify", "sign_test_ppm"]
+__all__ = ["Snapshot", "RegradeSnapshot", "Origin", "loads", "verify", "sign_test_ppm"]
 
 STATS, CHAIN, REGRADE = 10, 11, 12
 MIN_LINEAGES = 6
@@ -32,6 +34,64 @@ HEX40 = re.compile(r"[0-9a-fA-F]{40}")
 
 CONSISTENT = "Internally consistent, unattested: every hash recomputes and the statistics follow from the samples as the harness recorded them. Nothing outside the harness vouches that the model calls were made or when the run began."
 VERIFIED = "Verified against outside records: every planned request has one A-Chain receipt for the registered model, settled after the cloud registered the design, and the grader run again gives every sample's score, each read over the network. It does not hold against an A-Chain that settles wrong answers."
+
+
+MAX_DEPTH = 127
+
+
+def _int(text: str) -> int | float:
+    """An integer as the Rust reader (``serde_json``) holds it: in ``[-2**63, 2**64)`` an integer, else a float; and
+    ``-0`` is a float."""
+    v = int(text)
+    if text == "-0" or not -(1 << 63) <= v < 1 << 64:
+        f = float(text)
+        if math.isinf(f):
+            raise ValueError(f"number out of range: {text[:20]}")
+        return f
+    return v
+
+
+def _float(text: str) -> float:
+    f = float(text)
+    if not math.isfinite(f):
+        raise ValueError(f"number out of range: {text[:20]}")
+    return f
+
+
+def _bad_constant(name: str) -> Any:
+    raise ValueError(f"{name} is not JSON")
+
+
+def _refuse(v: Any) -> str | None:
+    """Why a parsed value is not one the Rust reader would accept: nested deeper than 127, or a lone surrogate."""
+    stack: list[tuple[Any, int]] = [(v, 1)]
+    while stack:
+        x, depth = stack.pop()
+        if isinstance(x, str):
+            if any(0xD800 <= ord(ch) <= 0xDFFF for ch in x):
+                return "a string holds a lone surrogate"
+        elif isinstance(x, (list, dict)):
+            if depth > MAX_DEPTH:
+                return f"nested deeper than {MAX_DEPTH}"
+            for k, y in (x.items() if isinstance(x, dict) else enumerate(x)):
+                if isinstance(k, str):
+                    stack.append((k, depth))
+                stack.append((y, depth + 1))
+    return None
+
+
+def loads(data: str | bytes) -> Any:
+    """Parse JSON as ``hanzo eval verify`` does: UTF-8 only, an integer outside 64 bits and ``-0`` are floats (which
+    a receipt may not hold), no ``NaN`` or ``Infinity``, nothing nested deeper than 127, no lone surrogate."""
+    text = data.decode("utf-8") if isinstance(data, bytes) else data
+    try:
+        v = json.loads(text, parse_int=_int, parse_float=_float, parse_constant=_bad_constant)
+    except RecursionError as e:
+        raise ValueError(f"nested deeper than {MAX_DEPTH}") from e
+    why = _refuse(v)
+    if why:
+        raise ValueError(why)
+    return v
 
 
 # Total reads: what Rust's `st`, `num` and `list` give for a value of any type.
@@ -97,11 +157,13 @@ def _capped(why: list[str]) -> list[str]:
     return why[:20] + ([f"and {len(why) - 20} more"] if len(why) > 20 else [])
 
 
-_RFC3339 = re.compile(r"(\d{4})-(\d{2})-(\d{2})[Tt](\d{2}):(\d{2}):(\d{2})(?:\.(\d+))?(?:[Zz]|([+-])(\d{2}):(\d{2}))")
+_RFC3339 = re.compile(r"([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{2}):([0-9]{2}):([0-9]{2})(?:\.([0-9]{1,9}))?(?:Z|([+-])([0-9]{2}):([0-9]{2}))")
 
 
 def _ns(s: Any) -> int | None:
-    """Epoch nanoseconds of an RFC 3339 time, and no other format."""
+    """Epoch nanoseconds of a time written ``YYYY-MM-DDTHH:MM:SS[.f]`` with one to nine fraction digits and ``Z`` or
+    ``+HH:MM``/``-HH:MM``: capital ``T`` and ``Z``, years 0001 to 9999, a real calendar date, seconds 00 to 59 (no leap
+    second), an offset under 24 hours. Anything else is no time; mirrors ``epoch_ns`` of ``src/receipt/verify/mod.rs``."""
     m = _RFC3339.fullmatch(s) if isinstance(s, str) else None
     if m is None:
         return None
@@ -110,8 +172,13 @@ def _ns(s: Any) -> int | None:
         t = datetime.datetime(y, mo, d, h, mi, sec, tzinfo=datetime.timezone.utc)
     except ValueError:
         return None
-    off = 0 if m.group(8) is None else (1 if m.group(8) == "+" else -1) * (int(m.group(9)) * 3600 + int(m.group(10)) * 60)
-    frac = int((m.group(7) or "0")[:9].ljust(9, "0"))
+    off = 0
+    if m.group(8) is not None:
+        oh, om = int(m.group(9)), int(m.group(10))
+        if oh > 23 or om > 59:
+            return None
+        off = (1 if m.group(8) == "+" else -1) * (oh * 3600 + om * 60)
+    frac = int((m.group(7) or "0").ljust(9, "0"))
     secs = (t - datetime.datetime(1970, 1, 1, tzinfo=datetime.timezone.utc)).days * 86400 + t.hour * 3600 + t.minute * 60 + t.second - off
     return secs * 1_000_000_000 + frac
 
@@ -308,15 +375,32 @@ def _engine(c: Ctx) -> Check:
     e = _obj(c.r.get("engine"))
     enough = _engine_block(o, "engine", e)
     probe = _obj(next(iter(_list(e.get("probes"))), None))
-    for s in c.samples:
-        # An arm that trained new weights runs those; every other arm runs the engine's base.
-        arm = c.arm(_st(s.get("arm")))
-        w = ix(arm, "config", "weights", "checkpoint_sha256")
-        want = w if isinstance(w, str) else _st(e.get("base_model_sha256"))
-        if _st(s.get("checkpoint_sha256")) != want or _st(s.get("engine_build")) != _st(probe.get("engine_build")):
-            o.fail(f"sample {_num(s.get('seq'))}: checkpoint or build is not the engine's")
-            break
+    # The checkpoint a run registered: the engine's base, and for an arm that trained new weights those.
     pin = c.design.get("engine") if isinstance(c.design, dict) else None
+    base = _st(pin.get("base_model_sha256")) if isinstance(pin, dict) else _st(e.get("base_model_sha256"))
+    # What served each arm, by identity: a run whose identity changed is reported split, not refused.
+    served: dict[str, dict[str, list[int]]] = {}
+    for s in c.samples:
+        by = served.setdefault(_st(s.get("arm")), {}).setdefault(_st(s.get("served_identity")), [0, 0])
+        by[0] += 1
+        by[1] += 1 if s.get("outcome") == "pass" else 0
+        if _st(s.get("engine_build")) != _st(probe.get("engine_build")):
+            o.fail(f"sample {_num(s.get('seq'))}: it was served by a build other than the engine's")
+            break
+    for arm_id in sorted(served):
+        by = served[arm_id]
+        a = c.arm(arm_id)
+        if a is None:
+            continue
+        if _st(a.get("role")) == "treatment":
+            w = ix(a, "config", "weights", "checkpoint_sha256")
+            want = w if isinstance(w, str) else base
+            other = sum(n for ident, (n, _) in by.items() if ident != want)
+            if other > 0:
+                o.fail(f"arm {arm_id}: {other} of its samples were served an identity other than the registered checkpoint ({len(by)} identities served it)")
+        elif len(by) > 1:
+            o.unknown(f"arm {arm_id}: a baseline served by {len(by)} identities is mixed: its results are reported split by identity")
+    o.evidence["served_identity"] = {arm_id: {ident: {"n": n, "pass": p} for ident, (n, p) in sorted(by.items())} for arm_id, by in sorted(served.items())}
     if isinstance(pin, dict) and (_st(pin.get("base_model_sha256")) != _st(e.get("base_model_sha256")) or _st(pin.get("model_id")) != _st(e.get("model_id"))):
         o.fail("the engine is not the one the design pinned")
     if not enough:
@@ -340,6 +424,9 @@ def _registration(c: Ctx) -> Check:
         arm = c.arm(_st(a.get("id")))
         if arm is not None and not _eq(arm.get("config"), a.get("config")):
             o.fail(f"arm {_st(a.get('id'))}: its config is not the registered one")
+    want, have = ix(d, "benchmark"), ix(c.r, "benchmark")
+    if not (_eq(ix(want, "id"), ix(have, "id")) and _eq(ix(want, "grader", "digest"), ix(have, "grader", "digest")) and _eq(ix(want, "grader", "kind"), ix(have, "grader", "kind")) and _eq(ix(want, "source", "commit"), ix(have, "source", "commit"))):
+        o.fail("the benchmark, grader or commit the run names is not the registered one")
     rep = ix(c.r, "benchmark", "split", "report")
     if _st(ix(rep, "list_sha256")) != _st(ix(d, "items", "report", "list_sha256")) or _num(ix(rep, "n")) != _num(ix(d, "items", "report", "n")):
         o.fail("the report list is not the registered one")
@@ -353,8 +440,8 @@ def _registration(c: Ctx) -> Check:
         return o.done()
     st, h = c.ledger.hypothesis(hid)
     if st == FOUND:
-        if f"sha256:{_st(ix(c.r, 'claim', 'design_hash'))}" not in h["dataset_refs"]:
-            o.fail("the ledger's hypothesis does not commit to this design")
+        if f"sha256:{_st(ix(c.r, 'claim', 'design_hash'))}" not in h["dataset_refs"] or f"sha256:{_st(ix(d, 'items', 'report', 'list_sha256'))}" not in h["dataset_refs"]:
+            o.fail("the ledger's hypothesis does not commit to this design and its report list")
         reg, start = _ns(h["registered_at"]), _ns(_st(c.r.get("started_at")))
         if reg is None or start is None:
             o.fail("a time of the order is not RFC 3339")
@@ -442,7 +529,7 @@ def _parity(c: Ctx) -> Check:
             (tt, tn), (kt, kn) = total(t), total(k)
             if not (_ratio_ok(tt, kt) and _ratio_ok(tn, kn)):
                 o.fail(f"compute is not matched: {t} used {tt} tokens in {tn} calls, {k} {kt} in {kn}")
-            o.evidence[f"{t}_vs_{k}"] = {"calls": [tn, kn], "tokens": [tt, kt]}
+            o.evidence[f"{t}_vs_{k}"] = {"calls": [str(tn), str(kn)], "tokens": [str(tt), str(kt)]}
     return o.done()
 
 
@@ -468,6 +555,8 @@ def _infra(c: Ctx) -> Check:
             item = _st(s.get("item_id"))
             if s.get("outcome") == "fail" and (_num(ix(s, "calls", "n")) == 0 or _st(s.get("completion_sha256")) == empty):
                 o.fail(f"arm {i} item {item}: a fail with no call or an empty answer is an infra error counted as a result")
+            if s.get("outcome") == "pass" and s.get("run") is not None and _st(s.get("completion_sha256")) == empty:
+                o.fail(f"arm {i} item {item}: a pass whose one model call answered nothing")
             n, sc = s.get("native_score_micros"), s.get("score_micros")
             if type(n) is int and n >= 0 and type(sc) is int and sc >= 0 and n != sc:
                 o.fail(f"arm {i} item {item}: the native score {n} is not the recorded score {sc}")
@@ -591,23 +680,20 @@ def _touches(c: Ctx) -> Check:
     if c.ledger is None:
         o.unknown("no ledger: other looks at these items cannot be counted")
         return o.done()
-    mine = {_st(s.get("item_input_sha256")) for s in c.samples if _st(s.get("split")) == "report"}
-    st, looks = c.ledger.reports(_st(ix(c.r, "benchmark", "id")))
+    # A look is a registration the cloud stamped on this list, by its own clock: not a run the harness chose to
+    # post, not a benchmark name the receipt chose, and no run id cancels one.
+    st, regs = c.ledger.registered_on(f"sha256:{c.registered_list()[0]}")
     if st == FOUND:
-        # Every look at one of these items counts, this run's own design again and a partial look
-        # included. The one record that is this run is not a look beyond it.
-        run = _st(c.r.get("run_id"))
-        reads = lambda t: t["items"] is None or any(i in mine for i in t["items"])  # noqa: E731
-        prior = sum(1 for t in looks if reads(t))
-        own = 1 if any(t["run"] == run and reads(t) for t in looks) else 0
-        m = 1 + prior - own
+        own, created = _st(ix(c.r, "claim", "hypothesis_id")), _ns(_st(c.r.get("created_at")))
+        prior = sum(1 for r in regs if r["id"] != own and (created is None or (t := _ns(r["registered_at"])) is None or t <= created))
+        m = 1 + prior
         d = ix(c.design, "multiplicity", "declared_m")
         declared = d if type(d) is int and d >= 0 else 1
-        o.evidence.update({"prior_looks": prior - own, "m": m, "declared_m": declared})
+        o.evidence.update({"prior_looks": prior, "m": m, "declared_m": declared})
         if declared < m:
-            o.fail(f"{prior - own} other looks read these report items and the design declares m = {declared}, not {m}")
+            o.fail(f"{prior} other hypotheses were registered on these report items and the design declares m = {declared}, not {m}")
     elif st == UNREACHABLE:
-        o.unknown("the ledger's record of reports could not be read")
+        o.unknown("the ledger's record of registrations could not be read")
     return o.done()
 
 
@@ -758,14 +844,21 @@ def _chain(c: Ctx) -> Check:
         arm, item, repeat = key(p)
         return next((s for s in c.samples if _st(s.get("arm")) == arm and _st(s.get("item_id")) == item and _num(s.get("repeat")) == repeat), None)
 
-    # What each request's prompt hash is, from its registered nonce and what the engine says it read.
+    # A nonce belongs to this design and this request, so one chain receipt backs one design.
+    core = design_core_sha256(c.design)
+    for p in plan:
+        if nonce_of(core, _st(ix(p, "arm")), _st(ix(p, "item")), _num(ix(p, "repeat"))) != ix(p, "nonce"):
+            o.fail(f"{_st(ix(p, 'arm'))} item {_st(ix(p, 'item'))} repeat {_num(ix(p, 'repeat'))}: its nonce is not the one this design derives for it")
+    # What each request's prompt hash is: its nonce, what the engine says it read, the registered item input
+    # and the registered arm's request digest.
+    registered_arm = lambda i: next((a for a in _list(ix(c.design, "arms")) if _st(ix(a, "id")) == i), None)  # noqa: E731
     derived: list[str | None] = []
     for p in plan:
-        s = sample_of(p)
-        derived.append(None if s is None else prompt_hash(_st(ix(p, "nonce")), _st(ix(s, "run", "prompt_sha256"))))
-    prompts, nonces = {d for d in derived if d is not None}, {_st(ix(p, "nonce")) for p in plan}
-    if len(prompts) != sum(d is not None for d in derived) or len(nonces) != len(plan):
-        o.fail("two planned requests share a prompt hash or a nonce: one receipt could stand for both")
+        s, a = sample_of(p), registered_arm(_st(ix(p, "arm")))
+        derived.append(None if s is None or a is None else prompt_hash(_st(ix(p, "nonce")), _st(ix(s, "run", "input_ids_sha256")), _st(s.get("item_input_sha256")), _st(ix(a, "config", "request_sha256"))))
+    prompts = {d for d in derived if d is not None}
+    if len(prompts) != sum(d is not None for d in derived):
+        o.fail("two planned requests share a prompt hash: one receipt could stand for both")
     model, weight, requester = _hash32(pin.get("model_spec_hash")), _hash32(pin.get("weight_hash")), _address(pin.get("requester"))
     if model is None or weight is None or requester is None:
         o.fail("the design pins no model spec hash, weight hash and requester")
@@ -786,6 +879,10 @@ def _chain(c: Ctx) -> Check:
             o.fail("the cloud holds no such hypothesis")
         else:
             o.unknown("the cloud's record of the registration was not read: the order of registration and settlement is not shown")
+    created = _ns(_st(c.r.get("created_at")))
+    if created is None:
+        o.fail("the receipt's creation time is not RFC 3339")
+    settled: set[bytes] = set()
     st, w = c.chain.weight_hash(model)
     if st == FOUND and w == weight:
         pass
@@ -804,9 +901,9 @@ def _chain(c: Ctx) -> Check:
         if _num(ix(sample, "calls", "n")) != 1:
             o.fail(f"{who}: the sample made {_num(ix(sample, 'calls', 'n'))} model calls and the plan binds one request to it")
         prompt = unhex(d)
-        expected = unhex(output_hash(_st(sample.get("completion_sha256")), _st(ix(sample, "run", "output_sha256"))))
+        expected = unhex(output_hash(_st(sample.get("completion_sha256")), _st(ix(sample, "run", "output_ids_sha256"))))
         if prompt is None or expected is None:
-            o.fail(f"{who}: the sample holds no engine run record and no completion digest: its prompt and output hashes cannot be derived")
+            o.fail(f"{who}: the sample holds no engine run record and no completion digest, or its arm registers no request digest: its prompt and output hashes cannot be derived")
             continue
         st, rows = c.chain.receipts(prompt)
         if st == UNREACHABLE:
@@ -820,6 +917,8 @@ def _chain(c: Ctx) -> Check:
             continue
         ex = rows[0]
         r = ex["receipt"]
+        if isinstance(r, dict) and (rh := chain_.receipt_hash(r)) is not None:
+            settled.add(rh)
         if _hash32(ix(r, "promptHash")) != prompt:
             o.fail(f"{who}: the receipt is for another prompt")
         if _hash32(ix(r, "modelSpecHash")) != model:
@@ -832,6 +931,8 @@ def _chain(c: Ctx) -> Check:
             # The chain settled one output; it must be the one the sample's completion and the engine's run give.
             if _hash32(ix(r, "canonicalOutputHash")) != expected:
                 o.fail(f"{who}: the chain settled another output than the sample's completion")
+            if sample.get("outcome") == "infra_error":
+                o.fail(f"{who}: the chain settled an answer to a call the harness says failed")
         elif type(status) is int and status == chain_.FAILED:
             if said_pass:
                 o.fail(f"{who}: the chain failed this task and the sample says it passed")
@@ -860,16 +961,49 @@ def _chain(c: Ctx) -> Check:
                 o.fail(f"{who}: the block time is not RFC 3339")
             elif at <= registered:
                 o.fail(f"{who}: the chain settled it before the cloud registered the design")
+            elif created is not None and at > created:
+                o.fail(f"{who}: the chain settled it after the receipt says it was made")
         elif st != FOUND:
             o.unknown(f"{who}: the chain's time at the settle height is not shown")
+    _attempts(o, c.chain, requester, model, settled, registered, created)
     return o.done_level()
+
+
+def _attempts(o: Check, chain: Any, requester: bytes, model: bytes, settled: set[bytes], registered: int | None, created: int | None) -> None:
+    """Every receipt the requester's account settled for the registered model between the registration and the
+    receipt's creation is one of the plan's: a retry under a perturbed prompt has another prompt hash and no plan
+    entry, but it is on the account."""
+    st, rows = chain.by_requester(requester)
+    if st != FOUND:
+        return o.unknown("the requester's receipts could not be listed: attempts beyond the plan are not ruled out")
+    if registered is None or created is None:
+        return
+    extra = 0
+    for ex in rows:
+        r = ex["receipt"]
+        rh = chain_.receipt_hash(r) if isinstance(r, dict) else None
+        if _hash32(ix(r, "modelSpecHash")) != model or (rh is not None and rh in settled):
+            continue
+        tst, t = chain.block_time(_num(ix(r, "settledAtHeight")))
+        if tst != FOUND:
+            o.unknown("the chain's time of one of the requester's receipts is not shown")
+            continue
+        at = _ns(t)
+        if at is None:
+            o.fail("a block time of the requester's receipts is not RFC 3339")
+        elif registered < at <= created:
+            extra += 1
+    if extra > 0:
+        o.fail(f"the requester's account settled {extra} receipts for the registered model between the registration and the receipt that the plan does not hold: attempts hidden from it")
 
 
 def _regrade(c: Ctx) -> Check:
     """The verdict reproduced: a deterministic grader run again on the recorded item input and completion gives every
     sample's score and grader output. A judge or a rubric cannot be run again and caps the run."""
     o = Check(REGRADE, "regrade")
-    grader = ix(c.r, "benchmark", "grader")
+    # The grader the design registered; a run with no design (a smoke run) names its own.
+    registered = ix(c.design, "benchmark", "grader")
+    grader = registered if isinstance(registered, dict) else ix(c.r, "benchmark", "grader")
     if _st(ix(grader, "kind")) != "program":
         return o.skip(f"the grader is a {_st(ix(grader, 'kind'))}: its verdicts are not reproducible, so none is run again")
     if c.regrade is None:
@@ -946,7 +1080,11 @@ def _fold(checks: list[Check], ledger: Any, chain: Any, regrade: Any) -> dict[st
 
 
 def verify(receipt: dict[str, Any], ledger: Any = None, chain: Any = None, regrade: Any = None) -> dict[str, Any]:
-    """The checks and the verdict, as ``hanzo eval verify --json`` prints them."""
+    """The checks and the verdict, as ``hanzo eval verify --json`` prints them. A receipt nested deeper than 127 or
+    holding a lone surrogate is refused (``ValueError``), as the CLI refuses a file it cannot parse."""
+    why = _refuse(receipt)
+    if why:
+        raise ValueError(why)
     if not isinstance(receipt, dict):
         return _fold([_malformed(["$: expected object"])], ledger, chain, regrade)
     c = Ctx(receipt, ledger, chain, regrade)

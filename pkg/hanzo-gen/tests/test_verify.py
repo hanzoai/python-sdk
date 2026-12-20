@@ -10,7 +10,7 @@ from typing import Any
 
 from hanzo_gen import chain, power, spec, verify
 from hanzo_gen.ledger import Origin, RegradeSnapshot
-from hanzo_gen.run_receipt import finish, output_hash, prompt_hash, receipt_hash
+from hanzo_gen.run_receipt import finish, nonce_of, output_hash, prompt_hash, receipt_hash, request_sha256, item_sha256
 
 
 def read_json(rel: str) -> Any:
@@ -101,7 +101,8 @@ def reseal(w: dict[str, Any]) -> None:
     finish(r)
     hid = r["claim"]["hypothesis_id"]
     if isinstance(hid, str) and hid in w["ledger"].get("hypotheses", {}):
-        w["ledger"]["hypotheses"][hid]["dataset_refs"] = [f"sha256:{r['claim']['design_hash']}"]
+        listed = pointer(r, "/claim/design/items/report/list_sha256")
+        w["ledger"]["hypotheses"][hid]["dataset_refs"] = [f"sha256:{r['claim']['design_hash']}", f"sha256:{listed if isinstance(listed, str) else ''}"]
 
 
 def ids(report: dict[str, Any], state: str) -> list[int]:
@@ -148,16 +149,20 @@ def test_the_preimages_match_the_spec() -> None:
     checked end to end; the chain layer is what the verifier derives."""
     f = spec.fixture("preimage")
     for c in f["engine"]["ids"]["cases"]:
-        body = c["tag"].encode() + struct.pack("<Q", len(c["ids"])) + b"".join(struct.pack("<I", t) for t in c["ids"])
+        body = c["tag"].encode() + b"".join(struct.pack("<I", t) for t in c["ids"]) + struct.pack("<Q", len(c["ids"]))
         assert hashlib.sha256(body).hexdigest() == c["sha256"], c
     for c in f["engine"]["fold"]["cases"]:
         parts = c["parts"]
         folded = parts[0] if len(parts) == 1 else hashlib.sha256(b"hanzo/run/fold/v1" + struct.pack("<Q", len(parts)) + b"".join(bytes.fromhex(p) for p in parts)).hexdigest()
         assert folded == c["sha256"], c
+    for c in f["request"]["cases"]:
+        assert (item_sha256(c["body"]), request_sha256(c["body"])) == (c["item_sha256"], c["request_sha256"]), c
+    for c in f["nonce"]["cases"]:
+        assert nonce_of(c["core_sha256"], c["arm"], c["item"], c["repeat"]) == c["nonce"], c
     for c in f["prompt_hash"]["cases"]:
-        assert prompt_hash(c["nonce"], c["run_prompt_sha256"]) == c["prompt_hash"], c
+        assert prompt_hash(c["nonce"], c["input_ids_sha256"], c["item_sha256"], c["request_sha256"]) == c["prompt_hash"], c
     for c in f["output_hash"]["cases"]:
-        assert output_hash(c["completion_sha256"], c["run_output_sha256"]) == c["output_hash"], c
+        assert output_hash(c["completion_sha256"], c["output_ids_sha256"]) == c["output_hash"], c
 
 
 def test_keccak_is_the_one_ethereum_uses() -> None:
@@ -176,3 +181,41 @@ def test_power_and_the_items_a_design_needs_match_the_fixture() -> None:
 def test_the_sign_test_over_lineages_matches_the_fixture() -> None:
     for c in spec.fixture("stats")["sign_test"]:
         assert verify.sign_test_ppm(c["positive"], c["n"]) == c["p_ppm"], c
+
+
+def test_json_is_read_as_the_rust_reader_reads_it() -> None:
+    """An integer outside 64 bits and ``-0`` are floats (a receipt holds none), nothing is nested deeper than 127, a
+    lone surrogate and ``NaN`` are not JSON: the rows of the red team's differential."""
+    v = verify.loads('{"a": -0, "b": 18446744073709551616, "c": 18446744073709551615, "d": -9223372036854775808, "e": -9223372036854775809, "f": 0}')
+    assert [type(v[k]) for k in "abcdef"] == [float, float, int, int, float, int]
+    for bad in ('{"a": NaN}', '{"a": Infinity}', '{"a": 1e999}', '{"a": "\\ud800"}', '{"\\udfff": 1}', "[" * 128 + "]" * 128, "[" * 5000 + "]" * 5000, '\ufeff{"a": 1}'):
+        try:
+            verify.loads(bad)
+        except ValueError:
+            continue
+        raise AssertionError(f"{bad[:30]!r} was read")
+    verify.loads("[" * 127 + "]" * 127)
+    try:
+        verify.loads(b'{"a": "\xff"}')
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bytes that are not UTF-8 were read")
+
+
+def test_a_time_is_written_one_way() -> None:
+    ns = verify._ns
+    assert ns("1970-01-01T00:00:00Z") == 0
+    assert ns("2026-12-01T12:05:30.123456789+02:00") == ns("2026-12-01T10:05:30.123456789Z")
+    assert ns("2026-12-01T10:05:30-00:00") == ns("2026-12-01T10:05:30Z")
+    for bad in ("2026-12-01 10:05:30Z", "2026-12-01T10:05:60Z", "0000-01-01T00:00:00Z", "2026-12-01T10:05:30.1234567891Z", "2026-12-01T10:05:30+99:59",
+                "2026-12-01t10:05:30Z", "2026-12-01T10:05:30z", "2026-02-29T10:05:30Z", "2026-12-01T24:00:00Z", "2026-12-01T10:05:30", "2026-12-01T10:05:30.Z",
+                "2026-12-01T10:05:30+23:60", "\u0662026-12-01T10:05:30Z", "2026-12-01T10:05:30Z\n", ""):
+        assert ns(bad) is None, bad
+    assert ns("2024-02-29T10:05:30Z") is not None and ns("2100-02-29T10:05:30Z") is None
+
+
+def test_a_token_sum_past_64_bits_is_a_fact_not_a_crash() -> None:
+    f = read_json("fixtures/verify.json")
+    case = next(c for c in f["cases"] if c["name"] == "token_sum_past_u64")
+    assert answer(f, case) == case["expect"]
