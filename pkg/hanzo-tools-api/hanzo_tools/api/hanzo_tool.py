@@ -40,6 +40,18 @@ REFRESH_SERVICES = frozenset({"refresh", "reload"})
 # Answered here, through the login, never sent to the cloud.
 AUTH_SERVICES = frozenset({"auth"})
 
+# What a word that is no auth verb was meant to be; the hanzo CLI and hanzo-mcp refuse the same words the same way.
+AUTH_MEANT = {
+    "show": "use `whoami`",
+    "status": "use `whoami`",
+    "me": "use `whoami`",
+    "ls": "use `list`",
+    "login": "the hanzo CLI signs in: run `hanzo auth login`",
+    "logout": "the hanzo CLI signs out: run `hanzo auth logout`",
+    "refresh": "the hanzo CLI refreshes: run `hanzo auth token`",
+    "token": "a token never reaches an agent; the hanzo CLI prints it: `hanzo auth token`",
+}
+
 # Synonyms for a product tag that is not the obvious word. They may only point AT
 # a name the fleet serves — `platform -> paas` and `identity -> iam` pointed at
 # names it had left behind, so they mapped a caller off the live surface. One
@@ -215,7 +227,9 @@ Examples:
                 "message": f"GLOBAL: every Hanzo tool and session on this machine now acts as {target}, "
                 "the CLI's active identity (a running tool follows within 5 minutes).",
             }
-        raise ValueError(f"unknown auth action {action!r}; use whoami, list, use or switch")
+        meant = AUTH_MEANT.get(what)
+        hint = f"{meant}. " if meant else ""
+        raise ValueError(f"auth: no verb `{what}`; {hint}Verbs: whoami, list, switch, use")
 
     def _error(self, service: str, exc: Exception) -> dict[str, Any]:
         out: dict[str, Any] = {"error": str(exc), "service": service}

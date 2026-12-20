@@ -156,22 +156,37 @@ configuration it did not measure is the false hit this exists to prevent.
 hanzo-research post runs.jsonl --grant public --publishable   # a run per line
 hanzo-research post plan.json                                 # {"benchmarks": [...], "runs": [...]}
 hanzo-research post plan.json --dry                           # print the bodies, file nothing
-hanzo-research list runs --benchmark demo.sha256
-hanzo-research list runs --public hanzo                       # hanzo's public runs, no credential
-hanzo-research get demo.sha256-16mib-cpu-dgx --public hanzo
+hanzo-research runs --benchmark demo.sha256 --limit 20
+hanzo-research runs --public hanzo                            # hanzo's public runs, no credential
+hanzo-research runs --id demo.sha256-16mib-cpu-dgx --public hanzo
+hanzo-research status RUN_OR_STUDY_OR_JOB_ID                  # {"kind": ..., "id": ..., "data": ...}
 hanzo-research grant RUN_ID ... --visibility public --publishable
 hanzo-research retract RUN_ID --why "read on the wrong split"
 hanzo-research compare RUN_A RUN_B
 hanzo-research provenance --model kai-1.3 --weights /models/kai-1.3 --device cpu
 hanzo-research arena leaderboard --benchmark gpqa_diamond
+hanzo-research studies --limit 20                             # also `benchmarks`, `papers`, `experiments`, `artifacts`, `projects`, `totals`
+hanzo-research ledger --limit 20                              # the evidence ledger in the cloud (`/v1/research/evidence`)
+hanzo-research sync --dir ~/.hanzo/research                   # file the local write-ahead ledger to the cloud
+hanzo-research machines --limit 20                            # {"count": N, "data": [...]}
+hanzo-research jobs --limit 20                                # {"namespace", "count", "data": [...]}; `jobs dupes`, `jobs cancel --id`
+hanzo-research jobs submit --target dgx --command "uv run eval.py"   # queue a command on a linked machine
+hanzo-research schedule list                                  # recurring jobs: create, describe, trigger, pause, resume, delete
+hanzo-research dispatch --kind bench --repo hanzoai/cli --command "cargo test" --budget-micro-usd 500000
+hanzo-research cancel DISPATCHED_JOB_ID                       # end a dispatched job
 hanzo-research query --dir ~/.hanzo/research --search "32k gb10"
 hanzo-research failures --dir ~/.hanzo/research --domain bitcos
-hanzo-research next --dir ~/.hanzo/research --top-k 5
+hanzo-research next --dir ~/.hanzo/research --limit 5
 hanzo-research impact --lineage bench_lineage.json --changed-paths changed.txt
 hanzo-research tick --dir ~/.hanzo/research --campaign campaigns/ml_kernels_and_quant.json --executor scripts/ml_research_executor.py
 hanzo-research loop --dir ~/.hanzo/research --campaign campaigns/ml_kernels_and_quant.json --executor scripts/ml_research_executor.py --max-ticks 10 --budget-minutes 60 --idle-exit
 hanzo-research spool --wal ~/.hanzo/research/wal/wal.jsonl --cursor ~/.hanzo/research/wal/cursor.json
 ```
+
+`runs`, `status`, `ledger`, `machines`, `jobs`, `dispatch` and `cancel` mean what they mean in `hanzo science` and the
+hanzo-mcp `research` tool: `dispatch` is the managed Science job, `ledger` the cloud evidence, `jobs` the GPU queue.
+`--json` is accepted everywhere (JSON is the only format). A word that is no verb is refused in one line that
+names the right one: ``hanzo-research: no verb `get`; use `status`. Verbs: ...``.
 
 It is not `hanzo research`: the `hanzo` command is the native CLI, and no Python package
 in this workspace may install one.

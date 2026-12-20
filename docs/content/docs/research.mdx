@@ -162,9 +162,10 @@ configuration it did not measure is the false hit this exists to prevent.
 hanzo-research post runs.jsonl --grant public --publishable   # a run per line
 hanzo-research post plan.json                                 # {"benchmarks": [...], "runs": [...]}
 hanzo-research post plan.json --dry                           # print the bodies, file nothing
-hanzo-research list runs --benchmark demo.sha256
-hanzo-research list runs --public hanzo                       # hanzo's public runs, no credential
-hanzo-research get demo.sha256-16mib-cpu-dgx --public hanzo
+hanzo-research runs --benchmark demo.sha256
+hanzo-research runs --public hanzo                            # hanzo's public runs, no credential
+hanzo-research runs --id demo.sha256-16mib-cpu-dgx --public hanzo
+hanzo-research status RUN_OR_STUDY_OR_JOB_ID
 hanzo-research grant RUN_ID ... --visibility public --publishable
 hanzo-research retract RUN_ID --why "read on the wrong split"
 hanzo-research compare RUN_A RUN_B

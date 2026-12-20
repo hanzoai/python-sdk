@@ -581,7 +581,7 @@ json.dump(out, open(args.output, "w", encoding="utf-8"))
     fails = json.loads(capsys.readouterr().out)
     assert len(fails) == 1
 
-    assert cli.main(["next", "--dir", str(ledger_dir), "--top-k", "5"]) == 0
+    assert cli.main(["next", "--dir", str(ledger_dir), "--limit", "5"]) == 0
     nxt = json.loads(capsys.readouterr().out)
     assert len(nxt) >= 1
 
@@ -775,20 +775,21 @@ def test_native_tasks_linked_machines_busy_deferral_schedules_and_remote_tick(
     assert client.delete_schedule("ml-nightly-gb10")["status"] == "deleted"
     assert client.list_schedules() == []
 
-    # 4. CLI parity (`machines`, `dispatch`, `schedule`, and `tick --via-tasks --remote-target dgx`)
+    # 4. CLI parity (`machines`, `jobs submit`, `schedule`, and `tick --via-tasks --remote-target dgx`)
     old_key = os.environ.get("HANZO_API_KEY")
     os.environ["HANZO_API_KEY"] = HANZO
     try:
         assert cli.main(["--base", server.url, "machines", "--backend", "CUDA"]) == 0
         m_out = json.loads(capsys.readouterr().out)
-        assert [m["id"] for m in m_out] == ["dgx"]
+        assert [m["id"] for m in m_out["data"]] == ["dgx"]
 
         assert (
             cli.main(
                 [
                     "--base",
                     server.url,
-                    "dispatch",
+                    "jobs",
+                    "submit",
                     "--command",
                     "hanzo-bench --progressive",
                     "--fanout",
@@ -804,7 +805,8 @@ def test_native_tasks_linked_machines_busy_deferral_schedules_and_remote_tick(
                 [
                     "--base",
                     server.url,
-                    "dispatch",
+                    "jobs",
+                    "submit",
                     "--target",
                     "evo,dgx",
                     "--command",

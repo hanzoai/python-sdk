@@ -123,7 +123,7 @@ async def ask(tool, **kw):
 
 @pytest.mark.asyncio
 async def test_whoami_env_beats_login_beats_stored(machine, monkeypatch):
-    machine.hanzo({"auth token": (0, LOGIN + "\n", ""), "auth list -o json": (0, ROWS, "")})
+    machine.hanzo({"auth token": (0, LOGIN + "\n", ""), "auth list --json": (0, ROWS, "")})
     machine.config("sk-stale-key-for-another-account")
     tool = router()
 
@@ -145,7 +145,7 @@ async def test_whoami_a_failed_login_falls_through_to_stored_and_says_why(machin
 
 @pytest.mark.asyncio
 async def test_whoami_names_the_person_the_org_and_the_orgs_from_the_claims(machine):
-    machine.hanzo({"auth token": (0, LOGIN + "\n", ""), "auth list -o json": (0, ROWS, "")})
+    machine.hanzo({"auth token": (0, LOGIN + "\n", ""), "auth list --json": (0, ROWS, "")})
     out = await ask(router(), service="auth", action="whoami")
     assert out == {
         "source": "login",
@@ -170,7 +170,7 @@ async def test_whoami_never_carries_a_token_or_a_key(machine, monkeypatch):
         {
             "auth token": (0, LOGIN + "\n", ""),
             "auth token --as lux/ops": (0, OPS + "\n", ""),
-            "auth list -o json": (0, ROWS, ""),
+            "auth list --json": (0, ROWS, ""),
         }
     )
     tool = router()
@@ -275,7 +275,7 @@ async def test_an_org_that_could_split_a_header_is_refused(machine, monkeypatch)
 
 @pytest.mark.asyncio
 async def test_list_is_the_clis_identities_with_the_active_one_marked(machine):
-    machine.hanzo({"auth list -o json": (0, ROWS, "")})
+    machine.hanzo({"auth list --json": (0, ROWS, "")})
     out = await ask(router(), service="auth", action="list")
     assert out["active"] == "hanzo/z" and out["using"] is None
     assert [(r["key"], r["active"]) for r in out["identities"]] == [("hanzo/z", True), ("lux/ops", False)]
@@ -316,14 +316,18 @@ async def test_use_of_an_identity_the_login_does_not_hold_changes_nothing(machin
 
 
 @pytest.mark.asyncio
-async def test_an_unknown_auth_action_names_the_four(machine):
+async def test_an_unknown_auth_action_names_the_right_verb_and_the_four(machine):
     out = await ask(router(), service="auth", action="login")
-    assert "whoami, list, use or switch" in out["error"] and "hint" not in out
+    assert out["error"] == (
+        "auth: no verb `login`; the hanzo CLI signs in: run `hanzo auth login`. Verbs: whoami, list, switch, use"
+    )
+    out = await ask(router(), service="auth", action="status")
+    assert out["error"] == "auth: no verb `status`; use `whoami`. Verbs: whoami, list, switch, use" and "hint" not in out
 
 
 @pytest.mark.asyncio
 async def test_auth_needs_neither_the_catalog_nor_a_network(machine):
-    machine.hanzo({"auth list -o json": (0, ROWS, "")})
+    machine.hanzo({"auth list --json": (0, ROWS, "")})
     tool = HanzoTool()
     await ask(tool, service="auth", action="list")
     assert tool._catalog is None
@@ -353,7 +357,7 @@ async def test_the_mcp_door_takes_as_and_org_and_hides_the_context(machine):
 @pytest.mark.asyncio
 async def test_a_fresh_machine_with_only_the_cli_acts_as_its_login_and_identifies_itself(machine):
     assert list(machine.home.iterdir()) == []
-    machine.hanzo({"auth token": (0, LOGIN + "\n", ""), "auth list -o json": (0, ROWS, "")})
+    machine.hanzo({"auth token": (0, LOGIN + "\n", ""), "auth list --json": (0, ROWS, "")})
     seen = []
     tool = router(seen)
     out = await ask(tool, service="billing", action="plans")

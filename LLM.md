@@ -103,6 +103,10 @@ another account used to beat the login because the file was read before the CLI 
 - `hanzo(service="auth", action=whoami|list|use|switch)` answers locally through the CLI and never
   returns a token or key (a key shows as its prefix). `as` and `org` (header `X-Org-Id`) ride on
   every router call. `hanzo-research` and `hanzo-tools-auth` call the same resolver.
+- `identities()` runs `hanzo auth list --json` (the one flag spelling; `-o json` is gone from the
+  CLI, so a `hanzo` older than the verb release fails here). Run `hanzo-login` and
+  `hanzo-tools-api` tests with `PYTHONPATH=pkg/hanzo-login:pkg/hanzo-tools-api`: `hanzo-tools`
+  pulls a PyPI `hanzo-login` that shadows a `--with ./pkg/hanzo-login` build.
 - Stdlib only, on purpose: `hanzo-research` imports it and must stay importable with no
   dependencies of its own. Tests for anything that resolves a credential point `hanzo_login.cli` at
   a stub script and `HOME` at an empty directory; they must not read this machine's login.
@@ -496,6 +500,29 @@ reads `differences` where the server writes `config`, and its 8 MiB answer cap r
 hanzo org's run listing at about 1,800 runs (1.5 MB at 330 today). Its canonical numbers
 are Rust `Display`, not RFC 8785, past 1e21 and below 1e-6 and for `-0.0`
 (`tests/vectors/rust.json` pins both).
+
+One verb per operation, the same on `hanzo` (Rust CLI), `hanzo-research` and the hanzo-mcp `research`
+tool; there is no twin spelling, and `--json` is accepted on every command (JSON is the only format):
+
+| operation | `hanzo science` (CLI) | hanzo-mcp `research` | `hanzo-research` | answer |
+|---|---|---|---|---|
+| runs | `runs` | `runs` | `runs` | `{data, total, ...}` |
+| studies | `studies` | `studies` | `studies` | a list here, `{data, total}` there |
+| one id (run, study or job) | `status ID` | `status id=` | `status ID` | `{kind, id, data}` |
+| cloud evidence | `ledger` | `ledger` | `ledger` | `{data, total}` |
+| the local write-ahead ledger, filed to the cloud | | | `sync` | |
+| machines | `machines` | `machines` | `machines` | `{count, data}` |
+| GPU jobs | `jobs`, `jobs cancel ID` | `jobs` (`list`, `cancel`, `submit`) | `jobs` (`list`, `cancel`, `submit`, `dupes`, ...) | `{namespace, count, data}` |
+| recurring jobs | | `schedule` | `schedule` (`create`, `list`, `describe`, `trigger`, `pause`, `resume`, `delete`) | |
+| managed Science job | `dispatch`, `cancel ID` | `dispatch`, `cancel` | `dispatch`, `cancel ID` | the receipt |
+| write | `start study\|run` | `start` | `post` | |
+
+`dispatch` is the managed Science job (`POST /v1/research/dispatch`) on every surface; a command queued on a
+machine is `jobs submit`. `ledger` is the cloud evidence on every surface; the local write-ahead log is read
+with `query --dir` and filed with `sync`. `--limit N` takes the first N records; `jobs` defaults to 20. A word
+that is no verb is refused in one line that names the right one (`argparse` errors go through `cli.Parser.error`
+and `cli.MEANT`). The reads of `studies`, `benchmarks` and `papers` answer a list here and `{data, total}` in
+the CLI and the MCP tool.
 
 Release: version by hand in `pkg/hanzo-research/pyproject.toml` (the package reads it back
 from its metadata), tag `hanzo-research-v<version>`, pushed by a person.
