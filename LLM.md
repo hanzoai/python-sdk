@@ -640,3 +640,7 @@ it was not run against the fixtures.
 
 **Rules for agents:** update THIS file with significant discoveries; never write
 random summary files; keep the README cross-link block intact.
+
+## Eval receipts
+
+`feat/run-receipt` is superseded by `POST /v1/eval/runs` (the cloud picks the items, grades, and files the run) and must not merge. Clients here read the run; they never post a score.
