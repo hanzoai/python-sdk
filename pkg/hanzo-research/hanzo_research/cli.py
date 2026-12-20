@@ -285,6 +285,7 @@ def main(argv: Iterable[str] | None = None) -> int:
         help="worker compute budget in seconds enforced inside the job (HIP-1403 §2.2; distinct from --timeout-sec client wait)",
     )
     s.add_argument("--sandbox", help="execution sandbox mode (e.g. workspace, vm, auto) without hand-escaping JSON")
+    s.add_argument("--workspace", help="absolute host directory the job runs in (input.workspace; gpu:<host> lanes only)")
     s.add_argument("--study", dest="study_id", help="HIP-1403 study id to attach to the queued job")
     s.add_argument("--hypothesis", dest="hypothesis_id", help="HIP-1403 pre-registered hypothesis id to attach to the queued job")
     s.add_argument(
@@ -318,9 +319,14 @@ def main(argv: Iterable[str] | None = None) -> int:
     s = sub.add_parser(
         "jobs",
         aliases=["job"],
-        help="inspect, deduplicate, and cancel queued/running tasks in hanzoai/tasks",
+        help="inspect, deduplicate, control, and cancel queued/running tasks in hanzoai/tasks",
     )
-    s.add_argument("action", nargs="?", default="list", choices=("list", "get", "dupes", "cancel"))
+    s.add_argument(
+        "action",
+        nargs="?",
+        default="list",
+        choices=("list", "get", "dupes", "cancel", "priority", "pause", "resume", "retry", "drain", "undrain"),
+    )
     s.add_argument("--namespace", default="gpu-jobs", help="hanzoai/tasks namespace (default gpu-jobs)")
     s.add_argument("--id", dest="job_id", help="job/activity id (for `jobs get` / `jobs cancel`)")
     s.add_argument("--run-id", help="optional run id (resolved from the queue when omitted)")
@@ -333,6 +339,28 @@ def main(argv: Iterable[str] | None = None) -> int:
         action="store_true",
         help="with `jobs dupes`: cancel every duplicate, keeping the oldest job of each group",
     )
+    s.add_argument("--tier", choices=("p1", "p2", "p3", "p4"), help="target priority tier (`jobs priority`)")
+    s.add_argument("--priority", type=int, help="target numeric priority 0..100 (`jobs priority`)")
+    s.add_argument("--delta", type=int, help="relative tier step, +1 raises and -1 lowers (`jobs priority`)")
+
+    s = sub.add_parser("missions", help="browse and contribute to Research Missions and Science Objects")
+    s.add_argument("action", choices=("list", "create", "tasks", "claim", "submit", "reproduce"))
+    s.add_argument("--id", dest="mission_id", help="mission id")
+    s.add_argument("--task-id", help="mission task id")
+    s.add_argument("--title", default="", help="mission title")
+    s.add_argument("--objective", default="", help="mission objective")
+    s.add_argument("--visibility", choices=("public", "org", "private"), help="mission visibility")
+    s.add_argument("--status", default="", help="filter by status")
+    s.add_argument("--hardware", default="", help="hardware tag (cuda, rocm, metal, cpu)")
+    s.add_argument("--node", default="", help="local machine id claiming the task")
+    s.add_argument("--run-id", default="", help="verified run id for submit/reproduce")
+    s.add_argument("--weights-repo", default="", help="HF weights repo or local weights path")
+    s.add_argument("--weights-revision", default="", help="HF weights commit/revision")
+    s.add_argument("--base-model-sha256", default="", help="verified base checkpoint SHA-256")
+    s.add_argument("--engine-commit", default="", help="hanzoai/engine commit SHA")
+    s.add_argument("--harness-commit", default="", help="harness commit SHA")
+    s.add_argument("--pr", dest="contributor_pr", default="", help="PR URL proven by this run")
+    s.add_argument("--metrics", default="", help='JSON object of measured metrics, e.g. \'{"acc":0.84}\'')
 
     s = sub.add_parser("schedule", help="manage recurring native hanzoai/tasks schedules")
     s.add_argument("action", choices=("create", "list", "describe", "trigger", "pause", "resume", "delete"))
@@ -575,6 +603,10 @@ def run(a: argparse.Namespace) -> Any:
                 payload = {"command": a.command}
         except ValueError:
             payload = {"command": a.command}
+        if isinstance(payload, dict) and "workdir" in payload:
+            raise ValueError("payload key 'workdir' is ignored by workers; use --workspace or 'workspace'")
+        if a.workspace and isinstance(payload, dict):
+            payload["workspace"] = a.workspace
         when_idle_only = not a.allow_when_busy
         targets = parse_targets(a.target)
         if a.fanout or not targets or len(targets) > 1 or targets[0].lower() == "any":
@@ -667,7 +699,70 @@ def run(a: argparse.Namespace) -> Any:
             raise ValueError(f"jobs {a.action} requires --id")
         if a.action == "cancel":
             return r.cancel_activity(a.job_id, run_id=a.run_id, reason=a.reason, namespace=a.namespace)
-        return annotate_waiting(r, r.describe_activity(a.job_id, run_id=a.run_id, namespace=a.namespace))
+        if a.action == "get":
+            return annotate_waiting(r, r.describe_activity(a.job_id, run_id=a.run_id, namespace=a.namespace))
+        if a.action in ("drain", "undrain"):
+            verb = "pause" if a.action == "drain" else "resume"
+            return r.http.post(f"/v1/compute/fleet/workers/{a.job_id}/{verb}", {"reason": a.reason})
+        body: dict[str, Any] = {"reason": a.reason}
+        if a.run_id:
+            body["run"] = a.run_id
+        if a.action == "priority":
+            if a.tier is None and a.priority is None and a.delta is None:
+                raise ValueError("jobs priority needs --tier, --priority or --delta")
+            if a.tier:
+                body["tier"] = a.tier
+            if a.priority is not None:
+                body["priority"] = a.priority
+            if a.delta is not None:
+                body["delta"] = a.delta
+        return r.http.post(f"/v1/compute/fleet/jobs/{a.job_id}/{a.action}", body)
+    if cmd == "missions":
+        act = a.action
+        if act == "list":
+            q = {k: v for k, v in (("id", a.mission_id), ("visibility", a.visibility), ("status", a.status)) if v}
+            return r.http.get("/v1/research/missions", q or None)
+        if not a.mission_id:
+            raise ValueError(f"missions {act} requires --id")
+        if act == "create":
+            return r.http.post(
+                "/v1/research/missions",
+                {
+                    "id": a.mission_id,
+                    "title": a.title,
+                    "objective": a.objective,
+                    "visibility": a.visibility or "public",
+                    "weights_repo": a.weights_repo,
+                    "weights_revision": a.weights_revision,
+                    "base_model_sha256": a.base_model_sha256,
+                    "engine_commit": a.engine_commit,
+                    "harness_commit": a.harness_commit,
+                    "hardware_tags": [x.strip() for x in a.hardware.split(",") if x.strip()],
+                },
+            )
+        base = f"/v1/research/missions/{a.mission_id}/tasks"
+        if act == "tasks":
+            q = {k: v for k, v in (("status", a.status), ("hardware", a.hardware)) if v}
+            return r.http.get(base, q or None)
+        if not a.task_id:
+            raise ValueError(f"missions {act} requires --task-id")
+        if act == "claim":
+            return r.http.post(f"{base}/{a.task_id}/claim", {"node": a.node})
+        if act == "submit":
+            return r.http.post(
+                f"{base}/{a.task_id}/submit",
+                {
+                    "run_id": a.run_id,
+                    "weights_revision": a.weights_revision,
+                    "base_model_sha256": a.base_model_sha256,
+                    "engine_commit": a.engine_commit,
+                    "harness_commit": a.harness_commit,
+                    "contributor_pr": a.contributor_pr,
+                    "hardware": a.hardware,
+                    "metrics": json.loads(a.metrics) if a.metrics else {},
+                },
+            )
+        return r.http.post(f"{base}/{a.task_id}/reproduce", {"run_id": a.run_id, "hardware": a.hardware})
     if cmd == "schedule":
         act = a.action
         if act == "list":

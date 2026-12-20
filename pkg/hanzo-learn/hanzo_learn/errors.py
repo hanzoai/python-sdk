@@ -42,3 +42,12 @@ class RollbackError(LearningError):
 
 class BudgetAuthorizationError(LearningError):
     """Raised when idle-compute execution is requested without consent or above configured caps."""
+
+
+class CloudLearningError(LearningError):
+    """Raised when a remote `/v1/learning` HTTP request fails."""
+
+    def __init__(self, message: str, *, status_code: int = 0, body: object = None) -> None:
+        super().__init__(message)
+        self.status_code = status_code
+        self.body = body

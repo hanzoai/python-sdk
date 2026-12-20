@@ -35,6 +35,12 @@ from .errors import (
     ProofVerificationError,
     SafetyBoundaryViolation,
     BudgetAuthorizationError,
+    CloudLearningError,
+)
+from .cloud_client import (
+    CloudLearningClient,
+    compute_cloud_package_sha256,
+    inspect_cloud_checkpoint_file,
 )
 from .safety import DEFAULT_SAFETY_BOUNDARY, SafetyBoundaryGuard
 from .hardware import HardwareProbe, BudgetAuthorization, IdleComputeBudgetManager
@@ -107,6 +113,11 @@ __all__ = [
     "CheckpointTenantError",
     "RollbackError",
     "BudgetAuthorizationError",
+    "CloudLearningError",
+    # Cloud /v1/learning client
+    "CloudLearningClient",
+    "compute_cloud_package_sha256",
+    "inspect_cloud_checkpoint_file",
     # CLI
     "build_parser",
     "run_cli",
