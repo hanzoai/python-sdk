@@ -6,6 +6,12 @@ studies (the question) and papers (the writing that cites runs). The EXPERIMENT 
 the older stream of one measured number per id plus its attempts and diary artifacts; the
 `experiment()` handle files to it.
 
+A client reads runs and never files one. A scored run has one producer, the eval service
+(`Research.eval`, `POST /v1/eval/runs`): it picks the items, has a worker answer them, grades
+the answers with a pinned grader and files the run and its receipt in the ledger on its own
+clock. The ledger takes no measure, time or receipt from a caller, so this client has no call
+that sends one. A client files the definitions around a run (benchmarks, studies, papers).
+
 Everything a caller writes lands private, under the caller's org, in the token's project.
 Visibility (private, org, public) and the training and commons consents are a separate
 call, `grant`. Records are versioned and append-only: a correction is a new version under
@@ -18,7 +24,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import time
-from typing import Any, Mapping, Sequence, TypeVar, Callable, Iterable
+from typing import Any, Mapping, Sequence, TypeVar, Iterable
 
 from . import wire, canonical, provenance
 from .wire import (
@@ -38,9 +44,9 @@ from .wire import (
     Evidence,
     Benchmark,
     Comparison,
-    key,
     dump,
 )
+from .eval import Eval
 from .errors import Error, Invalid, Missing
 from .transport import Transport
 
@@ -59,9 +65,9 @@ DEFAULT_LIBS = [
 ]
 VERDICTS = ("proven", "refuted", "inconclusive")
 
-R = TypeVar("R", Benchmark, Run, Study, Paper)
-# the batch key, and route, of each record kind
-_KEYS: dict[type, str] = {Benchmark: "benchmarks", Run: "runs", Study: "studies", Paper: "papers"}
+R = TypeVar("R", Benchmark, Study, Paper)
+# the batch key, and route, of each record a client files: never a run
+_KEYS: dict[type, str] = {Benchmark: "benchmarks", Study: "studies", Paper: "papers"}
 
 
 class Research:
@@ -107,6 +113,11 @@ class Research:
 
         return Arena(transport=self.http)
 
+    @property
+    def eval(self) -> Eval:
+        """The eval service on this client's credential and org: the one way a run is scored."""
+        return Eval(self.http)
+
     def url(self, run_id: str, org: str | None = None) -> str:
         """The address that reads one run of an org's public runs, with no credential: a claim's source."""
         from urllib.parse import quote
@@ -121,27 +132,15 @@ class Research:
     def record(
         self,
         benchmarks: Iterable[Benchmark | Mapping[str, Any]] = (),
-        runs: Iterable[Run | Mapping[str, Any]] = (),
         studies: Iterable[Study | Mapping[str, Any]] = (),
         papers: Iterable[Paper | Mapping[str, Any]] = (),
     ) -> dict[str, Batch]:
         """File records: one write a non-empty kind, at most 20,000 records each, benchmarks and
-        studies before the runs that name them and papers last. The answers by kind; nothing
-        given sends nothing. A `Run` (or any record) is sent with every field, a mapping as given.
+        studies before the papers that cite them. The answers by kind; nothing given sends nothing.
+        A record is sent with every field, a mapping as given. There is no `runs`: a run is made
+        by the eval service, never filed by a caller.
         """
-        return self._write({"benchmarks": benchmarks, "studies": studies, "runs": runs, "papers": papers})
-
-    def record_run(
-        self,
-        run: Run | Mapping[str, Any],
-        *,
-        evidence_refs: Sequence[str] | None = None,
-    ) -> Batch:
-        """File a single run at `POST /v1/research/runs`, optionally attaching `evidence_refs`."""
-        payload = dict(dump(run))
-        if evidence_refs is not None:
-            payload["evidence_refs"] = [str(ref) for ref in evidence_refs]
-        return self._write({"runs": [payload]})["runs"]
+        return self._write({"benchmarks": benchmarks, "studies": studies, "papers": papers})
 
     def register_expected_runs(
         self,
@@ -182,37 +181,31 @@ class Research:
         if rec.project and wire.scope(rec.project) != self.project:
             raise Invalid(f"{rec.id} is in project {rec.project}; this client files under {self.project}")
         rec.revision = revision
-        key = _KEYS[type(rec)]
+        key = _KEYS.get(type(rec))
+        if key is None:
+            raise Invalid("only a benchmark, study or paper is filed by a caller; a run is the eval service's")
         batch = self._write({key: [rec]})[key]
         if batch.recorded == 0:
             raise Invalid(f"the server already holds this version of {rec.id}: nothing was filed")
-        if isinstance(rec, Run) and (rec.visibility not in ("", "private") or rec.trainable or rec.publishable):
-            # a new version lands private; the run's grants carry over to it
-            self.grant(rec.id, visibility=rec.visibility or None, trainable=rec.trainable, publishable=rec.publishable)
         return batch
 
-    def revise(self, record: R, notes: str | None = None) -> Batch:
-        """File a correction: the record's next version, marked corrected, keeping the run's grants.
+    def revise(self, record: R) -> Batch:
+        """File a correction: the record's next version, marked corrected.
 
-        A record read from this client's project (`get_run`) or built here; one from another
-        project is refused, since the server would file the version beside it, not over it.
+        A record read from this client's project or built here; one from another project is
+        refused, since the server would file the version beside it, not over it.
         """
-        if notes is not None and isinstance(record, Run):
-            record.notes = notes
         return self._again(record, "corrected")
 
-    def retract(self, record: str | R, why: str) -> Batch:
-        """Withdraw a record: its next version, marked retracted. A run id reads its canonical run first.
+    def retract(self, record: R, why: str) -> Batch:
+        """Withdraw a benchmark, study or paper: its next version, marked retracted.
 
         A retracted latest version takes the id out of every listing; the earlier versions stay
-        retained. `why` becomes the version's notes for a run (the only kind with notes).
+        retained. A run is not withdrawn by its reader: the eval service owns it.
         """
         if not why.strip():
             raise Invalid("a retraction says why")
-        rec: Any = self.get_run(record) if isinstance(record, str) else record
-        if isinstance(rec, Run):
-            rec.notes = why
-        return self._again(rec, "retracted")
+        return self._again(record, "retracted")
 
     def grant(
         self,
@@ -297,37 +290,6 @@ class Research:
         client's; an id is unique only within a project), or with `org`, of that org's public runs."""
         project = project or (None if org else self.project)
         return _one(self.runs(id=id, org=org, project=project).data, "run", id)
-
-    def measure(
-        self,
-        identity: Run | Mapping[str, Any],
-        fn: Callable[[], Run | Mapping[str, Any]],
-        force: bool = False,
-    ) -> Run:
-        """The run that measures `identity`: the org's complete one when it holds it, else `fn`'s.
-
-        `identity` is the run before it is measured: its id, its benchmark and whichever of
-        `IDENTITY` fix the measurement. Unless `force`, the org's runs are asked for a complete
-        one under `key(identity)` and the latest to end is returned; `fn` is not called and
-        nothing is spent. Otherwise `fn()` measures: it returns the results (measures,
-        questions, answered, ended and the rest) as a mapping laid over the identity, or the
-        whole `Run`. The run is recorded and returned as the server reads it back.
-
-        A partial run is not a hit. `fn` may not change an identity field: a result filed
-        under a configuration it did not measure is the false hit this exists to prevent.
-        """
-        want = key(identity)
-        if not force:
-            # checked here too: a server that predates ?key= answers every run, and none is a hit
-            held = [r for r in self.runs(key=want, completion="complete").data if key(r) == want]
-            if held:
-                return max(held, key=lambda r: (r.ended, r.when))
-        got = fn()
-        run = Run.load(dump(got) if isinstance(got, Run) else {**dump(identity), **dump(got)})
-        if key(run) != want:
-            raise Invalid(f"measure: {run.id} changed its measurement identity while it was measured")
-        self.record(runs=[run])
-        return _one(self.runs(id=run.id, key=want, project=self.project).data, "run", run.id)
 
     def studies(self, id: str | None = None, project: str | None = None, limit: int | None = None) -> list[Study]:
         _check_limit(limit)

@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import os
 import json
-import math
 
 from fake import jwt
 from hanzo_research import Run, Listing, Measure, Benchmark, Comparison, wire
@@ -37,13 +36,11 @@ def test_completion_is_derived_as_the_server_derives_it():
     assert wire.completion(Run(questions=10)) == "unknown"
 
 
-def test_put_records_only_finite_numbers():
-    r = Run()
-    r.put("all", "acc", 0.5, n=2, of=4).put("all", "nan", math.nan).put("all", "inf", math.inf)
-    r.put("all", "bool", True).put("all", "text", "0.5").put("all", "int", 3, lo=2.0, hi=4.0)
-    assert [m.metric for m in r.measures] == ["acc", "int"]
+def test_a_run_is_read_never_built_to_be_filed():
+    assert not hasattr(Run, "put")
+    r = Run.load({"id": "x", "measures": [{"category": "all", "metric": "acc", "value": 0.5, "n": 2, "of": 4}]})
     assert r.measure("all", "acc") == Measure("all", "acc", 0.5, None, None, 2, 4)
-    assert r.measure("all", "int").value == 3.0 and r.measure("x", "y") is None
+    assert r.measure("x", "y") is None
 
 
 def test_dump_passes_a_mapping_through():

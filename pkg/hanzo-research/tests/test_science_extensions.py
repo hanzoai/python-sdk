@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 from typing import Any
 
-from hanzo_research import Run, Missing, Research, wilson_ci95
+from hanzo_research import Missing, Research, wilson_ci95
 
 
 class _StubTransport:
@@ -28,18 +28,6 @@ class _StubTransport:
         if path == "/v1/research/runs":
             return {"project": "default", "recorded": len(body["runs"]), "canonical": len(body["runs"])}
         return {"ok": True, "path": path, "body": body}
-
-
-def test_record_run_with_evidence_refs():
-    stub = _StubTransport()
-    client = Research(transport=stub)
-    run = Run(id="wsp-run-1", benchmark="rsi.code", split="P_reserved", system="generic-7b")
-    batch = client.record_run(run, evidence_refs=["artifact://abc123", "evidence://ev-1"])
-    assert batch.recorded == 1
-    method, path, body = stub.calls[-1]
-    assert method == "POST"
-    assert path == "/v1/research/runs"
-    assert body["runs"][0]["evidence_refs"] == ["artifact://abc123", "evidence://ev-1"]
 
 
 def test_register_expected_runs():

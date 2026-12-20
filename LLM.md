@@ -450,16 +450,28 @@ runs them against `conformance/fake.py`, and `uv run python tests/live_conforman
 against api.hanzo.ai and prints pass or fail per rule. Release: tag `hanzo-kai-v<version>`, and
 `https://pypi.org/pypi/hanzo-kai/json` is the proof, not a green run.
 
-## hanzo-research — measurements into `/v1/research` and `/v1/benchmark`
+## hanzo-research — evals on the cloud, reads of `/v1/research` and `/v1/benchmark`
 
 `pkg/hanzo-research` (`import hanzo_research`, command `hanzo-research`) is the Python peer
-of the Rust crate `hanzo-research` (hanzoai/ml): `Research` covers every route
-hanzo-inc/cloud `apps/research` serves (one write, `record(benchmarks=, studies=, runs=,
-papers=)`; reads `benchmarks`, `runs`, `studies`, `papers`, `get_run`, `compare`; `grant`,
-`revise`, `retract`), `Arena` every route of `apps/benchmark`,
+of the Rust crate `hanzo-research` (hanzoai/ml). **A scored run has one producer, the eval
+service** (`POST /v1/eval/runs {benchmark, model, arms?, n?, candidate?, hypothesis?}` → 202
+`{id, status}`; `GET /v1/eval/runs/{id}`): `eval.run(...)` / `Research().eval.run` /
+`hanzo-research eval run` / the hanzo-mcp `research` tool's `eval` action are thin calls on the
+caller's own IAM credential plus a poll loop (no default timeout). No client function takes a
+score, an item, an expected answer, a completion or a time (`tests/test_eval.py` pins the
+signatures and the exact request body); an arm is a model id or `{model, provider}` and an arm
+with any other key is refused before a request. The ledger refuses a run, a score or a
+receipt from a client (422): `Research.record` files benchmarks, studies and papers only, and
+`record_run`, `measure`, `Run.put`, `Provenance.apply`, `Arena.post_claims`, `ExperimentRecordV2.to_run`
+and the run in `sync_to_cloud` are deleted. `Research` still covers the reads of
+`apps/research` (`benchmarks`, `runs`, `studies`, `papers`, `get_run`, `compare`; `grant`,
+`revise` and `retract` of a benchmark, study or paper), `Arena` the reads of `apps/benchmark`,
 `provenance.capture()` reads harness commit (and the diff's SHA-256 when dirty), model,
 weights SHA-256 (a file, a directory checked against its SHA256SUMS, or a value), host, CPU, GPU,
-device, dtype, Python and packages, and `Provenance.apply(run)` folds them into a `Run`.
+device, dtype, Python and packages (`Provenance.note()` is its sentence and digest, for an artifact).
+Open doors a client no longer reaches but the server may still serve: `POST /v1/benchmark/claims`,
+the experiment plane (`/v1/research/experiments`), and kinds with no server-side producer yet
+(dataset, training, neural-edit).
 Standard library only, Python ≥ 3.10. Tests: `uv run --no-project --with pytest pytest
 pkg/hanzo-research` over an in-process fake of both apps (`tests/fake.py`); `-m integration`
 reads api.hanzo.ai with no credential. The README's worked example is executed by the
@@ -467,8 +479,8 @@ suite, and the docs page (`docs/content/docs/research.mdx`) must show the same c
 
 What the server does that a client has to know (read in `research.go`, `record.go`,
 `claims.go`, and on the wire):
-- **Writes are batches**: `{"benchmarks": [...]}`, `{"runs": [...]}`, `{"studies": ...}`,
-  `{"papers": ...}`, at most 20,000; zero is 400 `nothing to record`. Every write lands
+- **Writes are batches**: `{"benchmarks": [...]}`, `{"studies": ...}`, `{"papers": ...}`,
+  at most 20,000 (a `{"runs": [...]}` batch is the eval service's, refused to a client); zero is 400 `nothing to record`. Every write lands
   private; only `POST /v1/research/grants` moves visibility and consents.
 - **`GET /v1/research/runs?org=X` is a public read only for a caller with NO org.** A
   credentialled caller gets its own org's runs whatever `org` says, so `runs(org=...)`
@@ -483,9 +495,8 @@ What the server does that a client has to know (read in `research.go`, `record.g
   naming none; a client asking another is refused, and a write the server answers under
   another project raises.
 - **A run id is unique only within a project**, and a listing with no `project` spans the
-  org: `get_run` (and so `retract`) reads the client's project, and `revise`/`retract`
-  refuse a record from another project. A new version lands private, so `revise` carries
-  the run's grants over to it.
+  org: `get_run` reads the client's project, and `revise`/`retract` refuse a record from
+  another project.
 - **Typed ops refuse in RFC 7807** (`{"detail", "status", "title", "type"}`); the blob
   route and the gateway answer `{"error"}`. Read `detail` first.
 - The leaderboard's claims are org `admin`'s public ones only; `claims` shows every org's
@@ -515,7 +526,7 @@ tool; there is no twin spelling, and `--json` is accepted on every command (JSON
 | GPU jobs | `jobs`, `jobs cancel ID` | `jobs` (`list`, `cancel`, `submit`) | `jobs` (`list`, `cancel`, `submit`, `dupes`, ...) | `{namespace, count, data}` |
 | recurring jobs | | `schedule` | `schedule` (`create`, `list`, `describe`, `trigger`, `pause`, `resume`, `delete`) | |
 | managed Science job | `dispatch`, `cancel ID` | `dispatch`, `cancel` | `dispatch`, `cancel ID` | the receipt |
-| write | `start study\|run` | `start` | `post` | |
+| write | `start study\|run` | `eval` (a scored run) | `eval run` (a scored run), `post` (definitions) | |
 
 `dispatch` is the managed Science job (`POST /v1/research/dispatch`) on every surface; a command queued on a
 machine is `jobs submit`. `ledger` is the cloud evidence on every surface; the local write-ahead log is read

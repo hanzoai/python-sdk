@@ -20,7 +20,6 @@ from hanzo_wsp.autopilot import (
     HanzoScienceClient,
     DecontaminationGuard,
     WatermarkSubmissionGate,
-    record_run,
     upload_artifact,
     dispatch_fleet_job,
     register_expected_runs,
@@ -172,21 +171,15 @@ def test_hanzo_science_client_helpers():
     )
     raw = b'{"delta": 0.05}'
     art = upload_artifact("wsp_patch", "run-1", raw, media_type="application/json", client=client)
-    record_run(
-        {"id": "run-1", "benchmark": "rsi.code", "split": "P_reserved"},
-        evidence_refs=[art["ref"]],
-        client=client,
-    )
 
-    assert len(calls) == 4
+    assert len(calls) == 3
     assert calls[0][1] == "https://api.hanzo.ai/v1/research/studies/study-1/expected-runs"
     assert calls[1][1] == "https://api.hanzo.ai/v1/workflow/namespaces/gpu-jobs/activities"
     assert calls[1][3]["Idempotency-Key"] == "idem-123"
     assert calls[2][1] == "https://api.hanzo.ai/v1/research/artifacts"
     assert calls[2][2]["content"] == base64.b64encode(raw).decode("ascii")
     assert calls[2][2]["sha256"] == hashlib.sha256(raw).hexdigest()
-    assert calls[3][1] == "https://api.hanzo.ai/v1/research/runs"
-    assert calls[3][2]["runs"][0]["evidence_refs"] == [art["ref"]]
+    assert not hasattr(client, "record_run")
 
 
 def test_surgical_autopilot_6_step_loop_submit_and_rollback(tmp_path: Path):
@@ -265,5 +258,5 @@ def test_surgical_autopilot_6_step_loop_submit_and_rollback(tmp_path: Path):
     assert result.cache_stats["hits"] >= 1
     assert len(result.evidence_refs) == 1
     assert any(u.endswith("/v1/research/artifacts") for u in recorded_calls)
-    assert any(u.endswith("/v1/research/runs") for u in recorded_calls)
+    assert not any(u.endswith("/v1/research/runs") for u in recorded_calls)
     cache.close()

@@ -7,7 +7,7 @@ import hashlib
 import subprocess
 
 import pytest
-from hanzo_research import Run, canonical, provenance
+from hanzo_research import canonical, provenance
 from hanzo_research.lineage import EnvironmentV1
 
 
@@ -69,18 +69,15 @@ def test_weights_are_hashed_by_content(tmp_path):
         provenance.weights("not-a-path-or-digest")
 
 
-def test_apply_fills_what_the_run_leaves_empty(repo):
+def test_the_note_ends_in_the_digest_of_the_record(repo):
     p = provenance.capture(
         repo=str(repo), model="kai-1.3", weights="sha256:" + "b" * 64, device="cuda", dtype="bf16", gpu=False
     )
-    r = p.apply(Run(id="x", benchmark="b", notes="Read once."))
-    assert r.commit == p.commit and r.system == "kai-1.3" and r.version == "kai-1.3@" + "b" * 64 and r.by == p.host
-    assert r.notes.startswith("Read once. Provenance: harness https://github.com/hanzoai/harness.git at ")
-    assert f"Record {p.digest()}." in r.notes and "device cuda dtype bf16" in r.notes
+    note = p.note()
+    assert note.startswith("Provenance: harness https://github.com/hanzoai/harness.git at ")
+    assert f"Record {p.digest()}." in note and "device cuda dtype bf16" in note
     assert p.digest() == "sha256:" + canonical.digest(p.dump())
-    kept = p.apply({"id": "y", "system": "kai", "version": "kai-1.3@cafe", "commit": "abc"})
-    assert (kept["system"], kept["version"], kept["commit"]) == ("kai", "kai-1.3@cafe", "abc")
-    assert kept["notes"].startswith("Provenance: ")
+    assert not hasattr(p, "apply")
 
 
 def test_environment_is_the_crates_record(repo):

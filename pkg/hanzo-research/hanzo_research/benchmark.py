@@ -11,22 +11,19 @@ What reads where:
     wrote, and those public. Every other org's claims are at `claims`, labelled with their
     org, and never on the board.
   * `claims` shows public claims of every org, plus the caller's own org's private ones.
-  * `post_claims` writes under the caller's acting org, private unless `visibility="public"`.
-    Writing under org `admin` needs a SuperAdmin token (owner `admin`).
+  * A client files no claim and no score: `eval.run` is how a benchmark is scored.
   * `post_run` asks what the arena holds for a model: per benchmark, its latest measured run,
     or that nothing is held and nothing was queued (the arena has no executor). It spends
-    nothing; `Research.measure` is how a harness spends only on what is not held.
+    nothing; `Research.eval.run` is how a benchmark is measured.
   * `post_preset` validates a blend and echoes it as `enso-<name>`; the arena stores nothing.
 """
 
 from __future__ import annotations
 
-import math
-from typing import Any, Mapping, Iterable
+from typing import Any, Mapping
 from dataclasses import field, dataclass
 
 from .wire import Wire, dump
-from .errors import Invalid
 from .transport import Transport
 
 __all__ = [
@@ -38,7 +35,6 @@ __all__ = [
     "Point",
     "History",
     "Claim",
-    "Filed",
     "Measurement",
     "Measurements",
     "Preset",
@@ -141,16 +137,6 @@ class Claim(Wire):
 
 
 @dataclass
-class Filed(Wire):
-    """A claims write: how many rows landed, which were refused and why, under which org and visibility."""
-
-    recorded: int = 0
-    rejected: list[str] = field(default_factory=list)
-    org: str = ""
-    visibility: str = ""
-
-
-@dataclass
 class Measurement(Wire):
     """One benchmark's answer: the model's latest run the arena holds, or why there is none."""
 
@@ -240,27 +226,6 @@ class Arena:
             "org": org,
         }
         return [Claim.load(x) for x in self.http.get("/v1/benchmark/claims", q).get("data") or []]
-
-    def post_claims(self, rows: Iterable[Claim | Mapping[str, Any]], visibility: str = "private") -> Filed:
-        """Write claims under the acting org (at most 500 a call, 2,000 an org a UTC day).
-
-        Every row names its `protocol` (how the score was made: hanzo-measured, provider-reported,
-        oracle-ceiling, ...) and its `source` (for a measured score, the research run it came from:
-        `Research.url(run_id)`); a row without either is refused here. The server refuses a row
-        outside the catalog or a score outside 0..100 and says which in `rejected`.
-        """
-        body = []
-        for i, r in enumerate(rows):
-            d = dump(r)
-            row = {k: d.get(k, "") for k in _CLAIM}
-            if not str(row["protocol"]).strip() or not str(row["source"]).strip():
-                raise Invalid(f"claim row {i} needs a protocol and a source")
-            score = row["score"]
-            if isinstance(score, bool) or not isinstance(score, (int, float)) or not math.isfinite(score):
-                # absent or null would be filed as 0
-                raise Invalid(f"claim row {i} needs a score, a number")
-            body.append(row)
-        return Filed.load(self.http.post("/v1/benchmark/claims", {"data": body, "visibility": visibility}))
 
     def presets(self) -> list[Preset]:
         return [Preset.load(x) for x in self.http.get("/v1/benchmark/presets").get("data") or []]

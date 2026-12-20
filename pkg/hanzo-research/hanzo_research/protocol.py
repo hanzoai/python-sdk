@@ -24,7 +24,7 @@ from typing import Any, Mapping, Sequence
 from . import canonical
 from .transfer import DeadEndEntry, TransferCatalog, TransferEngine, generate_transfer_hypotheses
 from .wal import ResearchWal
-from .wire import Benchmark, Run, Study, Wire, now
+from .wire import Benchmark, Study, Wire, now
 
 __all__ = [
     "ResearchBudget",
@@ -318,91 +318,6 @@ class ExperimentRecordV2(Wire):
                         dataset_manifest_sha256=self.workload_manifest.manifest_sha256,
                         require_example_ids=True,
                     )
-
-    def to_run(self) -> Run:
-        """Project this rich experiment record onto `/v1/research/runs` wire format."""
-        n = self.statistical_comparison.n
-        ev = epistemic_verdict(self.statistical_comparison.verdict)
-        raw_verdict = (self.statistical_comparison.verdict or "").strip().lower()
-        run = Run(
-            project=self.project,
-            id=self.experiment_id,
-            benchmark=self.study,
-            split=self.workload_manifest.split or "bench",
-            system=self.repo,
-            version=self.commit[:12],
-            baseline=False,
-            study=self.study,
-            dataset_digest=self.workload_manifest.manifest_sha256,
-            commit=self.commit,
-            questions=n,
-            answered=n,
-            when=self.recorded_at,
-            ended=self.recorded_at,
-            revision="retracted" if self.is_retracted() else (self.revision or ""),
-            notes=json.dumps(
-                {
-                    "hypothesis": self.hypothesis,
-                    "conclusion": self.conclusion,
-                    "verdict": ev,
-                    "screen_verdict": raw_verdict or ev,
-                    "retracted": self.is_retracted(),
-                    "retracted_reason": self.retracted_reason,
-                    "failure_diagnosis": self.failure_diagnosis,
-                    "next_hypothesis": self.next_hypothesis,
-                    "historical": self.historical,
-                    "backend": self.hardware.backend,
-                    "precision": self.hardware.precision,
-                    "artifact_hashes": self.artifact_hashes,
-                },
-                sort_keys=True,
-            ),
-        )
-        run.put(
-            "candidate",
-            self.statistical_comparison.metric,
-            self.statistical_comparison.candidate_mean,
-            n=n,
-            of=n,
-            lo=(
-                None
-                if self.statistical_comparison.candidate_ci95 is None
-                else self.statistical_comparison.candidate_mean - self.statistical_comparison.candidate_ci95
-            ),
-            hi=(
-                None
-                if self.statistical_comparison.candidate_ci95 is None
-                else self.statistical_comparison.candidate_mean + self.statistical_comparison.candidate_ci95
-            ),
-        )
-        run.put(
-            "baseline",
-            self.statistical_comparison.metric,
-            self.statistical_comparison.baseline_mean,
-            n=n,
-            of=n,
-            lo=(
-                None
-                if self.statistical_comparison.baseline_ci95 is None
-                else self.statistical_comparison.baseline_mean - self.statistical_comparison.baseline_ci95
-            ),
-            hi=(
-                None
-                if self.statistical_comparison.baseline_ci95 is None
-                else self.statistical_comparison.baseline_mean + self.statistical_comparison.baseline_ci95
-            ),
-        )
-        if self.statistical_comparison.ratio is not None:
-            run.put(
-                "comparison",
-                "ratio",
-                self.statistical_comparison.ratio,
-                n=n,
-                of=n,
-                lo=self.statistical_comparison.ratio_lo,
-                hi=self.statistical_comparison.ratio_hi,
-            )
-        return run
 
     def to_experiment_wire(self) -> dict[str, Any]:
         """Project onto `/v1/research/experiments` wire format with epistemic verdict."""
@@ -964,9 +879,10 @@ class LocalResearchLedger:
     def sync_to_cloud(self, client: Any) -> list[SyncReceipt]:
         """Execute `docs/research-sync.md` contract across both record and experiment planes.
 
-        Uploads Benchmark, aggregated Study, Run, Experiment (with epistemic verdict and
+        Uploads Benchmark, aggregated Study, Experiment (with epistemic verdict and
         failure_diagnosis), and EVERY local raw artifact + ExperimentRecordV2 JSON, then
-        verifies exact byte-for-byte SHA-256 read-back on every artifact and run.
+        verifies exact byte-for-byte SHA-256 read-back on every artifact. It files no run:
+        a run is made by the eval service (`POST /v1/eval/runs`), never by a caller.
         """
         all_recs = self.query(include_retracted=True)
         by_study: dict[str, list[ExperimentRecordV2]] = {}
@@ -1013,8 +929,7 @@ class LocalResearchLedger:
                     limits=rec.failure_diagnosis,
                     when=rec.recorded_at,
                 )
-                run = rec.to_run()
-                client.record(benchmarks=[bench], studies=[study], runs=[run])
+                client.record(benchmarks=[bench], studies=[study])
                 if hasattr(client, "ingest"):
                     client.ingest(experiments=[rec.to_experiment_wire()])
 
@@ -1046,19 +961,17 @@ class LocalResearchLedger:
                 uploaded_arts["record"] = verified_rec_sha
 
                 if rec.is_retracted():
-                    got_run = True
+                    got_study = True
                     got_exp = True
                 else:
-                    readback_listing = client.runs(id=rec.experiment_id)
-                    readback_rows = getattr(readback_listing, "data", readback_listing)
-                    got_run = any(getattr(r, "id", "") == rec.experiment_id for r in readback_rows)
+                    got_study = any(getattr(s, "id", "") == rec.study for s in client.studies(id=rec.study))
 
                     got_exp = True
                     if hasattr(client, "query"):
                         exp_rows = client.query()
                         got_exp = any(getattr(e, "id", "") == rec.experiment_id for e in exp_rows)
 
-                all_ok = bool(got_run and got_exp and verified_rec_sha == rec_sha)
+                all_ok = bool(got_study and got_exp and verified_rec_sha == rec_sha)
                 receipt = SyncReceipt(
                     experiment_id=rec.experiment_id,
                     record_sha256=rec_sha,

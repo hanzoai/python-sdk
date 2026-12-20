@@ -1,11 +1,11 @@
-"""What a filed measurement must carry to be believed or repeated: the harness commit, the model
+"""What a measurement must carry to be believed or repeated: the harness commit, the model
 and its weights, the machine, the device, the software, the date.
 
-`capture()` reads all of it from the environment; `Provenance.apply(run)` folds it into a
-run: `commit`, `system`, `version` (`<model>@<weights sha256>`), `by`, and a sentence in
-`notes` ending in the SHA-256 of the whole record (RFC 8785), so the record can be filed
-beside the run as an artifact and checked against it. Best-effort throughout: a missing
-tool or a directory outside git yields an empty field, never an error.
+`capture()` reads all of it from the environment; `Provenance.note()` is the sentence ending in
+the SHA-256 of the whole record (RFC 8785), so the record can be filed as an artifact and checked
+against it. It describes a run; it never makes one: a scored run is the eval service's.
+Best-effort throughout: a missing tool or a directory outside git yields an empty field,
+never an error.
 
 The functions the experiment handle uses (`git_state`, `commit_narrative`, `lib_versions`,
 `host`, `find_repo`, `caller_doc`) are the crate's `provenance.rs`, record for record.
@@ -27,7 +27,7 @@ from importlib import metadata
 from dataclasses import field, dataclass
 
 from . import canonical
-from .wire import Run, now
+from .wire import now
 
 __all__ = [
     "Provenance",
@@ -284,18 +284,6 @@ class Provenance:
             parts.append(f"captured {self.date}")
         return "Provenance: " + "; ".join(parts) + f". Record {self.digest()}."
 
-    def apply(self, run: Run | dict[str, Any]) -> Run | dict[str, Any]:
-        """Fold the record into a run, filling what the run leaves empty and appending `note()`."""
-        version = f"{self.model}@{self.weights.removeprefix('sha256:')}" if self.model and self.weights else self.model
-        fill = {"commit": self.commit, "system": self.model, "version": version, "by": self.host}
-        get = run.get if isinstance(run, dict) else lambda k, d=None: getattr(run, k, d)
-        for key, value in fill.items():
-            if value and not get(key):
-                _set(run, key, value)
-        notes = str(get("notes") or "")
-        _set(run, "notes", (notes.rstrip() + " " if notes.strip() else "") + self.note())
-        return run
-
     def environment(self) -> Any:
         """The record as the crate's `EnvironmentV1`, whose digest a Rust harness computes alike."""
         from .lineage import EnvironmentV1
@@ -316,11 +304,6 @@ class Provenance:
         )
 
 
-def _set(run: Any, key: str, value: Any) -> None:
-    if isinstance(run, dict):
-        run[key] = value
-    else:
-        setattr(run, key, value)
 
 
 def capture(

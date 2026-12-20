@@ -7,6 +7,11 @@ content and read back canonical (the latest that is not retracted), completion d
 writes forced private, grants on every version, the public `?org=` read only to a caller
 with no org, RFC 7807 refusals, the acting org chosen from the token's signed `orgs`, and
 claims on the leaderboard only from org admin. JWTs are read, not verified.
+
+A scored run has one writer, the eval service (`apps/eval`): `POST /v1/eval/runs` here takes a
+benchmark, a model, arms, n, candidate and hypothesis and no other field, and answers 202 with an id;
+`GET /v1/eval/runs/{id}` is the run as the server scored it. `POST /v1/research/runs` is refused
+with 422 whatever it carries; `serve` is the ledger's own write, which no request reaches.
 """
 
 from __future__ import annotations
@@ -109,6 +114,8 @@ class Fake:
         self.sse_streams_opened = 0
         self.stage_handler: Any = None
         self.claims: list[dict[str, Any]] = []
+        self.evals: dict[tuple[str, str], dict[str, Any]] = {}  # (org, id) -> the run as asked and as scored
+        self.eval_steps = ["queued", "running", "complete"]  # what successive reads of a new run answer
         self.attempt_rows: list[dict[str, Any]] = []
         self.requests: list[dict[str, Any]] = []
         self.unavailable = 0  # answer the next N requests 503
@@ -165,6 +172,8 @@ class Fake:
         return sorted(out, key=lambda r: (r["project"], r["id"]))
 
     def put(self, who: dict[str, Any], kind: str, body: dict[str, Any]) -> dict[str, Any]:
+        if kind == "runs":
+            raise Problem(422, "a run is made by the eval service: POST /v1/eval/runs")
         rows = body.get(KEYS[kind]) or []
         if not rows:
             raise Problem(400, "nothing to record")
@@ -172,9 +181,17 @@ class Fake:
             raise Problem(413, "batch too large; split the upload")
         for r in rows:
             if any(not r.get(f) for f in NEEDS[kind]):
-                raise Problem(422, {"runs": "run needs an id and a benchmark"}.get(kind, f"{kind[:-1]} needs an id"))
+                raise Problem(422, f"{kind[:-1]} needs an id")
+        added = self.store(who["org"], who["project"], kind, rows)
+        return {
+            "project": self.project or who["project"],
+            "recorded": added,
+            "canonical": len(self.canonical(who["org"], kind)),
+        }
+
+    def store(self, org: str, project: str, kind: str, rows: list[dict[str, Any]]) -> int:
         added = 0
-        store = self.versions.setdefault((who["org"], kind), [])
+        store = self.versions.setdefault((org, kind), [])
         for r in rows:
             rec = {k: v for k, v in r.items() if k not in DERIVED}
             rec["revision"] = (
@@ -183,13 +200,13 @@ class Fake:
                 else "original"
             )
             h = hashlib.sha256(json.dumps(rec, sort_keys=True).encode()).hexdigest()
-            if any(v["_hash"] == h and v["id"] == r["id"] and v["project"] == who["project"] for v in store):
+            if any(v["_hash"] == h and v["id"] == r["id"] and v["project"] == project for v in store):
                 continue
             self.seq += 1
             store.append(
                 {
                     **rec,
-                    "project": who["project"],
+                    "project": project,
                     "visibility": "private",
                     "trainable": False,
                     "publishable": False,
@@ -198,10 +215,99 @@ class Fake:
                 }
             )
             added += 1
+        return added
+
+    def serve(self, run: dict[str, Any], org: str = "hanzo", project: str = "default") -> None:
+        """The ledger's own write of a scored run: the eval service's, never a request's."""
+        self.store(org, project, "runs", [run])
+
+    def eval_put(self, who: dict[str, Any], body: dict[str, Any]) -> dict[str, Any]:
+        if not isinstance(body, dict) or set(body) - {"benchmark", "model", "arms", "n", "candidate", "hypothesis"}:
+            raise Problem(422, "a run is a benchmark, a model, arms, n, candidate and hypothesis: nothing else")
+        if not body.get("benchmark") or not body.get("model"):
+            raise Problem(422, "a run needs a benchmark and a model")
+        if body["benchmark"] not in ("gpqa-diamond", "livecodebench"):
+            raise Problem(422, f"unknown benchmark {body['benchmark']}")
+        for a in body.get("arms") or []:
+            if not isinstance(a, dict) or set(a) - {"model", "provider"} or not a.get("model"):
+                raise Problem(422, "an arm is a model and optionally a provider")
+        n = body.get("n")
+        if n is not None and (isinstance(n, bool) or not isinstance(n, int) or n < 1):
+            raise Problem(422, "n is a positive integer")
+        for f in ("candidate", "hypothesis"):
+            v = body.get(f)
+            if v is not None and not (isinstance(v, str) and len(v) == 71 and v.startswith("sha256:")):
+                raise Problem(422, f"{f} is a sha256 id")
+        self.seq += 1
+        rid = f"ev-{self.seq}"
+        self.evals[(who["org"], rid)] = {"ask": body, "reads": 0}
+        return {"id": rid, "status": "queued"}
+
+    def eval_get(self, who: dict[str, Any], rid: str) -> dict[str, Any]:
+        e = self.evals.get((who["org"], rid))
+        if e is None:
+            raise Problem(404, "no such run")
+        status = self.eval_steps[min(e["reads"], len(self.eval_steps) - 1)]
+        e["reads"] += 1
+        ask = e["ask"]
+        n = ask.get("n") or 198
+        names = [ask["model"], *[a["model"] for a in ask.get("arms") or []]]
+        arms = [
+            {
+                "name": m,
+                "model": m,
+                "kind": "engine" if i == 0 else "provider",
+                "served": {"kind": "engine" if i == 0 else "provider", "digest": hashlib.sha256(m.encode()).hexdigest()},
+                "attested": True,
+                "n": n,
+                "answered": n,
+                "k": n // 2 + i,
+                "accuracy": (n // 2 + i) / n,
+                "lo": 0.4,
+                "hi": 0.6,
+            }
+            for i, m in enumerate(names)
+        ]
+        done = status in ("complete", "partial", "failed")
+        if done:  # the ledger files what the service scored, on the service's clock
+            self.store(
+                who["org"],
+                who["project"],
+                "runs",
+                [
+                    {
+                        "id": f"{rid}-{a['model']}",
+                        "benchmark": ask["benchmark"],
+                        "system": a["model"],
+                        "questions": n,
+                        "answered": n,
+                        "ended": "2026-12-20T00:00:00Z",
+                        "measures": [{"category": "all", "metric": "accuracy", "value": a["accuracy"], "n": a["k"], "of": n}],
+                    }
+                    for a in arms
+                ],
+            )
+        paired = None
+        if done and len(arms) > 1:
+            paired = {
+                "a": names[0],
+                "b": names[1],
+                "both_correct": n // 4,
+                "a_only": n // 4,
+                "b_only": n // 4 + 1,
+                "neither": n - 3 * (n // 4) - 1,
+                "mcnemar_p": 1.0,
+            }
         return {
-            "project": self.project or who["project"],
-            "recorded": added,
-            "canonical": len(self.canonical(who["org"], kind)),
+            "id": rid,
+            "status": status,
+            "benchmark": ask["benchmark"],
+            "created_at": "2026-12-20T00:00:00Z",
+            "n": n,
+            "arms": arms if done else [],
+            "paired": paired,
+            "ledger": {"runs": [f"{rid}-{m}" for m in names] if done else [], "receipt": f"sha256:{'0' * 64}" if done else ""},
+            "flags": {"sealed": True, "signed": True, "attested": True, "holdout_blind": True, "provenance_clean": True},
         }
 
     def runs(self, who: dict[str, Any] | None, q: dict[str, str]) -> dict[str, Any]:
@@ -478,6 +584,10 @@ class Fake:
             return self.arena(method, path, q, body, who)
         if who is None:
             raise Problem(403, "a validated principal is required")
+        if path == "/v1/eval/runs" and method == "POST":
+            return 202, self.eval_put(who, body)
+        if path.startswith("/v1/eval/runs/") and method == "GET":
+            return ok(self.eval_get(who, path.removeprefix("/v1/eval/runs/")))
         if path == "/v1/compute/fleet/workers" and method == "GET":
             return ok({"workers": list(self.fleet_workers)})
         if path.startswith("/v1/compute/fleet/workers/") and method == "POST":

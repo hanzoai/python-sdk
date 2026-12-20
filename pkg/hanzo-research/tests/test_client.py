@@ -31,8 +31,10 @@ def client(server, token=HANZO, **kw):
     return Research(base=server.url, api_key=token, repo=".", **kw)
 
 
-def run(id="demo.bench-dev-a-sys", **kw):
-    base = dict(
+def seed(server, id="demo.bench-dev-a-sys", org="hanzo", project="default", **kw):
+    """A scored run as the eval service files it: the ledger's own write, never a request."""
+    row = dict(
+        id=id,
         benchmark="demo.bench",
         split="dev",
         system="sys",
@@ -41,9 +43,10 @@ def run(id="demo.bench-dev-a-sys", **kw):
         questions=4,
         answered=4,
         ended="2026-10-15T00:00:00Z",
+        measures=[{"category": "all", "metric": "accuracy", "value": 0.75, "n": 3, "of": 4, "lo": 0.3, "hi": 0.95}],
     )
-    r = Run(id=id, **{**base, **kw})
-    return r.put("all", "accuracy", 0.75, n=3, of=4, lo=0.3, hi=0.95)
+    server.fake.serve({**row, **kw}, org=org, project=project)
+    return id
 
 
 def test_records_file_in_their_batch_and_read_back(server):
@@ -52,14 +55,13 @@ def test_records_file_in_their_batch_and_read_back(server):
         benchmarks=[Benchmark(id="demo.bench", title="Demo", splits=[Split("dev", 4, "all four")], metric="accuracy")]
     )["benchmarks"]
     assert (b.project, b.recorded, b.canonical) == ("default", 1, 1)
-    batch = r.record(runs=[run(), run("demo.bench-dev-b-sys", system="other")])["runs"]
-    assert batch.recorded == 2
     sent = server.fake.requests[-1]
-    assert sent["method"] == "POST" and sent["path"] == "/v1/research/runs" and set(sent["body"]) == {"runs"}
-    assert sent["body"]["runs"][0] == run().dump()
+    assert sent["method"] == "POST" and sent["path"] == "/v1/research/benchmarks" and set(sent["body"]) == {"benchmarks"}
     h = sent["headers"]
     assert h["Authorization"] == f"Bearer {HANZO}" and h["X-Project-Id"] == "default" and "X-Org-Id" not in h
     assert h["Content-Type"] == "application/json" and h["User-Agent"].startswith("hanzo-research/")
+    seed(server)
+    seed(server, "demo.bench-dev-b-sys", system="other")
     listing = r.runs(benchmark="demo.bench")
     assert listing.total == len(listing) == 2 and listing.completion.complete == 2
     assert [x.system for x in listing] == ["sys", "other"] and listing[0].id == "demo.bench-dev-a-sys"
@@ -72,20 +74,20 @@ def test_records_file_in_their_batch_and_read_back(server):
 
 def test_a_mapping_is_sent_as_given(server):
     r = client(server)
-    row = {"id": "x-dev-c-s", "benchmark": "x", "measures": [{"category": "all", "metric": "m", "value": 1}]}
-    r.record(runs=[row])["runs"]
-    assert server.fake.requests[-1]["body"] == {"runs": [row]}
+    row = {"id": "x", "title": "X", "splits": [{"name": "dev", "items": 4}]}
+    r.record(benchmarks=[row])["benchmarks"]
+    assert server.fake.requests[-1]["body"] == {"benchmarks": [row]}
 
 
 def test_the_same_record_twice_records_nothing(server):
     r = client(server)
-    assert r.record(runs=[run()])["runs"].recorded == 1
-    assert r.record(runs=[run()])["runs"].recorded == 0
-    both = r.record(runs=[run()], benchmarks=[Benchmark(id="demo.bench")])
-    assert (both["benchmarks"].recorded, both["runs"].recorded) == (1, 0)
-    assert [q["path"] for q in server.fake.requests[-2:]] == ["/v1/research/benchmarks", "/v1/research/runs"]
+    assert r.record(benchmarks=[Benchmark(id="demo.bench")])["benchmarks"].recorded == 1
+    assert r.record(benchmarks=[Benchmark(id="demo.bench")])["benchmarks"].recorded == 0
+    both = r.record(benchmarks=[Benchmark(id="demo.bench")], studies=[Study(id="s")])
+    assert (both["benchmarks"].recorded, both["studies"].recorded) == (0, 1)
+    assert [q["path"] for q in server.fake.requests[-2:]] == ["/v1/research/benchmarks", "/v1/research/studies"]
     n = len(server.fake.requests)
-    assert r.record() == {} and r.record(runs=[], papers=()) == {}
+    assert r.record() == {} and r.record(studies=[], papers=()) == {}
     assert len(server.fake.requests) == n
 
 
@@ -99,7 +101,7 @@ def test_studies_and_papers(server):
 
 def test_grant_then_the_public_read_needs_no_credential(server):
     r = client(server)
-    r.record(runs=[run()])
+    seed(server)
     with pytest.raises(Missing):
         r.runs(org="hanzo")
     assert r.grant("demo.bench-dev-a-sys", visibility="public", publishable=True) == 1
@@ -120,24 +122,30 @@ def test_grant_then_the_public_read_needs_no_credential(server):
 
 def test_retract_withdraws_and_revise_appends(server):
     r = client(server)
-    r.record(runs=[run()])
-    fixed = r.get_run("demo.bench-dev-a-sys")
-    fixed.measures[0].value = 0.5
-    assert r.revise(fixed, notes="rescored").recorded == 1
-    again = r.get_run("demo.bench-dev-a-sys")
-    assert again.revision == "corrected" and again.measures[0].value == 0.5 and again.notes == "rescored"
+    r.record(benchmarks=[Benchmark(id="b", title="B")])
+    fixed = r.get_benchmark("b")
+    fixed.title = "B2"
+    assert r.revise(fixed).recorded == 1
+    again = r.get_benchmark("b")
+    assert again.revision == "corrected" and again.title == "B2"
     with pytest.raises(Invalid):
-        r.retract("demo.bench-dev-a-sys", " ")
-    assert r.retract("demo.bench-dev-a-sys", "read on the wrong split").recorded == 1
-    assert server.fake.requests[-1]["body"]["runs"][0]["revision"] == "retracted"
+        r.retract(again, " ")
+    assert r.retract(again, "read on the wrong split").recorded == 1
+    assert server.fake.requests[-1]["body"]["benchmarks"][0]["revision"] == "retracted"
     with pytest.raises(Missing):
-        r.get_run("demo.bench-dev-a-sys")
-    assert r.runs().total == 0
+        r.get_benchmark("b")
+    assert r.benchmarks() == []
+    read = r.get_run(seed(server, "x-run"))
+    n = len(server.fake.requests)
+    with pytest.raises(Invalid, match="eval service"):
+        r.retract(read, "no reader withdraws a run")
+    assert len(server.fake.requests) == n  # refused before any request
 
 
 def test_compare_names_what_blocks_it(server):
     r = client(server)
-    r.record(runs=[run(), run("demo.bench-dev-b-sys", system="other", answered=3)])["runs"]
+    seed(server)
+    seed(server, "demo.bench-dev-b-sys", system="other", answered=3)
     c = r.compare("demo.bench-dev-a-sys", "demo.bench-dev-b-sys")
     assert not c.comparable and any("not established as complete" in b for b in c.blocks)
     assert c.a.id == "demo.bench-dev-a-sys" and c.config[0].field == "system"
@@ -148,24 +156,33 @@ def test_compare_names_what_blocks_it(server):
 
 def test_refusals_carry_the_servers_sentence(server):
     r = client(server)
-    with pytest.raises(Invalid, match="run needs an id and a benchmark") as e:
-        r.record(runs=[{"id": "x"}])["runs"]
-    assert e.value.status == 422 and e.value.path == "/v1/research/runs"
+    with pytest.raises(Invalid, match="benchmark needs an id") as e:
+        r.record(benchmarks=[{"title": "x"}])
+    assert e.value.status == 422 and e.value.path == "/v1/research/benchmarks"
     with pytest.raises(Invalid, match="completion must be"):
         r.runs(completion="done")
+
+
+def test_the_server_refuses_a_run_a_client_files(server):
+    r = client(server)
+    for row in ({"id": "x"}, {"id": "x", "benchmark": "b", "measures": [{"category": "all", "metric": "m", "value": 1}]}):
+        with pytest.raises(Invalid, match="a run is made by the eval service") as e:
+            r.http.post("/v1/research/runs", {"runs": [row]})
+        assert e.value.status == 422 and e.value.path == "/v1/research/runs"
+    assert r.runs().total == 0
 
 
 def test_what_json_cannot_hold_never_leaves(server):
     n = len(server.fake.requests)
     with pytest.raises(ValueError):
-        client(server).record(runs=[{"id": "x", "benchmark": "b", "measures": [{"value": float("nan")}]}])
+        client(server).record(benchmarks=[{"id": "x", "metrics": [float("nan")]}])
     assert len(server.fake.requests) == n
 
 
 def test_503_is_asked_again(server):
     r = client(server)
     server.fake.unavailable = 2
-    assert r.record(runs=[run()])["runs"].recorded == 1
+    assert r.record(benchmarks=[Benchmark(id="b")])["benchmarks"].recorded == 1
     server.fake.unavailable = 9
     with pytest.raises(Unavailable, match="failover"):
         r.runs()
@@ -191,8 +208,9 @@ def test_an_expired_cli_token_is_fetched_again(server, monkeypatch):
 
 def test_the_acting_org_is_one_the_token_names(server):
     r = client(server, org="lux")
-    r.record(runs=[run()])
+    r.record(benchmarks=[Benchmark(id="b")])
     assert server.fake.requests[-1]["headers"]["X-Org-Id"] == "lux"
+    seed(server, org="lux")
     assert r.org == "lux" and client(server).org == "hanzo"
     assert client(server).runs().total == 0 and r.runs().total == 1
     n = len(server.fake.requests)
@@ -209,7 +227,7 @@ def test_the_project_is_the_tokens(server):
         client(server, project="atlas").runs()
     r = client(server, token=ATLAS)
     assert r.project == "atlas"
-    assert r.record(runs=[run()])["runs"].project == "atlas"
+    assert r.record(benchmarks=[Benchmark(id="b")])["benchmarks"].project == "atlas"
     assert server.fake.requests[-1]["headers"]["X-Project-Id"] == "atlas"
 
 
@@ -292,50 +310,46 @@ def test_the_default_client(server, monkeypatch):
 
     monkeypatch.setattr(research, "_default", None)
     research.configure(base=server.url, api_key=HANZO, repo=".")
-    out = research.record(
-        benchmarks=[{"id": "b"}], runs=[{"id": "r1", "benchmark": "b"}, {"id": "r2", "benchmark": "b"}]
-    )
-    assert list(out) == ["benchmarks", "runs"] and out["runs"].recorded == 2
-    assert server.fake.requests[-1]["body"] == {
-        "runs": [{"id": "r1", "benchmark": "b"}, {"id": "r2", "benchmark": "b"}]
-    }
+    out = research.record(benchmarks=[{"id": "b"}], studies=[{"id": "s1"}, {"id": "s2"}])
+    assert list(out) == ["benchmarks", "studies"] and out["studies"].recorded == 2
+    assert server.fake.requests[-1]["body"] == {"studies": [{"id": "s1"}, {"id": "s2"}]}
+    seed(server, "r1", benchmark="b")
+    seed(server, "r2", benchmark="b")
     assert [x.id for x in research.runs(benchmark="b")] == ["r1", "r2"]
     assert server.fake.requests[-1]["query"] == {"benchmark": "b"}
-    assert research.benchmarks(id="b")[0].id == "b" and research.studies() == [] and research.papers() == []
+    assert research.benchmarks(id="b")[0].id == "b" and len(research.studies()) == 2 and research.papers() == []
     c = research.compare("r1", "r2")
     assert c.a.id == "r1" and c.b.id == "r2" and server.fake.requests[-1]["query"] == {"a": "r1", "b": "r2"}
 
 
 def test_a_batch_filed_under_another_project_is_refused(server):
     server.fake.project = "elsewhere"
-    with pytest.raises(Error, match="runs were committed under project elsewhere, not default"):
-        client(server).record(runs=[run()])
+    with pytest.raises(Error, match="benchmarks were committed under project elsewhere, not default"):
+        client(server).record(benchmarks=[Benchmark(id="b")])
 
 
 def test_a_lookup_stays_in_the_clients_project(server):
     atlas, home = client(server, token=ATLAS), client(server)
-    atlas.record(runs=[run("r1")])
-    atlas.grant("r1", visibility="public")
+    atlas.record(benchmarks=[Benchmark(id="b1")])
     with pytest.raises(Missing):
-        home.retract("r1", "wrong split")
-    assert server.fake.requests[-1]["query"] == {"id": "r1", "project": "default"}
-    theirs = atlas.get_run("r1")
-    with pytest.raises(Invalid, match="r1 is in project atlas; this client files under default"):
+        home.get_benchmark("b1")
+    assert server.fake.requests[-1]["query"] == {"id": "b1", "project": "default"}
+    theirs = atlas.get_benchmark("b1")
+    with pytest.raises(Invalid, match="b1 is in project atlas; this client files under default"):
         home.revise(theirs)
+    seed(server, "r1", project="atlas")
+    atlas.grant("r1", visibility="public")
     assert home.runs(org="hanzo").data[0].id == "r1"
 
 
-def test_revise_keeps_the_runs_grants_and_refuses_no_change(server):
+def test_revise_refuses_no_change(server):
     r = client(server)
-    r.record(runs=[run()])
-    r.grant("demo.bench-dev-a-sys", visibility="public", publishable=True)
-    got = r.get_run("demo.bench-dev-a-sys")
-    got.measures[0].value = 0.5
-    r.revise(got, notes="rescored")
-    public = r.get_run("demo.bench-dev-a-sys", org="hanzo")
-    assert public.revision == "corrected" and public.visibility == "public" and public.publishable
+    r.record(benchmarks=[Benchmark(id="b", title="B")])
+    got = r.get_benchmark("b")
+    got.title = "B2"
+    r.revise(got)
     with pytest.raises(Invalid, match="already holds this version"):
-        r.revise(r.get_run("demo.bench-dev-a-sys"))
+        r.revise(r.get_benchmark("b"))
 
 
 def test_identity_is_read_as_the_server_reads_it(server):

@@ -9,7 +9,6 @@
         * ``register_expected_runs``
         * ``dispatch_fleet_job`` (``/v1/workflow/namespaces/gpu-jobs/activities``)
         * ``upload_artifact`` (base64 -> ``/v1/research/artifacts``)
-        * ``record_run`` (with ``evidence_refs`` -> ``/v1/research/runs``)
 """
 
 from __future__ import annotations
@@ -57,7 +56,6 @@ __all__ = [
     "register_expected_runs",
     "dispatch_fleet_job",
     "upload_artifact",
-    "record_run",
 ]
 
 AUTOPILOT_SCHEMA_VERSION = "surgical-1by1-autopilot-v1"
@@ -741,20 +739,6 @@ class HanzoScienceClient:
         }
         return self._post("/v1/research/artifacts", payload)
 
-    def record_run(
-        self,
-        run: Mapping[str, Any],
-        *,
-        evidence_refs: Sequence[str] | None = None,
-    ) -> dict[str, Any]:
-        """Record a run with ``evidence_refs`` at ``/v1/research/runs``."""
-        rec = dict(run)
-        if evidence_refs is not None:
-            rec["evidence_refs"] = [str(ref) for ref in evidence_refs]
-        elif "evidence_refs" not in rec:
-            rec["evidence_refs"] = []
-        return self._post("/v1/research/runs", {"runs": [rec]})
-
 
 def register_expected_runs(
     study_id: str,
@@ -801,16 +785,6 @@ def upload_artifact(
     return (client or HanzoScienceClient()).upload_artifact(
         kind, run_id, data, media_type=media_type, artifact_id=artifact_id
     )
-
-
-def record_run(
-    run: Mapping[str, Any],
-    *,
-    evidence_refs: Sequence[str] | None = None,
-    client: HanzoScienceClient | None = None,
-) -> dict[str, Any]:
-    """Module-level helper recording a run with ``evidence_refs`` to ``/v1/research/runs``."""
-    return (client or HanzoScienceClient()).record_run(run, evidence_refs=evidence_refs)
 
 
 # ---------------------------------------------------------------------------
@@ -1090,17 +1064,6 @@ class SurgicalAutopilot:
             )
             ref = str(art.get("sha256") or art.get("ref") or hashlib.sha256(trace_bytes).hexdigest())
             evidence_refs.append(f"artifact://{ref}")
-            self.science_client.record_run(
-                {
-                    "id": effective_run_id,
-                    "benchmark": self.benchmark_id,
-                    "split": reserved_split,
-                    "system": self.model_sha,
-                    "version": final_patch_report.patch_sha256,
-                    "notes": f"{AUTOPILOT_SCHEMA_VERSION} decision={final_decision.action}",
-                },
-                evidence_refs=evidence_refs,
-            )
 
         return AutopilotRunResult(
             schema_version=AUTOPILOT_SCHEMA_VERSION,

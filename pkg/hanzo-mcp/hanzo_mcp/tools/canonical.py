@@ -752,7 +752,7 @@ class ResearchTool(BaseTool):
     @property
     @override
     def description(self) -> str:
-        return "Hanzo Science & Research (/v1/research): studies, runs, start, status, ledger, artifacts, search."
+        return "Hanzo Science & Research (/v1/research, /v1/eval): studies, runs, eval (the cloud scores a benchmark), status, ledger, artifacts, search."
 
     @override
     async def call(self, ctx: MCPContext, **params: Any) -> str:
@@ -770,11 +770,19 @@ class ResearchTool(BaseTool):
                 rid = str(params.get("id") or params.get("run") or "").strip()
                 qs = f"?id={urllib.parse.quote(rid)}" if rid else ""
                 return _ok("research", action, _http_json("GET", f"{base}/v1/research/runs{qs}", token=tok))
-            if action == "start":
-                target = str(params.get("kind") or "runs")
-                if target not in ("runs", "studies", "experiments"):
-                    target = "runs"
-                return _ok("research", action, _http_json("POST", f"{base}/v1/research/{target}", body=params.get("payload") or {"query": params.get("query", "")}, token=tok))
+            if action == "eval":
+                # the cloud scores: a run names a benchmark, a model, the arms to pair and how many items
+                rid = str(params.get("id") or "").strip()
+                if rid:
+                    return _ok("research", action, _http_json("GET", f"{base}/v1/eval/runs/{urllib.parse.quote(rid, safe='')}", token=tok))
+                bench, model = str(params.get("benchmark") or "").strip(), str(params.get("model") or "").strip()
+                if not bench or not model:
+                    return _err("research", action, "benchmark and model required, or id to read a run")
+                body: dict[str, Any] = {"benchmark": bench, "model": model}
+                for k in ("arms", "n", "candidate", "hypothesis"):
+                    if params.get(k) not in (None, "", [], 0):
+                        body[k] = params[k]
+                return _ok("research", action, _http_json("POST", f"{base}/v1/eval/runs", body=body, token=tok))
             if action == "ledger":
                 return _ok("research", action, _http_json("GET", f"{base}/v1/research/evidence", token=tok))
             if action == "artifacts":
@@ -799,10 +807,14 @@ class ResearchTool(BaseTool):
             id: str = "",
             org: str = "",
             benchmark: str = "",
-            payload: dict[str, Any] = {},
+            model: str = "",
+            arms: list[Any] = [],
+            n: int = 0,
+            candidate: str = "",
+            hypothesis: str = "",
             ctx: MCPContext = None,
         ) -> str:
-            return await inst.call(ctx, action=action, query=query or None, id=id or None, org=org or None, benchmark=benchmark or None, payload=payload or None)
+            return await inst.call(ctx, action=action, query=query or None, id=id or None, org=org or None, benchmark=benchmark or None, model=model or None, arms=arms or None, n=n or None, candidate=candidate or None, hypothesis=hypothesis or None)
 
 
 # ── 7. SkillsTool (`skills`) ───────────────────────────────────────────────
