@@ -35,6 +35,7 @@ __all__ = [
     "cancel_activity",
     "find_duplicate_activities",
     "list_machines",
+    "annotate_waiting",
     "dispatch_task",
     "wait_gpu_job",
     "release_gpu_job",
@@ -432,6 +433,59 @@ def list_machines(
             continue
         filtered.append(m)
     return filtered
+
+
+# What a worker reports while the GPU alone is held. A job that names the CPU backend is not held by it.
+_GPU_GATES = ("gpu_utilization_high", "local_gpu_lock_held")
+
+
+def _scheduled(row: Mapping[str, Any]) -> bool:
+    return str(row.get("status") or row.get("state") or "").endswith("SCHEDULED")
+
+
+def why_waiting(row: Mapping[str, Any], machines: Sequence[LinkedMachine]) -> str:
+    """Why a scheduled job has not started, from what its machine reports. "" when nothing holds it."""
+    spec = row.get("input") if isinstance(row.get("input"), Mapping) else {}
+    backend = str(spec.get("required_backend") or "").strip().upper()
+    cpu_only = backend == "CPU" or spec.get("cpu_only") is True
+    queue = str(row.get("taskQueue") or row.get("task_queue") or "")
+
+    def held(m: LinkedMachine) -> str:
+        if m.status.lower() not in _ONLINE_STATES:
+            return f"{m.id} is {m.status or 'offline'}; it claims nothing until it is back online"
+        if backend and backend not in m.backends:
+            return f"{m.id} has no {backend} backend (it has {', '.join(m.backends) or 'none'})"
+        if m.busy and m.busy_reason and not (cpu_only and m.busy_reason.startswith(_GPU_GATES)):
+            return f"{m.id} is busy: {m.busy_reason}"
+        return ""
+
+    released = int(row.get("deferCount") or 0)
+    last = str(row.get("lastBusyReason") or "").strip()
+    seen = f"released {released} times by its machine, last: {last}" if released and last else ""
+    if queue.startswith("gpu:"):
+        name = queue.removeprefix("gpu:").lower()
+        found = [m for m in machines if m.id.lower() == name or m.hostname.lower() == name]
+        why = held(found[0]) if found else f"no linked machine is named {name}"
+        return "; ".join(x for x in (why, seen) if x)
+    online = [m for m in machines if m.status.lower() in _ONLINE_STATES and (not backend or backend in m.backends)]
+    if not online:
+        return f"no machine is online{f' with the {backend} backend' if backend else ''}"
+    reasons = [held(m) for m in online]
+    why = "; ".join(reasons) if all(reasons) else ""
+    return "; ".join(x for x in (why, seen) if x)
+
+
+def annotate_waiting(client: Research, rows: Any) -> Any:
+    """Adds `waiting_on` to each scheduled job in `rows` (one job or a list) that a machine's state explains."""
+    jobs = [rows] if isinstance(rows, dict) else rows
+    scheduled = [j for j in jobs if isinstance(j, dict) and _scheduled(j)]
+    if scheduled:
+        machines = list_machines(client, only_online=False)
+        for job in scheduled:
+            why = why_waiting(job, machines)
+            if why:
+                job["waiting_on"] = why
+    return rows
 
 
 def _lookup_machine_status_map(client: Research) -> dict[str, str]:
@@ -1103,6 +1157,8 @@ def wait_gpu_job(
             dc = int(snap0.get("deferCount") or seen_defers)
             busy_note = snap0.get("lastBusyReason") or ""
             suffix = f", deferCount={dc}, lastBusyReason={busy_note!r}" if dc or busy_note else ""
+            why = annotate_waiting(client, dict(snap0)).get("waiting_on")
+            suffix += f", waiting_on={why!r}" if why else ""
             raise Error(f"timed out waiting for gpu job {aid!r} (last state: {st0!r}{suffix})")
 
         if sse_supported:

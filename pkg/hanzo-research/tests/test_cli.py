@@ -367,6 +367,47 @@ def test_schedule_create_is_idempotent_and_jobs_cli_inspects_queue(cli, server):
     assert one_job["id"] == disp["id"]
 
 
+def test_a_scheduled_job_says_why_it_waits(cli, server):
+    def machine(name, status, backends, busy=""):
+        row = {"id": name, "hostname": name, "status": status, "backends": backends}
+        return {**row, "busy": True, "busy_reason": busy} if busy else row
+
+    server.fake.fleet_workers[:] = [
+        machine("dgx", "online", ["CUDA"], "storage_admission: i/o pressure 31% over 60s"),
+        machine("evo", "offline", ["ROCM"]),
+        machine("ra", "online", ["METAL"], "gpu_utilization_high"),
+        machine("van", "online", []),
+    ]
+
+    def waits(target, *flags):
+        code, job, err = cli("dispatch", "--target", target, "--command", f"echo {target}{flags}", *flags)
+        assert code == 0, err
+        server.fake.workflow_jobs[("gpu-jobs", job["id"])]["forced_status"] = "ACTIVITY_TASK_STATE_SCHEDULED"
+        code, got, err = cli("jobs", "get", "--id", job["id"])
+        assert code == 0, err
+        return got.get("waiting_on")
+
+    # A busy machine says what holds it; an offline one says it is offline.
+    assert "dgx is busy: storage_admission" in waits("dgx")
+    assert "evo is offline" in waits("evo")
+    # A GPU gate does not hold a CPU job, and a machine without the backend never will.
+    assert waits("ra", "--backend", "CPU") is None
+    assert "ra is busy: gpu_utilization_high" in waits("ra", "--backend", "METAL")
+    assert "van has no CUDA backend" in waits("van", "--backend", "CUDA")
+    assert "no linked machine is named nope" in waits("nope")
+    # But a CPU job on the machine whose I/O is under pressure waits like any other.
+    assert "dgx is busy: storage_admission" in waits("dgx", "--backend", "CPU")
+
+    # The list says it for every scheduled job and leaves finished ones alone.
+    code, jobs, err = cli("jobs", "list", "--active")
+    assert code == 0, err
+    assert any("waiting_on" in j for j in jobs)
+    first = jobs[0]["id"]
+    server.fake.workflow_jobs[("gpu-jobs", first)]["forced_status"] = "ACTIVITY_TASK_STATE_COMPLETED"
+    code, done, err = cli("jobs", "get", "--id", first)
+    assert "waiting_on" not in done
+
+
 def test_jobs_dupes_finds_and_cancels_newer_copies_and_cancel_resolves_run_id(cli, server):
     # Two identical jobs that slipped in before dedup existed (forced distinct ids).
     ids = []

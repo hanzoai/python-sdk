@@ -510,12 +510,17 @@ def run(a: argparse.Namespace) -> Any:
             return waited
         return dispatched
     if a.cmd == "jobs":
+        from .tasks import annotate_waiting
+
         if a.action == "list":
-            return r.list_activities(
-                namespace=a.namespace,
-                active_only=a.active,
-                target=a.target,
-                limit=a.limit,
+            return annotate_waiting(
+                r,
+                r.list_activities(
+                    namespace=a.namespace,
+                    active_only=a.active,
+                    target=a.target,
+                    limit=a.limit,
+                ),
             )
         if a.action == "dupes":
             return r.find_duplicate_activities(
@@ -528,7 +533,7 @@ def run(a: argparse.Namespace) -> Any:
             raise ValueError(f"jobs {a.action} requires --id")
         if a.action == "cancel":
             return r.cancel_activity(a.job_id, run_id=a.run_id, reason=a.reason, namespace=a.namespace)
-        return r.describe_activity(a.job_id, run_id=a.run_id, namespace=a.namespace)
+        return annotate_waiting(r, r.describe_activity(a.job_id, run_id=a.run_id, namespace=a.namespace))
     if a.cmd == "schedule":
         act = a.action
         if act == "list":

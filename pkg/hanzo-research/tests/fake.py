@@ -656,6 +656,7 @@ class Fake:
                         "execution": {"workflowId": jid, "runId": job["runId"]},
                         "type": job["type"],
                         "taskQueue": job["taskQueue"],
+                        "input": job["input"],
                         "status": state,
                         "state": state,
                         "deferCount": job.get("deferCount", 0),
