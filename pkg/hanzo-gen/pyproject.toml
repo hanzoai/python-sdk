@@ -1,7 +1,7 @@
 [project]
 name = "hanzo-gen"
 version = "0.1.0"
-description = "Python conformance sketch of the hanzoai/gen harness kernels: step budget, retry and SSE, eval suites and grading, sealed receipts, the selection/report split, RecursiveSI seals, decontamination. Rust is authoritative; this passes the same spec."
+description = "Python conformance sketch of the hanzoai/gen harness kernels: step budget, retry and SSE, the request id, the selection/report split, decontamination, the identity gate. Rust is authoritative; this passes the same spec."
 readme = "README.md"
 license = "Apache-2.0"
 authors = [{ name = "Hanzo AI", email = "dev@hanzo.ai" }]

@@ -1,5 +1,5 @@
 """What may stop a run, and nothing else: an optional step count, spend, token and wall-clock limit
-for a turn and for a whole run, each set by the caller and each absent unless set. A run with no limit
+for a turn, each set by the caller and each absent unless set. A run with no limit
 goes on; the platform's spend cap at the billing layer bounds an account, not this harness. A command
 that keeps failing earns the model a note, never an end.
 
@@ -66,17 +66,6 @@ def tokens_exceeded(used: int, cap: int | None) -> str | None:
 def default_run_caps() -> dict[str, float | int | None]:
     """A run has no limit unless it is given one."""
     return {"max_cost_usd": None, "max_tokens": None, "max_wall_secs": None}
-
-
-def run_exceeded(spent_usd: float, tokens: int, elapsed_secs: int, caps: dict[str, float | int | None]) -> str | None:
-    """The abort message when a whole run has gone past a limit: spend (known costs only), tokens,
-    or wall clock, in that order."""
-    message = (
-        cost_exceeded(spent_usd, caps.get("max_cost_usd"))
-        or tokens_exceeded(tokens, caps.get("max_tokens"))
-        or wall_exceeded(elapsed_secs, caps.get("max_wall_secs"))
-    )
-    return f"run {message}" if message else None
 
 
 def normalise_command(command: str) -> str:

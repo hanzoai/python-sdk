@@ -1,6 +1,6 @@
 """The selection / report split: what a loop may choose on, and what it may report.
 
-Mirrors ``src/rsi/split.rs``; ``spec/fixtures/split.json`` is the contract. Anything
+Mirrors ``src/autopilot/split.rs``; ``spec/fixtures/split.json`` is the contract. Anything
 that picks, accepts, ranks or rolls back a candidate looks only at ``select``; every
 number in a report comes from ``report``; the two share no id, no family and no prompt, where a prompt
 is compared as ``normalise`` reads it (case, spacing and every number folded away), exactly and by

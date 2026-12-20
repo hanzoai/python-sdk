@@ -1,4 +1,4 @@
-"""Every fixture and schema of the vendored hanzoai/gen spec, run through the Python mirror."""
+"""Every fixture of the vendored hanzoai/gen spec, run through the Python mirror."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ import json
 from typing import Any
 
 import pytest
-from hanzo_gen import rsi, sse, spec, retry, split, stats, suite, budget, receipt, identity, autopilot
+from hanzo_gen import sse, spec, retry, split, budget, receipt, identity, autopilot
 
 TOL = 1e-9
 
@@ -25,83 +25,6 @@ def test_the_vendored_spec_is_the_pinned_one() -> None:
     assert (spec.ROOT / "ORIGIN").read_text().strip(), "ORIGIN names the gen commit the copy was taken from"
 
 
-def test_the_validator_applies_pattern_and_not() -> None:
-    sch = {"type": ["string", "null"], "pattern": "^[0-9a-f]{4}$", "not": {"const": "0000"}}
-    assert spec.check("ab12", sch) == [] and spec.check(None, sch) == []
-    for bad in ("AB12", "ab1", "ab123", "zz12", "0000", ""):
-        assert spec.check(bad, sch), bad
-    with pytest.raises(ValueError):
-        spec.check("x", {"pattern": "^(a|b)$"})
-
-
-def test_the_validator_applies_conditionals() -> None:
-    sch = {
-        "type": "object",
-        "required": ["a"],
-        "allOf": [{"if": {"required": ["b"]}, "else": {"properties": {"a": {"minimum": 2}}}}],
-        "properties": {"a": {"type": "integer"}, "b": {"type": ["string", "null"]}},
-    }
-    assert spec.check({"a": 1, "b": None}, sch) == []
-    assert any("below" in m for m in spec.check({"a": 1}, sch))
-    assert spec.check({"a": 2}, sch) == []
-    assert spec.check({"a": True}, sch) and spec.check({}, sch)
-
-
-# ---------------------------------------------------------------- stats
-def test_wilson() -> None:
-    for c in fx("stats")["wilson"]:
-        got = stats.wilson_ci_95(c["passes"], c["total"])
-        assert all(close(got[k], c[k]) for k in ("rate", "lower", "upper")), c
-
-
-def test_mcnemar() -> None:
-    for c in fx("stats")["mcnemar"]:
-        pairs = [(True, True)] * c["n11"] + [(True, False)] * c["baseline_only_b"] + [(False, True)] * c["candidate_only_c"] + [(False, False)] * c["n00"]
-        got = stats.paired_mcnemar(pairs)
-        assert all(got[k] == c[k] for k in ("n11", "baseline_only_b", "candidate_only_c", "n00"))
-        assert all(close(got[k], c[k]) for k in ("chi2_corrected", "exact_p_value", "delta_pp", "delta_pp_lower", "delta_pp_upper")), c
-
-
-def test_an_interval_over_arms_that_agree_on_every_item_has_width() -> None:
-    got = stats.paired_mcnemar([(True, True)] * 12 + [(False, False)] * 12)
-    assert abs(got["delta_pp_upper"] - 7.58) < 0.01 and abs(got["delta_pp_lower"] + 7.58) < 0.01, got
-
-
-def test_an_interval_over_two_hundred_thousand_pairs_is_whole() -> None:
-    got = stats.paired_mcnemar([(True, True)] * 100000 + [(True, False)] * 3 + [(False, True)] * 3 + [(False, False)] * 100000)
-    assert got["delta_pp_lower"] < 0.0 < got["delta_pp_upper"] and got["delta_pp_upper"] < 1.0, got
-
-
-def test_efficiency_and_attribution() -> None:
-    for c in fx("stats")["efficiency"]:
-        got = stats.compute_efficiency(c["arm_usd"], c["arm_kwh"], c["baseline_usd"], c["baseline_kwh"], c["delta_pp"])
-        assert got["delta_pp_vs_baseline"] == c["delta_pp"], c
-        for k in ("usd_per_pp", "kwh_per_pp"):
-            assert (got[k] is None) == (c[k] is None) and (c[k] is None or close(got[k], c[k])), c
-    for c in fx("stats")["attribution"]:
-        got = stats.attribution(c["rates"])
-        if c["expect"] is None:
-            assert got is None
-        else:
-            assert all(close(got[k], v) for k, v in c["expect"].items()), c
-
-
-def test_comparisons_are_refused() -> None:
-    f = fx("stats")
-    assert (stats.MIN_PAIRED_ITEMS, stats.MIN_DISCORDANT_PAIRS) == (f["min_paired_items"], f["min_discordant_pairs"])
-    for c in f["compare"]:
-        pairs = [(p["baseline"], p["candidate"], p["same_run"]) for p in c["pairs"]]
-        if c["refused"] is None:
-            got = stats.compare(pairs)
-            assert got["inconclusive"] == c["inconclusive"], c["name"]
-            assert got["mcnemar"]["baseline_only_b"] == c["mcnemar"]["baseline_only_b"] and close(got["mcnemar"]["exact_p_value"], c["mcnemar"]["exact_p_value"]), c["name"]
-            assert close(got["mcnemar"]["delta_pp_lower"], c["mcnemar"]["delta_pp_lower"]) and close(got["mcnemar"]["delta_pp_upper"], c["mcnemar"]["delta_pp_upper"]), c["name"]
-        else:
-            with pytest.raises(stats.ComparisonRefused) as e:
-                stats.compare(pairs)
-            assert e.value.code == c["refused"], c["name"]
-
-
 # ---------------------------------------------------------------- budget, caps, retry, sse
 def test_step_budget() -> None:
     f = fx("steps")
@@ -118,7 +41,6 @@ def test_step_budget() -> None:
 def test_a_run_with_no_limit_is_never_stopped() -> None:
     assert not budget.exceeded(2**32 - 1, None)
     assert budget.default_run_caps() == {"max_cost_usd": None, "max_tokens": None, "max_wall_secs": None}
-    assert budget.run_exceeded(1e12, 2**64 - 1, 2**64 - 1, budget.default_run_caps()) is None
 
 
 def test_caps() -> None:
@@ -135,9 +57,7 @@ def test_caps() -> None:
                 with pytest.raises(ValueError):
                     check(c[key], "v")
     assert all(budget.normalise_command(c["command"]) == c["normalised"] for c in caps["normalise"])
-    run = caps["run"]
-    assert budget.default_run_caps() == run["default_caps"]
-    assert all(budget.run_exceeded(c["spent_usd"], c["tokens"], c["elapsed_secs"], c["caps"]) == c["message"] for c in run["cases"])
+    assert "run" not in caps, "no run-level budget: a score is the cloud's, and a run is bounded by what the caller sets"
     assert budget.REPEAT_NUDGE_EVERY == caps["repeat_nudge_every"]
     for c in caps["repeat"]:
         g = budget.RepeatGuard()
@@ -171,52 +91,13 @@ def test_sse() -> None:
             assert sse.reassemble(c["sse"]) == c["expect"], c["name"]
 
 
-# ---------------------------------------------------------------- eval, receipts
-def test_manifests_and_grading() -> None:
-    f = fx("eval")
-    for c in f["manifest"]:
-        if c["tasks"] is None:
-            with pytest.raises(ValueError):
-                suite.parse(c["raw"], "fx")
-        else:
-            got = [{"id": t.id, "maxSteps": t.max_steps, "timeoutSecs": t.timeout_secs, "sealed": t.sealed, "expectedStdout": t.expected_stdout, "verifierFiles": list(t.verifier_files)} for t in suite.parse(c["raw"], "fx")]
-            assert got == c["tasks"], c["name"]
-    for c in f["grade"]:
-        assert suite.grade(c["code"], c["stdout"], c["stderr"], c["expected_stdout"], c["marker"]) == (c["passed"], c["summary"]), c
-    assert f["builtin"]["max_steps"] is None
+# ---------------------------------------------------------------- receipts
+def test_request_id() -> None:
+    for c in fx("receipt")["request_id"]:
+        assert receipt.request_id([tuple(h) for h in c["headers"]], c["body"]) == c["expect"]
 
 
-def test_sealed_rows_provenance_and_schema() -> None:
-    f = fx("receipt")
-    for c in f["conceal"]:
-        assert receipt.conceal(suite.parse(json.dumps([c["task"]]), "fx")[0], c["result"]) == c["expect"]
-    for c in f["trainable"]:
-        tasks = [suite.task({"id": f"t{i}", "title": "", "category": "", "prompt": "", "verifyCommand": "true", "sealed": s}) for i, s in enumerate(c["sealed_flags"])]
-        assert receipt.trainable(c["live"], c["verified"], c["builtin"], c["confined"], tasks) == c["trainable"], c
-        assert receipt.any_sealed(tasks) == c["sealed"]
-    assert all(receipt.outcome(c["passed"], c["request_ids"], c["transport_error"]) == c["outcome"] for c in f["outcome"])
-    for c in f["infra_rate"]:
-        if c["ok"]:
-            receipt.check_infra_rate(c["infra"], c["total"])
-        else:
-            with pytest.raises(ValueError):
-                receipt.check_infra_rate(c["infra"], c["total"])
-    for c in f["contention_rate"]:
-        if c["ok"]:
-            receipt.check_contention_rate(c["contended"], c["total"])
-        else:
-            with pytest.raises(ValueError):
-                receipt.check_contention_rate(c["contended"], c["total"])
-    for c in f["sample"]:
-        assert receipt.scored(c["outcome"], c["invalidated"]) == c["scored"], c
-        assert receipt.sample_trainable(c["run_trainable"], c["invalidated"], c["outcome"]) == c["trainable"], c
-    assert all(receipt.request_id([tuple(h) for h in c["headers"]], c["body"]) == c["expect"] for c in f["request_id"])
-    sch = spec.schema("eval-receipt")
-    assert all(spec.check(i, sch) == [] for i in f["schema"]["receipt_valid"])
-    assert all(spec.check(c["instance"], sch) for c in f["schema"]["receipt_invalid"])
-
-
-# ---------------------------------------------------------------- split, rsi
+# ---------------------------------------------------------------- split
 def test_split() -> None:
     f = fx("split")
     assert all(split.assign(c["item_id"], c["seed"], c["report_per_mille"]) == c["expect"] for c in f["assign"])
@@ -229,75 +110,6 @@ def test_split() -> None:
             with pytest.raises(split.Refused) as e:
                 split.ensure_disjoint(es(c["select"]), es(c["report"]))
             assert e.value.code == c["error"], c["name"]
-
-
-def test_rsi_vocabulary_sandbox_and_checkpoint() -> None:
-    f = fx("rsi")
-    assert list(rsi.TRACKS) == f["tracks"]
-    assert [a["id"] for a in f["arms"]] == list(rsi.ARMS)
-    assert all((a["id"] in rsi.ARM_MODIFIES_WEIGHTS) == a["modifies_weights"] and (a["id"] in rsi.ARM_MODIFIES_HARNESS) == a["modifies_system_harness"] for a in f["arms"])
-    for kind, parse, key in (("parse_track", rsi.parse_track, "track"), ("parse_arm", rsi.parse_arm, "arm")):
-        for c in f[kind]:
-            if c[key] is None:
-                with pytest.raises(ValueError):
-                    parse(c["raw"])
-            else:
-                assert parse(c["raw"]) == c[key], c
-    for c in f["sandbox"]:
-        if c["ok"]:
-            rsi.validate_sandbox(c["runtime"])
-        else:
-            with pytest.raises(ValueError):
-                rsi.validate_sandbox(c["runtime"])
-    for kind, validate in (("checkpoint", rsi.validate_checkpoint), ("harness", rsi.validate_harness)):
-        for c in f[kind]:
-            if c["ok"]:
-                validate(c["sha"])
-            else:
-                with pytest.raises(ValueError):
-                    validate(c["sha"])
-
-
-def test_rsi_seal_and_schemas() -> None:
-    s = fx("rsi")["seal"]
-    a = s["args"]
-    sealed = rsi.seal(a["run_id"], a["model_id"], a["checkpoint_sha256"], a["harness_sha256"], a["sandbox_runtime"], s["outcomes"])
-    assert sealed == s["expect"]
-    rsi.verify_seal(sealed, s["outcomes"])
-    for t in s["tamper"]:
-        with pytest.raises(ValueError):
-            rsi.verify_seal(sealed, t["outcomes"])
-    assert all(spec.check(o, spec.schema("rsi-outcome")) == [] for o in s["outcomes"])
-    assert spec.check(sealed, spec.schema("rsi-seal")) == []
-    assert spec.check({**s["outcomes"][0], "model_calls": 0}, spec.schema("rsi-outcome"))
-    busy = {**s["outcomes"][2], "host_contention": {"invalidated": True, "detail": "x"}}
-    assert s["outcomes"][2]["trainable"] and spec.check(busy, spec.schema("rsi-outcome"))
-    assert spec.check({**s["outcomes"][4], "trainable": True}, spec.schema("rsi-outcome"))
-
-
-def test_rsi_analysis() -> None:
-    a = fx("rsi")["analyze"]
-    got = rsi.analyze(a["tracks"], a["arms"], a["outcomes"])
-    assert len(got["summaries"]) == len(a["expect"])
-    for s, w in zip(got["summaries"], a["expect"], strict=True):
-        assert (s["track"], s["arm"]) == (w["track"], w["arm"])
-        assert (s["wilson_95"]["passes"], s["wilson_95"]["total"]) == (w["passes"], w["total"])
-        assert close(s["wilson_95"]["lower"], w["lower"]) and close(s["wilson_95"]["upper"], w["upper"])
-        assert (s["infra_errors"], s["contended"], s["comparison_refused"], s["inconclusive"]) == (w["infra_errors"], w["contended"], w["comparison_refused"], w["inconclusive"])
-        got_delta, want_delta = s["efficiency"]["delta_pp_vs_baseline"], w["delta_pp_vs_baseline"]
-        assert (got_delta is None) == (want_delta is None) and (got_delta is None or close(got_delta, want_delta))
-        m = s["mcnemar_vs_baseline"]
-        assert (m is None) == (w["b"] is None)
-        if m:
-            assert (m["baseline_only_b"], m["candidate_only_c"]) == (w["b"], w["c"]) and close(m["exact_p_value"], w["exact_p_value"]) and close(m["delta_pp"], w["delta_pp"])
-            assert close(m["delta_pp_lower"], w["delta_pp_lower"]) and close(m["delta_pp_upper"], w["delta_pp_upper"])
-        assert (s["efficiency"]["total_usd"] is None) == (w["total_usd"] is None)
-        assert (s["efficiency"]["usd_per_pp"] is None) == (w["usd_per_pp"] is None)
-    assert got["per_track_attribution"] == {} and got["global_attribution"] is None
-    needles = {"no_model_call": "no model call behind it", "infra_rate": "never reached the model", "contended_rate": "contended or unmeasured host", "duplicate_outcome": "more than one outcome"}
-    for c in fx("rsi")["analyze_refused"]:
-        with pytest.raises(ValueError, match=needles[c["error"]]):
-            rsi.analyze(["RSI-Code"], ["frozen_baseline", "rag"], c["outcomes"])
 
 
 # ---------------------------------------------------------------- autopilot, identity
@@ -320,7 +132,7 @@ def test_autopilot() -> None:
         assert [(h["dev_id"], h["reserved_id"], h["kind"], h["lexical_13gram_matches"]) for h in got["hits"]] == [(h["dev_id"], h["reserved_id"], h["kind"], h["lexical_13gram_matches"]) for h in w["hits"]], c["name"]
 
 
-def test_identity_gate_and_pin() -> None:
+def test_identity_gate() -> None:
     f = fx("identity")
     for c in f["cases"]:
         if c["ok"]:
@@ -328,10 +140,4 @@ def test_identity_gate_and_pin() -> None:
         else:
             with pytest.raises(ValueError):
                 identity.verify_real_identity_digests(c["base_model_sha256"], c["tokenizer_sha256"], c["model"])
-    for c in f["pin"]:
-        if c["ok"]:
-            got = identity.pin(c["identity"], c["expected_sha256"], c["requested_model"])
-            assert (got["build"], got["base_model_sha256"]) == (c["build"], c["base_model_sha256"]), c["name"]
-        else:
-            with pytest.raises(ValueError):
-                identity.pin(c["identity"], c["expected_sha256"], c["requested_model"])
+    assert "pin" not in f, "the checkpoint a run is held to is the eval route's, verified by the cloud"
