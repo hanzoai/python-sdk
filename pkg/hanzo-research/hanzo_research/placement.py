@@ -68,13 +68,14 @@ def _time(value: Any) -> float:
 
 
 def registry(client: Any) -> list[dict[str, Any]]:
-    """Cloud decides which linked devices are visible and opted in."""
-    result = client.http.get("/v1/devices")
+    """Personal devices need opt-in. Cloud authorizes org fleet jobs at dispatch."""
+    result = client.http.get("/v1/devices", {"scope": "all"})
     if not isinstance(result, dict) or not isinstance(result.get("devices"), list):
         raise Unavailable("the linked device registry did not return a device list")
     entries = result["devices"]
     return [d for d in entries if isinstance(d, dict) and isinstance(d.get("id"), str)
-            and DEVICE.fullmatch(d["id"]) and d.get("run_jobs") is True
+            and DEVICE.fullmatch(d["id"])
+            and (d.get("run_jobs") is True or (d.get("fleet") is True and d.get("kind") == "node"))
             and d.get("state") in {"online", "offline"}]
 
 
@@ -82,6 +83,10 @@ def device_for(devices: Sequence[Mapping[str, Any]], name: str) -> str:
     """Resolve an explicit id or one unambiguous Cloud device name."""
     exact = [d for d in devices if d["id"] == name]
     matches = exact or [d for d in devices if str(d.get("name", "")).casefold() == name.casefold()]
+    # The desktop CLI and the fleet daemon can advertise the same hostname.
+    # Only the daemon polls its node queue. An explicit device id stays exact.
+    nodes = [d for d in matches if d.get("fleet") is True and d.get("kind") == "node"]
+    matches = nodes or matches
     online = [d for d in matches if d["state"] == "online"]
     choices = online or matches
     if len(choices) != 1:
@@ -93,19 +98,24 @@ def report(client: Any, worker: str) -> Mapping[str, Any]:
     key = quote(worker, safe="")
     # The activity's input is fixed at registration. Only the most recent
     # heartbeat records the queues the daemon polls and what is loaded now.
-    path = f"/v1/workflow/namespaces/fleet/activities/{key}/{key}/history?pageSize=100"
+    path = f"/v1/workflow/namespaces/fleet/activities/{key}/{key}"
     try:
-        # The first row can be the scheduled event. Reversing the history also
-        # returns heartbeats from prior worker sessions. Select by server time.
-        events = client.http.get(path)["events"]
-        beats = [e for e in events if e["eventType"] == "ACTIVITY_TASK_HEARTBEAT"]
-        if not beats:
+        # History ids restart at registration. Pages past the active length can
+        # contain another session's events, even when read in reverse.
+        current = client.http.get(path)
+        if not isinstance(current, dict) or current.get("status") != "ACTIVITY_TASK_STATE_STARTED":
             return {}
-        event = max(beats, key=lambda e: _time(e["eventTime"]))
-        if -5 <= time.time() - _time(event["eventTime"]) <= 90:
-            details = event["attributes"]["details"]
-            if isinstance(details, dict):
-                return details
+        end = current.get("historyLength")
+        at = _time(current.get("lastHeartbeatTime"))
+        if type(end) is not int or end < 1 or not -5 <= time.time() - at <= 90:
+            return {}
+        event = client.http.get(f"{path}/history?after={end - 1}&pageSize=1")["events"][0]
+        if (event["eventType"] != "ACTIVITY_TASK_HEARTBEAT" or event["eventId"] != end
+                or _time(event["eventTime"]) != at or time.time() - at > 90):
+            return {}
+        details = event["attributes"]["details"]
+        if isinstance(details, dict):
+            return details
     except (Error, IndexError, KeyError, TypeError):
         pass
     return {}

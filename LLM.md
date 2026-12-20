@@ -452,6 +452,11 @@ against api.hanzo.ai and prints pass or fail per rule. Release: tag `hanzo-kai-v
 
 ## hanzo-research — evals on the cloud, reads of `/v1/research` and `/v1/benchmark`
 
+Worker placement reads the current fleet activity's history length and server heartbeat time.
+A live record must match both. An activity restart can leave older events at higher sequence
+numbers. A fleet node takes precedence over the same host's desktop registration. Cloud
+authorizes fleet submissions. Personal devices still require `run_jobs`.
+
 `hanzo-research jobs submit --pool dgx,evo,isis,ra` selects a single consenting device from fresh worker heartbeats. Explicit placement requires the requested capacity, backend and model pins. No match leaves the job unsubmitted. Scored runs go through Eval.
 
 `pkg/hanzo-research` (`import hanzo_research`, command `hanzo-research`) is the Python peer

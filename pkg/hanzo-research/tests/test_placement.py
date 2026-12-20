@@ -22,7 +22,7 @@ def fleet(server, monkeypatch, tmp_path):
             id=name, hostname=name, status="online", busy=False, capabilities=["research.bench"],
         ))
         reports[name] = dict(
-            eventType="ACTIVITY_TASK_HEARTBEAT", eventTime=datetime.now(timezone.utc).isoformat(),
+            eventId=343, eventType="ACTIVITY_TASK_HEARTBEAT", eventTime=datetime.now(timezone.utc).isoformat(),
             attributes={"details": dict(
                 busy=False, active_research_runs=0, active_dev_sessions=0,
                 placement=dict(device_id=ident, queue="gpu:" + ident, arch="arm64", backends=["CUDA", "CPU"],
@@ -31,8 +31,13 @@ def fleet(server, monkeypatch, tmp_path):
         )
     get = client.http.get
     def read(path, *args, **kwargs):
-        if path.endswith("/history?pageSize=100"):
-            return {"events": [{"eventType": "ACTIVITY_TASK_SCHEDULED"}, reports[path.split("/")[-2]]]}
+        if path.startswith("/v1/workflow/namespaces/fleet/activities/"):
+            beat = reports[path.split("/")[5]]
+            if path.endswith("/history?after=342&pageSize=1"):
+                return {"events": [beat]}
+            assert path.endswith("/" + path.split("/")[5])
+            return {"status": "ACTIVITY_TASK_STATE_STARTED", "historyLength": 343,
+                    "lastHeartbeatTime": beat["eventTime"]}
         return get(path, *args, **kwargs)
     monkeypatch.setattr(client.http, "get", read)
     return client, reports
@@ -141,12 +146,62 @@ def test_target_resolution_requires_one_consented_device(fleet, server):
     assert not server.fake.workflow_jobs
 
 
-def test_heartbeat_uses_latest_even_when_events_arrive_in_storage_order(fleet, monkeypatch):
+def test_current_worker_beyond_first_page_and_previous_session(fleet, monkeypatch):
     client, beats = fleet
-    later = dict(beats["first"], eventTime=(datetime.now(timezone.utc)+timedelta(seconds=1)).isoformat(),
-                 attributes={"details":{"busy": True}})
-    monkeypatch.setattr(client.http, "get", lambda path: {"events": [beats["first"], later, beats["second"]]})
-    assert report(client, "first") == {"busy": True}
+    beat = beats["first"]
+    calls = []
+    def read(path):
+        calls.append(path)
+        if len(calls) == 1:
+            return {"status": "ACTIVITY_TASK_STATE_STARTED", "historyLength": 343,
+                    "lastHeartbeatTime": beat["eventTime"]}
+        return {"events": [beat]}
+    monkeypatch.setattr(client.http, "get", read)
+    assert report(client, "first") == beat["attributes"]["details"]
+    root = "/v1/workflow/namespaces/fleet/activities/first/first"
+    assert calls == [root, root + "/history?after=342&pageSize=1"]
+
+
+@pytest.mark.parametrize("reason", ["ended", "empty", "wrong_id", "prior_time", "malformed", "missing"])
+def test_mismatched_heartbeat_is_unavailable(fleet, monkeypatch, reason):
+    client, beats = fleet
+    beat = beats["first"]
+    current = {"status": "ACTIVITY_TASK_STATE_STARTED", "historyLength": 343,
+               "lastHeartbeatTime": beat["eventTime"]}
+    events = [beat]
+    if reason == "ended":
+        current["status"] = "ACTIVITY_TASK_STATE_CANCELED"
+    elif reason == "empty":
+        current["historyLength"] = 0
+    elif reason == "wrong_id":
+        beat["eventId"] += 1
+    elif reason == "prior_time":
+        beat["eventTime"] = (datetime.now(timezone.utc) - timedelta(seconds=20)).isoformat()
+    elif reason == "malformed":
+        current["historyLength"] = True
+    else:
+        events.clear()
+    monkeypatch.setattr(client.http, "get", lambda p: {"events": events} if "/history?" in p else current)
+    assert report(client, "first") == {}
+
+
+def test_fleet_node_owns_its_queue_when_desktop_has_the_same_name(fleet, server):
+    client, reports = fleet
+    desktop = server.fake.devices[-2]
+    node = dict(desktop, id="dev_" + "a"*32, kind="node", fleet=True, owned=False)
+    del node["run_jobs"]
+    server.fake.devices.append(node)
+    reports["first"]["attributes"]["details"]["placement"].update(
+        device_id=node["id"], queue="gpu:" + node["id"]
+    )
+    job, = run(client, pool="first")
+    assert job["taskQueue"] == "gpu:" + node["id"]
+    direct = client.dispatch_task({"command": "inspect"}, target=desktop["id"], dry_run=True)
+    assert direct["taskQueue"] == "gpu:" + desktop["id"]
+    node["state"] = "offline"
+    with pytest.raises(Unavailable):
+        run(client, "new task", pool="first")
+    assert len(server.fake.workflow_jobs) == 1
 
 
 def test_wrong_device_on_correctly_formed_queue(fleet, server):

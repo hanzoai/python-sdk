@@ -418,6 +418,7 @@ def list_machines(
     want_backend = backend.strip().upper() if (backend and backend.strip()) else None
     filtered: list[LinkedMachine] = []
     devices = registry(client)
+    online = {d["id"] for d in devices if d["state"] == "online"}
     for m in by_key.values():
         try:
             device = device_for(devices, m.id)
@@ -429,6 +430,8 @@ def list_machines(
             except Invalid:
                 continue
         m.job_queue = m.task_queue = "gpu:" + device
+        if device not in online:
+            m.status = "offline"
         if only_online and m.status.lower() not in _ONLINE_STATES:
             continue
         if exclude_busy and m.busy:
