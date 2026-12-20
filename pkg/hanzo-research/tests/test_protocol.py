@@ -152,14 +152,14 @@ def test_wal_ledger_records_queries_and_syncs_offline_safely(tmp_path: Path) -> 
     class _FakeClient:
         def __init__(self) -> None:
             self.http = _FakeHttp()
-            self.stored_runs: list[Any] = []
+            self.stored_studies: list[Any] = []
 
-        def record(self, benchmarks=(), studies=(), runs=(), papers=()):
-            self.stored_runs.extend(runs)
+        def record(self, benchmarks=(), studies=(), papers=()):
+            self.stored_studies.extend(studies)
             return {}
 
-        def runs(self, id=None):
-            return [r for r in self.stored_runs if r.id == id]
+        def studies(self, id=None):
+            return [s for s in self.stored_studies if s.id == id]
 
     receipts = ledger.sync_to_cloud(_FakeClient())
     assert len(receipts) == 2

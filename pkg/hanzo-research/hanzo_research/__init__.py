@@ -1,17 +1,16 @@
-"""Hanzo Research: file measurements to `/v1/research` and `/v1/benchmark` with their provenance.
+"""Hanzo Research: read `/v1/research` and `/v1/benchmark`, and run evals on the cloud.
 
-    from hanzo_research import Research, Run, capture, now
+    from hanzo_research import Research, eval
+
+    run = eval.run("gpqa-diamond", "zen7", arms=["claude-sonnet"], n=100)   # the cloud picks, runs and grades
+    print(run.status, run.arms[0].accuracy, run.pair and run.pair.p)
 
     r = Research()                                   # HANZO_API_KEY, else `hanzo auth token`
-    p = capture(model="kai-1.3", weights="/models/kai-1.3", device="cpu", dtype="f32")
-    run = Run(id="demo.latency-dev-cpu-kai", benchmark="demo.latency", split="dev",
-              questions=200, answered=200, when=p.date)
-    run.put("all", "p50_ms", 38.3, n=200, of=200)
-    run.ended = now()
-    p.apply(run)                                     # commit, system, version, by, notes
-    r.record(runs=[run])
-    r.grant(run.id, visibility="public", publishable=True)
-    r.get_run(run.id, org="hanzo")                   # the public read, no credential
+    r.get_run(run.arms[0].run)                       # the scored run the ledger filed
+    r.grant(run.arms[0].run, visibility="public", publishable=True)
+
+No client scores a run: `eval.run` names a benchmark, a model and how many items, and the
+cloud does the rest. The ledger takes no number, no time and no receipt from a caller.
 
 The Rust peer is the `hanzo-research` crate (hanzoai/ml): the same wire records, the same
 RFC 8785 digests, the same lineage and WAL records.
@@ -19,6 +18,7 @@ RFC 8785 digests, the same lineage and WAL records.
 
 from . import (
     wal,
+    eval,
     wire,
     lease,
     spool,
@@ -183,6 +183,7 @@ from .wire import (
     completion,
 )
 from .client import DEFAULT_LIBS, Research, Experiment
+from .eval import Eval, EvalRun
 from .errors import Error, Denied, Invalid, Limited, Missing, Unavailable
 from .benchmark import Arena
 from .canonical import digest, canonicalize
@@ -194,6 +195,9 @@ __version__ = VERSION
 __all__ = [
     "Research",
     "Experiment",
+    "Eval",
+    "EvalRun",
+    "eval",
     "Arena",
     "DEFAULT_LIBS",
     "Split",
@@ -395,9 +399,9 @@ def totals(project: str | None = None) -> Totals:
     return client().totals(project=project)
 
 
-def record(benchmarks=(), runs=(), studies=(), papers=()) -> dict[str, Batch]:  # type: ignore[no-untyped-def]
-    """File benchmarks, studies, runs and papers on the default client (see `Research.record`)."""
-    return client().record(benchmarks=benchmarks, runs=runs, studies=studies, papers=papers)
+def record(benchmarks=(), studies=(), papers=()) -> dict[str, Batch]:  # type: ignore[no-untyped-def]
+    """File benchmark definitions, studies and papers on the default client (see `Research.record`)."""
+    return client().record(benchmarks=benchmarks, studies=studies, papers=papers)
 
 
 def benchmarks(**filters) -> list[Benchmark]:  # type: ignore[no-untyped-def]
@@ -423,8 +427,3 @@ def papers(**filters) -> list[Paper]:  # type: ignore[no-untyped-def]
 def compare(a: str, b: str) -> Comparison:
     """Two runs side by side on the default client."""
     return client().compare(a, b)
-
-
-def measure(identity, fn, force: bool = False) -> Run:  # type: ignore[no-untyped-def]
-    """The org's complete run under `key(identity)`, else `fn`'s results recorded (see `Research.measure`)."""
-    return client().measure(identity, fn, force=force)

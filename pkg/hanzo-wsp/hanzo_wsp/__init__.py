@@ -69,7 +69,6 @@ from .autopilot import (
     DecontaminationGuard,
     DecontaminationVerdict,
     WatermarkSubmissionGate,
-    record_run,
     upload_artifact,
     dispatch_fleet_job,
     register_expected_runs,
@@ -168,7 +167,6 @@ __all__ = [
     "register_expected_runs",
     "dispatch_fleet_job",
     "upload_artifact",
-    "record_run",
     # RecursiveSI v1
     "RECURSIVE_SI_SCHEMA_VERSION",
     "ALLOWED_SANDBOX_RUNTIMES",

@@ -13,7 +13,6 @@ from __future__ import annotations
 
 import enum
 import json
-import math
 import types
 import typing
 import time
@@ -124,7 +123,7 @@ class Measure(Wire):
 
 @dataclass
 class Run(Wire):
-    """One execution: what was measured, by which system, at which commit, over which data."""
+    """One execution as the ledger holds it: read from a listing, never built to be filed."""
 
     project: str = ""
     id: str = ""
@@ -158,22 +157,6 @@ class Run(Wire):
     visibility: str = ""
     trainable: bool = False
     publishable: bool = False
-
-    def put(
-        self,
-        category: str,
-        metric: str,
-        value: Any,
-        n: int | None = None,
-        of: int | None = None,
-        lo: float | None = None,
-        hi: float | None = None,
-    ) -> Run:
-        """Record a measure when `value` is a finite number; anything else records nothing."""
-        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
-            return self
-        self.measures.append(Measure(category, metric, float(value), lo, hi, n, of))
-        return self
 
     def measure(self, category: str, metric: str) -> Measure | None:
         """The measure recorded for (category, metric), or None."""

@@ -34,48 +34,79 @@ def run(i):
     }
 
 
-def test_post_a_jsonl_file_and_grant(cli, server, tmp_path):
-    f = tmp_path / "runs.jsonl"
-    f.write_text("\n".join(json.dumps(run(i)) for i in range(3)) + "\n")
-    code, out, _ = cli("post", str(f), "--grant", "public", "--publishable")
-    assert code == 0 and out["runs"]["recorded"] == 3
-    assert out["granted"] == {f"demo-dev-c-s{i}": 1 for i in range(3)}
-    code, out, _ = cli("runs", "--public", "hanzo")
-    assert out["total"] == 3 and out["completion"]["complete"] == 3
+def seed(server, *rows):
+    """Scored runs as the eval service files them: the ledger's own write, never a request."""
+    for r in rows:
+        server.fake.serve(r)
 
 
-def test_a_plan_files_benchmarks_before_runs(cli, server, tmp_path):
-    f = tmp_path / "plan.json"
-    f.write_text(json.dumps({"runs": [run(1)], "benchmarks": [{"id": "demo", "metric": "accuracy"}]}))
-    code, out, _ = cli("post", str(f), "--dry")
-    assert code == 0 and list(out) == ["benchmarks", "runs"] and len(server.fake.requests) == 0
+def test_post_files_definitions_and_never_a_run(cli, server, tmp_path):
+    f = tmp_path / "defs.jsonl"
+    f.write_text("\n".join(json.dumps({"id": f"b{i}", "metric": "accuracy"}) for i in range(3)) + "\n")
     code, out, _ = cli("post", str(f))
-    assert [q["path"] for q in server.fake.requests] == ["/v1/research/benchmarks", "/v1/research/runs"]
+    assert code == 0 and out["benchmarks"]["recorded"] == 3
+    n = len(server.fake.requests)
+    for doc in ({"runs": [run(1)]}, {"benchmarks": [{"id": "demo"}], "runs": [run(1)]}):
+        f.write_text(json.dumps(doc))
+        code, out, err = cli("post", str(f))
+        assert code == 2 and "a run is made by the eval service" in err
+        code, out, err = cli("post", str(f), "--dry")
+        assert code == 2
+    assert len(server.fake.requests) == n
+
+
+def test_a_plan_files_benchmarks_then_studies(cli, server, tmp_path):
+    f = tmp_path / "plan.json"
+    f.write_text(json.dumps({"studies": [{"id": "s1", "question": "a?"}], "benchmarks": [{"id": "demo", "metric": "accuracy"}]}))
+    code, out, _ = cli("post", str(f), "--dry")
+    assert code == 0 and list(out) == ["benchmarks", "studies"] and len(server.fake.requests) == 0
+    code, out, _ = cli("post", str(f))
+    assert [q["path"] for q in server.fake.requests] == ["/v1/research/benchmarks", "/v1/research/studies"]
     code, out, _ = cli("benchmarks")
     assert out[0]["id"] == "demo"
 
 
-def test_get_grant_retract_compare(cli, server, tmp_path):
-    f = tmp_path / "two.json"
-    f.write_text(json.dumps([run(1), run(2)]))
-    cli("post", str(f))
+def test_get_grant_compare_and_no_retract(cli, server):
+    seed(server, run(1), run(2))
     code, out, _ = cli("status", "demo-dev-c-s1")
     assert out["kind"] == "run" and out["data"]["completion"] == "complete"
     code, out, _ = cli("grant", "demo-dev-c-s1", "--visibility", "org", "--no-publishable")
     assert out == {"demo-dev-c-s1": 1} and server.fake.requests[-1]["body"]["publishable"] is False
+    code, out, _ = cli("grant", "demo-dev-c-s1", "demo-dev-c-s2", "--visibility", "public", "--publishable")
+    assert out == {"demo-dev-c-s1": 1, "demo-dev-c-s2": 1}
+    code, out, _ = cli("runs", "--public", "hanzo")
+    assert out["total"] == 2 and out["completion"]["complete"] == 2
     code, out, _ = cli("compare", "demo-dev-c-s1", "demo-dev-c-s2")
     assert out["comparable"] and out["deltas"][0]["change"] == 0
-    code, out, _ = cli("retract", "demo-dev-c-s1", "--why", "wrong split")
-    assert out["recorded"] == 1
-    code, out, err = cli("status", "demo-dev-c-s1")
-    assert code == 1 and "no run, study, or job 'demo-dev-c-s1'" in err
+    with pytest.raises(SystemExit) as e:
+        main(["retract", "demo-dev-c-s1", "--why", "wrong split"])
+    assert e.value.code == 2
+
+
+def test_eval_run_and_get_send_only_what_the_cloud_takes(cli, server):
+    code, out, err = cli("eval", "run", "gpqa-diamond", "--model", "zen7", "--arm", "claude-sonnet", "--n", "50", "--study", "zen7-gpqa", "--no-wait")
+    assert code == 0, err
+    sent = server.fake.requests[-1]
+    assert sent["method"] == "POST" and sent["path"] == "/v1/eval/runs"
+    assert sent["body"] == {
+        "benchmark": "gpqa-diamond",
+        "model": "zen7",
+        "arms": ["claude-sonnet"],
+        "n": 50,
+        "study": "zen7-gpqa",
+    }
+    assert out["status"] == "queued" and out["id"].startswith("ev-")
+    code, got, err = cli("eval", "get", out["id"])
+    assert code == 0 and got["status"] == "queued" and server.fake.requests[-1]["path"] == f"/v1/eval/runs/{out['id']}"
+    code, _, err = cli("eval", "run", "gpqa-diamond")
+    assert code == 2 and "needs --model" in err
 
 
 def test_refusals_exit_nonzero_with_the_servers_sentence(cli, tmp_path):
     f = tmp_path / "bad.json"
-    f.write_text(json.dumps({"id": "x"}))
+    f.write_text(json.dumps({"title": "x"}))
     code, out, err = cli("post", str(f))
-    assert code == 1 and "run needs an id and a benchmark" in err
+    assert code == 1 and "benchmark needs an id" in err
     code, out, err = cli("--org", "zoo", "runs")
     assert code == 1 and "not authorized for org zoo" in err
     code, out, err = cli("grant")
@@ -84,8 +115,9 @@ def test_refusals_exit_nonzero_with_the_servers_sentence(cli, tmp_path):
 
 def test_the_shared_verbs_answer_as_the_hanzo_cli_and_the_mcp_tool_do(cli, server, tmp_path, monkeypatch):
     f = tmp_path / "plan.json"
-    f.write_text(json.dumps({"studies": [{"id": "s1", "question": "a?"}, {"id": "s2", "question": "b?"}], "runs": [run(1), run(2)]}))
+    f.write_text(json.dumps({"studies": [{"id": "s1", "question": "a?"}, {"id": "s2", "question": "b?"}]}))
     cli("post", str(f))
+    seed(server, run(1), run(2))
     code, out, _ = cli("runs", "--limit", "1", "--json")
     assert code == 0 and len(out["data"]) == 1 and out["total"] == 2 and "completion" in out
     code, out, _ = cli("studies", "--json")
@@ -644,10 +676,10 @@ def test_plural_nouns_query_limit_and_status(cli, server, tmp_path):
     plan_doc = {
         "benchmarks": [{"id": f"bench-{i}", "metric": "accuracy"} for i in range(3)],
         "studies": [{"id": f"study-{i}", "title": f"Study {i}"} for i in range(3)],
-        "runs": [{**run(i), "study": f"study-{i}"} for i in range(3)],
     }
     f = tmp_path / "plan.json"
     f.write_text(json.dumps(plan_doc))
+    seed(server, *({**run(i), "study": f"study-{i}"} for i in range(3)))
     code, _, err = cli("post", str(f))
     assert code == 0, err
 
@@ -749,10 +781,10 @@ def test_limit_forwarding_one_spelling_and_status_distinct_run_id(cli, server, t
 
     plan_doc = {
         "studies": [{"id": f"study-{i}", "title": f"Study {i}"} for i in range(3)],
-        "runs": [{**run(i), "study": f"study-{i}"} for i in range(3)],
     }
     f = tmp_path / "plan.json"
     f.write_text(json.dumps(plan_doc))
+    seed(server, *({**run(i), "study": f"study-{i}"} for i in range(3)))
     assert cli("post", str(f))[0] == 0
 
     client = Research(base=server.url, api_key=HANZO, repo=".")

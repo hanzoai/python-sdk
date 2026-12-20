@@ -1,6 +1,8 @@
-"""`hanzo-research`: file, grant, read, compare, and autonomously run research from a shell.
+"""`hanzo-research`: run evals on the cloud, read and grant runs, and autonomously run research from a shell.
 
-    hanzo-research post runs.jsonl --grant public --publishable
+    hanzo-research eval run gpqa-diamond --model zen7 --arm claude-sonnet --n 100
+    hanzo-research eval get EVAL_RUN_ID
+    hanzo-research post plan.json                       # benchmark, study and paper definitions
     hanzo-research runs --benchmark decision.latency --limit 20
     hanzo-research status RUN_OR_STUDY_OR_JOB_ID
     hanzo-research ledger --limit 20
@@ -42,7 +44,7 @@ from .provenance import capture
 from .testing import impacted_benchmarks
 from .wire import dump
 
-KINDS = {"run": "runs", "benchmark": "benchmarks", "study": "studies", "paper": "papers"}
+KINDS = {"benchmark": "benchmarks", "study": "studies", "paper": "papers"}
 DEFAULT_LEDGER = os.path.expanduser("~/.hanzo/research")
 
 # The reads that list canonical records, one plural noun each, and the filters each takes.
@@ -131,8 +133,10 @@ def _read_lines_arg(raw: str | None) -> list[str] | None:
 
 def plan(doc: Any, kind: str) -> dict[str, list[Any]]:
     """What a document files, by kind: a plan's keys, else its records as one kind."""
+    if isinstance(doc, dict) and "runs" in doc:
+        raise ValueError("a run is made by the eval service, never filed: use `eval run BENCHMARK --model MODEL`")
     if isinstance(doc, dict) and any(k in doc for k in KINDS.values()):
-        return {k: list(doc[k]) for k in ("benchmarks", "studies", "runs", "papers") if doc.get(k)}
+        return {k: list(doc[k]) for k in ("benchmarks", "studies", "papers") if doc.get(k)}
     return {KINDS[kind]: doc if isinstance(doc, list) else [doc]}
 
 
@@ -189,12 +193,9 @@ def main(argv: Iterable[str] | None = None) -> int:
         return sub.add_parser(name, parents=[json_flag], **kw)
 
 
-    s = cmd("post", help="file records from a JSON or JSON Lines file")
+    s = cmd("post", help="file benchmark, study and paper definitions from a JSON or JSON Lines file")
     s.add_argument("file")
-    s.add_argument("--kind", choices=KINDS, default="run", help="what a bare record or list is (default run)")
-    s.add_argument("--grant", choices=("private", "org", "public"), help="then set the filed runs' visibility")
-    s.add_argument("--publishable", action=argparse.BooleanOptionalAction, help="with the grant: commons consent")
-    s.add_argument("--trainable", action=argparse.BooleanOptionalAction, help="with the grant: training consent")
+    s.add_argument("--kind", choices=KINDS, default="benchmark", help="what a bare record or list is (default benchmark)")
     s.add_argument("--dry", action="store_true", help="print the bodies, file nothing")
 
     for noun, filters in READS.items():
@@ -221,9 +222,23 @@ def main(argv: Iterable[str] | None = None) -> int:
     s.add_argument("--publishable", action=argparse.BooleanOptionalAction)
     s.add_argument("--trainable", action=argparse.BooleanOptionalAction)
 
-    s = cmd("retract", help="withdraw a run: a version marked retracted")
-    s.add_argument("id")
-    s.add_argument("--why", required=True)
+    s = cmd("eval", help="run a benchmark on the cloud, or read a run (`POST` and `GET /v1/eval/runs`)")
+    s.add_argument("what", choices=("run", "get"))
+    s.add_argument("target", help="run: the benchmark id; get: the eval run id")
+    s.add_argument("--model", help="run: the model under test")
+    s.add_argument(
+        "--arm",
+        action="append",
+        default=[],
+        metavar="MODEL",
+        help="run: another model over the same items, to pair (repeatable)",
+    )
+    s.add_argument("--n", type=int, help="run: how many items (which ones is the server's)")
+    s.add_argument("--candidate", help="run: sha256:<hex> id of a candidate the ledger holds")
+    s.add_argument("--hypothesis", help="run: sha256:<hex> id of a hypothesis the ledger holds")
+    s.add_argument("--study", help="run: the slug of the study the result belongs to")
+    s.add_argument("--key", help="run: idempotency key; the same key answers the run it started")
+    s.add_argument("--no-wait", action="store_true", help="run: answer the acknowledgement, do not poll")
 
     s = cmd("compare", help="two runs side by side")
     s.add_argument("a")
@@ -917,13 +932,7 @@ def run(a: argparse.Namespace) -> Any:
         filed = plan(read(a.file), a.kind)
         if a.dry:
             return filed
-        out: dict[str, Any] = dict(r.record(**filed))
-        if a.grant or a.publishable is not None or a.trainable is not None:
-            ids = [dump(x)["id"] for x in filed.get("runs", [])]
-            out["granted"] = {
-                i: r.grant(i, visibility=a.grant, publishable=a.publishable, trainable=a.trainable) for i in ids
-            }
-        return out
+        return dict(r.record(**filed))
     if cmd in READS:
         w = cmd
         limit = _validate_limit(getattr(a, "limit", None))
@@ -972,8 +981,14 @@ def run(a: argparse.Namespace) -> Any:
         if not a.ids:
             raise ValueError("grant needs run ids or --sha256")
         return {i: r.grant(i, visibility=a.visibility, publishable=a.publishable, trainable=a.trainable) for i in a.ids}
-    if cmd == "retract":
-        return r.retract(a.id, a.why)
+    if cmd == "eval":
+        if a.what == "get":
+            return r.eval.get(a.target)
+        if not a.model:
+            raise ValueError("eval run needs --model")
+        return r.eval.run(
+            a.target, a.model, a.arm or None, a.n, a.candidate, a.hypothesis, a.study, a.key, wait=not a.no_wait
+        )
     if cmd == "compare":
         return r.compare(a.a, a.b)
     if cmd == "provenance":
