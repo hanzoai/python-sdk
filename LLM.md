@@ -452,6 +452,8 @@ against api.hanzo.ai and prints pass or fail per rule. Release: tag `hanzo-kai-v
 
 ## hanzo-research — evals on the cloud, reads of `/v1/research` and `/v1/benchmark`
 
+`hanzo-research jobs submit --pool dgx,evo,isis,ra` selects a single consenting device from fresh worker heartbeats. Explicit placement requires the requested capacity, backend and model pins. No match leaves the job unsubmitted. Scored runs go through Eval.
+
 `pkg/hanzo-research` (`import hanzo_research`, command `hanzo-research`) is the Python peer
 of the Rust crate `hanzo-research` (hanzoai/ml). **A scored run has one producer, the eval
 service** (`POST /v1/eval/runs {benchmark, model, arms?, n?, candidate?, hypothesis?, study?}` + optional

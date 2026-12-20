@@ -2,7 +2,7 @@
 
 Use `hanzo-research machines` to inspect available workers. A target name resolves to one
 opted-in device from `/v1/devices`. Queue names contain that registry ID. Ambiguous names
-fail before submission. Use `dispatch --pool dgx,evo,isis,ra` with a backend, a memory
+fail before submission. Use `jobs submit --pool dgx,evo,isis,ra` with a backend, a memory
 budget, a compute limit and a stable idempotency key for one bounded job. A pool needs
 a recent heartbeat with matching architecture, capacity and any requested identity pins.
 The selected worker rechecks the request at claim time. Submit benchmark evaluations
