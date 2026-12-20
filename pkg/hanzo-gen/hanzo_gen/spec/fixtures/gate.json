@@ -1,0 +1,5932 @@
+{
+ "about": "decide() in src/autopilot/gate.rs: each case's reasons, in order; empty is a pass.",
+ "cases": [
+  {
+   "guards": [
+    {
+     "receipt": {
+      "benchmark": {
+       "dataset": {
+        "sealed": true
+       },
+       "id": "holdout-sealed"
+      },
+      "claim": {
+       "design": {
+        "arms": [
+         {
+          "config": {
+           "profile": "minimal"
+          },
+          "id": "minimal",
+          "role": "control",
+          "treatment_paths": []
+         },
+         {
+          "config": {
+           "profile": "structured"
+          },
+          "id": "structured",
+          "role": "treatment",
+          "treatment_paths": [
+           "/config/profile"
+          ]
+         }
+        ],
+        "contrasts": [
+         {
+          "alpha_ppm": 50000,
+          "control": "minimal",
+          "direction": "two_sided",
+          "min_effect_ppt": 10,
+          "treatment": "structured"
+         }
+        ]
+       }
+      },
+      "engine": {
+       "base_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "run_id": "h1",
+      "samples": [
+       {
+        "item_id": "s001",
+        "item_input_sha256": "s001s001s001s001s001s001s001s001"
+       },
+       {
+        "item_id": "s002",
+        "item_input_sha256": "s002s002s002s002s002s002s002s002"
+       }
+      ]
+     },
+     "reference": "sha256:h",
+     "report": {
+      "checks": [
+       {
+        "id": 1,
+        "name": "receipt",
+        "state": "pass"
+       },
+       {
+        "id": 2,
+        "name": "engine",
+        "state": "pass"
+       },
+       {
+        "id": 3,
+        "name": "registration",
+        "state": "pass"
+       },
+       {
+        "id": 4,
+        "name": "completeness",
+        "state": "pass"
+       },
+       {
+        "id": 5,
+        "name": "parity",
+        "state": "pass"
+       },
+       {
+        "id": 6,
+        "name": "infra",
+        "state": "pass"
+       },
+       {
+        "id": 7,
+        "name": "split",
+        "state": "pass"
+       },
+       {
+        "id": 8,
+        "name": "selection",
+        "state": "pass"
+       },
+       {
+        "id": 9,
+        "name": "touches",
+        "state": "pass"
+       },
+       {
+        "id": 10,
+        "name": "statistics",
+        "state": "pass"
+       },
+       {
+        "id": 11,
+        "name": "chain",
+        "state": "skip"
+       }
+      ],
+      "reasons": [],
+      "stats": {
+       "contrasts": [
+        {
+         "control": "minimal",
+         "delta_ppt_milli": -1000,
+         "lo_ppt_milli": -8000,
+         "treatment": "structured"
+        }
+       ],
+       "smoke": []
+      },
+      "verdict": "CONSISTENT"
+     }
+    },
+    {
+     "receipt": {
+      "benchmark": {
+       "dataset": {
+        "sealed": false
+       },
+       "id": "ifbench-100"
+      },
+      "claim": {
+       "design": {
+        "arms": [
+         {
+          "config": {
+           "profile": "minimal"
+          },
+          "id": "minimal",
+          "role": "control",
+          "treatment_paths": []
+         },
+         {
+          "config": {
+           "profile": "structured"
+          },
+          "id": "structured",
+          "role": "treatment",
+          "treatment_paths": [
+           "/config/profile"
+          ]
+         }
+        ],
+        "contrasts": [
+         {
+          "alpha_ppm": 50000,
+          "control": "minimal",
+          "direction": "two_sided",
+          "min_effect_ppt": 5,
+          "treatment": "structured"
+         }
+        ]
+       }
+      },
+      "engine": {
+       "base_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "run_id": "o1",
+      "samples": [
+       {
+        "item_id": "i001",
+        "item_input_sha256": "i001i001i001i001i001i001i001i001"
+       }
+      ]
+     },
+     "reference": "sha256:o",
+     "report": {
+      "checks": [
+       {
+        "id": 1,
+        "name": "receipt",
+        "state": "pass"
+       },
+       {
+        "id": 2,
+        "name": "engine",
+        "state": "pass"
+       },
+       {
+        "id": 3,
+        "name": "registration",
+        "state": "pass"
+       },
+       {
+        "id": 4,
+        "name": "completeness",
+        "state": "pass"
+       },
+       {
+        "id": 5,
+        "name": "parity",
+        "state": "pass"
+       },
+       {
+        "id": 6,
+        "name": "infra",
+        "state": "pass"
+       },
+       {
+        "id": 7,
+        "name": "split",
+        "state": "pass"
+       },
+       {
+        "id": 8,
+        "name": "selection",
+        "state": "pass"
+       },
+       {
+        "id": 9,
+        "name": "touches",
+        "state": "pass"
+       },
+       {
+        "id": 10,
+        "name": "statistics",
+        "state": "pass"
+       },
+       {
+        "id": 11,
+        "name": "chain",
+        "state": "skip"
+       }
+      ],
+      "reasons": [],
+      "stats": {
+       "contrasts": [
+        {
+         "control": "minimal",
+         "delta_ppt_milli": 500,
+         "lo_ppt_milli": -3000,
+         "treatment": "structured"
+        }
+       ],
+       "smoke": []
+      },
+      "verdict": "CONSISTENT"
+     }
+    }
+   ],
+   "name": "a candidate that beats its control, holds the held-out set and every other benchmark goes up",
+   "primary": {
+    "receipt": {
+     "benchmark": {
+      "dataset": {
+       "sealed": false
+      },
+      "id": "humaneval-50"
+     },
+     "claim": {
+      "design": {
+       "arms": [
+        {
+         "config": {
+          "profile": "minimal"
+         },
+         "id": "minimal",
+         "role": "control",
+         "treatment_paths": []
+        },
+        {
+         "config": {
+          "profile": "structured"
+         },
+         "id": "structured",
+         "role": "treatment",
+         "treatment_paths": [
+          "/config/profile"
+         ]
+        }
+       ],
+       "contrasts": [
+        {
+         "alpha_ppm": 50000,
+         "control": "minimal",
+         "direction": "greater",
+         "min_effect_ppt": 20,
+         "treatment": "structured"
+        }
+       ]
+      }
+     },
+     "engine": {
+      "base_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     "run_id": "p1",
+     "samples": [
+      {
+       "item_id": "h001",
+       "item_input_sha256": "h001h001h001h001h001h001h001h001"
+      },
+      {
+       "item_id": "h002",
+       "item_input_sha256": "h002h002h002h002h002h002h002h002"
+      }
+     ]
+    },
+    "reference": "sha256:p",
+    "report": {
+     "checks": [
+      {
+       "id": 1,
+       "name": "receipt",
+       "state": "pass"
+      },
+      {
+       "id": 2,
+       "name": "engine",
+       "state": "pass"
+      },
+      {
+       "id": 3,
+       "name": "registration",
+       "state": "pass"
+      },
+      {
+       "id": 4,
+       "name": "completeness",
+       "state": "pass"
+      },
+      {
+       "id": 5,
+       "name": "parity",
+       "state": "pass"
+      },
+      {
+       "id": 6,
+       "name": "infra",
+       "state": "pass"
+      },
+      {
+       "id": 7,
+       "name": "split",
+       "state": "pass"
+      },
+      {
+       "id": 8,
+       "name": "selection",
+       "state": "pass"
+      },
+      {
+       "id": 9,
+       "name": "touches",
+       "state": "pass"
+      },
+      {
+       "id": 10,
+       "name": "statistics",
+       "state": "pass"
+      },
+      {
+       "id": 11,
+       "name": "chain",
+       "state": "skip"
+      }
+     ],
+     "reasons": [],
+     "stats": {
+      "contrasts": [
+       {
+        "control": "minimal",
+        "delta_ppt_milli": 22000,
+        "lo_ppt_milli": 5000,
+        "treatment": "structured"
+       }
+      ],
+      "smoke": []
+     },
+     "verdict": "CONSISTENT"
+    }
+   },
+   "reasons": []
+  },
+  {
+   "guards": [
+    {
+     "receipt": {
+      "benchmark": {
+       "dataset": {
+        "sealed": true
+       },
+       "id": "holdout-sealed"
+      },
+      "claim": {
+       "design": {
+        "arms": [
+         {
+          "config": {
+           "profile": "minimal"
+          },
+          "id": "minimal",
+          "role": "control",
+          "treatment_paths": []
+         },
+         {
+          "config": {
+           "profile": "structured"
+          },
+          "id": "structured",
+          "role": "treatment",
+          "treatment_paths": [
+           "/config/profile"
+          ]
+         }
+        ],
+        "contrasts": [
+         {
+          "alpha_ppm": 50000,
+          "control": "minimal",
+          "direction": "two_sided",
+          "min_effect_ppt": 10,
+          "treatment": "structured"
+         }
+        ]
+       }
+      },
+      "engine": {
+       "base_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "run_id": "h1",
+      "samples": [
+       {
+        "item_id": "s001",
+        "item_input_sha256": "s001s001s001s001s001s001s001s001"
+       },
+       {
+        "item_id": "s002",
+        "item_input_sha256": "s002s002s002s002s002s002s002s002"
+       }
+      ]
+     },
+     "reference": "sha256:h",
+     "report": {
+      "checks": [
+       {
+        "id": 1,
+        "name": "receipt",
+        "state": "pass"
+       },
+       {
+        "id": 2,
+        "name": "engine",
+        "state": "pass"
+       },
+       {
+        "id": 3,
+        "name": "registration",
+        "state": "pass"
+       },
+       {
+        "id": 4,
+        "name": "completeness",
+        "state": "pass"
+       },
+       {
+        "id": 5,
+        "name": "parity",
+        "state": "pass"
+       },
+       {
+        "id": 6,
+        "name": "infra",
+        "state": "pass"
+       },
+       {
+        "id": 7,
+        "name": "split",
+        "state": "pass"
+       },
+       {
+        "id": 8,
+        "name": "selection",
+        "state": "pass"
+       },
+       {
+        "id": 9,
+        "name": "touches",
+        "state": "pass"
+       },
+       {
+        "id": 10,
+        "name": "statistics",
+        "state": "pass"
+       },
+       {
+        "id": 11,
+        "name": "chain",
+        "state": "skip"
+       }
+      ],
+      "reasons": [],
+      "stats": {
+       "contrasts": [
+        {
+         "control": "minimal",
+         "delta_ppt_milli": -1000,
+         "lo_ppt_milli": -8000,
+         "treatment": "structured"
+        }
+       ],
+       "smoke": []
+      },
+      "verdict": "CONSISTENT"
+     }
+    },
+    {
+     "receipt": {
+      "benchmark": {
+       "dataset": {
+        "sealed": false
+       },
+       "id": "ifbench-100"
+      },
+      "claim": {
+       "design": {
+        "arms": [
+         {
+          "config": {
+           "profile": "minimal"
+          },
+          "id": "minimal",
+          "role": "control",
+          "treatment_paths": []
+         },
+         {
+          "config": {
+           "profile": "structured"
+          },
+          "id": "structured",
+          "role": "treatment",
+          "treatment_paths": [
+           "/config/profile"
+          ]
+         }
+        ],
+        "contrasts": [
+         {
+          "alpha_ppm": 50000,
+          "control": "minimal",
+          "direction": "two_sided",
+          "min_effect_ppt": 5,
+          "treatment": "structured"
+         }
+        ]
+       }
+      },
+      "engine": {
+       "base_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "run_id": "o1",
+      "samples": [
+       {
+        "item_id": "i001",
+        "item_input_sha256": "i001i001i001i001i001i001i001i001"
+       }
+      ]
+     },
+     "reference": "sha256:o",
+     "report": {
+      "checks": [
+       {
+        "id": 1,
+        "name": "receipt",
+        "state": "pass"
+       },
+       {
+        "id": 2,
+        "name": "engine",
+        "state": "pass"
+       },
+       {
+        "id": 3,
+        "name": "registration",
+        "state": "pass"
+       },
+       {
+        "id": 4,
+        "name": "completeness",
+        "state": "pass"
+       },
+       {
+        "id": 5,
+        "name": "parity",
+        "state": "pass"
+       },
+       {
+        "id": 6,
+        "name": "infra",
+        "state": "pass"
+       },
+       {
+        "id": 7,
+        "name": "split",
+        "state": "pass"
+       },
+       {
+        "id": 8,
+        "name": "selection",
+        "state": "pass"
+       },
+       {
+        "id": 9,
+        "name": "touches",
+        "state": "pass"
+       },
+       {
+        "id": 10,
+        "name": "statistics",
+        "state": "pass"
+       },
+       {
+        "id": 11,
+        "name": "chain",
+        "state": "skip"
+       }
+      ],
+      "reasons": [],
+      "stats": {
+       "contrasts": [
+        {
+         "control": "minimal",
+         "delta_ppt_milli": 500,
+         "lo_ppt_milli": -3000,
+         "treatment": "structured"
+        }
+       ],
+       "smoke": []
+      },
+      "verdict": "CONSISTENT"
+     }
+    }
+   ],
+   "name": "an inconclusive primary run is refused",
+   "primary": {
+    "receipt": {
+     "benchmark": {
+      "dataset": {
+       "sealed": false
+      },
+      "id": "humaneval-50"
+     },
+     "claim": {
+      "design": {
+       "arms": [
+        {
+         "config": {
+          "profile": "minimal"
+         },
+         "id": "minimal",
+         "role": "control",
+         "treatment_paths": []
+        },
+        {
+         "config": {
+          "profile": "structured"
+         },
+         "id": "structured",
+         "role": "treatment",
+         "treatment_paths": [
+          "/config/profile"
+         ]
+        }
+       ],
+       "contrasts": [
+        {
+         "alpha_ppm": 50000,
+         "control": "minimal",
+         "direction": "greater",
+         "min_effect_ppt": 20,
+         "treatment": "structured"
+        }
+       ]
+      }
+     },
+     "engine": {
+      "base_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     "run_id": "p1",
+     "samples": [
+      {
+       "item_id": "h001",
+       "item_input_sha256": "h001h001h001h001h001h001h001h001"
+      },
+      {
+       "item_id": "h002",
+       "item_input_sha256": "h002h002h002h002h002h002h002h002"
+      }
+     ]
+    },
+    "reference": "sha256:p",
+    "report": {
+     "checks": [
+      {
+       "id": 1,
+       "name": "receipt",
+       "state": "pass"
+      },
+      {
+       "id": 2,
+       "name": "engine",
+       "state": "pass"
+      },
+      {
+       "id": 3,
+       "name": "registration",
+       "state": "pass"
+      },
+      {
+       "id": 4,
+       "name": "completeness",
+       "state": "pass"
+      },
+      {
+       "id": 5,
+       "name": "parity",
+       "state": "pass"
+      },
+      {
+       "id": 6,
+       "name": "infra",
+       "state": "pass"
+      },
+      {
+       "id": 7,
+       "name": "split",
+       "state": "pass"
+      },
+      {
+       "id": 8,
+       "name": "selection",
+       "state": "pass"
+      },
+      {
+       "id": 9,
+       "name": "touches",
+       "state": "pass"
+      },
+      {
+       "id": 10,
+       "name": "statistics",
+       "state": "pass"
+      },
+      {
+       "id": 11,
+       "name": "chain",
+       "state": "skip"
+      }
+     ],
+     "reasons": [
+      "3 registration: the ledger was not read"
+     ],
+     "stats": {
+      "contrasts": [
+       {
+        "control": "minimal",
+        "delta_ppt_milli": 22000,
+        "lo_ppt_milli": 5000,
+        "treatment": "structured"
+       }
+      ],
+      "smoke": []
+     },
+     "verdict": "INCONCLUSIVE"
+    }
+   },
+   "reasons": [
+    "primary sha256:p (humaneval-50) is INCONCLUSIVE: 3 registration: the ledger was not read"
+   ]
+  },
+  {
+   "guards": [
+    {
+     "receipt": {
+      "benchmark": {
+       "dataset": {
+        "sealed": true
+       },
+       "id": "holdout-sealed"
+      },
+      "claim": {
+       "design": {
+        "arms": [
+         {
+          "config": {
+           "profile": "minimal"
+          },
+          "id": "minimal",
+          "role": "control",
+          "treatment_paths": []
+         },
+         {
+          "config": {
+           "profile": "structured"
+          },
+          "id": "structured",
+          "role": "treatment",
+          "treatment_paths": [
+           "/config/profile"
+          ]
+         }
+        ],
+        "contrasts": [
+         {
+          "alpha_ppm": 50000,
+          "control": "minimal",
+          "direction": "two_sided",
+          "min_effect_ppt": 10,
+          "treatment": "structured"
+         }
+        ]
+       }
+      },
+      "engine": {
+       "base_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "run_id": "h1",
+      "samples": [
+       {
+        "item_id": "s001",
+        "item_input_sha256": "s001s001s001s001s001s001s001s001"
+       },
+       {
+        "item_id": "s002",
+        "item_input_sha256": "s002s002s002s002s002s002s002s002"
+       }
+      ]
+     },
+     "reference": "sha256:h",
+     "report": {
+      "checks": [
+       {
+        "id": 1,
+        "name": "receipt",
+        "state": "pass"
+       },
+       {
+        "id": 2,
+        "name": "engine",
+        "state": "pass"
+       },
+       {
+        "id": 3,
+        "name": "registration",
+        "state": "pass"
+       },
+       {
+        "id": 4,
+        "name": "completeness",
+        "state": "pass"
+       },
+       {
+        "id": 5,
+        "name": "parity",
+        "state": "pass"
+       },
+       {
+        "id": 6,
+        "name": "infra",
+        "state": "pass"
+       },
+       {
+        "id": 7,
+        "name": "split",
+        "state": "pass"
+       },
+       {
+        "id": 8,
+        "name": "selection",
+        "state": "pass"
+       },
+       {
+        "id": 9,
+        "name": "touches",
+        "state": "pass"
+       },
+       {
+        "id": 10,
+        "name": "statistics",
+        "state": "pass"
+       },
+       {
+        "id": 11,
+        "name": "chain",
+        "state": "skip"
+       }
+      ],
+      "reasons": [],
+      "stats": {
+       "contrasts": [
+        {
+         "control": "minimal",
+         "delta_ppt_milli": -1000,
+         "lo_ppt_milli": -8000,
+         "treatment": "structured"
+        }
+       ],
+       "smoke": []
+      },
+      "verdict": "CONSISTENT"
+     }
+    },
+    {
+     "receipt": {
+      "benchmark": {
+       "dataset": {
+        "sealed": false
+       },
+       "id": "ifbench-100"
+      },
+      "claim": {
+       "design": {
+        "arms": [
+         {
+          "config": {
+           "profile": "minimal"
+          },
+          "id": "minimal",
+          "role": "control",
+          "treatment_paths": []
+         },
+         {
+          "config": {
+           "profile": "structured"
+          },
+          "id": "structured",
+          "role": "treatment",
+          "treatment_paths": [
+           "/config/profile"
+          ]
+         }
+        ],
+        "contrasts": [
+         {
+          "alpha_ppm": 50000,
+          "control": "minimal",
+          "direction": "two_sided",
+          "min_effect_ppt": 5,
+          "treatment": "structured"
+         }
+        ]
+       }
+      },
+      "engine": {
+       "base_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "run_id": "o1",
+      "samples": [
+       {
+        "item_id": "i001",
+        "item_input_sha256": "i001i001i001i001i001i001i001i001"
+       }
+      ]
+     },
+     "reference": "sha256:o",
+     "report": {
+      "checks": [
+       {
+        "id": 1,
+        "name": "receipt",
+        "state": "pass"
+       },
+       {
+        "id": 2,
+        "name": "engine",
+        "state": "pass"
+       },
+       {
+        "id": 3,
+        "name": "registration",
+        "state": "pass"
+       },
+       {
+        "id": 4,
+        "name": "completeness",
+        "state": "pass"
+       },
+       {
+        "id": 5,
+        "name": "parity",
+        "state": "pass"
+       },
+       {
+        "id": 6,
+        "name": "infra",
+        "state": "pass"
+       },
+       {
+        "id": 7,
+        "name": "split",
+        "state": "pass"
+       },
+       {
+        "id": 8,
+        "name": "selection",
+        "state": "pass"
+       },
+       {
+        "id": 9,
+        "name": "touches",
+        "state": "pass"
+       },
+       {
+        "id": 10,
+        "name": "statistics",
+        "state": "pass"
+       },
+       {
+        "id": 11,
+        "name": "chain",
+        "state": "skip"
+       }
+      ],
+      "reasons": [],
+      "stats": {
+       "contrasts": [
+        {
+         "control": "minimal",
+         "delta_ppt_milli": 500,
+         "lo_ppt_milli": -3000,
+         "treatment": "structured"
+        }
+       ],
+       "smoke": []
+      },
+      "verdict": "CONSISTENT"
+     }
+    }
+   ],
+   "name": "a smoke-only primary run is refused",
+   "primary": {
+    "receipt": {
+     "benchmark": {
+      "dataset": {
+       "sealed": false
+      },
+      "id": "humaneval-50"
+     },
+     "claim": {
+      "design": {
+       "arms": [
+        {
+         "config": {
+          "profile": "minimal"
+         },
+         "id": "minimal",
+         "role": "control",
+         "treatment_paths": []
+        },
+        {
+         "config": {
+          "profile": "structured"
+         },
+         "id": "structured",
+         "role": "treatment",
+         "treatment_paths": [
+          "/config/profile"
+         ]
+        }
+       ],
+       "contrasts": [
+        {
+         "alpha_ppm": 50000,
+         "control": "minimal",
+         "direction": "greater",
+         "min_effect_ppt": 20,
+         "treatment": "structured"
+        }
+       ]
+      }
+     },
+     "engine": {
+      "base_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     "run_id": "p1",
+     "samples": [
+      {
+       "item_id": "h001",
+       "item_input_sha256": "h001h001h001h001h001h001h001h001"
+      },
+      {
+       "item_id": "h002",
+       "item_input_sha256": "h002h002h002h002h002h002h002h002"
+      }
+     ]
+    },
+    "reference": "sha256:p",
+    "report": {
+     "checks": [
+      {
+       "id": 1,
+       "name": "receipt",
+       "state": "pass"
+      },
+      {
+       "id": 2,
+       "name": "engine",
+       "state": "pass"
+      },
+      {
+       "id": 3,
+       "name": "registration",
+       "state": "pass"
+      },
+      {
+       "id": 4,
+       "name": "completeness",
+       "state": "pass"
+      },
+      {
+       "id": 5,
+       "name": "parity",
+       "state": "pass"
+      },
+      {
+       "id": 6,
+       "name": "infra",
+       "state": "pass"
+      },
+      {
+       "id": 7,
+       "name": "split",
+       "state": "pass"
+      },
+      {
+       "id": 8,
+       "name": "selection",
+       "state": "pass"
+      },
+      {
+       "id": 9,
+       "name": "touches",
+       "state": "pass"
+      },
+      {
+       "id": 10,
+       "name": "statistics",
+       "state": "pass"
+      },
+      {
+       "id": 11,
+       "name": "chain",
+       "state": "skip"
+      }
+     ],
+     "reasons": [
+      "3 registration: the ledger was not read"
+     ],
+     "stats": {
+      "contrasts": [
+       {
+        "control": "minimal",
+        "delta_ppt_milli": 22000,
+        "lo_ppt_milli": 5000,
+        "treatment": "structured"
+       }
+      ],
+      "smoke": []
+     },
+     "verdict": "SMOKE-ONLY"
+    }
+   },
+   "reasons": [
+    "primary sha256:p (humaneval-50) is SMOKE-ONLY: 3 registration: the ledger was not read"
+   ]
+  },
+  {
+   "guards": [
+    {
+     "receipt": {
+      "benchmark": {
+       "dataset": {
+        "sealed": true
+       },
+       "id": "holdout-sealed"
+      },
+      "claim": {
+       "design": {
+        "arms": [
+         {
+          "config": {
+           "profile": "minimal"
+          },
+          "id": "minimal",
+          "role": "control",
+          "treatment_paths": []
+         },
+         {
+          "config": {
+           "profile": "structured"
+          },
+          "id": "structured",
+          "role": "treatment",
+          "treatment_paths": [
+           "/config/profile"
+          ]
+         }
+        ],
+        "contrasts": [
+         {
+          "alpha_ppm": 50000,
+          "control": "minimal",
+          "direction": "two_sided",
+          "min_effect_ppt": 10,
+          "treatment": "structured"
+         }
+        ]
+       }
+      },
+      "engine": {
+       "base_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "run_id": "h1",
+      "samples": [
+       {
+        "item_id": "s001",
+        "item_input_sha256": "s001s001s001s001s001s001s001s001"
+       },
+       {
+        "item_id": "s002",
+        "item_input_sha256": "s002s002s002s002s002s002s002s002"
+       }
+      ]
+     },
+     "reference": "sha256:h",
+     "report": {
+      "checks": [
+       {
+        "id": 1,
+        "name": "receipt",
+        "state": "pass"
+       },
+       {
+        "id": 2,
+        "name": "engine",
+        "state": "pass"
+       },
+       {
+        "id": 3,
+        "name": "registration",
+        "state": "pass"
+       },
+       {
+        "id": 4,
+        "name": "completeness",
+        "state": "pass"
+       },
+       {
+        "id": 5,
+        "name": "parity",
+        "state": "pass"
+       },
+       {
+        "id": 6,
+        "name": "infra",
+        "state": "pass"
+       },
+       {
+        "id": 7,
+        "name": "split",
+        "state": "pass"
+       },
+       {
+        "id": 8,
+        "name": "selection",
+        "state": "pass"
+       },
+       {
+        "id": 9,
+        "name": "touches",
+        "state": "pass"
+       },
+       {
+        "id": 10,
+        "name": "statistics",
+        "state": "pass"
+       },
+       {
+        "id": 11,
+        "name": "chain",
+        "state": "skip"
+       }
+      ],
+      "reasons": [],
+      "stats": {
+       "contrasts": [
+        {
+         "control": "minimal",
+         "delta_ppt_milli": -1000,
+         "lo_ppt_milli": -8000,
+         "treatment": "structured"
+        }
+       ],
+       "smoke": []
+      },
+      "verdict": "CONSISTENT"
+     }
+    },
+    {
+     "receipt": {
+      "benchmark": {
+       "dataset": {
+        "sealed": false
+       },
+       "id": "ifbench-100"
+      },
+      "claim": {
+       "design": {
+        "arms": [
+         {
+          "config": {
+           "profile": "minimal"
+          },
+          "id": "minimal",
+          "role": "control",
+          "treatment_paths": []
+         },
+         {
+          "config": {
+           "profile": "structured"
+          },
+          "id": "structured",
+          "role": "treatment",
+          "treatment_paths": [
+           "/config/profile"
+          ]
+         }
+        ],
+        "contrasts": [
+         {
+          "alpha_ppm": 50000,
+          "control": "minimal",
+          "direction": "two_sided",
+          "min_effect_ppt": 5,
+          "treatment": "structured"
+         }
+        ]
+       }
+      },
+      "engine": {
+       "base_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "run_id": "o1",
+      "samples": [
+       {
+        "item_id": "i001",
+        "item_input_sha256": "i001i001i001i001i001i001i001i001"
+       }
+      ]
+     },
+     "reference": "sha256:o",
+     "report": {
+      "checks": [
+       {
+        "id": 1,
+        "name": "receipt",
+        "state": "pass"
+       },
+       {
+        "id": 2,
+        "name": "engine",
+        "state": "pass"
+       },
+       {
+        "id": 3,
+        "name": "registration",
+        "state": "pass"
+       },
+       {
+        "id": 4,
+        "name": "completeness",
+        "state": "pass"
+       },
+       {
+        "id": 5,
+        "name": "parity",
+        "state": "pass"
+       },
+       {
+        "id": 6,
+        "name": "infra",
+        "state": "pass"
+       },
+       {
+        "id": 7,
+        "name": "split",
+        "state": "pass"
+       },
+       {
+        "id": 8,
+        "name": "selection",
+        "state": "pass"
+       },
+       {
+        "id": 9,
+        "name": "touches",
+        "state": "pass"
+       },
+       {
+        "id": 10,
+        "name": "statistics",
+        "state": "pass"
+       },
+       {
+        "id": 11,
+        "name": "chain",
+        "state": "skip"
+       }
+      ],
+      "reasons": [],
+      "stats": {
+       "contrasts": [
+        {
+         "control": "minimal",
+         "delta_ppt_milli": 500,
+         "lo_ppt_milli": -3000,
+         "treatment": "structured"
+        }
+       ],
+       "smoke": []
+      },
+      "verdict": "CONSISTENT"
+     }
+    }
+   ],
+   "name": "a verdict outside CONSISTENT and VERIFIED is refused, whatever it is called",
+   "primary": {
+    "receipt": {
+     "benchmark": {
+      "dataset": {
+       "sealed": false
+      },
+      "id": "humaneval-50"
+     },
+     "claim": {
+      "design": {
+       "arms": [
+        {
+         "config": {
+          "profile": "minimal"
+         },
+         "id": "minimal",
+         "role": "control",
+         "treatment_paths": []
+        },
+        {
+         "config": {
+          "profile": "structured"
+         },
+         "id": "structured",
+         "role": "treatment",
+         "treatment_paths": [
+          "/config/profile"
+         ]
+        }
+       ],
+       "contrasts": [
+        {
+         "alpha_ppm": 50000,
+         "control": "minimal",
+         "direction": "greater",
+         "min_effect_ppt": 20,
+         "treatment": "structured"
+        }
+       ]
+      }
+     },
+     "engine": {
+      "base_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     "run_id": "p1",
+     "samples": [
+      {
+       "item_id": "h001",
+       "item_input_sha256": "h001h001h001h001h001h001h001h001"
+      },
+      {
+       "item_id": "h002",
+       "item_input_sha256": "h002h002h002h002h002h002h002h002"
+      }
+     ]
+    },
+    "reference": "sha256:p",
+    "report": {
+     "checks": [
+      {
+       "id": 1,
+       "name": "receipt",
+       "state": "pass"
+      },
+      {
+       "id": 2,
+       "name": "engine",
+       "state": "pass"
+      },
+      {
+       "id": 3,
+       "name": "registration",
+       "state": "pass"
+      },
+      {
+       "id": 4,
+       "name": "completeness",
+       "state": "pass"
+      },
+      {
+       "id": 5,
+       "name": "parity",
+       "state": "pass"
+      },
+      {
+       "id": 6,
+       "name": "infra",
+       "state": "pass"
+      },
+      {
+       "id": 7,
+       "name": "split",
+       "state": "pass"
+      },
+      {
+       "id": 8,
+       "name": "selection",
+       "state": "pass"
+      },
+      {
+       "id": 9,
+       "name": "touches",
+       "state": "pass"
+      },
+      {
+       "id": 10,
+       "name": "statistics",
+       "state": "pass"
+      },
+      {
+       "id": 11,
+       "name": "chain",
+       "state": "skip"
+      }
+     ],
+     "reasons": [
+      "3 registration: the ledger was not read"
+     ],
+     "stats": {
+      "contrasts": [
+       {
+        "control": "minimal",
+        "delta_ppt_milli": 22000,
+        "lo_ppt_milli": 5000,
+        "treatment": "structured"
+       }
+      ],
+      "smoke": []
+     },
+     "verdict": "VERIFIED@L1"
+    }
+   },
+   "reasons": [
+    "primary sha256:p (humaneval-50) is VERIFIED@L1: 3 registration: the ledger was not read"
+   ]
+  },
+  {
+   "guards": [
+    {
+     "receipt": {
+      "benchmark": {
+       "dataset": {
+        "sealed": true
+       },
+       "id": "holdout-sealed"
+      },
+      "claim": {
+       "design": {
+        "arms": [
+         {
+          "config": {
+           "profile": "minimal"
+          },
+          "id": "minimal",
+          "role": "control",
+          "treatment_paths": []
+         },
+         {
+          "config": {
+           "profile": "structured"
+          },
+          "id": "structured",
+          "role": "treatment",
+          "treatment_paths": [
+           "/config/profile"
+          ]
+         }
+        ],
+        "contrasts": [
+         {
+          "alpha_ppm": 50000,
+          "control": "minimal",
+          "direction": "two_sided",
+          "min_effect_ppt": 10,
+          "treatment": "structured"
+         }
+        ]
+       }
+      },
+      "engine": {
+       "base_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "run_id": "h1",
+      "samples": [
+       {
+        "item_id": "s001",
+        "item_input_sha256": "s001s001s001s001s001s001s001s001"
+       },
+       {
+        "item_id": "s002",
+        "item_input_sha256": "s002s002s002s002s002s002s002s002"
+       }
+      ]
+     },
+     "reference": "sha256:h",
+     "report": {
+      "checks": [
+       {
+        "id": 1,
+        "name": "receipt",
+        "state": "pass"
+       },
+       {
+        "id": 2,
+        "name": "engine",
+        "state": "pass"
+       },
+       {
+        "id": 3,
+        "name": "registration",
+        "state": "pass"
+       },
+       {
+        "id": 4,
+        "name": "completeness",
+        "state": "pass"
+       },
+       {
+        "id": 5,
+        "name": "parity",
+        "state": "pass"
+       },
+       {
+        "id": 6,
+        "name": "infra",
+        "state": "pass"
+       },
+       {
+        "id": 7,
+        "name": "split",
+        "state": "pass"
+       },
+       {
+        "id": 8,
+        "name": "selection",
+        "state": "pass"
+       },
+       {
+        "id": 9,
+        "name": "touches",
+        "state": "pass"
+       },
+       {
+        "id": 10,
+        "name": "statistics",
+        "state": "pass"
+       },
+       {
+        "id": 11,
+        "name": "chain",
+        "state": "skip"
+       }
+      ],
+      "reasons": [],
+      "stats": {
+       "contrasts": [
+        {
+         "control": "minimal",
+         "delta_ppt_milli": -1000,
+         "lo_ppt_milli": -8000,
+         "treatment": "structured"
+        }
+       ],
+       "smoke": []
+      },
+      "verdict": "CONSISTENT"
+     }
+    },
+    {
+     "receipt": {
+      "benchmark": {
+       "dataset": {
+        "sealed": false
+       },
+       "id": "ifbench-100"
+      },
+      "claim": {
+       "design": {
+        "arms": [
+         {
+          "config": {
+           "profile": "minimal"
+          },
+          "id": "minimal",
+          "role": "control",
+          "treatment_paths": []
+         },
+         {
+          "config": {
+           "profile": "structured"
+          },
+          "id": "structured",
+          "role": "treatment",
+          "treatment_paths": [
+           "/config/profile"
+          ]
+         }
+        ],
+        "contrasts": [
+         {
+          "alpha_ppm": 50000,
+          "control": "minimal",
+          "direction": "two_sided",
+          "min_effect_ppt": 5,
+          "treatment": "structured"
+         }
+        ]
+       }
+      },
+      "engine": {
+       "base_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "run_id": "o1",
+      "samples": [
+       {
+        "item_id": "i001",
+        "item_input_sha256": "i001i001i001i001i001i001i001i001"
+       }
+      ]
+     },
+     "reference": "sha256:o",
+     "report": {
+      "checks": [
+       {
+        "id": 1,
+        "name": "receipt",
+        "state": "pass"
+       },
+       {
+        "id": 2,
+        "name": "engine",
+        "state": "pass"
+       },
+       {
+        "id": 3,
+        "name": "registration",
+        "state": "pass"
+       },
+       {
+        "id": 4,
+        "name": "completeness",
+        "state": "pass"
+       },
+       {
+        "id": 5,
+        "name": "parity",
+        "state": "pass"
+       },
+       {
+        "id": 6,
+        "name": "infra",
+        "state": "pass"
+       },
+       {
+        "id": 7,
+        "name": "split",
+        "state": "pass"
+       },
+       {
+        "id": 8,
+        "name": "selection",
+        "state": "pass"
+       },
+       {
+        "id": 9,
+        "name": "touches",
+        "state": "pass"
+       },
+       {
+        "id": 10,
+        "name": "statistics",
+        "state": "pass"
+       },
+       {
+        "id": 11,
+        "name": "chain",
+        "state": "skip"
+       }
+      ],
+      "reasons": [],
+      "stats": {
+       "contrasts": [
+        {
+         "control": "minimal",
+         "delta_ppt_milli": 500,
+         "lo_ppt_milli": -3000,
+         "treatment": "structured"
+        }
+       ],
+       "smoke": []
+      },
+      "verdict": "CONSISTENT"
+     }
+    }
+   ],
+   "name": "a primary contrast that goes down is refused even when significant",
+   "primary": {
+    "receipt": {
+     "benchmark": {
+      "dataset": {
+       "sealed": false
+      },
+      "id": "humaneval-50"
+     },
+     "claim": {
+      "design": {
+       "arms": [
+        {
+         "config": {
+          "profile": "minimal"
+         },
+         "id": "minimal",
+         "role": "control",
+         "treatment_paths": []
+        },
+        {
+         "config": {
+          "profile": "structured"
+         },
+         "id": "structured",
+         "role": "treatment",
+         "treatment_paths": [
+          "/config/profile"
+         ]
+        }
+       ],
+       "contrasts": [
+        {
+         "alpha_ppm": 50000,
+         "control": "minimal",
+         "direction": "greater",
+         "min_effect_ppt": 20,
+         "treatment": "structured"
+        }
+       ]
+      }
+     },
+     "engine": {
+      "base_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     "run_id": "p1",
+     "samples": [
+      {
+       "item_id": "h001",
+       "item_input_sha256": "h001h001h001h001h001h001h001h001"
+      },
+      {
+       "item_id": "h002",
+       "item_input_sha256": "h002h002h002h002h002h002h002h002"
+      }
+     ]
+    },
+    "reference": "sha256:p",
+    "report": {
+     "checks": [
+      {
+       "id": 1,
+       "name": "receipt",
+       "state": "pass"
+      },
+      {
+       "id": 2,
+       "name": "engine",
+       "state": "pass"
+      },
+      {
+       "id": 3,
+       "name": "registration",
+       "state": "pass"
+      },
+      {
+       "id": 4,
+       "name": "completeness",
+       "state": "pass"
+      },
+      {
+       "id": 5,
+       "name": "parity",
+       "state": "pass"
+      },
+      {
+       "id": 6,
+       "name": "infra",
+       "state": "pass"
+      },
+      {
+       "id": 7,
+       "name": "split",
+       "state": "pass"
+      },
+      {
+       "id": 8,
+       "name": "selection",
+       "state": "pass"
+      },
+      {
+       "id": 9,
+       "name": "touches",
+       "state": "pass"
+      },
+      {
+       "id": 10,
+       "name": "statistics",
+       "state": "pass"
+      },
+      {
+       "id": 11,
+       "name": "chain",
+       "state": "skip"
+      }
+     ],
+     "reasons": [],
+     "stats": {
+      "contrasts": [
+       {
+        "control": "minimal",
+        "delta_ppt_milli": -22000,
+        "lo_ppt_milli": 5000,
+        "treatment": "structured"
+       }
+      ],
+      "smoke": []
+     },
+     "verdict": "CONSISTENT"
+    }
+   },
+   "reasons": [
+    "primary sha256:p (humaneval-50): structured does not beat minimal"
+   ]
+  },
+  {
+   "guards": [],
+   "name": "no guard at all is refused",
+   "primary": {
+    "receipt": {
+     "benchmark": {
+      "dataset": {
+       "sealed": false
+      },
+      "id": "humaneval-50"
+     },
+     "claim": {
+      "design": {
+       "arms": [
+        {
+         "config": {
+          "profile": "minimal"
+         },
+         "id": "minimal",
+         "role": "control",
+         "treatment_paths": []
+        },
+        {
+         "config": {
+          "profile": "structured"
+         },
+         "id": "structured",
+         "role": "treatment",
+         "treatment_paths": [
+          "/config/profile"
+         ]
+        }
+       ],
+       "contrasts": [
+        {
+         "alpha_ppm": 50000,
+         "control": "minimal",
+         "direction": "greater",
+         "min_effect_ppt": 20,
+         "treatment": "structured"
+        }
+       ]
+      }
+     },
+     "engine": {
+      "base_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     "run_id": "p1",
+     "samples": [
+      {
+       "item_id": "h001",
+       "item_input_sha256": "h001h001h001h001h001h001h001h001"
+      },
+      {
+       "item_id": "h002",
+       "item_input_sha256": "h002h002h002h002h002h002h002h002"
+      }
+     ]
+    },
+    "reference": "sha256:p",
+    "report": {
+     "checks": [
+      {
+       "id": 1,
+       "name": "receipt",
+       "state": "pass"
+      },
+      {
+       "id": 2,
+       "name": "engine",
+       "state": "pass"
+      },
+      {
+       "id": 3,
+       "name": "registration",
+       "state": "pass"
+      },
+      {
+       "id": 4,
+       "name": "completeness",
+       "state": "pass"
+      },
+      {
+       "id": 5,
+       "name": "parity",
+       "state": "pass"
+      },
+      {
+       "id": 6,
+       "name": "infra",
+       "state": "pass"
+      },
+      {
+       "id": 7,
+       "name": "split",
+       "state": "pass"
+      },
+      {
+       "id": 8,
+       "name": "selection",
+       "state": "pass"
+      },
+      {
+       "id": 9,
+       "name": "touches",
+       "state": "pass"
+      },
+      {
+       "id": 10,
+       "name": "statistics",
+       "state": "pass"
+      },
+      {
+       "id": 11,
+       "name": "chain",
+       "state": "skip"
+      }
+     ],
+     "reasons": [],
+     "stats": {
+      "contrasts": [
+       {
+        "control": "minimal",
+        "delta_ppt_milli": 22000,
+        "lo_ppt_milli": 5000,
+        "treatment": "structured"
+       }
+      ],
+      "smoke": []
+     },
+     "verdict": "CONSISTENT"
+    }
+   },
+   "reasons": [
+    "no guard run: the held-out set and the other benchmarks were not measured",
+    "no guard is a sealed held-out set"
+   ]
+  },
+  {
+   "guards": [
+    {
+     "receipt": {
+      "benchmark": {
+       "dataset": {
+        "sealed": false
+       },
+       "id": "ifbench-100"
+      },
+      "claim": {
+       "design": {
+        "arms": [
+         {
+          "config": {
+           "profile": "minimal"
+          },
+          "id": "minimal",
+          "role": "control",
+          "treatment_paths": []
+         },
+         {
+          "config": {
+           "profile": "structured"
+          },
+          "id": "structured",
+          "role": "treatment",
+          "treatment_paths": [
+           "/config/profile"
+          ]
+         }
+        ],
+        "contrasts": [
+         {
+          "alpha_ppm": 50000,
+          "control": "minimal",
+          "direction": "two_sided",
+          "min_effect_ppt": 5,
+          "treatment": "structured"
+         }
+        ]
+       }
+      },
+      "engine": {
+       "base_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "run_id": "o1",
+      "samples": [
+       {
+        "item_id": "i001",
+        "item_input_sha256": "i001i001i001i001i001i001i001i001"
+       }
+      ]
+     },
+     "reference": "sha256:o",
+     "report": {
+      "checks": [
+       {
+        "id": 1,
+        "name": "receipt",
+        "state": "pass"
+       },
+       {
+        "id": 2,
+        "name": "engine",
+        "state": "pass"
+       },
+       {
+        "id": 3,
+        "name": "registration",
+        "state": "pass"
+       },
+       {
+        "id": 4,
+        "name": "completeness",
+        "state": "pass"
+       },
+       {
+        "id": 5,
+        "name": "parity",
+        "state": "pass"
+       },
+       {
+        "id": 6,
+        "name": "infra",
+        "state": "pass"
+       },
+       {
+        "id": 7,
+        "name": "split",
+        "state": "pass"
+       },
+       {
+        "id": 8,
+        "name": "selection",
+        "state": "pass"
+       },
+       {
+        "id": 9,
+        "name": "touches",
+        "state": "pass"
+       },
+       {
+        "id": 10,
+        "name": "statistics",
+        "state": "pass"
+       },
+       {
+        "id": 11,
+        "name": "chain",
+        "state": "skip"
+       }
+      ],
+      "reasons": [],
+      "stats": {
+       "contrasts": [
+        {
+         "control": "minimal",
+         "delta_ppt_milli": 500,
+         "lo_ppt_milli": -3000,
+         "treatment": "structured"
+        }
+       ],
+       "smoke": []
+      },
+      "verdict": "CONSISTENT"
+     }
+    }
+   ],
+   "name": "guards without a sealed held-out set are refused",
+   "primary": {
+    "receipt": {
+     "benchmark": {
+      "dataset": {
+       "sealed": false
+      },
+      "id": "humaneval-50"
+     },
+     "claim": {
+      "design": {
+       "arms": [
+        {
+         "config": {
+          "profile": "minimal"
+         },
+         "id": "minimal",
+         "role": "control",
+         "treatment_paths": []
+        },
+        {
+         "config": {
+          "profile": "structured"
+         },
+         "id": "structured",
+         "role": "treatment",
+         "treatment_paths": [
+          "/config/profile"
+         ]
+        }
+       ],
+       "contrasts": [
+        {
+         "alpha_ppm": 50000,
+         "control": "minimal",
+         "direction": "greater",
+         "min_effect_ppt": 20,
+         "treatment": "structured"
+        }
+       ]
+      }
+     },
+     "engine": {
+      "base_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     "run_id": "p1",
+     "samples": [
+      {
+       "item_id": "h001",
+       "item_input_sha256": "h001h001h001h001h001h001h001h001"
+      },
+      {
+       "item_id": "h002",
+       "item_input_sha256": "h002h002h002h002h002h002h002h002"
+      }
+     ]
+    },
+    "reference": "sha256:p",
+    "report": {
+     "checks": [
+      {
+       "id": 1,
+       "name": "receipt",
+       "state": "pass"
+      },
+      {
+       "id": 2,
+       "name": "engine",
+       "state": "pass"
+      },
+      {
+       "id": 3,
+       "name": "registration",
+       "state": "pass"
+      },
+      {
+       "id": 4,
+       "name": "completeness",
+       "state": "pass"
+      },
+      {
+       "id": 5,
+       "name": "parity",
+       "state": "pass"
+      },
+      {
+       "id": 6,
+       "name": "infra",
+       "state": "pass"
+      },
+      {
+       "id": 7,
+       "name": "split",
+       "state": "pass"
+      },
+      {
+       "id": 8,
+       "name": "selection",
+       "state": "pass"
+      },
+      {
+       "id": 9,
+       "name": "touches",
+       "state": "pass"
+      },
+      {
+       "id": 10,
+       "name": "statistics",
+       "state": "pass"
+      },
+      {
+       "id": 11,
+       "name": "chain",
+       "state": "skip"
+      }
+     ],
+     "reasons": [],
+     "stats": {
+      "contrasts": [
+       {
+        "control": "minimal",
+        "delta_ppt_milli": 22000,
+        "lo_ppt_milli": 5000,
+        "treatment": "structured"
+       }
+      ],
+      "smoke": []
+     },
+     "verdict": "CONSISTENT"
+    }
+   },
+   "reasons": [
+    "no guard is a sealed held-out set"
+   ]
+  },
+  {
+   "guards": [
+    {
+     "receipt": {
+      "benchmark": {
+       "dataset": {
+        "sealed": true
+       },
+       "id": "holdout-sealed"
+      },
+      "claim": {
+       "design": {
+        "arms": [
+         {
+          "config": {
+           "profile": "minimal"
+          },
+          "id": "minimal",
+          "role": "control",
+          "treatment_paths": []
+         },
+         {
+          "config": {
+           "profile": "structured"
+          },
+          "id": "structured",
+          "role": "treatment",
+          "treatment_paths": [
+           "/config/profile"
+          ]
+         }
+        ],
+        "contrasts": [
+         {
+          "alpha_ppm": 50000,
+          "control": "minimal",
+          "direction": "two_sided",
+          "min_effect_ppt": 10,
+          "treatment": "structured"
+         }
+        ]
+       }
+      },
+      "engine": {
+       "base_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "run_id": "h1",
+      "samples": [
+       {
+        "item_id": "s001",
+        "item_input_sha256": "s001s001s001s001s001s001s001s001"
+       },
+       {
+        "item_id": "s002",
+        "item_input_sha256": "s002s002s002s002s002s002s002s002"
+       }
+      ]
+     },
+     "reference": "sha256:h",
+     "report": {
+      "checks": [
+       {
+        "id": 1,
+        "name": "receipt",
+        "state": "pass"
+       },
+       {
+        "id": 2,
+        "name": "engine",
+        "state": "pass"
+       },
+       {
+        "id": 3,
+        "name": "registration",
+        "state": "pass"
+       },
+       {
+        "id": 4,
+        "name": "completeness",
+        "state": "pass"
+       },
+       {
+        "id": 5,
+        "name": "parity",
+        "state": "pass"
+       },
+       {
+        "id": 6,
+        "name": "infra",
+        "state": "pass"
+       },
+       {
+        "id": 7,
+        "name": "split",
+        "state": "pass"
+       },
+       {
+        "id": 8,
+        "name": "selection",
+        "state": "pass"
+       },
+       {
+        "id": 9,
+        "name": "touches",
+        "state": "pass"
+       },
+       {
+        "id": 10,
+        "name": "statistics",
+        "state": "pass"
+       },
+       {
+        "id": 11,
+        "name": "chain",
+        "state": "skip"
+       }
+      ],
+      "reasons": [],
+      "stats": {
+       "contrasts": [
+        {
+         "control": "minimal",
+         "delta_ppt_milli": -1000,
+         "lo_ppt_milli": -8000,
+         "treatment": "structured"
+        }
+       ],
+       "smoke": []
+      },
+      "verdict": "CONSISTENT"
+     }
+    },
+    {
+     "receipt": {
+      "benchmark": {
+       "dataset": {
+        "sealed": false
+       },
+       "id": "ifbench-100"
+      },
+      "claim": {
+       "design": {
+        "arms": [
+         {
+          "config": {
+           "profile": "minimal"
+          },
+          "id": "minimal",
+          "role": "control",
+          "treatment_paths": []
+         },
+         {
+          "config": {
+           "profile": "structured"
+          },
+          "id": "structured",
+          "role": "treatment",
+          "treatment_paths": [
+           "/config/profile"
+          ]
+         }
+        ],
+        "contrasts": [
+         {
+          "alpha_ppm": 50000,
+          "control": "minimal",
+          "direction": "two_sided",
+          "min_effect_ppt": 5,
+          "treatment": "structured"
+         }
+        ]
+       }
+      },
+      "engine": {
+       "base_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "run_id": "o1",
+      "samples": [
+       {
+        "item_id": "i001",
+        "item_input_sha256": "i001i001i001i001i001i001i001i001"
+       }
+      ]
+     },
+     "reference": "sha256:o",
+     "report": {
+      "checks": [
+       {
+        "id": 1,
+        "name": "receipt",
+        "state": "pass"
+       },
+       {
+        "id": 2,
+        "name": "engine",
+        "state": "pass"
+       },
+       {
+        "id": 3,
+        "name": "registration",
+        "state": "pass"
+       },
+       {
+        "id": 4,
+        "name": "completeness",
+        "state": "pass"
+       },
+       {
+        "id": 5,
+        "name": "parity",
+        "state": "pass"
+       },
+       {
+        "id": 6,
+        "name": "infra",
+        "state": "pass"
+       },
+       {
+        "id": 7,
+        "name": "split",
+        "state": "pass"
+       },
+       {
+        "id": 8,
+        "name": "selection",
+        "state": "pass"
+       },
+       {
+        "id": 9,
+        "name": "touches",
+        "state": "pass"
+       },
+       {
+        "id": 10,
+        "name": "statistics",
+        "state": "pass"
+       },
+       {
+        "id": 11,
+        "name": "chain",
+        "state": "skip"
+       }
+      ],
+      "reasons": [],
+      "stats": {
+       "contrasts": [
+        {
+         "control": "minimal",
+         "delta_ppt_milli": 500,
+         "lo_ppt_milli": -15500,
+         "treatment": "structured"
+        }
+       ],
+       "smoke": []
+      },
+      "verdict": "CONSISTENT"
+     }
+    }
+   ],
+   "name": "a guard whose lower bound regresses past its registered margin is refused",
+   "primary": {
+    "receipt": {
+     "benchmark": {
+      "dataset": {
+       "sealed": false
+      },
+      "id": "humaneval-50"
+     },
+     "claim": {
+      "design": {
+       "arms": [
+        {
+         "config": {
+          "profile": "minimal"
+         },
+         "id": "minimal",
+         "role": "control",
+         "treatment_paths": []
+        },
+        {
+         "config": {
+          "profile": "structured"
+         },
+         "id": "structured",
+         "role": "treatment",
+         "treatment_paths": [
+          "/config/profile"
+         ]
+        }
+       ],
+       "contrasts": [
+        {
+         "alpha_ppm": 50000,
+         "control": "minimal",
+         "direction": "greater",
+         "min_effect_ppt": 20,
+         "treatment": "structured"
+        }
+       ]
+      }
+     },
+     "engine": {
+      "base_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     "run_id": "p1",
+     "samples": [
+      {
+       "item_id": "h001",
+       "item_input_sha256": "h001h001h001h001h001h001h001h001"
+      },
+      {
+       "item_id": "h002",
+       "item_input_sha256": "h002h002h002h002h002h002h002h002"
+      }
+     ]
+    },
+    "reference": "sha256:p",
+    "report": {
+     "checks": [
+      {
+       "id": 1,
+       "name": "receipt",
+       "state": "pass"
+      },
+      {
+       "id": 2,
+       "name": "engine",
+       "state": "pass"
+      },
+      {
+       "id": 3,
+       "name": "registration",
+       "state": "pass"
+      },
+      {
+       "id": 4,
+       "name": "completeness",
+       "state": "pass"
+      },
+      {
+       "id": 5,
+       "name": "parity",
+       "state": "pass"
+      },
+      {
+       "id": 6,
+       "name": "infra",
+       "state": "pass"
+      },
+      {
+       "id": 7,
+       "name": "split",
+       "state": "pass"
+      },
+      {
+       "id": 8,
+       "name": "selection",
+       "state": "pass"
+      },
+      {
+       "id": 9,
+       "name": "touches",
+       "state": "pass"
+      },
+      {
+       "id": 10,
+       "name": "statistics",
+       "state": "pass"
+      },
+      {
+       "id": 11,
+       "name": "chain",
+       "state": "skip"
+      }
+     ],
+     "reasons": [],
+     "stats": {
+      "contrasts": [
+       {
+        "control": "minimal",
+        "delta_ppt_milli": 22000,
+        "lo_ppt_milli": 5000,
+        "treatment": "structured"
+       }
+      ],
+      "smoke": []
+     },
+     "verdict": "CONSISTENT"
+    }
+   },
+   "reasons": [
+    "guard sha256:o (ifbench-100): structured may regress by 15 pp against minimal, beyond the registered 5 pp"
+   ]
+  },
+  {
+   "guards": [
+    {
+     "receipt": {
+      "benchmark": {
+       "dataset": {
+        "sealed": true
+       },
+       "id": "holdout-sealed"
+      },
+      "claim": {
+       "design": {
+        "arms": [
+         {
+          "config": {
+           "profile": "minimal"
+          },
+          "id": "minimal",
+          "role": "control",
+          "treatment_paths": []
+         },
+         {
+          "config": {
+           "profile": "structured"
+          },
+          "id": "structured",
+          "role": "treatment",
+          "treatment_paths": [
+           "/config/profile"
+          ]
+         }
+        ],
+        "contrasts": [
+         {
+          "alpha_ppm": 50000,
+          "control": "minimal",
+          "direction": "two_sided",
+          "min_effect_ppt": 10,
+          "treatment": "structured"
+         }
+        ]
+       }
+      },
+      "engine": {
+       "base_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "run_id": "h1",
+      "samples": [
+       {
+        "item_id": "s001",
+        "item_input_sha256": "s001s001s001s001s001s001s001s001"
+       },
+       {
+        "item_id": "s002",
+        "item_input_sha256": "s002s002s002s002s002s002s002s002"
+       }
+      ]
+     },
+     "reference": "sha256:h",
+     "report": {
+      "checks": [
+       {
+        "id": 1,
+        "name": "receipt",
+        "state": "pass"
+       },
+       {
+        "id": 2,
+        "name": "engine",
+        "state": "pass"
+       },
+       {
+        "id": 3,
+        "name": "registration",
+        "state": "pass"
+       },
+       {
+        "id": 4,
+        "name": "completeness",
+        "state": "pass"
+       },
+       {
+        "id": 5,
+        "name": "parity",
+        "state": "pass"
+       },
+       {
+        "id": 6,
+        "name": "infra",
+        "state": "pass"
+       },
+       {
+        "id": 7,
+        "name": "split",
+        "state": "pass"
+       },
+       {
+        "id": 8,
+        "name": "selection",
+        "state": "pass"
+       },
+       {
+        "id": 9,
+        "name": "touches",
+        "state": "pass"
+       },
+       {
+        "id": 10,
+        "name": "statistics",
+        "state": "pass"
+       },
+       {
+        "id": 11,
+        "name": "chain",
+        "state": "skip"
+       }
+      ],
+      "reasons": [],
+      "stats": {
+       "contrasts": [
+        {
+         "control": "minimal",
+         "delta_ppt_milli": -1000,
+         "lo_ppt_milli": -8000,
+         "treatment": "structured"
+        }
+       ],
+       "smoke": []
+      },
+      "verdict": "CONSISTENT"
+     }
+    },
+    {
+     "receipt": {
+      "benchmark": {
+       "dataset": {
+        "sealed": false
+       },
+       "id": "ifbench-100"
+      },
+      "claim": {
+       "design": {
+        "arms": [
+         {
+          "config": {
+           "profile": "minimal"
+          },
+          "id": "minimal",
+          "role": "control",
+          "treatment_paths": []
+         },
+         {
+          "config": {
+           "profile": "structured"
+          },
+          "id": "structured",
+          "role": "treatment",
+          "treatment_paths": [
+           "/config/profile"
+          ]
+         }
+        ],
+        "contrasts": [
+         {
+          "alpha_ppm": 50000,
+          "control": "minimal",
+          "direction": "two_sided",
+          "min_effect_ppt": 5,
+          "treatment": "structured"
+         }
+        ]
+       }
+      },
+      "engine": {
+       "base_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "run_id": "o1",
+      "samples": [
+       {
+        "item_id": "i001",
+        "item_input_sha256": "i001i001i001i001i001i001i001i001"
+       }
+      ]
+     },
+     "reference": "sha256:o",
+     "report": {
+      "checks": [
+       {
+        "id": 1,
+        "name": "receipt",
+        "state": "pass"
+       },
+       {
+        "id": 2,
+        "name": "engine",
+        "state": "pass"
+       },
+       {
+        "id": 3,
+        "name": "registration",
+        "state": "pass"
+       },
+       {
+        "id": 4,
+        "name": "completeness",
+        "state": "pass"
+       },
+       {
+        "id": 5,
+        "name": "parity",
+        "state": "pass"
+       },
+       {
+        "id": 6,
+        "name": "infra",
+        "state": "pass"
+       },
+       {
+        "id": 7,
+        "name": "split",
+        "state": "pass"
+       },
+       {
+        "id": 8,
+        "name": "selection",
+        "state": "pass"
+       },
+       {
+        "id": 9,
+        "name": "touches",
+        "state": "pass"
+       },
+       {
+        "id": 10,
+        "name": "statistics",
+        "state": "pass"
+       },
+       {
+        "id": 11,
+        "name": "chain",
+        "state": "skip"
+       }
+      ],
+      "reasons": [],
+      "stats": {
+       "contrasts": [
+        {
+         "control": "minimal",
+         "delta_ppt_milli": 500,
+         "treatment": "structured"
+        }
+       ],
+       "smoke": []
+      },
+      "verdict": "CONSISTENT"
+     }
+    }
+   ],
+   "name": "a guard with no lower bound is refused",
+   "primary": {
+    "receipt": {
+     "benchmark": {
+      "dataset": {
+       "sealed": false
+      },
+      "id": "humaneval-50"
+     },
+     "claim": {
+      "design": {
+       "arms": [
+        {
+         "config": {
+          "profile": "minimal"
+         },
+         "id": "minimal",
+         "role": "control",
+         "treatment_paths": []
+        },
+        {
+         "config": {
+          "profile": "structured"
+         },
+         "id": "structured",
+         "role": "treatment",
+         "treatment_paths": [
+          "/config/profile"
+         ]
+        }
+       ],
+       "contrasts": [
+        {
+         "alpha_ppm": 50000,
+         "control": "minimal",
+         "direction": "greater",
+         "min_effect_ppt": 20,
+         "treatment": "structured"
+        }
+       ]
+      }
+     },
+     "engine": {
+      "base_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     "run_id": "p1",
+     "samples": [
+      {
+       "item_id": "h001",
+       "item_input_sha256": "h001h001h001h001h001h001h001h001"
+      },
+      {
+       "item_id": "h002",
+       "item_input_sha256": "h002h002h002h002h002h002h002h002"
+      }
+     ]
+    },
+    "reference": "sha256:p",
+    "report": {
+     "checks": [
+      {
+       "id": 1,
+       "name": "receipt",
+       "state": "pass"
+      },
+      {
+       "id": 2,
+       "name": "engine",
+       "state": "pass"
+      },
+      {
+       "id": 3,
+       "name": "registration",
+       "state": "pass"
+      },
+      {
+       "id": 4,
+       "name": "completeness",
+       "state": "pass"
+      },
+      {
+       "id": 5,
+       "name": "parity",
+       "state": "pass"
+      },
+      {
+       "id": 6,
+       "name": "infra",
+       "state": "pass"
+      },
+      {
+       "id": 7,
+       "name": "split",
+       "state": "pass"
+      },
+      {
+       "id": 8,
+       "name": "selection",
+       "state": "pass"
+      },
+      {
+       "id": 9,
+       "name": "touches",
+       "state": "pass"
+      },
+      {
+       "id": 10,
+       "name": "statistics",
+       "state": "pass"
+      },
+      {
+       "id": 11,
+       "name": "chain",
+       "state": "skip"
+      }
+     ],
+     "reasons": [],
+     "stats": {
+      "contrasts": [
+       {
+        "control": "minimal",
+        "delta_ppt_milli": 22000,
+        "lo_ppt_milli": 5000,
+        "treatment": "structured"
+       }
+      ],
+      "smoke": []
+     },
+     "verdict": "CONSISTENT"
+    }
+   },
+   "reasons": [
+    "guard sha256:o (ifbench-100): structured may regress by unknown pp against minimal, beyond the registered 5 pp"
+   ]
+  },
+  {
+   "guards": [
+    {
+     "receipt": {
+      "benchmark": {
+       "dataset": {
+        "sealed": true
+       },
+       "id": "holdout-sealed"
+      },
+      "claim": {
+       "design": {
+        "arms": [
+         {
+          "config": {
+           "profile": "minimal"
+          },
+          "id": "minimal",
+          "role": "control",
+          "treatment_paths": []
+         },
+         {
+          "config": {
+           "profile": "structured"
+          },
+          "id": "structured",
+          "role": "treatment",
+          "treatment_paths": [
+           "/config/profile"
+          ]
+         }
+        ],
+        "contrasts": [
+         {
+          "alpha_ppm": 50000,
+          "control": "minimal",
+          "direction": "two_sided",
+          "min_effect_ppt": 10,
+          "treatment": "structured"
+         }
+        ]
+       }
+      },
+      "engine": {
+       "base_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "run_id": "h1",
+      "samples": [
+       {
+        "item_id": "s001",
+        "item_input_sha256": "s001s001s001s001s001s001s001s001"
+       },
+       {
+        "item_id": "s002",
+        "item_input_sha256": "s002s002s002s002s002s002s002s002"
+       }
+      ]
+     },
+     "reference": "sha256:h",
+     "report": {
+      "checks": [
+       {
+        "id": 1,
+        "name": "receipt",
+        "state": "pass"
+       },
+       {
+        "id": 2,
+        "name": "engine",
+        "state": "pass"
+       },
+       {
+        "id": 3,
+        "name": "registration",
+        "state": "pass"
+       },
+       {
+        "id": 4,
+        "name": "completeness",
+        "state": "pass"
+       },
+       {
+        "id": 5,
+        "name": "parity",
+        "state": "pass"
+       },
+       {
+        "id": 6,
+        "name": "infra",
+        "state": "pass"
+       },
+       {
+        "id": 7,
+        "name": "split",
+        "state": "pass"
+       },
+       {
+        "id": 8,
+        "name": "selection",
+        "state": "pass"
+       },
+       {
+        "id": 9,
+        "name": "touches",
+        "state": "pass"
+       },
+       {
+        "id": 10,
+        "name": "statistics",
+        "state": "pass"
+       },
+       {
+        "id": 11,
+        "name": "chain",
+        "state": "skip"
+       }
+      ],
+      "reasons": [],
+      "stats": {
+       "contrasts": [
+        {
+         "control": "minimal",
+         "delta_ppt_milli": -1000,
+         "lo_ppt_milli": -8000,
+         "treatment": "structured"
+        }
+       ],
+       "smoke": []
+      },
+      "verdict": "CONSISTENT"
+     }
+    },
+    {
+     "receipt": {
+      "benchmark": {
+       "dataset": {
+        "sealed": false
+       },
+       "id": "ifbench-100"
+      },
+      "claim": {
+       "design": {
+        "arms": [
+         {
+          "config": {
+           "profile": "minimal"
+          },
+          "id": "minimal",
+          "role": "control",
+          "treatment_paths": []
+         },
+         {
+          "config": {
+           "profile": "structured"
+          },
+          "id": "structured",
+          "role": "treatment",
+          "treatment_paths": [
+           "/config/profile"
+          ]
+         }
+        ],
+        "contrasts": [
+         {
+          "alpha_ppm": 50000,
+          "control": "minimal",
+          "direction": "greater",
+          "min_effect_ppt": 5,
+          "treatment": "structured"
+         }
+        ]
+       }
+      },
+      "engine": {
+       "base_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "run_id": "o1",
+      "samples": [
+       {
+        "item_id": "i001",
+        "item_input_sha256": "i001i001i001i001i001i001i001i001"
+       }
+      ]
+     },
+     "reference": "sha256:o",
+     "report": {
+      "checks": [
+       {
+        "id": 1,
+        "name": "receipt",
+        "state": "pass"
+       },
+       {
+        "id": 2,
+        "name": "engine",
+        "state": "pass"
+       },
+       {
+        "id": 3,
+        "name": "registration",
+        "state": "pass"
+       },
+       {
+        "id": 4,
+        "name": "completeness",
+        "state": "pass"
+       },
+       {
+        "id": 5,
+        "name": "parity",
+        "state": "pass"
+       },
+       {
+        "id": 6,
+        "name": "infra",
+        "state": "pass"
+       },
+       {
+        "id": 7,
+        "name": "split",
+        "state": "pass"
+       },
+       {
+        "id": 8,
+        "name": "selection",
+        "state": "pass"
+       },
+       {
+        "id": 9,
+        "name": "touches",
+        "state": "pass"
+       },
+       {
+        "id": 10,
+        "name": "statistics",
+        "state": "pass"
+       },
+       {
+        "id": 11,
+        "name": "chain",
+        "state": "skip"
+       }
+      ],
+      "reasons": [],
+      "stats": {
+       "contrasts": [
+        {
+         "control": "minimal",
+         "delta_ppt_milli": 500,
+         "lo_ppt_milli": -3000,
+         "treatment": "structured"
+        }
+       ],
+       "smoke": []
+      },
+      "verdict": "CONSISTENT"
+     }
+    }
+   ],
+   "name": "a guard contrast registered one-sided cannot certify no regression",
+   "primary": {
+    "receipt": {
+     "benchmark": {
+      "dataset": {
+       "sealed": false
+      },
+      "id": "humaneval-50"
+     },
+     "claim": {
+      "design": {
+       "arms": [
+        {
+         "config": {
+          "profile": "minimal"
+         },
+         "id": "minimal",
+         "role": "control",
+         "treatment_paths": []
+        },
+        {
+         "config": {
+          "profile": "structured"
+         },
+         "id": "structured",
+         "role": "treatment",
+         "treatment_paths": [
+          "/config/profile"
+         ]
+        }
+       ],
+       "contrasts": [
+        {
+         "alpha_ppm": 50000,
+         "control": "minimal",
+         "direction": "greater",
+         "min_effect_ppt": 20,
+         "treatment": "structured"
+        }
+       ]
+      }
+     },
+     "engine": {
+      "base_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     "run_id": "p1",
+     "samples": [
+      {
+       "item_id": "h001",
+       "item_input_sha256": "h001h001h001h001h001h001h001h001"
+      },
+      {
+       "item_id": "h002",
+       "item_input_sha256": "h002h002h002h002h002h002h002h002"
+      }
+     ]
+    },
+    "reference": "sha256:p",
+    "report": {
+     "checks": [
+      {
+       "id": 1,
+       "name": "receipt",
+       "state": "pass"
+      },
+      {
+       "id": 2,
+       "name": "engine",
+       "state": "pass"
+      },
+      {
+       "id": 3,
+       "name": "registration",
+       "state": "pass"
+      },
+      {
+       "id": 4,
+       "name": "completeness",
+       "state": "pass"
+      },
+      {
+       "id": 5,
+       "name": "parity",
+       "state": "pass"
+      },
+      {
+       "id": 6,
+       "name": "infra",
+       "state": "pass"
+      },
+      {
+       "id": 7,
+       "name": "split",
+       "state": "pass"
+      },
+      {
+       "id": 8,
+       "name": "selection",
+       "state": "pass"
+      },
+      {
+       "id": 9,
+       "name": "touches",
+       "state": "pass"
+      },
+      {
+       "id": 10,
+       "name": "statistics",
+       "state": "pass"
+      },
+      {
+       "id": 11,
+       "name": "chain",
+       "state": "skip"
+      }
+     ],
+     "reasons": [],
+     "stats": {
+      "contrasts": [
+       {
+        "control": "minimal",
+        "delta_ppt_milli": 22000,
+        "lo_ppt_milli": 5000,
+        "treatment": "structured"
+       }
+      ],
+      "smoke": []
+     },
+     "verdict": "CONSISTENT"
+    }
+   },
+   "reasons": [
+    "guard sha256:o (ifbench-100): structured vs minimal is not a registered two_sided contrast"
+   ]
+  },
+  {
+   "guards": [
+    {
+     "receipt": {
+      "benchmark": {
+       "dataset": {
+        "sealed": true
+       },
+       "id": "holdout-sealed"
+      },
+      "claim": {
+       "design": {
+        "arms": [
+         {
+          "config": {
+           "profile": "minimal"
+          },
+          "id": "minimal",
+          "role": "control",
+          "treatment_paths": []
+         },
+         {
+          "config": {
+           "profile": "structured"
+          },
+          "id": "structured",
+          "role": "treatment",
+          "treatment_paths": [
+           "/config/profile"
+          ]
+         }
+        ],
+        "contrasts": [
+         {
+          "alpha_ppm": 50000,
+          "control": "minimal",
+          "direction": "two_sided",
+          "min_effect_ppt": 10,
+          "treatment": "structured"
+         }
+        ]
+       }
+      },
+      "engine": {
+       "base_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "run_id": "h1",
+      "samples": [
+       {
+        "item_id": "s001",
+        "item_input_sha256": "s001s001s001s001s001s001s001s001"
+       },
+       {
+        "item_id": "s002",
+        "item_input_sha256": "s002s002s002s002s002s002s002s002"
+       }
+      ]
+     },
+     "reference": "sha256:h",
+     "report": {
+      "checks": [
+       {
+        "id": 1,
+        "name": "receipt",
+        "state": "pass"
+       },
+       {
+        "id": 2,
+        "name": "engine",
+        "state": "pass"
+       },
+       {
+        "id": 3,
+        "name": "registration",
+        "state": "unknown"
+       },
+       {
+        "id": 4,
+        "name": "completeness",
+        "state": "pass"
+       },
+       {
+        "id": 5,
+        "name": "parity",
+        "state": "pass"
+       },
+       {
+        "id": 6,
+        "name": "infra",
+        "state": "pass"
+       },
+       {
+        "id": 7,
+        "name": "split",
+        "state": "pass"
+       },
+       {
+        "id": 8,
+        "name": "selection",
+        "state": "pass"
+       },
+       {
+        "id": 9,
+        "name": "touches",
+        "state": "pass"
+       },
+       {
+        "id": 10,
+        "name": "statistics",
+        "state": "pass"
+       },
+       {
+        "id": 11,
+        "name": "chain",
+        "state": "skip"
+       }
+      ],
+      "reasons": [],
+      "stats": {
+       "contrasts": [
+        {
+         "control": "minimal",
+         "delta_ppt_milli": -1000,
+         "lo_ppt_milli": -8000,
+         "treatment": "structured"
+        }
+       ],
+       "smoke": []
+      },
+      "verdict": "CONSISTENT"
+     }
+    },
+    {
+     "receipt": {
+      "benchmark": {
+       "dataset": {
+        "sealed": false
+       },
+       "id": "ifbench-100"
+      },
+      "claim": {
+       "design": {
+        "arms": [
+         {
+          "config": {
+           "profile": "minimal"
+          },
+          "id": "minimal",
+          "role": "control",
+          "treatment_paths": []
+         },
+         {
+          "config": {
+           "profile": "structured"
+          },
+          "id": "structured",
+          "role": "treatment",
+          "treatment_paths": [
+           "/config/profile"
+          ]
+         }
+        ],
+        "contrasts": [
+         {
+          "alpha_ppm": 50000,
+          "control": "minimal",
+          "direction": "two_sided",
+          "min_effect_ppt": 5,
+          "treatment": "structured"
+         }
+        ]
+       }
+      },
+      "engine": {
+       "base_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "run_id": "o1",
+      "samples": [
+       {
+        "item_id": "i001",
+        "item_input_sha256": "i001i001i001i001i001i001i001i001"
+       }
+      ]
+     },
+     "reference": "sha256:o",
+     "report": {
+      "checks": [
+       {
+        "id": 1,
+        "name": "receipt",
+        "state": "pass"
+       },
+       {
+        "id": 2,
+        "name": "engine",
+        "state": "pass"
+       },
+       {
+        "id": 3,
+        "name": "registration",
+        "state": "pass"
+       },
+       {
+        "id": 4,
+        "name": "completeness",
+        "state": "pass"
+       },
+       {
+        "id": 5,
+        "name": "parity",
+        "state": "pass"
+       },
+       {
+        "id": 6,
+        "name": "infra",
+        "state": "pass"
+       },
+       {
+        "id": 7,
+        "name": "split",
+        "state": "pass"
+       },
+       {
+        "id": 8,
+        "name": "selection",
+        "state": "pass"
+       },
+       {
+        "id": 9,
+        "name": "touches",
+        "state": "pass"
+       },
+       {
+        "id": 10,
+        "name": "statistics",
+        "state": "pass"
+       },
+       {
+        "id": 11,
+        "name": "chain",
+        "state": "skip"
+       }
+      ],
+      "reasons": [],
+      "stats": {
+       "contrasts": [
+        {
+         "control": "minimal",
+         "delta_ppt_milli": 500,
+         "lo_ppt_milli": -3000,
+         "treatment": "structured"
+        }
+       ],
+       "smoke": []
+      },
+      "verdict": "CONSISTENT"
+     }
+    }
+   ],
+   "name": "a guard with a check the verifier could not decide is refused",
+   "primary": {
+    "receipt": {
+     "benchmark": {
+      "dataset": {
+       "sealed": false
+      },
+      "id": "humaneval-50"
+     },
+     "claim": {
+      "design": {
+       "arms": [
+        {
+         "config": {
+          "profile": "minimal"
+         },
+         "id": "minimal",
+         "role": "control",
+         "treatment_paths": []
+        },
+        {
+         "config": {
+          "profile": "structured"
+         },
+         "id": "structured",
+         "role": "treatment",
+         "treatment_paths": [
+          "/config/profile"
+         ]
+        }
+       ],
+       "contrasts": [
+        {
+         "alpha_ppm": 50000,
+         "control": "minimal",
+         "direction": "greater",
+         "min_effect_ppt": 20,
+         "treatment": "structured"
+        }
+       ]
+      }
+     },
+     "engine": {
+      "base_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     "run_id": "p1",
+     "samples": [
+      {
+       "item_id": "h001",
+       "item_input_sha256": "h001h001h001h001h001h001h001h001"
+      },
+      {
+       "item_id": "h002",
+       "item_input_sha256": "h002h002h002h002h002h002h002h002"
+      }
+     ]
+    },
+    "reference": "sha256:p",
+    "report": {
+     "checks": [
+      {
+       "id": 1,
+       "name": "receipt",
+       "state": "pass"
+      },
+      {
+       "id": 2,
+       "name": "engine",
+       "state": "pass"
+      },
+      {
+       "id": 3,
+       "name": "registration",
+       "state": "pass"
+      },
+      {
+       "id": 4,
+       "name": "completeness",
+       "state": "pass"
+      },
+      {
+       "id": 5,
+       "name": "parity",
+       "state": "pass"
+      },
+      {
+       "id": 6,
+       "name": "infra",
+       "state": "pass"
+      },
+      {
+       "id": 7,
+       "name": "split",
+       "state": "pass"
+      },
+      {
+       "id": 8,
+       "name": "selection",
+       "state": "pass"
+      },
+      {
+       "id": 9,
+       "name": "touches",
+       "state": "pass"
+      },
+      {
+       "id": 10,
+       "name": "statistics",
+       "state": "pass"
+      },
+      {
+       "id": 11,
+       "name": "chain",
+       "state": "skip"
+      }
+     ],
+     "reasons": [],
+     "stats": {
+      "contrasts": [
+       {
+        "control": "minimal",
+        "delta_ppt_milli": 22000,
+        "lo_ppt_milli": 5000,
+        "treatment": "structured"
+       }
+      ],
+      "smoke": []
+     },
+     "verdict": "CONSISTENT"
+    }
+   },
+   "reasons": [
+    "guard sha256:h (holdout-sealed): check 3 registration is unknown"
+   ]
+  },
+  {
+   "guards": [
+    {
+     "receipt": {
+      "benchmark": {
+       "dataset": {
+        "sealed": true
+       },
+       "id": "holdout-sealed"
+      },
+      "claim": {
+       "design": {
+        "arms": [
+         {
+          "config": {
+           "profile": "minimal"
+          },
+          "id": "minimal",
+          "role": "control",
+          "treatment_paths": []
+         },
+         {
+          "config": {
+           "profile": "structured"
+          },
+          "id": "structured",
+          "role": "treatment",
+          "treatment_paths": [
+           "/config/profile"
+          ]
+         }
+        ],
+        "contrasts": [
+         {
+          "alpha_ppm": 50000,
+          "control": "minimal",
+          "direction": "two_sided",
+          "min_effect_ppt": 10,
+          "treatment": "structured"
+         }
+        ]
+       }
+      },
+      "engine": {
+       "base_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "run_id": "h1",
+      "samples": [
+       {
+        "item_id": "s001",
+        "item_input_sha256": "s001s001s001s001s001s001s001s001"
+       },
+       {
+        "item_id": "s002",
+        "item_input_sha256": "s002s002s002s002s002s002s002s002"
+       }
+      ]
+     },
+     "reference": "sha256:h",
+     "report": {
+      "checks": [
+       {
+        "id": 1,
+        "name": "receipt",
+        "state": "pass"
+       },
+       {
+        "id": 2,
+        "name": "engine",
+        "state": "pass"
+       },
+       {
+        "id": 3,
+        "name": "registration",
+        "state": "pass"
+       },
+       {
+        "id": 4,
+        "name": "completeness",
+        "state": "pass"
+       },
+       {
+        "id": 5,
+        "name": "parity",
+        "state": "pass"
+       },
+       {
+        "id": 6,
+        "name": "infra",
+        "state": "pass"
+       },
+       {
+        "id": 7,
+        "name": "split",
+        "state": "pass"
+       },
+       {
+        "id": 8,
+        "name": "selection",
+        "state": "pass"
+       },
+       {
+        "id": 9,
+        "name": "touches",
+        "state": "pass"
+       },
+       {
+        "id": 10,
+        "name": "statistics",
+        "state": "pass"
+       },
+       {
+        "id": 11,
+        "name": "chain",
+        "state": "skip"
+       }
+      ],
+      "reasons": [],
+      "stats": {
+       "contrasts": [
+        {
+         "control": "minimal",
+         "delta_ppt_milli": -1000,
+         "lo_ppt_milli": -8000,
+         "treatment": "structured"
+        }
+       ],
+       "smoke": []
+      },
+      "verdict": "CONSISTENT"
+     }
+    },
+    {
+     "receipt": {
+      "benchmark": {
+       "dataset": {
+        "sealed": false
+       },
+       "id": "ifbench-100"
+      },
+      "claim": {
+       "design": {
+        "arms": [
+         {
+          "config": {
+           "profile": "minimal"
+          },
+          "id": "minimal",
+          "role": "control",
+          "treatment_paths": []
+         },
+         {
+          "config": {
+           "profile": "structured"
+          },
+          "id": "structured",
+          "role": "treatment",
+          "treatment_paths": [
+           "/config/profile"
+          ]
+         }
+        ],
+        "contrasts": [
+         {
+          "alpha_ppm": 50000,
+          "control": "minimal",
+          "direction": "two_sided",
+          "min_effect_ppt": 5,
+          "treatment": "structured"
+         }
+        ]
+       }
+      },
+      "engine": {
+       "base_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "run_id": "o1",
+      "samples": [
+       {
+        "item_id": "i001",
+        "item_input_sha256": "i001i001i001i001i001i001i001i001"
+       }
+      ]
+     },
+     "reference": "sha256:o",
+     "report": {
+      "checks": [
+       {
+        "id": 1,
+        "name": "receipt",
+        "state": "pass"
+       },
+       {
+        "id": 2,
+        "name": "engine",
+        "state": "pass"
+       },
+       {
+        "id": 3,
+        "name": "registration",
+        "state": "pass"
+       },
+       {
+        "id": 4,
+        "name": "completeness",
+        "state": "pass"
+       },
+       {
+        "id": 5,
+        "name": "parity",
+        "state": "pass"
+       },
+       {
+        "id": 6,
+        "name": "infra",
+        "state": "pass"
+       },
+       {
+        "id": 7,
+        "name": "split",
+        "state": "pass"
+       },
+       {
+        "id": 8,
+        "name": "selection",
+        "state": "pass"
+       },
+       {
+        "id": 9,
+        "name": "touches",
+        "state": "pass"
+       },
+       {
+        "id": 10,
+        "name": "statistics",
+        "state": "pass"
+       },
+       {
+        "id": 11,
+        "name": "chain",
+        "state": "skip"
+       }
+      ],
+      "reasons": [],
+      "stats": {
+       "contrasts": [
+        {
+         "control": "minimal",
+         "delta_ppt_milli": 500,
+         "lo_ppt_milli": -3000,
+         "treatment": "structured"
+        }
+       ],
+       "smoke": [
+        "power 410000 ppm at 40 items is under the registered 800000 ppm"
+       ]
+      },
+      "verdict": "CONSISTENT"
+     }
+    }
+   ],
+   "name": "an underpowered guard is refused",
+   "primary": {
+    "receipt": {
+     "benchmark": {
+      "dataset": {
+       "sealed": false
+      },
+      "id": "humaneval-50"
+     },
+     "claim": {
+      "design": {
+       "arms": [
+        {
+         "config": {
+          "profile": "minimal"
+         },
+         "id": "minimal",
+         "role": "control",
+         "treatment_paths": []
+        },
+        {
+         "config": {
+          "profile": "structured"
+         },
+         "id": "structured",
+         "role": "treatment",
+         "treatment_paths": [
+          "/config/profile"
+         ]
+        }
+       ],
+       "contrasts": [
+        {
+         "alpha_ppm": 50000,
+         "control": "minimal",
+         "direction": "greater",
+         "min_effect_ppt": 20,
+         "treatment": "structured"
+        }
+       ]
+      }
+     },
+     "engine": {
+      "base_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     "run_id": "p1",
+     "samples": [
+      {
+       "item_id": "h001",
+       "item_input_sha256": "h001h001h001h001h001h001h001h001"
+      },
+      {
+       "item_id": "h002",
+       "item_input_sha256": "h002h002h002h002h002h002h002h002"
+      }
+     ]
+    },
+    "reference": "sha256:p",
+    "report": {
+     "checks": [
+      {
+       "id": 1,
+       "name": "receipt",
+       "state": "pass"
+      },
+      {
+       "id": 2,
+       "name": "engine",
+       "state": "pass"
+      },
+      {
+       "id": 3,
+       "name": "registration",
+       "state": "pass"
+      },
+      {
+       "id": 4,
+       "name": "completeness",
+       "state": "pass"
+      },
+      {
+       "id": 5,
+       "name": "parity",
+       "state": "pass"
+      },
+      {
+       "id": 6,
+       "name": "infra",
+       "state": "pass"
+      },
+      {
+       "id": 7,
+       "name": "split",
+       "state": "pass"
+      },
+      {
+       "id": 8,
+       "name": "selection",
+       "state": "pass"
+      },
+      {
+       "id": 9,
+       "name": "touches",
+       "state": "pass"
+      },
+      {
+       "id": 10,
+       "name": "statistics",
+       "state": "pass"
+      },
+      {
+       "id": 11,
+       "name": "chain",
+       "state": "skip"
+      }
+     ],
+     "reasons": [],
+     "stats": {
+      "contrasts": [
+       {
+        "control": "minimal",
+        "delta_ppt_milli": 22000,
+        "lo_ppt_milli": 5000,
+        "treatment": "structured"
+       }
+      ],
+      "smoke": []
+     },
+     "verdict": "CONSISTENT"
+    }
+   },
+   "reasons": [
+    "guard sha256:o (ifbench-100): power 410000 ppm at 40 items is under the registered 800000 ppm"
+   ]
+  },
+  {
+   "guards": [
+    {
+     "receipt": {
+      "benchmark": {
+       "dataset": {
+        "sealed": true
+       },
+       "id": "holdout-sealed"
+      },
+      "claim": {
+       "design": {
+        "arms": [
+         {
+          "config": {
+           "profile": "minimal"
+          },
+          "id": "minimal",
+          "role": "control",
+          "treatment_paths": []
+         },
+         {
+          "config": {
+           "profile": "structured"
+          },
+          "id": "structured",
+          "role": "treatment",
+          "treatment_paths": [
+           "/config/profile"
+          ]
+         }
+        ],
+        "contrasts": [
+         {
+          "alpha_ppm": 50000,
+          "control": "minimal",
+          "direction": "two_sided",
+          "min_effect_ppt": 10,
+          "treatment": "structured"
+         }
+        ]
+       }
+      },
+      "engine": {
+       "base_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "run_id": "h1",
+      "samples": [
+       {
+        "item_id": "s001",
+        "item_input_sha256": "s001s001s001s001s001s001s001s001"
+       },
+       {
+        "item_id": "s002",
+        "item_input_sha256": "s002s002s002s002s002s002s002s002"
+       },
+       {
+        "item_id": "h001",
+        "item_input_sha256": "x"
+       }
+      ]
+     },
+     "reference": "sha256:h",
+     "report": {
+      "checks": [
+       {
+        "id": 1,
+        "name": "receipt",
+        "state": "pass"
+       },
+       {
+        "id": 2,
+        "name": "engine",
+        "state": "pass"
+       },
+       {
+        "id": 3,
+        "name": "registration",
+        "state": "pass"
+       },
+       {
+        "id": 4,
+        "name": "completeness",
+        "state": "pass"
+       },
+       {
+        "id": 5,
+        "name": "parity",
+        "state": "pass"
+       },
+       {
+        "id": 6,
+        "name": "infra",
+        "state": "pass"
+       },
+       {
+        "id": 7,
+        "name": "split",
+        "state": "pass"
+       },
+       {
+        "id": 8,
+        "name": "selection",
+        "state": "pass"
+       },
+       {
+        "id": 9,
+        "name": "touches",
+        "state": "pass"
+       },
+       {
+        "id": 10,
+        "name": "statistics",
+        "state": "pass"
+       },
+       {
+        "id": 11,
+        "name": "chain",
+        "state": "skip"
+       }
+      ],
+      "reasons": [],
+      "stats": {
+       "contrasts": [
+        {
+         "control": "minimal",
+         "delta_ppt_milli": -1000,
+         "lo_ppt_milli": -8000,
+         "treatment": "structured"
+        }
+       ],
+       "smoke": []
+      },
+      "verdict": "CONSISTENT"
+     }
+    },
+    {
+     "receipt": {
+      "benchmark": {
+       "dataset": {
+        "sealed": false
+       },
+       "id": "ifbench-100"
+      },
+      "claim": {
+       "design": {
+        "arms": [
+         {
+          "config": {
+           "profile": "minimal"
+          },
+          "id": "minimal",
+          "role": "control",
+          "treatment_paths": []
+         },
+         {
+          "config": {
+           "profile": "structured"
+          },
+          "id": "structured",
+          "role": "treatment",
+          "treatment_paths": [
+           "/config/profile"
+          ]
+         }
+        ],
+        "contrasts": [
+         {
+          "alpha_ppm": 50000,
+          "control": "minimal",
+          "direction": "two_sided",
+          "min_effect_ppt": 5,
+          "treatment": "structured"
+         }
+        ]
+       }
+      },
+      "engine": {
+       "base_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "run_id": "o1",
+      "samples": [
+       {
+        "item_id": "i001",
+        "item_input_sha256": "i001i001i001i001i001i001i001i001"
+       }
+      ]
+     },
+     "reference": "sha256:o",
+     "report": {
+      "checks": [
+       {
+        "id": 1,
+        "name": "receipt",
+        "state": "pass"
+       },
+       {
+        "id": 2,
+        "name": "engine",
+        "state": "pass"
+       },
+       {
+        "id": 3,
+        "name": "registration",
+        "state": "pass"
+       },
+       {
+        "id": 4,
+        "name": "completeness",
+        "state": "pass"
+       },
+       {
+        "id": 5,
+        "name": "parity",
+        "state": "pass"
+       },
+       {
+        "id": 6,
+        "name": "infra",
+        "state": "pass"
+       },
+       {
+        "id": 7,
+        "name": "split",
+        "state": "pass"
+       },
+       {
+        "id": 8,
+        "name": "selection",
+        "state": "pass"
+       },
+       {
+        "id": 9,
+        "name": "touches",
+        "state": "pass"
+       },
+       {
+        "id": 10,
+        "name": "statistics",
+        "state": "pass"
+       },
+       {
+        "id": 11,
+        "name": "chain",
+        "state": "skip"
+       }
+      ],
+      "reasons": [],
+      "stats": {
+       "contrasts": [
+        {
+         "control": "minimal",
+         "delta_ppt_milli": 500,
+         "lo_ppt_milli": -3000,
+         "treatment": "structured"
+        }
+       ],
+       "smoke": []
+      },
+      "verdict": "CONSISTENT"
+     }
+    }
+   ],
+   "name": "a held-out set that shares an item with the primary run is refused",
+   "primary": {
+    "receipt": {
+     "benchmark": {
+      "dataset": {
+       "sealed": false
+      },
+      "id": "humaneval-50"
+     },
+     "claim": {
+      "design": {
+       "arms": [
+        {
+         "config": {
+          "profile": "minimal"
+         },
+         "id": "minimal",
+         "role": "control",
+         "treatment_paths": []
+        },
+        {
+         "config": {
+          "profile": "structured"
+         },
+         "id": "structured",
+         "role": "treatment",
+         "treatment_paths": [
+          "/config/profile"
+         ]
+        }
+       ],
+       "contrasts": [
+        {
+         "alpha_ppm": 50000,
+         "control": "minimal",
+         "direction": "greater",
+         "min_effect_ppt": 20,
+         "treatment": "structured"
+        }
+       ]
+      }
+     },
+     "engine": {
+      "base_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     "run_id": "p1",
+     "samples": [
+      {
+       "item_id": "h001",
+       "item_input_sha256": "h001h001h001h001h001h001h001h001"
+      },
+      {
+       "item_id": "h002",
+       "item_input_sha256": "h002h002h002h002h002h002h002h002"
+      }
+     ]
+    },
+    "reference": "sha256:p",
+    "report": {
+     "checks": [
+      {
+       "id": 1,
+       "name": "receipt",
+       "state": "pass"
+      },
+      {
+       "id": 2,
+       "name": "engine",
+       "state": "pass"
+      },
+      {
+       "id": 3,
+       "name": "registration",
+       "state": "pass"
+      },
+      {
+       "id": 4,
+       "name": "completeness",
+       "state": "pass"
+      },
+      {
+       "id": 5,
+       "name": "parity",
+       "state": "pass"
+      },
+      {
+       "id": 6,
+       "name": "infra",
+       "state": "pass"
+      },
+      {
+       "id": 7,
+       "name": "split",
+       "state": "pass"
+      },
+      {
+       "id": 8,
+       "name": "selection",
+       "state": "pass"
+      },
+      {
+       "id": 9,
+       "name": "touches",
+       "state": "pass"
+      },
+      {
+       "id": 10,
+       "name": "statistics",
+       "state": "pass"
+      },
+      {
+       "id": 11,
+       "name": "chain",
+       "state": "skip"
+      }
+     ],
+     "reasons": [],
+     "stats": {
+      "contrasts": [
+       {
+        "control": "minimal",
+        "delta_ppt_milli": 22000,
+        "lo_ppt_milli": 5000,
+        "treatment": "structured"
+       }
+      ],
+      "smoke": []
+     },
+     "verdict": "CONSISTENT"
+    }
+   },
+   "reasons": [
+    "held-out sha256:h (holdout-sealed) shares items with the primary run"
+   ]
+  },
+  {
+   "guards": [
+    {
+     "receipt": {
+      "benchmark": {
+       "dataset": {
+        "sealed": true
+       },
+       "id": "holdout-sealed"
+      },
+      "claim": {
+       "design": {
+        "arms": [
+         {
+          "config": {
+           "profile": "minimal"
+          },
+          "id": "minimal",
+          "role": "control",
+          "treatment_paths": []
+         },
+         {
+          "config": {
+           "profile": "structured"
+          },
+          "id": "structured",
+          "role": "treatment",
+          "treatment_paths": [
+           "/config/profile"
+          ]
+         }
+        ],
+        "contrasts": [
+         {
+          "alpha_ppm": 50000,
+          "control": "minimal",
+          "direction": "two_sided",
+          "min_effect_ppt": 10,
+          "treatment": "structured"
+         }
+        ]
+       }
+      },
+      "engine": {
+       "base_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "run_id": "h1",
+      "samples": [
+       {
+        "item_id": "s001",
+        "item_input_sha256": "s001s001s001s001s001s001s001s001"
+       },
+       {
+        "item_id": "s002",
+        "item_input_sha256": "s002s002s002s002s002s002s002s002"
+       }
+      ]
+     },
+     "reference": "sha256:h",
+     "report": {
+      "checks": [
+       {
+        "id": 1,
+        "name": "receipt",
+        "state": "pass"
+       },
+       {
+        "id": 2,
+        "name": "engine",
+        "state": "pass"
+       },
+       {
+        "id": 3,
+        "name": "registration",
+        "state": "pass"
+       },
+       {
+        "id": 4,
+        "name": "completeness",
+        "state": "pass"
+       },
+       {
+        "id": 5,
+        "name": "parity",
+        "state": "pass"
+       },
+       {
+        "id": 6,
+        "name": "infra",
+        "state": "pass"
+       },
+       {
+        "id": 7,
+        "name": "split",
+        "state": "pass"
+       },
+       {
+        "id": 8,
+        "name": "selection",
+        "state": "pass"
+       },
+       {
+        "id": 9,
+        "name": "touches",
+        "state": "pass"
+       },
+       {
+        "id": 10,
+        "name": "statistics",
+        "state": "pass"
+       },
+       {
+        "id": 11,
+        "name": "chain",
+        "state": "skip"
+       }
+      ],
+      "reasons": [],
+      "stats": {
+       "contrasts": [
+        {
+         "control": "minimal",
+         "delta_ppt_milli": -1000,
+         "lo_ppt_milli": -8000,
+         "treatment": "structured"
+        }
+       ],
+       "smoke": []
+      },
+      "verdict": "CONSISTENT"
+     }
+    },
+    {
+     "receipt": {
+      "benchmark": {
+       "dataset": {
+        "sealed": false
+       },
+       "id": "ifbench-100"
+      },
+      "claim": {
+       "design": {
+        "arms": [
+         {
+          "config": {
+           "profile": "minimal"
+          },
+          "id": "minimal",
+          "role": "control",
+          "treatment_paths": []
+         },
+         {
+          "config": {
+           "profile": "structured"
+          },
+          "id": "structured",
+          "role": "treatment",
+          "treatment_paths": [
+           "/config/profile"
+          ]
+         }
+        ],
+        "contrasts": [
+         {
+          "alpha_ppm": 50000,
+          "control": "minimal",
+          "direction": "two_sided",
+          "min_effect_ppt": 5,
+          "treatment": "structured"
+         }
+        ]
+       }
+      },
+      "engine": {
+       "base_model_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "run_id": "o1",
+      "samples": [
+       {
+        "item_id": "i001",
+        "item_input_sha256": "i001i001i001i001i001i001i001i001"
+       }
+      ]
+     },
+     "reference": "sha256:o",
+     "report": {
+      "checks": [
+       {
+        "id": 1,
+        "name": "receipt",
+        "state": "pass"
+       },
+       {
+        "id": 2,
+        "name": "engine",
+        "state": "pass"
+       },
+       {
+        "id": 3,
+        "name": "registration",
+        "state": "pass"
+       },
+       {
+        "id": 4,
+        "name": "completeness",
+        "state": "pass"
+       },
+       {
+        "id": 5,
+        "name": "parity",
+        "state": "pass"
+       },
+       {
+        "id": 6,
+        "name": "infra",
+        "state": "pass"
+       },
+       {
+        "id": 7,
+        "name": "split",
+        "state": "pass"
+       },
+       {
+        "id": 8,
+        "name": "selection",
+        "state": "pass"
+       },
+       {
+        "id": 9,
+        "name": "touches",
+        "state": "pass"
+       },
+       {
+        "id": 10,
+        "name": "statistics",
+        "state": "pass"
+       },
+       {
+        "id": 11,
+        "name": "chain",
+        "state": "skip"
+       }
+      ],
+      "reasons": [],
+      "stats": {
+       "contrasts": [
+        {
+         "control": "minimal",
+         "delta_ppt_milli": 500,
+         "lo_ppt_milli": -3000,
+         "treatment": "structured"
+        }
+       ],
+       "smoke": []
+      },
+      "verdict": "CONSISTENT"
+     }
+    }
+   ],
+   "name": "a guard on another model is refused",
+   "primary": {
+    "receipt": {
+     "benchmark": {
+      "dataset": {
+       "sealed": false
+      },
+      "id": "humaneval-50"
+     },
+     "claim": {
+      "design": {
+       "arms": [
+        {
+         "config": {
+          "profile": "minimal"
+         },
+         "id": "minimal",
+         "role": "control",
+         "treatment_paths": []
+        },
+        {
+         "config": {
+          "profile": "structured"
+         },
+         "id": "structured",
+         "role": "treatment",
+         "treatment_paths": [
+          "/config/profile"
+         ]
+        }
+       ],
+       "contrasts": [
+        {
+         "alpha_ppm": 50000,
+         "control": "minimal",
+         "direction": "greater",
+         "min_effect_ppt": 20,
+         "treatment": "structured"
+        }
+       ]
+      }
+     },
+     "engine": {
+      "base_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     "run_id": "p1",
+     "samples": [
+      {
+       "item_id": "h001",
+       "item_input_sha256": "h001h001h001h001h001h001h001h001"
+      },
+      {
+       "item_id": "h002",
+       "item_input_sha256": "h002h002h002h002h002h002h002h002"
+      }
+     ]
+    },
+    "reference": "sha256:p",
+    "report": {
+     "checks": [
+      {
+       "id": 1,
+       "name": "receipt",
+       "state": "pass"
+      },
+      {
+       "id": 2,
+       "name": "engine",
+       "state": "pass"
+      },
+      {
+       "id": 3,
+       "name": "registration",
+       "state": "pass"
+      },
+      {
+       "id": 4,
+       "name": "completeness",
+       "state": "pass"
+      },
+      {
+       "id": 5,
+       "name": "parity",
+       "state": "pass"
+      },
+      {
+       "id": 6,
+       "name": "infra",
+       "state": "pass"
+      },
+      {
+       "id": 7,
+       "name": "split",
+       "state": "pass"
+      },
+      {
+       "id": 8,
+       "name": "selection",
+       "state": "pass"
+      },
+      {
+       "id": 9,
+       "name": "touches",
+       "state": "pass"
+      },
+      {
+       "id": 10,
+       "name": "statistics",
+       "state": "pass"
+      },
+      {
+       "id": 11,
+       "name": "chain",
+       "state": "skip"
+      }
+     ],
+     "reasons": [],
+     "stats": {
+      "contrasts": [
+       {
+        "control": "minimal",
+        "delta_ppt_milli": 22000,
+        "lo_ppt_milli": 5000,
+        "treatment": "structured"
+       }
+      ],
+      "smoke": []
+     },
+     "verdict": "CONSISTENT"
+    }
+   },
+   "reasons": [
+    "sha256:o (ifbench-100) does not measure the primary run's model"
+   ]
+  },
+  {
+   "guards": [
+    {
+     "receipt": {
+      "benchmark": {
+       "dataset": {
+        "sealed": true
+       },
+       "id": "holdout-sealed"
+      },
+      "claim": {
+       "design": {
+        "arms": [
+         {
+          "config": {
+           "profile": "minimal"
+          },
+          "id": "minimal",
+          "role": "control",
+          "treatment_paths": []
+         },
+         {
+          "config": {
+           "profile": "structured"
+          },
+          "id": "structured",
+          "role": "treatment",
+          "treatment_paths": [
+           "/config/profile"
+          ]
+         }
+        ],
+        "contrasts": [
+         {
+          "alpha_ppm": 50000,
+          "control": "minimal",
+          "direction": "two_sided",
+          "min_effect_ppt": 10,
+          "treatment": "structured"
+         }
+        ]
+       }
+      },
+      "engine": {
+       "base_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "run_id": "h1",
+      "samples": [
+       {
+        "item_id": "s001",
+        "item_input_sha256": "s001s001s001s001s001s001s001s001"
+       },
+       {
+        "item_id": "s002",
+        "item_input_sha256": "s002s002s002s002s002s002s002s002"
+       }
+      ]
+     },
+     "reference": "sha256:h",
+     "report": {
+      "checks": [
+       {
+        "id": 1,
+        "name": "receipt",
+        "state": "pass"
+       },
+       {
+        "id": 2,
+        "name": "engine",
+        "state": "pass"
+       },
+       {
+        "id": 3,
+        "name": "registration",
+        "state": "pass"
+       },
+       {
+        "id": 4,
+        "name": "completeness",
+        "state": "pass"
+       },
+       {
+        "id": 5,
+        "name": "parity",
+        "state": "pass"
+       },
+       {
+        "id": 6,
+        "name": "infra",
+        "state": "pass"
+       },
+       {
+        "id": 7,
+        "name": "split",
+        "state": "pass"
+       },
+       {
+        "id": 8,
+        "name": "selection",
+        "state": "pass"
+       },
+       {
+        "id": 9,
+        "name": "touches",
+        "state": "pass"
+       },
+       {
+        "id": 10,
+        "name": "statistics",
+        "state": "pass"
+       },
+       {
+        "id": 11,
+        "name": "chain",
+        "state": "skip"
+       }
+      ],
+      "reasons": [],
+      "stats": {
+       "contrasts": [
+        {
+         "control": "minimal",
+         "delta_ppt_milli": -1000,
+         "lo_ppt_milli": -8000,
+         "treatment": "structured"
+        }
+       ],
+       "smoke": []
+      },
+      "verdict": "CONSISTENT"
+     }
+    },
+    {
+     "receipt": {
+      "benchmark": {
+       "dataset": {
+        "sealed": false
+       },
+       "id": "ifbench-100"
+      },
+      "claim": {
+       "design": {
+        "arms": [
+         {
+          "config": {
+           "profile": "minimal"
+          },
+          "id": "minimal",
+          "role": "control",
+          "treatment_paths": []
+         },
+         {
+          "config": {
+           "profile": "other"
+          },
+          "id": "structured",
+          "role": "treatment",
+          "treatment_paths": [
+           "/config/profile"
+          ]
+         }
+        ],
+        "contrasts": [
+         {
+          "alpha_ppm": 50000,
+          "control": "minimal",
+          "direction": "two_sided",
+          "min_effect_ppt": 5,
+          "treatment": "structured"
+         }
+        ]
+       }
+      },
+      "engine": {
+       "base_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "run_id": "o1",
+      "samples": [
+       {
+        "item_id": "i001",
+        "item_input_sha256": "i001i001i001i001i001i001i001i001"
+       }
+      ]
+     },
+     "reference": "sha256:o",
+     "report": {
+      "checks": [
+       {
+        "id": 1,
+        "name": "receipt",
+        "state": "pass"
+       },
+       {
+        "id": 2,
+        "name": "engine",
+        "state": "pass"
+       },
+       {
+        "id": 3,
+        "name": "registration",
+        "state": "pass"
+       },
+       {
+        "id": 4,
+        "name": "completeness",
+        "state": "pass"
+       },
+       {
+        "id": 5,
+        "name": "parity",
+        "state": "pass"
+       },
+       {
+        "id": 6,
+        "name": "infra",
+        "state": "pass"
+       },
+       {
+        "id": 7,
+        "name": "split",
+        "state": "pass"
+       },
+       {
+        "id": 8,
+        "name": "selection",
+        "state": "pass"
+       },
+       {
+        "id": 9,
+        "name": "touches",
+        "state": "pass"
+       },
+       {
+        "id": 10,
+        "name": "statistics",
+        "state": "pass"
+       },
+       {
+        "id": 11,
+        "name": "chain",
+        "state": "skip"
+       }
+      ],
+      "reasons": [],
+      "stats": {
+       "contrasts": [
+        {
+         "control": "minimal",
+         "delta_ppt_milli": 500,
+         "lo_ppt_milli": -3000,
+         "treatment": "structured"
+        }
+       ],
+       "smoke": []
+      },
+      "verdict": "CONSISTENT"
+     }
+    }
+   ],
+   "name": "a guard measuring another treatment is refused",
+   "primary": {
+    "receipt": {
+     "benchmark": {
+      "dataset": {
+       "sealed": false
+      },
+      "id": "humaneval-50"
+     },
+     "claim": {
+      "design": {
+       "arms": [
+        {
+         "config": {
+          "profile": "minimal"
+         },
+         "id": "minimal",
+         "role": "control",
+         "treatment_paths": []
+        },
+        {
+         "config": {
+          "profile": "structured"
+         },
+         "id": "structured",
+         "role": "treatment",
+         "treatment_paths": [
+          "/config/profile"
+         ]
+        }
+       ],
+       "contrasts": [
+        {
+         "alpha_ppm": 50000,
+         "control": "minimal",
+         "direction": "greater",
+         "min_effect_ppt": 20,
+         "treatment": "structured"
+        }
+       ]
+      }
+     },
+     "engine": {
+      "base_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     "run_id": "p1",
+     "samples": [
+      {
+       "item_id": "h001",
+       "item_input_sha256": "h001h001h001h001h001h001h001h001"
+      },
+      {
+       "item_id": "h002",
+       "item_input_sha256": "h002h002h002h002h002h002h002h002"
+      }
+     ]
+    },
+    "reference": "sha256:p",
+    "report": {
+     "checks": [
+      {
+       "id": 1,
+       "name": "receipt",
+       "state": "pass"
+      },
+      {
+       "id": 2,
+       "name": "engine",
+       "state": "pass"
+      },
+      {
+       "id": 3,
+       "name": "registration",
+       "state": "pass"
+      },
+      {
+       "id": 4,
+       "name": "completeness",
+       "state": "pass"
+      },
+      {
+       "id": 5,
+       "name": "parity",
+       "state": "pass"
+      },
+      {
+       "id": 6,
+       "name": "infra",
+       "state": "pass"
+      },
+      {
+       "id": 7,
+       "name": "split",
+       "state": "pass"
+      },
+      {
+       "id": 8,
+       "name": "selection",
+       "state": "pass"
+      },
+      {
+       "id": 9,
+       "name": "touches",
+       "state": "pass"
+      },
+      {
+       "id": 10,
+       "name": "statistics",
+       "state": "pass"
+      },
+      {
+       "id": 11,
+       "name": "chain",
+       "state": "skip"
+      }
+     ],
+     "reasons": [],
+     "stats": {
+      "contrasts": [
+       {
+        "control": "minimal",
+        "delta_ppt_milli": 22000,
+        "lo_ppt_milli": 5000,
+        "treatment": "structured"
+       }
+      ],
+      "smoke": []
+     },
+     "verdict": "CONSISTENT"
+    }
+   },
+   "reasons": [
+    "sha256:o (ifbench-100) does not measure the primary run's treatment arm"
+   ]
+  },
+  {
+   "guards": [
+    {
+     "receipt": {
+      "benchmark": {
+       "dataset": {
+        "sealed": true
+       },
+       "id": "holdout-sealed"
+      },
+      "claim": {
+       "design": {
+        "arms": [
+         {
+          "config": {
+           "profile": "minimal"
+          },
+          "id": "minimal",
+          "role": "control",
+          "treatment_paths": []
+         },
+         {
+          "config": {
+           "profile": "structured"
+          },
+          "id": "structured",
+          "role": "treatment",
+          "treatment_paths": [
+           "/config/profile"
+          ]
+         }
+        ],
+        "contrasts": [
+         {
+          "alpha_ppm": 50000,
+          "control": "minimal",
+          "direction": "two_sided",
+          "min_effect_ppt": 10,
+          "treatment": "structured"
+         }
+        ]
+       }
+      },
+      "engine": {
+       "base_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "run_id": "h1",
+      "samples": [
+       {
+        "item_id": "s001",
+        "item_input_sha256": "s001s001s001s001s001s001s001s001"
+       },
+       {
+        "item_id": "s002",
+        "item_input_sha256": "s002s002s002s002s002s002s002s002"
+       }
+      ]
+     },
+     "reference": "sha256:h",
+     "report": {
+      "checks": [
+       {
+        "id": 1,
+        "name": "receipt",
+        "state": "pass"
+       },
+       {
+        "id": 2,
+        "name": "engine",
+        "state": "pass"
+       },
+       {
+        "id": 3,
+        "name": "registration",
+        "state": "pass"
+       },
+       {
+        "id": 4,
+        "name": "completeness",
+        "state": "pass"
+       },
+       {
+        "id": 5,
+        "name": "parity",
+        "state": "pass"
+       },
+       {
+        "id": 6,
+        "name": "infra",
+        "state": "pass"
+       },
+       {
+        "id": 7,
+        "name": "split",
+        "state": "pass"
+       },
+       {
+        "id": 8,
+        "name": "selection",
+        "state": "pass"
+       },
+       {
+        "id": 9,
+        "name": "touches",
+        "state": "pass"
+       },
+       {
+        "id": 10,
+        "name": "statistics",
+        "state": "pass"
+       },
+       {
+        "id": 11,
+        "name": "chain",
+        "state": "skip"
+       }
+      ],
+      "reasons": [],
+      "stats": {
+       "contrasts": [
+        {
+         "control": "minimal",
+         "delta_ppt_milli": -1000,
+         "lo_ppt_milli": -8000,
+         "treatment": "structured"
+        }
+       ],
+       "smoke": []
+      },
+      "verdict": "CONSISTENT"
+     }
+    },
+    {
+     "receipt": {
+      "benchmark": {
+       "dataset": {
+        "sealed": false
+       },
+       "id": "ifbench-100"
+      },
+      "claim": {
+       "design": {
+        "arms": [
+         {
+          "config": {
+           "profile": "minimal"
+          },
+          "id": "minimal",
+          "role": "control",
+          "treatment_paths": []
+         },
+         {
+          "config": {
+           "profile": "structured"
+          },
+          "id": "structured",
+          "role": "treatment",
+          "treatment_paths": [
+           "/config/profile"
+          ]
+         }
+        ],
+        "contrasts": [
+         {
+          "alpha_ppm": 50000,
+          "control": "minimal",
+          "direction": "two_sided",
+          "min_effect_ppt": 5,
+          "treatment": "structured"
+         }
+        ]
+       }
+      },
+      "engine": {
+       "base_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "run_id": "p1",
+      "samples": [
+       {
+        "item_id": "i001",
+        "item_input_sha256": "i001i001i001i001i001i001i001i001"
+       }
+      ]
+     },
+     "reference": "sha256:o",
+     "report": {
+      "checks": [
+       {
+        "id": 1,
+        "name": "receipt",
+        "state": "pass"
+       },
+       {
+        "id": 2,
+        "name": "engine",
+        "state": "pass"
+       },
+       {
+        "id": 3,
+        "name": "registration",
+        "state": "pass"
+       },
+       {
+        "id": 4,
+        "name": "completeness",
+        "state": "pass"
+       },
+       {
+        "id": 5,
+        "name": "parity",
+        "state": "pass"
+       },
+       {
+        "id": 6,
+        "name": "infra",
+        "state": "pass"
+       },
+       {
+        "id": 7,
+        "name": "split",
+        "state": "pass"
+       },
+       {
+        "id": 8,
+        "name": "selection",
+        "state": "pass"
+       },
+       {
+        "id": 9,
+        "name": "touches",
+        "state": "pass"
+       },
+       {
+        "id": 10,
+        "name": "statistics",
+        "state": "pass"
+       },
+       {
+        "id": 11,
+        "name": "chain",
+        "state": "skip"
+       }
+      ],
+      "reasons": [],
+      "stats": {
+       "contrasts": [
+        {
+         "control": "minimal",
+         "delta_ppt_milli": 500,
+         "lo_ppt_milli": -3000,
+         "treatment": "structured"
+        }
+       ],
+       "smoke": []
+      },
+      "verdict": "CONSISTENT"
+     }
+    }
+   ],
+   "name": "the primary run given again as a guard is refused",
+   "primary": {
+    "receipt": {
+     "benchmark": {
+      "dataset": {
+       "sealed": false
+      },
+      "id": "humaneval-50"
+     },
+     "claim": {
+      "design": {
+       "arms": [
+        {
+         "config": {
+          "profile": "minimal"
+         },
+         "id": "minimal",
+         "role": "control",
+         "treatment_paths": []
+        },
+        {
+         "config": {
+          "profile": "structured"
+         },
+         "id": "structured",
+         "role": "treatment",
+         "treatment_paths": [
+          "/config/profile"
+         ]
+        }
+       ],
+       "contrasts": [
+        {
+         "alpha_ppm": 50000,
+         "control": "minimal",
+         "direction": "greater",
+         "min_effect_ppt": 20,
+         "treatment": "structured"
+        }
+       ]
+      }
+     },
+     "engine": {
+      "base_model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     "run_id": "p1",
+     "samples": [
+      {
+       "item_id": "h001",
+       "item_input_sha256": "h001h001h001h001h001h001h001h001"
+      },
+      {
+       "item_id": "h002",
+       "item_input_sha256": "h002h002h002h002h002h002h002h002"
+      }
+     ]
+    },
+    "reference": "sha256:p",
+    "report": {
+     "checks": [
+      {
+       "id": 1,
+       "name": "receipt",
+       "state": "pass"
+      },
+      {
+       "id": 2,
+       "name": "engine",
+       "state": "pass"
+      },
+      {
+       "id": 3,
+       "name": "registration",
+       "state": "pass"
+      },
+      {
+       "id": 4,
+       "name": "completeness",
+       "state": "pass"
+      },
+      {
+       "id": 5,
+       "name": "parity",
+       "state": "pass"
+      },
+      {
+       "id": 6,
+       "name": "infra",
+       "state": "pass"
+      },
+      {
+       "id": 7,
+       "name": "split",
+       "state": "pass"
+      },
+      {
+       "id": 8,
+       "name": "selection",
+       "state": "pass"
+      },
+      {
+       "id": 9,
+       "name": "touches",
+       "state": "pass"
+      },
+      {
+       "id": 10,
+       "name": "statistics",
+       "state": "pass"
+      },
+      {
+       "id": 11,
+       "name": "chain",
+       "state": "skip"
+      }
+     ],
+     "reasons": [],
+     "stats": {
+      "contrasts": [
+       {
+        "control": "minimal",
+        "delta_ppt_milli": 22000,
+        "lo_ppt_milli": 5000,
+        "treatment": "structured"
+       }
+      ],
+      "smoke": []
+     },
+     "verdict": "CONSISTENT"
+    }
+   },
+   "reasons": [
+    "sha256:o (ifbench-100) repeats a run or a benchmark already given"
+   ]
+  }
+ ]
+}
