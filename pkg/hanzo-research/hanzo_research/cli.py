@@ -179,8 +179,8 @@ def _cap(out: Any, limit: int | None) -> Any:
 def main(argv: Iterable[str] | None = None) -> int:
     p = Parser(prog="hanzo-research", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--base", help="API base (RESEARCH_BASE, else https://api.hanzo.ai)")
-    p.add_argument("--org", help="act in this org (X-Org-Id); the token must belong to it")
-    p.add_argument("--project", help="the token's project (default: its claim)")
+    p.add_argument("--org", help="act in this org (X-Org-Id; defaults to HANZO_ORG_ID or IAM token org)")
+    p.add_argument("--project", help="project scope (X-Project-Id; defaults to RESEARCH_PROJECT or server default)")
     sub = p.add_subparsers(dest="cmd", required=True)
     json_flag = Parser(add_help=False)
     json_flag.add_argument("--json", action="store_true", help="accepted for parity; every answer is JSON")

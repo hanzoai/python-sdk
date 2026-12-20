@@ -65,8 +65,11 @@ def test_a_claim_names_its_protocol_and_source(server):
 
 
 def test_org_admin_needs_a_superadmin_token(server):
-    with pytest.raises(Denied, match="cannot act in org admin"):
+    n = len(server.fake.requests)
+    with pytest.raises(Denied, match="SuperAdmin required") as err:
         arena(server, org="admin").post_claims([claim()])
+    assert err.value.status == 403 and len(server.fake.requests) == n + 1
+    assert server.fake.requests[-1]["headers"]["X-Org-Id"] == "admin"
 
 
 def test_a_run_request_answers_what_is_held(server):

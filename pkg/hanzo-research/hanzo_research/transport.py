@@ -1,4 +1,4 @@
-"""One HTTP path to api.hanzo.ai for both clients: the credential, the acting org, retries, refusals.
+"""One HTTP path to api.hanzo.ai for both clients: the credential, optional org/project headers, retries, refusals.
 
 Stdlib only (urllib), so a zero-dependency harness can import it.
 """
@@ -16,7 +16,6 @@ from importlib import metadata
 
 import hanzo_login as login
 
-from . import wire
 from .errors import Error, Denied, Unavailable, refusal
 
 DEFAULT_BASE = "https://api.hanzo.ai"
@@ -30,7 +29,6 @@ except metadata.PackageNotFoundError:
 MAX_RESPONSE_BYTES = 64 << 20
 # 503 is the research store's failover answer ("retry"): asked again after 2, 4 and 8 s.
 WAITS = (2, 4, 8)
-ADMIN = "admin"
 LOOPBACK = ("127.0.0.1", "localhost", "::1")
 
 
@@ -40,16 +38,14 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 
 
 class Transport:
-    """Base URL, credential, acting org and project, shared by `Research` and `Arena`.
+    """Base URL, credential, and optional org/project headers shared by `Research` and `Arena`.
 
     `token` None resolves `hanzo_login`'s credential (`HANZO_API_KEY`, else `hanzo auth token`,
     else the legacy stored key) on the first call that needs one; "" sends no credential.
-    The org a call acts in is the server's rule, read from the token: a person's home org is
-    the first of its signed `orgs`, and `org` switches to another of them (`X-Org-Id`), any org
-    for a SuperAdmin (home `admin`); a machine token acts in its `owner` alone; an API key in
-    the org it was minted in. A switch the server would not honour, where it would act in the
-    home org instead, is refused here. The project is the token's `project` claim, `default` for a key or a
-    token naming none, and `project` (or RESEARCH_PROJECT) asking another is refused.
+    Hanzo IAM and `api.hanzo.ai` own all authentication and org/project authorization: this
+    transport sends `Authorization: Bearer <token>` and, when explicitly configured,
+    `X-Org-Id` (`org=` or `HANZO_ORG_ID`) and `X-Project-Id` (`project=`, `RESEARCH_PROJECT`,
+    or `HANZO_PROJECT_ID`) without inspecting JWT claims client-side.
     """
 
     def __init__(
@@ -68,8 +64,14 @@ class Transport:
         self.timeout = timeout
         self._token = token
         self._cli = False
-        self._org = (org or "").strip() or None
-        self._project = project or os.environ.get("RESEARCH_PROJECT") or None
+        raw_org = org if org is not None else os.environ.get("HANZO_ORG_ID")
+        self._org = (raw_org or "").strip() or None
+        raw_project = (
+            project
+            if project is not None
+            else (os.environ.get("RESEARCH_PROJECT") or os.environ.get("HANZO_PROJECT_ID"))
+        )
+        self._project = (raw_project or "").strip() or None
         self._checked = False
         self._opener = urllib.request.build_opener(_NoRedirect)
 
@@ -86,35 +88,19 @@ class Transport:
 
     @property
     def project(self) -> str:
-        """The project records are filed under: the token's claim, `default` for a key or none."""
-        tok = self.token
-        if tok:
-            return wire.claimed(tok) or "default"
-        return wire.scope(self._project or "")
+        """The configured project, or `default` when none is set."""
+        return self._project or "default"
 
     @property
     def org(self) -> str | None:
-        """The org calls act in: the one asked for, else the token's home org; None for a key or no token."""
-        return self._org or (_identity(self.token)[0] if self.token else None)
+        """The explicitly requested org (`org=` or `HANZO_ORG_ID`), or None when server/IAM decides."""
+        return self._org
 
     def _check(self) -> None:
         tok = self._token or ""
         if any(not 32 < ord(ch) < 127 for ch in tok):
             # never echoed: the value is a secret
             raise Denied("the credential holds characters an HTTP header cannot carry")
-        have = wire.claimed(tok) or "default"
-        if tok and self._project and wire.scope(self._project) != have:
-            raise Error(f"the token's project is {have}, not {self._project}: records would be filed under {have}")
-        if tok and self._org:
-            home, orgs, machine = _identity(tok)
-            if home is None:
-                raise Denied("an API key acts in the org it was minted in; org= cannot move it")
-            if machine and self._org != home:
-                raise Denied(f"a machine token acts in its own org, {home}, never {self._org}")
-            if home != ADMIN and self._org != home and (self._org == ADMIN or self._org not in orgs):
-                raise Denied(
-                    f"this token cannot act in org {self._org} (its orgs: {', '.join(orgs)}); the server would act in {home}"
-                )
         self._checked = True
 
     # ── calls ───────────────────────────────────────────────────────────────────
@@ -204,20 +190,11 @@ class Transport:
             tok = self.token
             if tok:
                 h["Authorization"] = f"Bearer {tok}"
-            h["X-Project-Id"] = self.project
+            if self._project:
+                h["X-Project-Id"] = self._project
             if self._org:
                 h["X-Org-Id"] = self._org
         return h
-
-
-def _identity(tok: str) -> tuple[str | None, list[str], bool]:
-    """(home org, signed orgs, machine) of a JWT as the server reads them; home None for a non-JWT key."""
-    c = wire.claims(tok)
-    if c is None:
-        return None, [], False
-    orgs = [str(m.get("org")) for m in c.get("orgs") or [] if isinstance(m, dict) and m.get("org")]
-    machine = c.get("type") == "application" or not orgs
-    return (str(c.get("owner") or "") if machine else orgs[0]), orgs, machine
 
 
 def _query(q: Mapping[str, Any] | None) -> str:
