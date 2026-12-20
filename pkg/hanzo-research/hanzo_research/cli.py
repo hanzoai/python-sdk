@@ -25,7 +25,7 @@ from typing import Any, Iterable
 from .benchmark import Arena
 from .client import Research
 from .controller import AutonomousController, CampaignRegistry
-from .errors import Error
+from .errors import Error, Missing
 from .protocol import LocalResearchLedger
 from .provenance import capture
 from .testing import impacted_benchmarks
@@ -83,6 +83,17 @@ def _add_auto_args(s: argparse.ArgumentParser, *, require_executor: bool = False
     )
 
 
+def _cap(out: Any, limit: int | None) -> Any:
+    if limit is None:
+        return out
+    n = max(0, limit)
+    if isinstance(out, list):
+        return out[:n]
+    if hasattr(out, "data") and isinstance(out.data, list):
+        out.data = out.data[:n]
+    return out
+
+
 def main(argv: Iterable[str] | None = None) -> int:
     p = argparse.ArgumentParser(
         prog="hanzo-research", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
@@ -111,6 +122,24 @@ def main(argv: Iterable[str] | None = None) -> int:
         s.add_argument(f"--{f}")
     s.add_argument("--public", metavar="ORG", help="runs: that org's public runs, read with no credential")
     s.add_argument("--in", dest="scope", help="narrow to one project of the org")
+    s.add_argument("--limit", type=int, help="maximum records to return")
+
+    s = sub.add_parser("studies", help="canonical studies (shorthand for `list studies`)")
+    s.add_argument("--id")
+    s.add_argument("--project", "--scope", "--in", dest="scope", help="narrow to one project of the org")
+    s.add_argument("--limit", type=int, help="maximum records to return")
+
+    s = sub.add_parser("runs", help="canonical runs (shorthand for `list runs`)")
+    for f in ("id", "benchmark", "system", "study", "completion", "since", "until"):
+        s.add_argument(f"--{f}")
+    s.add_argument("--public", metavar="ORG", help="that org's public runs, read with no credential")
+    s.add_argument("--project", "--scope", "--in", dest="scope", help="narrow to one project of the org")
+    s.add_argument("--limit", type=int, help="maximum records to return")
+
+    s = sub.add_parser("status", help="resolve a run, study, or job by id")
+    s.add_argument("id")
+    s.add_argument("--namespace", default="gpu-jobs", help="hanzoai/tasks namespace for job lookup (default gpu-jobs)")
+    s.add_argument("--run-id", help="optional task run id for job lookup")
 
     s = sub.add_parser("get", help="one record's canonical version")
     s.add_argument("id")
@@ -149,10 +178,15 @@ def main(argv: Iterable[str] | None = None) -> int:
     s.add_argument("--of", dest="owner", help="claims: only this org's")
 
     s = sub.add_parser("ledger", help="query the local shared WAL-backed research ledger")
-    s.add_argument("--dir", required=True, help="shared ledger directory")
+    s.add_argument(
+        "--dir",
+        default=str(Path.home() / ".hanzo" / "research"),
+        help="shared ledger directory (default ~/.hanzo/research)",
+    )
     s.add_argument("--repo")
     s.add_argument("--study")
     s.add_argument("--historical", action="store_true", default=None)
+    s.add_argument("--limit", type=int, help="maximum records to return")
 
     s = sub.add_parser("query", help="rich query of experiments across local ledger (--dir) or /v1/research")
     s.add_argument("--dir", help="local ledger directory (omit to query cloud /v1/research)")
@@ -162,6 +196,7 @@ def main(argv: Iterable[str] | None = None) -> int:
     s.add_argument("--backend")
     s.add_argument("--search", help="free-text search tokens (e.g. 'gb10 32k decode')")
     s.add_argument("--include-failures", action=argparse.BooleanOptionalAction, default=True)
+    s.add_argument("--limit", type=int, help="maximum records to return")
 
     s = sub.add_parser("failures", help="list refuted experiments with failure_diagnosis before proposing new runs")
     s.add_argument("--dir", help="local ledger directory (omit to query cloud /v1/research)")
@@ -260,7 +295,7 @@ def main(argv: Iterable[str] | None = None) -> int:
     )
 
     s = sub.add_parser("jobs", help="inspect, deduplicate, and cancel queued/running tasks in hanzoai/tasks")
-    s.add_argument("action", choices=("list", "get", "dupes", "cancel"))
+    s.add_argument("action", nargs="?", default="list", choices=("list", "get", "dupes", "cancel"))
     s.add_argument("--namespace", default="gpu-jobs", help="hanzoai/tasks namespace (default gpu-jobs)")
     s.add_argument("--id", dest="job_id", help="job/activity id (for `jobs get` / `jobs cancel`)")
     s.add_argument("--run-id", help="optional run id (resolved from the queue when omitted)")
@@ -330,8 +365,8 @@ def _build_controller(a: argparse.Namespace) -> tuple[AutonomousController, dict
 
 def run(a: argparse.Namespace) -> Any:
     if a.cmd == "ledger":
-        ledger = LocalResearchLedger(a.dir)
-        return [x.dump() for x in ledger.query(repo=a.repo, study=a.study, historical=a.historical)]
+        ledger = LocalResearchLedger(os.path.expanduser(a.dir))
+        return _cap([x.dump() for x in ledger.query(repo=a.repo, study=a.study, historical=a.historical)], a.limit)
     if a.cmd == "opportunities":
         ledger = LocalResearchLedger(a.dir)
         ops = [
@@ -341,18 +376,21 @@ def run(a: argparse.Namespace) -> Any:
         ]
         return sorted(ops, key=lambda o: (-o["priority_score"], o["opportunity_id"]))
     if a.cmd == "query" and a.dir:
-        ledger = LocalResearchLedger(a.dir)
-        return [
-            x.dump()
-            for x in ledger.query_experiments(
-                study=a.study,
-                verdict=a.verdict,
-                repo=a.repo,
-                backend=a.backend,
-                search=a.search,
-                include_failures=a.include_failures,
-            )
-        ]
+        ledger = LocalResearchLedger(os.path.expanduser(a.dir))
+        return _cap(
+            [
+                x.dump()
+                for x in ledger.query_experiments(
+                    study=a.study,
+                    verdict=a.verdict,
+                    repo=a.repo,
+                    backend=a.backend,
+                    search=a.search,
+                    include_failures=a.include_failures,
+                )
+            ],
+            a.limit,
+        )
     if a.cmd == "failures" and a.dir:
         ledger = LocalResearchLedger(a.dir)
         return [x.dump() for x in ledger.prior_failures(a.domain)]
@@ -513,6 +551,8 @@ def run(a: argparse.Namespace) -> Any:
         from .tasks import annotate_waiting
 
         if a.action == "list":
+            if a.limit is not None and a.limit <= 0:
+                return []
             return annotate_waiting(
                 r,
                 r.list_activities(
@@ -575,17 +615,20 @@ def run(a: argparse.Namespace) -> Any:
 
         return Spooler.drain(r, a.wal, a.cursor).dump()
     if a.cmd == "query":
-        return [
-            x.dump()
-            for x in r.query_experiments(
-                study=a.study,
-                verdict=a.verdict,
-                repo=a.repo,
-                backend=a.backend,
-                search=a.search,
-                include_failures=a.include_failures,
-            )
-        ]
+        return _cap(
+            [
+                x.dump()
+                for x in r.query_experiments(
+                    study=a.study,
+                    verdict=a.verdict,
+                    repo=a.repo,
+                    backend=a.backend,
+                    search=a.search,
+                    include_failures=a.include_failures,
+                )
+            ],
+            a.limit,
+        )
     if a.cmd == "failures":
         return [x.dump() for x in r.prior_failures(a.domain)]
     if a.cmd == "next":
@@ -604,33 +647,56 @@ def run(a: argparse.Namespace) -> Any:
                 i: r.grant(i, visibility=a.grant, publishable=a.publishable, trainable=a.trainable) for i in ids
             }
         return out
-    if a.cmd == "list":
-        w = a.what
+    if a.cmd in ("list", "studies", "runs"):
+        w = a.what if a.cmd == "list" else a.cmd
         if w == "runs":
-            return r.runs(
-                id=a.id,
-                benchmark=a.benchmark,
-                system=a.system,
-                study=a.study,
-                completion=a.completion,
-                since=a.since,
-                until=a.until,
-                project=a.scope,
-                org=a.public,
+            return _cap(
+                r.runs(
+                    id=a.id,
+                    benchmark=a.benchmark,
+                    system=a.system,
+                    study=a.study,
+                    completion=a.completion,
+                    since=a.since,
+                    until=a.until,
+                    project=a.scope,
+                    org=a.public,
+                ),
+                a.limit,
             )
         if w == "benchmarks":
-            return r.benchmarks(id=a.id, project=a.scope)
+            return _cap(r.benchmarks(id=a.id, project=a.scope), a.limit)
         if w == "studies":
-            return r.studies(id=a.id, project=a.scope)
+            return _cap(r.studies(id=a.id, project=a.scope), a.limit)
         if w == "papers":
-            return r.papers(id=a.id, study=a.study, cites=a.cites, project=a.scope)
+            return _cap(r.papers(id=a.id, study=a.study, cites=a.cites, project=a.scope), a.limit)
         if w == "experiments":
-            return r.query(project=a.scope, kind=a.kind)
+            return _cap(r.query(project=a.scope, kind=a.kind), a.limit)
         if w == "artifacts":
-            return r.artifacts(run=a.run, project=a.scope)
+            return _cap(r.artifacts(run=a.run, project=a.scope), a.limit)
         if w == "projects":
-            return r.projects()
+            return _cap(r.projects(), a.limit)
         return r.totals(project=a.scope)
+    if a.cmd == "status":
+        from .tasks import annotate_waiting
+
+        try:
+            return {"kind": "run", **dump(r.get_run(a.id))}
+        except Missing:
+            pass
+        try:
+            studies = r.studies(id=a.id)
+        except Missing:
+            studies = []
+        if studies:
+            return {"kind": "study", **dump(studies[0])}
+        try:
+            return {
+                "kind": "job",
+                **annotate_waiting(r, r.describe_activity(a.id, run_id=a.run_id, namespace=a.namespace)),
+            }
+        except Missing:
+            raise Missing(f"no run, study, or job {a.id!r}", 404)
     if a.cmd == "get":
         if a.public and a.kind != "run":
             raise ValueError("--public reads runs only")
