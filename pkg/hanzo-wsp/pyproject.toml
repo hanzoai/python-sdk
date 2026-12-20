@@ -1,6 +1,6 @@
 [project]
 name = "hanzo-wsp"
-version = "0.1.0"
+version = "0.1.1"
 description = "Sub-second Weight-Space Primitives (WSP), Surgical 1-by-1 Autopilot, and RecursiveSI v1 SDK — Python parity for native Rust `gen wsp`."
 readme = "README.md"
 license = "Apache-2.0"
