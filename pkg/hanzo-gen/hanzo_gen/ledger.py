@@ -42,6 +42,14 @@ def strings(v: Any) -> list[str]:
     return [x for x in v if isinstance(x, str)] if isinstance(v, list) else []
 
 
+def _hypothesis(h: Any) -> dict[str, Any]:
+    return {
+        "dataset_refs": strings(ix(h, "dataset_refs")),
+        "registered_at": ix(h, "registered_at") if isinstance(ix(h, "registered_at"), str) else "",
+        "proposer": ix(h, "proposer") if isinstance(ix(h, "proposer"), str) else "",
+    }
+
+
 class Snapshot:
     """A ledger read once and held. A section absent from the snapshot was not reachable; a key absent from a
     section is not in the ledger."""
@@ -57,37 +65,44 @@ class Snapshot:
 
     def hypothesis(self, hid: str) -> tuple[str, Any]:
         st, h = self._get("hypotheses", hid)
-        if st != FOUND:
-            return st, None
-        return FOUND, {
-            "dataset_refs": strings(ix(h, "dataset_refs")),
-            "registered_at": ix(h, "registered_at") if isinstance(ix(h, "registered_at"), str) else "",
-            "proposer": ix(h, "proposer") if isinstance(ix(h, "proposer"), str) else "",
-        }
+        return (FOUND, _hypothesis(h)) if st == FOUND else (st, None)
 
-    def registered_on(self, dataset_ref: str) -> tuple[str, Any]:
-        """Every hypothesis of the org whose ``dataset_refs`` carry this digest (``sha256:<hex>``): each is a registered
-        look at the items the digest names."""
+    def hypotheses(self) -> tuple[str, Any]:
+        """Every hypothesis the org holds, as ``(id, hypothesis)``: the registrations a run's looks are counted from."""
         all_ = ix(self.d, "hypotheses")
-        if all_ is None or not isinstance(all_, dict):
+        if not isinstance(all_, dict):
             return UNREACHABLE, None
-        return FOUND, [
-            {"id": hid, "registered_at": ix(h, "registered_at") if isinstance(ix(h, "registered_at"), str) else ""}
-            for hid, h in all_.items()
-            if dataset_ref in strings(ix(h, "dataset_refs"))
-        ]
+        return FOUND, [(hid, _hypothesis(h)) for hid, h in all_.items()]
 
     def receipt(self, sha: str) -> tuple[str, Any]:
         return self._get("receipts", sha)
 
 
 class RegradeSnapshot:
-    """What running the pinned grader again gave, read once and held: ``{graders: {<grader digest>: {<item input
-    sha256>: {<completion sha256>: {score_micros, out_sha256}}}}}``. An absent ``graders`` is unreachable, an absent
-    key missing. Mirrors ``src/receipt/regrade.rs``."""
+    """What the registry holds of a benchmark and what running the pinned grader again gave, read once and held:
+    ``{graders: {<grader digest>: {<item input sha256>: {<completion sha256>: {score_micros, out_sha256}}}},
+    benchmarks: [{repo, commit, items: [{id, input_sha256}], grader: {digest, kind}}]}``. An absent section is
+    unreachable, an absent key or no entry for the repo at the commit missing, two entries for it unreachable. Mirrors
+    ``src/receipt/regrade.rs``."""
 
     def __init__(self, data: Any, origin: Origin = LOCAL) -> None:
         self.d, self.origin = data, origin
+
+    def benchmark(self, repo: str, commit: str) -> tuple[str, Any]:
+        """The benchmark ``repo`` holds at ``commit``: every item as ``(id, input_sha256)``, the grader's digest and kind."""
+        all_ = ix(self.d, "benchmarks")
+        if not isinstance(all_, list):
+            return UNREACHABLE, None
+        held = [b for b in all_ if ix(b, "repo") == repo and ix(b, "commit") == commit]
+        if not held:
+            return MISSING, None
+        if len(held) > 1:
+            return UNREACHABLE, None
+        b = held[0]
+        rows, digest, kind = ix(b, "items"), ix(b, "grader", "digest"), ix(b, "grader", "kind")
+        if isinstance(rows, list) and all(isinstance(r, dict) and isinstance(r.get("id"), str) and isinstance(r.get("input_sha256"), str) for r in rows) and isinstance(digest, str) and isinstance(kind, str):
+            return FOUND, {"items": [(r["id"], r["input_sha256"]) for r in rows], "grader_digest": digest, "grader_kind": kind}
+        return UNREACHABLE, None
 
     def grade(self, grader: str, item_input: str, completion: str) -> tuple[str, Any]:
         graders = ix(self.d, "graders")

@@ -1,13 +1,15 @@
 """Hashes and chains of ``hanzo-run-receipt/v1``; mirrors ``src/receipt/{hash,build}.rs``.
 
-``canon`` is canonical JSON (keys sorted, no whitespace), ``H`` is SHA-256. Every tag is followed
-by a NUL byte and a 64-hex digest enters a hash as its 32 bytes. Hashed objects hold no floats.
+``canon`` is canonical JSON (keys sorted, no whitespace, numbers as RFC 8785 writes them), ``H`` is SHA-256.
+Every tag is followed by a NUL byte and a 64-hex digest enters a hash as its 32 bytes. A hashed object holds
+no float except under an arm's ``config.request``, the body its requests are made of.
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
+from decimal import Decimal
 from typing import Any, Iterable
 
 
@@ -15,8 +17,49 @@ def sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def _number(v: int | float) -> str:
+    """An integer in ``[-2**63, 2**64)`` in full; any other number as ECMAScript writes it (RFC 8785 3.2.2.3): the
+    shortest digits that read back to the same double, in plain decimal for a decimal exponent from -6 to 21 and in
+    exponent form outside it, and zero, ``-0`` too, as ``0``."""
+    if isinstance(v, int) and -(1 << 63) <= v < 1 << 64:
+        return str(v)
+    f = float(v)
+    if f != f or f in (float("inf"), float("-inf")):
+        raise ValueError("a number JSON cannot write")
+    if f == 0:
+        return "0"
+    t = Decimal(repr(abs(f))).as_tuple()
+    digits = "".join(map(str, t.digits))
+    kept = digits.rstrip("0")
+    exp = int(t.exponent) + len(digits) - len(kept)
+    k, n = len(kept), len(kept) + exp
+    sign = "-" if f < 0 else ""
+    if k <= n <= 21:
+        return sign + kept + "0" * (n - k)
+    if 0 < n <= 21:
+        return sign + kept[:n] + "." + kept[n:]
+    if -6 < n <= 0:
+        return sign + "0." + "0" * -n + kept
+    e = n - 1
+    return sign + kept[0] + ("." + kept[1:] if k > 1 else "") + "e" + ("-" if e < 0 else "+") + str(abs(e))
+
+
 def canon(v: Any) -> str:
-    return json.dumps(v, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
+    if v is None:
+        return "null"
+    if v is True:
+        return "true"
+    if v is False:
+        return "false"
+    if isinstance(v, (int, float)):
+        return _number(v)
+    if isinstance(v, str):
+        return json.dumps(v, ensure_ascii=False)
+    if isinstance(v, (list, tuple)):
+        return "[" + ",".join(canon(x) for x in v) + "]"
+    if isinstance(v, dict):
+        return "{" + ",".join(json.dumps(k, ensure_ascii=False) + ":" + canon(v[k]) for k in sorted(v)) + "}"
+    raise TypeError(f"{type(v).__name__} is not JSON")
 
 
 def canon_sha256(v: Any) -> str:
@@ -58,7 +101,7 @@ def prompt_hash(nonce: Any, input_ids: Any, item: Any, request: Any) -> str | No
     """The A-Chain ``PromptHash`` of one request: ``H("hanzo/attest/prompt/v1" 0 nonce input_ids item request)``. The nonce
     is the request's own (``nonce_of``); ``input_ids`` is the engine's ``usage.run.input_ids_sha256`` for the call, ``item``
     and ``request`` are hanzod's ``item_sha256`` and ``request_sha256`` of the body it received, which the verifier derives
-    from the registered item input and the registered arm's request digest."""
+    from the registered item input and the request the registered arm sends (``request_digest`` of its ``config.request``)."""
     parts = [unhex(nonce), unhex(input_ids), unhex(item), unhex(request)]
     return None if any(p is None for p in parts) else _tagged("hanzo/attest/prompt/v1", *parts)  # type: ignore[arg-type]
 
@@ -83,14 +126,19 @@ def item_sha256(body: dict[str, Any]) -> str | None:
     return sha256(content.encode()) if isinstance(content, str) else canon_sha256(content)
 
 
+def request_digest(request: dict[str, Any]) -> str:
+    """The request digest of what an arm sends before the item: ``H("hanzo/attest/request/v1" 0 canon(request without
+    stream, stream_options and user))``. An arm registers the request itself, in ``config.request``, and the verifier
+    derives this digest from it."""
+    return _tagged("hanzo/attest/request/v1", canon(without(request, ["stream", "stream_options", "user"])).encode())
+
+
 def request_sha256(body: dict[str, Any]) -> str | None:
-    """The request digest of a chat request body: ``H("hanzo/attest/request/v1" 0 canon(body without its last message,
-    stream, stream_options and user))``."""
+    """The request digest of a chat request body: that of the body without its last message, the item."""
     msgs = body.get("messages") if isinstance(body, dict) else None
     if not isinstance(msgs, list) or not msgs:
         return None
-    rest = {**without(body, ["stream", "stream_options", "user"]), "messages": msgs[:-1]}
-    return _tagged("hanzo/attest/request/v1", canon(rest).encode())
+    return request_digest({**body, "messages": msgs[:-1]})
 
 
 def output_hash(completion_sha256: Any, output_ids: Any) -> str | None:
@@ -104,14 +152,14 @@ def list_sha256(items: list[tuple[str, str]]) -> str:
 
 
 def float_at(v: Any, at: str = "$") -> str | None:
-    """The path of the first float anywhere in ``v``. An integer outside ``[-2**63, 2**64)`` is one: a reader
-    without arbitrary-precision integers reads it as a float."""
+    """The path of the first float anywhere in ``v``, except in the request an arm's ``config`` holds. An integer
+    outside ``[-2**63, 2**64)`` is one: a reader without arbitrary-precision integers reads it as a float."""
     if isinstance(v, float) or (isinstance(v, int) and not isinstance(v, bool) and not -(1 << 63) <= v < 1 << 64):
         return at
     if isinstance(v, list):
         return next((p for i, x in enumerate(v) if (p := float_at(x, f"{at}[{i}]"))), None)
     if isinstance(v, dict):
-        return next((p for k, x in v.items() if (p := float_at(x, f"{at}.{k}"))), None)
+        return next((p for k, x in v.items() if not f"{at}.{k}".endswith(".config.request") and (p := float_at(x, f"{at}.{k}"))), None)
     return None
 
 

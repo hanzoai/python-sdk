@@ -10,7 +10,7 @@ from typing import Any
 
 from hanzo_gen import chain, power, spec, verify
 from hanzo_gen.ledger import Origin, RegradeSnapshot
-from hanzo_gen.run_receipt import finish, nonce_of, output_hash, prompt_hash, receipt_hash, request_sha256, item_sha256
+from hanzo_gen.run_receipt import canon, finish, nonce_of, output_hash, prompt_hash, receipt_hash, request_sha256, item_sha256
 
 
 def read_json(rel: str) -> Any:
@@ -155,6 +155,8 @@ def test_the_preimages_match_the_spec() -> None:
         parts = c["parts"]
         folded = parts[0] if len(parts) == 1 else hashlib.sha256(b"hanzo/run/fold/v1" + struct.pack("<Q", len(parts)) + b"".join(bytes.fromhex(p) for p in parts)).hexdigest()
         assert folded == c["sha256"], c
+    for c in f["canon"]["cases"]:
+        assert canon(json.loads(c["json"])) == c["canon"], c
     for c in f["request"]["cases"]:
         assert (item_sha256(c["body"]), request_sha256(c["body"])) == (c["item_sha256"], c["request_sha256"]), c
     for c in f["nonce"]["cases"]:

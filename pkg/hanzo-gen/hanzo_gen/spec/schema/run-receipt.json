@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "hanzo-run-receipt/v1",
-  "description": "One receipt for an eval or RSI run, written by the harness that ran it. Every digest is 64 lowercase hex (never all zero), with no `sha256:` prefix; `hypothesis_id` is the ledger's own opaque id. Hashed objects hold no floats: rates are integers (ppm, ppt, micros) and decimal parameters are strings. `limits` is recorded and never enforced: null is no limit. `claim.hypothesis_id` is null only for the roles select and smoke. `kind` rsi requires `compute_matched`. `started_at` is the harness clock at the first request.",
+  "description": "One receipt for an eval or RSI run, written by the harness that ran it. Every digest is 64 lowercase hex (never all zero), with no `sha256:` prefix; `hypothesis_id` is the ledger's own opaque id. Hashed objects hold no floats: rates are integers (ppm, ppt, micros) and decimal parameters are strings; the one exception is an arm's `config.request`, the chat body its requests are made of, whose numbers are written as RFC 8785 writes them. A grader of kind `program` is a pure function of the item input and the completion; one whose verdict is a function of the final workspace is `workspace`. `created_at` is not before `started_at` plus the longest sample. `limits` is recorded and never enforced: null is no limit. `claim.hypothesis_id` is null only for the roles select and smoke. `kind` rsi requires `compute_matched`. `started_at` is the harness clock at the first request.",
   "type": "object",
   "required": [
     "schema",
@@ -68,7 +68,7 @@
           "properties": {
             "id": {"type": ["string", "null"]},
             "digest": {"$ref": "#/$defs/hexnull"},
-            "kind": {"enum": ["program", "llm_judge", "rubric"]},
+            "kind": {"enum": ["program", "workspace", "llm_judge", "rubric"]},
             "pass_rule": {"type": "string"}
           }
         },
@@ -445,13 +445,13 @@
               "required": ["digest", "kind"],
               "properties": {
                 "digest": {"$ref": "#/$defs/hex"},
-                "kind": {"enum": ["program", "llm_judge", "rubric"]}
+                "kind": {"enum": ["program", "workspace", "llm_judge", "rubric"]}
               }
             },
             "source": {
               "type": "object",
-              "required": ["commit"],
-              "properties": {"commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"}}
+              "required": ["repo", "commit"],
+              "properties": {"repo": {"type": "string", "minLength": 1}, "commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"}}
             }
           }
         },
