@@ -51,7 +51,10 @@ def test_a_changed_line_breaks_the_chain(tmp_path):
         wal.verify(w.path)
 
 
-def test_workers_merge_in_one_order(tmp_path):
+def test_workers_merge_in_one_order(tmp_path, monkeypatch):
+    # Exercise the worker tie break even if fsync crosses a clock tick.
+    stamp = wal.now()
+    monkeypatch.setattr(wal, "now", lambda: stamp)
     a = ResearchWal.open(str(tmp_path), "run", "worker-a")
     b = ResearchWal.open(str(tmp_path), "run", "worker-b")
     evs = [b.append("x", {"i": 1}), a.append("x", {"i": 1}), a.append("x", {"i": 2})]

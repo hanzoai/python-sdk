@@ -401,6 +401,7 @@ def test_iam_and_kms_tokens_pass_through_without_client_jwt_blocking(server):
 
     plain_key = client(server, token="sk-opaque")
     assert plain_key.org is None and plain_key.project == "default"
+    seed(server)
     assert plain_key.runs().total == 1
     hdrs = server.fake.requests[-1]["headers"]
     assert hdrs["Authorization"] == "Bearer sk-opaque" and "X-Org-Id" not in hdrs and "X-Project-Id" not in hdrs
