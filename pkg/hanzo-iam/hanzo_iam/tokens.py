@@ -14,6 +14,7 @@ can tell "your token expired" from "you are offline".
 from __future__ import annotations
 
 import asyncio
+import json
 import threading
 import time
 import weakref
@@ -24,7 +25,7 @@ from typing import Any
 import httpx
 import jwt
 
-from . import mldsa, routes
+from . import mldsa
 
 # Signature algorithms iam issues: ML-DSA-65, which PyJWT does not know, so it is
 # read by `mldsa` — and, until the issuer stops signing anything else, the
@@ -61,6 +62,85 @@ class Verification:
 _KEYS_TTL = 600.0
 _KEYS_FLOOR = 10.0
 _KEYS_STALE = max(4 * _KEYS_TTL, 3600.0)
+_FETCH_DEADLINE = 10.0  # the whole read of a key set, connect to last byte
+_FETCH_MAX_BYTES = 1024 * 1024
+
+
+class JwksUnreachable(Exception):
+    """The JWKS could not be fetched."""
+
+
+class _Flight:
+    """A key-set read in progress. A caller that needs the answer waits on `done`;
+    no lock is held while it does, so a slow endpoint holds up the callers that
+    need it and nobody else."""
+
+    def __init__(self) -> None:
+        self.done = threading.Event()
+        self.failure: Exception | None = None
+
+    def wait(self) -> None:
+        # The read is bounded by _FETCH_DEADLINE on its own; the margin only keeps
+        # a defect there from holding a caller for good.
+        self.done.wait(_FETCH_DEADLINE + 2.0)
+
+
+def _get(jwks_uri: str) -> Any:
+    """One read of the key set: no redirect is followed, the status is 200, the
+    body is at most 1 MiB (the read stops and the connection is dropped at the
+    first byte past it) and the last byte arrives within the deadline. The body
+    is the document, or None when it is not JSON — which is what an HTML sign-in
+    page deserialises to and which publishes no key."""
+    deadline = time.monotonic() + _FETCH_DEADLINE
+    body = bytearray()
+    try:
+        with (
+            httpx.Client(follow_redirects=False, timeout=_FETCH_DEADLINE) as client,
+            client.stream("GET", jwks_uri, headers={"Accept": "application/json"}) as response,
+        ):
+            if response.status_code != 200:
+                raise JwksUnreachable(f"{jwks_uri} answered {response.status_code}")
+            declared = response.headers.get("content-length", "")
+            if declared.isdigit() and int(declared) > _FETCH_MAX_BYTES:
+                raise JwksUnreachable(f"{jwks_uri} announced more than {_FETCH_MAX_BYTES} bytes")
+            for chunk in response.iter_bytes():
+                body += chunk
+                if len(body) > _FETCH_MAX_BYTES:
+                    raise JwksUnreachable(f"{jwks_uri} answered with more than {_FETCH_MAX_BYTES} bytes")
+                if time.monotonic() > deadline:
+                    raise JwksUnreachable(f"{jwks_uri} did not finish answering in {_FETCH_DEADLINE:g} s")
+            kind = response.headers.get("content-type", "")
+    except httpx.HTTPError as e:
+        raise JwksUnreachable(str(e)) from e
+    if "json" not in kind:
+        return None
+    try:
+        return json.loads(bytes(body))
+    except ValueError:
+        return None
+
+
+def _fetch_jwks(jwks_uri: str) -> Any:
+    """The JWKS document, or None when the body is not JSON. The whole read, name
+    lookup included, gets _FETCH_DEADLINE seconds: past it the caller stops
+    waiting, whatever the read is doing."""
+    outcome: list[tuple[bool, Any]] = []
+
+    def read() -> None:
+        try:
+            outcome.append((True, _get(jwks_uri)))
+        except Exception as e:  # handed to the caller below
+            outcome.append((False, e))
+
+    worker = threading.Thread(target=read, daemon=True)
+    worker.start()
+    worker.join(_FETCH_DEADLINE)
+    if not outcome:
+        raise JwksUnreachable(f"{jwks_uri} did not answer in {_FETCH_DEADLINE:g} s")
+    ok, value = outcome[0]
+    if ok:
+        return value
+    raise value
 
 
 _GATES: weakref.WeakKeyDictionary[asyncio.AbstractEventLoop, asyncio.Lock] = weakref.WeakKeyDictionary()
@@ -78,16 +158,30 @@ def _gate() -> asyncio.Lock:
 
 class JwkClient(jwt.PyJWKClient):
     """PyJWKClient that holds the key set itself: refetched past the TTL and for
-    a `kid` it does not hold, never more than once per floor and one thread at a
-    time. The set an answer publishes replaces the one held; a refetch that
-    fails keeps it only until it is older than the stale bound."""
+    a `kid` it does not hold, never more than once per floor and by one caller
+    at a time, the others waiting on that read outside any lock. A set an answer
+    publishes replaces the one held; a refetch that fails, or answers with no
+    usable key, keeps it only until it is older than the stale bound. The read
+    is bounded like every key fetch: a redirect is a failure, the body is at
+    most 1 MiB and the whole of it must arrive within 10 seconds."""
 
     def __init__(self, uri: str):
-        super().__init__(uri, cache_jwk_set=False, timeout=8.0)
+        super().__init__(uri, cache_jwk_set=False, timeout=_FETCH_DEADLINE)
         self._set: jwt.PyJWKSet | None = None
         self._good = 0.0  # when the last fetch that answered was made
         self._asked: float | None = None  # when the endpoint was last asked, answered or not
-        self._one = threading.Lock()
+        self._flight: _Flight | None = None
+        self._one = threading.Lock()  # guards the four above; never held while the network is waited on
+
+    def fetch_data(self) -> Any:
+        """The key set document, read under the bounds above."""
+        try:
+            document = _fetch_jwks(self.uri)
+        except JwksUnreachable as e:
+            raise jwt.exceptions.PyJWKClientConnectionError(str(e)) from e
+        if not isinstance(document, dict):
+            raise jwt.exceptions.PyJWKClientError(f"{self.uri} did not answer with a JSON object")
+        return document
 
     def held(self, token: str):
         """The signing key `token` names, when the set held is inside its TTL and
@@ -119,25 +213,49 @@ class JwkClient(jwt.PyJWKClient):
             return await asyncio.to_thread(self.get_signing_key_from_jwt, token)
 
     def get_jwk_set(self, refresh: bool = False):
+        lead = False
         with self._one:
             now = time.monotonic()
             if self._set is not None and now - self._good > _KEYS_STALE:
                 self._set = None
             due = self._set is None or refresh or now - self._good >= _KEYS_TTL
-            if due and (self._asked is None or now - self._asked >= _KEYS_FLOOR):
+            flight = self._flight if due else None
+            if due and flight is None and (self._asked is None or now - self._asked >= _KEYS_FLOOR):
                 self._asked = now
-                try:
-                    self._set = super().get_jwk_set(True)
-                    self._good = now
-                except jwt.exceptions.PyJWKClientConnectionError:
-                    if self._set is None:
-                        raise
-                except jwt.exceptions.PyJWKClientError:
-                    self._set = None
-                    raise
+                flight = self._flight = _Flight()
+                lead = True
+        if flight is not None:
+            if lead:
+                self._read(flight)
+            else:
+                flight.wait()
+        with self._one:
+            if self._set is not None and time.monotonic() - self._good > _KEYS_STALE:
+                self._set = None
             if self._set is None:
+                if flight is not None and flight.failure is not None:
+                    raise flight.failure
                 raise jwt.exceptions.PyJWKClientConnectionError("the keys were asked for less than 10 seconds ago")
             return self._set
+
+    def _read(self, flight: _Flight) -> None:
+        """The leader's read. However it ends, the flight is settled."""
+        fresh: jwt.PyJWKSet | None = None
+        failure: Exception | None = None
+        try:
+            fresh = jwt.PyJWKSet.from_dict(self.fetch_data())
+        except jwt.exceptions.PyJWKClientError as e:
+            failure = e
+        except Exception as e:
+            # PyJWT raises for a set with no usable key: an answer that is not the issuer's key
+            # set. It is a failed read; the set held stays.
+            failure = jwt.exceptions.PyJWKClientError(str(e))
+        with self._one:
+            if fresh is not None:
+                self._set, self._good = fresh, time.monotonic()
+            flight.failure = failure
+            self._flight = None
+        flight.done.set()
 
 
 def _jwks_client(jwks_uri: str) -> JwkClient:
@@ -159,55 +277,72 @@ class _Held:
 
 _PUBLISHED: dict[str, _Held] = {}
 _TRIED: dict[str, float] = {}  # when the endpoint was last asked, answered or not
-_FETCHING = threading.Lock()
+_FLIGHTS: dict[str, _Flight] = {}  # the read in progress for a URL, if any
+_STATE = threading.Lock()  # guards the three above; never held while the network is waited on
 
 
-class JwksUnreachable(Exception):
-    """The JWKS could not be fetched."""
-
-
-def _fetch_jwks(jwks_uri: str) -> Any:
-    """The JWKS document, or None when the body is not JSON — which is what an
-    HTML sign-in page deserialises to and which publishes no key."""
+def _read(jwks_uri: str, flight: _Flight) -> None:
+    """The leader's read of a key set. However it ends, the flight is settled."""
+    published: dict[str, list[Any]] | None = None
+    failure: Exception | None = None
     try:
-        response = httpx.get(jwks_uri, headers={"Accept": "application/json"}, timeout=8.0)
-        response.raise_for_status()
-    except httpx.HTTPError as e:
-        raise JwksUnreachable(str(e)) from e
-    try:
-        return routes.decode(response)
-    except routes.IAMError:
-        return None
+        published = mldsa.index_keys(_fetch_jwks(jwks_uri))
+        if not published:
+            # An answer with no usable key is not the issuer's key set: it neither replaces the set
+            # held nor confirms it, so the held keys age toward the stale bound as after any failed read.
+            published, failure = None, JwksUnreachable(f"{jwks_uri} published no ML-DSA-65 key")
+    except Exception as e:
+        failure = e if isinstance(e, JwksUnreachable) else JwksUnreachable(str(e))
+    with _STATE:
+        if published is not None:
+            _PUBLISHED[jwks_uri] = _Held(time.monotonic(), published)
+        flight.failure = failure
+        if _FLIGHTS.get(jwks_uri) is flight:
+            del _FLIGHTS[jwks_uri]
+    flight.done.set()
 
 
 def _keys_of(jwks_uri: str) -> Callable[[str], list[Any]]:
     """The ML-DSA-65 keys a JWKS publishes, by `kid`. Refetched past the TTL and
     for a `kid` it does not hold (a rotation), never more than once per floor
-    and one caller at a time; the set an answer publishes replaces the one
-    held. A refetch that fails keeps the keys held only until they are older
-    than the stale bound; with none held it raises."""
+    and by one caller at a time, the others waiting on that read outside any
+    lock; the set an answer publishes replaces the one held. A refetch that
+    fails, or answers with no usable key, keeps the keys held only until they
+    are older than the stale bound; with none held it raises."""
 
     def keys(kid: str) -> list[Any]:
         if not kid:
             return []
-        with _FETCHING:
+        lead = False
+        flight: _Flight | None = None
+        with _STATE:
             now = time.monotonic()
             held = _PUBLISHED.get(jwks_uri)
             if held is not None and now - held.good > _KEYS_STALE:
                 del _PUBLISHED[jwks_uri]
                 held = None
-            tried = _TRIED.get(jwks_uri)
             due = held is None or now - held.good >= _KEYS_TTL or kid not in held.keys
-            failure: JwksUnreachable | None = None
-            if due and (tried is None or now - tried >= _KEYS_FLOOR):
-                _TRIED[jwks_uri] = now
-                try:
-                    held = _Held(now, mldsa.index_keys(_fetch_jwks(jwks_uri)))
-                    _PUBLISHED[jwks_uri] = held
-                except JwksUnreachable as e:
-                    failure = e
+            if due:
+                flight = _FLIGHTS.get(jwks_uri)
+                tried = _TRIED.get(jwks_uri)
+                if flight is None and (tried is None or now - tried >= _KEYS_FLOOR):
+                    _TRIED[jwks_uri] = now
+                    flight = _FLIGHTS[jwks_uri] = _Flight()
+                    lead = True
+        if flight is not None:
+            if lead:
+                _read(jwks_uri, flight)
+            else:
+                flight.wait()
+        with _STATE:
+            held = _PUBLISHED.get(jwks_uri)
+            if held is not None and time.monotonic() - held.good > _KEYS_STALE:
+                del _PUBLISHED[jwks_uri]
+                held = None
             if held is None:
-                raise failure or JwksUnreachable("the keys were asked for less than 10 seconds ago")
+                if flight is not None and flight.failure is not None:
+                    raise flight.failure
+                raise JwksUnreachable("the keys were asked for less than 10 seconds ago")
             return held.keys.get(kid, [])
 
     return keys
@@ -216,8 +351,9 @@ def _keys_of(jwks_uri: str) -> Callable[[str], list[Any]]:
 def reset_jwks_cache() -> None:
     """Drop cached signing keys — for tests and for key rotation."""
     _JWKS_CLIENTS.clear()
-    _PUBLISHED.clear()
-    _TRIED.clear()
+    with _STATE:
+        _PUBLISHED.clear()
+        _TRIED.clear()
 
 
 def is_jwt(token: str) -> bool:

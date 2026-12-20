@@ -66,12 +66,12 @@ def _clean():
 
 @pytest.fixture
 def serve_jwks(monkeypatch):
-    """Point PyJWKClient at an in-memory JWKS instead of the network."""
+    """Point the key fetch at an in-memory JWKS instead of the network."""
 
     def _serve(document):
-        # fetch_data must hand back the parsed JSON dict; get_jwk_set builds
-        # the PyJWKSet itself.
-        monkeypatch.setattr(jwt.PyJWKClient, "fetch_data", lambda self: document)
+        # The fetch hands back the parsed JSON dict; get_jwk_set builds the
+        # PyJWKSet itself.
+        monkeypatch.setattr(v, "_fetch_jwks", lambda uri: document)
 
     return _serve
 
@@ -191,20 +191,17 @@ def test_html_jwks_does_not_verify_anything(monkeypatch, keypair):
     missing /v1/iam prefix fetches 200 text/html. That must never read as
     'verified' — it is the exact trap that made /.well-known/jwks look fine."""
 
-    def html(self, refresh=False):
-        raise jwt.exceptions.PyJWKClientError("expecting value: line 1 column 1")
-
-    monkeypatch.setattr(jwt.PyJWKClient, "fetch_data", html)
+    monkeypatch.setattr(v, "_fetch_jwks", lambda uri: None)
     result = v.verify(_token(keypair), jwks_uri=f"{ISSUER}/.well-known/jwks", issuer=ISSUER)
     assert result.valid is False
     assert result.reason == v.UNKNOWN_KEY
 
 
 def test_unreachable_jwks_fails_closed(monkeypatch, keypair):
-    def boom(self, refresh=False):
-        raise jwt.exceptions.PyJWKClientConnectionError("network down")
+    def boom(uri):
+        raise v.JwksUnreachable("network down")
 
-    monkeypatch.setattr(jwt.PyJWKClient, "fetch_data", boom)
+    monkeypatch.setattr(v, "_fetch_jwks", boom)
     result = v.verify(_token(keypair), jwks_uri=JWKS_URI, issuer=ISSUER)
     assert result.valid is False
     assert result.reason == v.JWKS_UNREACHABLE
@@ -430,13 +427,13 @@ def _classical_endpoint(monkeypatch, *keys):
     """The network under JwkClient: publishes `keys` (kid, rsa key) and counts asks."""
     state = {"asked": 0, "down": False, "keys": list(keys)}
 
-    def fetch_data(self):
+    def fetch(uri):
         state["asked"] += 1
         if state["down"]:
-            raise jwt.exceptions.PyJWKClientConnectionError("network down")
+            raise v.JwksUnreachable("network down")
         return {"keys": [_jwks(key, kid)["keys"][0] for kid, key in state["keys"]]}
 
-    monkeypatch.setattr(jwt.PyJWKClient, "fetch_data", fetch_data)
+    monkeypatch.setattr(v, "_fetch_jwks", fetch)
     return state
 
 
@@ -484,4 +481,52 @@ def test_classical_keys_are_served_through_an_outage_only_up_to_the_stale_bound(
     client._good -= v._KEYS_STALE
     client._asked -= v._KEYS_FLOOR + 1
     with pytest.raises(jwt.exceptions.PyJWKClientConnectionError):
+        client.get_signing_key("k")
+
+
+# --- A 200 with no usable key is not the issuer's key set ---------------------
+
+
+def test_a_200_with_no_usable_key_never_replaces_the_held_set(monkeypatch):
+    pq = Key("pq")
+    endpoint = _Endpoint(monkeypatch, pq)
+    assert _verify(pq.sign(_pq_claims())).valid is True
+
+    endpoint.keys = []
+    _age(v._KEYS_TTL + 1)
+    assert _verify(pq.sign(_pq_claims())).valid is True, "an empty answer replaced the keys held"
+    assert endpoint.asked == 2
+
+    _age(v._KEYS_FLOOR + 1)
+    assert _verify(pq.sign(_pq_claims())).valid is True
+    assert endpoint.asked == 3
+
+    _age(v._KEYS_STALE)
+    assert _verify(pq.sign(_pq_claims())).reason == v.JWKS_UNREACHABLE
+
+    endpoint.keys = [pq]
+    v._TRIED[JWKS_URI] -= v._KEYS_FLOOR + 1
+    assert _verify(pq.sign(_pq_claims())).valid is True
+
+
+def test_a_first_read_with_no_usable_key_trusts_nothing(monkeypatch):
+    pq = Key("pq")
+    _Endpoint(monkeypatch)
+    assert _verify(pq.sign(_pq_claims())).reason == v.JWKS_UNREACHABLE
+
+
+def test_a_classical_200_with_no_usable_key_never_replaces_the_held_set(monkeypatch, keypair):
+    state = _classical_endpoint(monkeypatch, ("k", keypair))
+    client = v.JwkClient(JWKS_URI)
+    assert client.get_signing_key("k").key_id == "k"
+
+    state["keys"] = []
+    client._good -= v._KEYS_TTL + 1
+    client._asked -= v._KEYS_TTL + 1
+    assert client.get_signing_key("k").key_id == "k", "an empty answer replaced the keys held"
+    assert state["asked"] == 2
+
+    client._good -= v._KEYS_STALE
+    client._asked -= v._KEYS_FLOOR + 1
+    with pytest.raises(jwt.exceptions.PyJWKClientError):
         client.get_signing_key("k")
