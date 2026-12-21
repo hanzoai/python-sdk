@@ -206,6 +206,23 @@ def test_fleet_node_owns_its_queue_when_desktop_has_the_same_name(fleet, server)
     assert len(server.fake.workflow_jobs) == 1
 
 
+def test_a_stale_daemon_row_does_not_shadow_the_live_desktop(fleet, server):
+    client, _ = fleet
+    desktop = server.fake.devices[-2]
+    stale = dict(desktop, id="dev_" + "b"*32, kind="node", fleet=True, owned=False, state="offline")
+    del stale["run_jobs"]
+    server.fake.devices.append(stale)
+    job = client.dispatch_task({"command": "inspect"}, target="first", dry_run=True)
+    assert job["taskQueue"] == "gpu:" + desktop["id"]
+    stale["state"] = "online"
+    job = client.dispatch_task({"command": "inspect"}, target="first", dry_run=True)
+    assert job["taskQueue"] == "gpu:" + stale["id"]
+    desktop["state"] = "offline"
+    stale["state"] = "offline"
+    job = client.dispatch_task({"command": "inspect"}, target="first", dry_run=True)
+    assert job["taskQueue"] == "gpu:" + stale["id"]
+
+
 def test_wrong_device_on_correctly_formed_queue(fleet, server):
     client, beats = fleet
     beats["first"]["attributes"]["details"]["placement"].update(device_id=OTHER, queue="gpu:"+OTHER)

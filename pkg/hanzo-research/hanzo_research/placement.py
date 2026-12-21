@@ -83,12 +83,13 @@ def device_for(devices: Sequence[Mapping[str, Any]], name: str) -> str:
     """Resolve an explicit id or one unambiguous Cloud device name."""
     exact = [d for d in devices if d["id"] == name]
     matches = exact or [d for d in devices if str(d.get("name", "")).casefold() == name.casefold()]
-    # The desktop CLI and the fleet daemon can advertise the same hostname.
-    # Only the daemon polls its node queue. An explicit device id stays exact.
-    nodes = [d for d in matches if d.get("fleet") is True and d.get("kind") == "node"]
-    matches = nodes or matches
-    online = [d for d in matches if d["state"] == "online"]
-    choices = online or matches
+    # A machine can hold several registrations: its desktop, its fleet daemon, and the
+    # stale rows of earlier daemons. Only a live one polls, so the live one wins; when
+    # both the desktop and the daemon are live, only the daemon polls its node queue.
+    # An explicit device id stays exact.
+    live = [d for d in matches if d["state"] == "online"] or matches
+    nodes = [d for d in live if d.get("fleet") is True and d.get("kind") == "node"]
+    choices = nodes or live
     if len(choices) != 1:
         raise Invalid(f"{name}: expected one linked device accepting jobs, found {len(choices)}")
     return choices[0]["id"]
