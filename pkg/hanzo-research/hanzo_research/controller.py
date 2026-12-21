@@ -26,7 +26,7 @@ import sys
 import time
 from typing import Any, Iterator, Mapping, Sequence
 
-from . import canonical, provenance
+from . import attribution, canonical, provenance
 from .client import Research
 from .lease import CloudLeaseManager, LeaseLostError
 from .protocol import (
@@ -986,7 +986,9 @@ class AutonomousController:
 
                 cont_depth_outer = max(0, int(arm.config.get("continuation_depth", 0)))
                 host_info = provenance.host()
+                who = attribution.resolve()
                 template = ExperimentRecordV2(
+                    agent={"harness": who.harness, "model": who.model, "client": who.client, "machine": who.machine},
                     project="default",
                     study=obj.study or obj.id,
                     objective=obj.objective or f"Optimize {obj.id} ({obj.metric})",

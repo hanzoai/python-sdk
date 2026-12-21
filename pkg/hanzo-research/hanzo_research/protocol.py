@@ -228,6 +228,13 @@ class ExperimentRecordV2(Wire):
     next_hypothesis: str = ""
     historical: bool = False
     recorded_at: str = field(default_factory=now)
+    agent: dict[str, str] = field(default_factory=dict)
+
+    def dump(self) -> dict[str, Any]:
+        out = super().dump()
+        if not out.get("agent"):
+            out.pop("agent", None)
+        return out
 
     def __post_init__(self) -> None:
         if self.retracted and not self.revision:
@@ -338,7 +345,11 @@ class ExperimentRecordV2(Wire):
             "git_branch": self.branch,
             "git_dirty": False,
             "lib_versions": {},
+            "agent_harness": self.agent.get("harness") or "unknown",
+            "agent_model": self.agent.get("model") or "unknown",
+            "mcp_client": self.agent.get("client") or "unknown",
             "meta": {
+                "machine": self.agent.get("machine") or self.hardware.host,
                 "study": self.study,
                 "repo": self.repo,
                 "backend": self.hardware.backend,

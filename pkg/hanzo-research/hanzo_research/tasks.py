@@ -16,7 +16,7 @@ from typing import TYPE_CHECKING, Any, Mapping, Sequence
 import urllib.error
 from urllib.parse import quote
 
-from . import canonical, wire
+from . import attribution, canonical, wire
 from .errors import Denied, Error, Invalid, Missing, Unavailable
 from .placement import device_for, registry
 from .wire import Wire
@@ -893,6 +893,7 @@ def dispatch_task(
     explicit_jid = (job_id or "").strip()
     dedup_key = compute_dedup_key(ns, queue, act_type, enriched_input, idempotency_key=explicit_idem)
     enriched_input["_dedup_key"] = dedup_key
+    enriched_input.setdefault("scientist", attribution.resolve().scientist())
 
     if force_new:
         jid = explicit_jid or f"job-{int(time.time() * 1000)}-{dedup_key[:12]}"

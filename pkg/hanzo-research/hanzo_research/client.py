@@ -26,7 +26,7 @@ import hashlib
 import time
 from typing import Any, Mapping, Sequence, TypeVar, Iterable
 
-from . import wire, canonical, provenance
+from . import attribution, wire, canonical, provenance
 from .wire import (
     Ack,
     Run,
@@ -321,8 +321,10 @@ class Research:
     ) -> Ack:
         """File experiment and attempt versions in one batch, idempotent by content."""
         stamped_exps: list[dict[str, Any]] = []
+        who = attribution.resolve()
         for exp in experiments or []:
             row = dict(exp)
+            who.stamp(row)
             if not row.get("ts"):
                 row["ts"] = int(time.time())
             stamped_exps.append(row)

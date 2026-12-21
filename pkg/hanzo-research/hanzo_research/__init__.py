@@ -18,6 +18,7 @@ RFC 8785 digests, the same lineage and WAL records.
 
 from . import (
     wal,
+    attribution,
     eval,
     wire,
     lease,

@@ -35,6 +35,7 @@ import sys
 from typing import Any, Iterable, NoReturn
 from urllib.parse import quote
 
+from . import attribution
 from .benchmark import Arena
 from .client import Research
 from .controller import AutonomousController, CampaignRegistry
@@ -992,7 +993,7 @@ def run(a: argparse.Namespace) -> Any:
     if cmd == "compare":
         return r.compare(a.a, a.b)
     if cmd == "provenance":
-        return capture(
+        out = capture(
             repo=a.repo,
             model=a.model,
             weights=a.weights,
@@ -1001,6 +1002,9 @@ def run(a: argparse.Namespace) -> Any:
             packages=a.package,
             gpu=not a.no_gpu,
         )
+        out = out.dump() if hasattr(out, "dump") else dict(out)
+        out["attribution"] = attribution.resolve().scientist()
+        return out
     arena = Arena(transport=r.http)
     bench = a.benchmark or "gpqa_diamond"
     if a.what == "catalog":
