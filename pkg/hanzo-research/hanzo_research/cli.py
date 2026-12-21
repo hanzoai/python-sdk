@@ -1003,7 +1003,7 @@ def run(a: argparse.Namespace) -> Any:
             gpu=not a.no_gpu,
         )
         out = out.dump() if hasattr(out, "dump") else dict(out)
-        out["attribution"] = attribution.resolve().scientist()
+        out["attribution"] = json.loads(attribution.resolve().by())
         return out
     arena = Arena(transport=r.http)
     bench = a.benchmark or "gpqa_diamond"

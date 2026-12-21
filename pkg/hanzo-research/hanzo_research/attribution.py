@@ -96,20 +96,19 @@ class Attribution:
     machine: str
 
     def scientist(self) -> dict[str, str]:
-        """The `scientist/v1` object a job carries and the ledger's `by` column reads."""
-        return {
-            "schema": SCHEMA,
-            "agent_id": self.harness,
-            "harness": self.harness,
-            "model": self.model,
-            "mcp_client": self.client,
-            "worker": self.machine,
-            "protocol": PROTOCOL,
-            "source": "derived",
-        }
+        """The `scientist` object a queued job carries; the cloud adds the worker that ran it."""
+        return {"agent_id": self.harness, "harness": self.harness, "model": self.model, "protocol": PROTOCOL}
 
     def by(self) -> str:
-        return json.dumps(self.scientist(), separators=(",", ":"), sort_keys=True)
+        """The `scientist/v1` envelope for a ledger row's `by` column, which correlate reads."""
+        body = {
+            "schema": SCHEMA,
+            **self.scientist(),
+            "mcp_client": self.client,
+            "worker": self.machine,
+            "source": "derived",
+        }
+        return json.dumps(body, separators=(",", ":"), sort_keys=True)
 
     def stamp(self, row: MutableMapping[str, Any]) -> MutableMapping[str, Any]:
         """Fill the attribution a ledger row lacks; never overwrite one it has."""

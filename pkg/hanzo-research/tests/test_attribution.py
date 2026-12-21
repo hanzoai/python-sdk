@@ -53,11 +53,13 @@ def test_machine_model_and_client_are_declared_or_derived():
 
 def test_scientist_and_by_are_the_one_shape_the_ledger_reads():
     a = who({"HANZO_AGENT_HARNESS": "antigravity", "HANZO_MACHINE": "ra"})
-    s = a.scientist()
-    assert s["schema"] == "scientist/v1" and s["protocol"] == "agent-attribution-v1"
-    assert (s["agent_id"], s["harness"], s["worker"], s["source"]) == ("antigravity", "antigravity", "ra", "derived")
-    assert json.loads(a.by()) == s
-    assert "proposer" not in s
+    assert a.scientist() == {
+        "agent_id": "antigravity", "harness": "antigravity", "model": "unknown", "protocol": "agent-attribution-v1",
+    }
+    by = json.loads(a.by())
+    assert by["schema"] == "scientist/v1" and by["protocol"] == "agent-attribution-v1"
+    assert (by["agent_id"], by["harness"], by["worker"], by["source"]) == ("antigravity", "antigravity", "ra", "derived")
+    assert "proposer" not in by
 
 
 def test_stamp_fills_gaps_and_never_overwrites():
@@ -78,7 +80,7 @@ def test_a_job_carries_who_sent_it_and_the_caller_can_override(server, monkeypat
     client = Research(base=server.url, api_key=HANZO)
     job = client.dispatch_task({"command": "true"}, target="dgx", job_id="attr-1")
     assert job["input"]["scientist"]["harness"] == "antigravity"
-    assert job["input"]["scientist"]["worker"] == "dgx"
+    assert set(job["input"]["scientist"]) == {"agent_id", "harness", "model", "protocol"}
     own = {"agent_id": "kai", "schema": "scientist/v1"}
     job2 = client.dispatch_task({"command": "true", "scientist": own}, target="dgx", job_id="attr-2")
     assert job2["input"]["scientist"] == own
