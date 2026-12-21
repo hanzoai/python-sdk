@@ -133,7 +133,7 @@ def test_the_shared_verbs_answer_as_the_hanzo_cli_and_the_mcp_tool_do(cli, serve
     code, out, _ = cli("ledger", "--limit", "5")
     assert code == 0 and out == {"data": [], "total": 0}
     code, out, _ = cli("jobs")
-    assert code == 0 and out == {"namespace": "gpu-jobs", "count": 0, "data": []}
+    assert code == 0 and out == {"namespace": "runs", "count": 0, "data": []}
     server.fake.fleet_workers[:] = [{"id": "dgx", "hostname": "dgx", "status": "online"}, {"id": "ra", "hostname": "ra", "status": "online"}]
     code, out, _ = cli("machines", "--limit", "1")
     assert out["count"] == 1 and [m["id"] for m in out["data"]] == ["dgx"]
@@ -245,7 +245,7 @@ def test_jobs_submit_prevents_inflight_duplicates_and_normalizes_whitespace(cli,
     assert out1["input"]["study_id"] == "methods-cross-agent-science-v1"
     assert out1["input"]["hypothesis_id"] == "sha256:abc"
     jid = out1["id"]
-    server.fake.workflow_jobs[("gpu-jobs", jid)]["forced_status"] = "ACTIVITY_TASK_STATE_STARTED"
+    server.fake.workflow_jobs[("runs", jid)]["forced_status"] = "ACTIVITY_TASK_STATE_STARTED"
 
     # Second call with cosmetic whitespace differences must attach to the existing in-flight job, not POST again.
     posts_before = len([q for q in server.fake.requests if q["method"] == "POST" and "/activities" in q["path"]])
@@ -302,7 +302,7 @@ def test_jobs_submit_prevents_inflight_duplicates_and_normalizes_whitespace(cli,
     assert out3["id"] == jid
 
     # Once generation 1 completes, a non-keyed rerun advances cleanly to -g2.
-    server.fake.workflow_jobs[("gpu-jobs", jid)]["forced_status"] = "ACTIVITY_TASK_STATE_COMPLETED"
+    server.fake.workflow_jobs[("runs", jid)]["forced_status"] = "ACTIVITY_TASK_STATE_COMPLETED"
     code4, out4, err4 = cli(
         "jobs",
         "submit",
@@ -326,7 +326,7 @@ def test_jobs_submit_prevents_inflight_duplicates_and_normalizes_whitespace(cli,
     assert out4["id"] == f"{jid}-g2"
 
     # --force-new intentionally bypasses active dedup when requested.
-    server.fake.workflow_jobs[("gpu-jobs", out4["id"])]["forced_status"] = "ACTIVITY_TASK_STATE_STARTED"
+    server.fake.workflow_jobs[("runs", out4["id"])]["forced_status"] = "ACTIVITY_TASK_STATE_STARTED"
     code5, out5, err5 = cli(
         "jobs",
         "submit",
@@ -368,7 +368,7 @@ def test_jobs_submit_explicit_idempotency_key_reuses_completed_and_retries_faile
     jid = out1["id"]
 
     # Mark COMPLETED -> second call with same key must reuse completed result even with --wait.
-    server.fake.workflow_jobs[("gpu-jobs", jid)]["forced_status"] = "ACTIVITY_TASK_STATE_COMPLETED"
+    server.fake.workflow_jobs[("runs", jid)]["forced_status"] = "ACTIVITY_TASK_STATE_COMPLETED"
     posts_before = len([q for q in server.fake.requests if q["method"] == "POST" and "/activities" in q["path"]])
     code2, out2, err2 = cli(
         "jobs",
@@ -389,7 +389,7 @@ def test_jobs_submit_explicit_idempotency_key_reuses_completed_and_retries_faile
     assert out2["id"] == jid
 
     # Mark FAILED -> retry with same key advances cleanly to -r2 so a failed run never bricks the key.
-    server.fake.workflow_jobs[("gpu-jobs", jid)]["forced_status"] = "ACTIVITY_TASK_STATE_FAILED"
+    server.fake.workflow_jobs[("runs", jid)]["forced_status"] = "ACTIVITY_TASK_STATE_FAILED"
     code3, out3, err3 = cli(
         "jobs",
         "submit",
@@ -466,7 +466,7 @@ def test_schedule_create_is_idempotent_and_jobs_cli_inspects_queue(cli, server):
     # `jobs list --active` and `status ID` work cleanly.
     c_disp, disp, _ = cli("jobs", "submit", "--target", "dgx", "--command", "echo queued")
     assert c_disp == 0
-    server.fake.workflow_jobs[("gpu-jobs", disp["id"])]["forced_status"] = "ACTIVITY_TASK_STATE_SCHEDULED"
+    server.fake.workflow_jobs[("runs", disp["id"])]["forced_status"] = "ACTIVITY_TASK_STATE_SCHEDULED"
     c_list, jobs_out, err_list = cli("jobs", "list", "--active", "--target", "dgx")
     assert c_list == 0, err_list
     assert any(j["id"] == disp["id"] for j in jobs_out["data"])
@@ -490,7 +490,7 @@ def test_a_scheduled_job_says_why_it_waits(cli, server):
     def waits(target, *flags):
         code, job, err = cli("jobs", "submit", "--target", target, "--command", f"echo {target}{flags}", *flags)
         assert code == 0, err
-        server.fake.workflow_jobs[("gpu-jobs", job["id"])]["forced_status"] = "ACTIVITY_TASK_STATE_SCHEDULED"
+        server.fake.workflow_jobs[("runs", job["id"])]["forced_status"] = "ACTIVITY_TASK_STATE_SCHEDULED"
         code, got, err = cli("status", job["id"])
         assert code == 0, err
         return got["data"].get("waiting_on")
@@ -512,7 +512,7 @@ def test_a_scheduled_job_says_why_it_waits(cli, server):
     assert code == 0, err
     assert any("waiting_on" in j for j in jobs["data"])
     first = jobs["data"][0]["id"]
-    server.fake.workflow_jobs[("gpu-jobs", first)]["forced_status"] = "ACTIVITY_TASK_STATE_COMPLETED"
+    server.fake.workflow_jobs[("runs", first)]["forced_status"] = "ACTIVITY_TASK_STATE_COMPLETED"
     code, done, err = cli("status", first)
     assert "waiting_on" not in done["data"]
 
@@ -523,11 +523,11 @@ def test_jobs_dupes_finds_and_cancels_newer_copies_and_cancel_resolves_run_id(cl
     for _ in range(2):
         code, out, err = cli("jobs", "submit", "--target", "dgx", "--force-new", "--command", "make test")
         assert code == 0, err
-        server.fake.workflow_jobs[("gpu-jobs", out["id"])]["forced_status"] = "ACTIVITY_TASK_STATE_SCHEDULED"
+        server.fake.workflow_jobs[("runs", out["id"])]["forced_status"] = "ACTIVITY_TASK_STATE_SCHEDULED"
         ids.append(out["id"])
     code, other, err = cli("jobs", "submit", "--target", "dgx", "--command", "make lint")
     assert code == 0, err
-    server.fake.workflow_jobs[("gpu-jobs", other["id"])]["forced_status"] = "ACTIVITY_TASK_STATE_SCHEDULED"
+    server.fake.workflow_jobs[("runs", other["id"])]["forced_status"] = "ACTIVITY_TASK_STATE_SCHEDULED"
 
     code, report, err = cli("jobs", "dupes", "--target", "dgx")
     assert code == 0, err
@@ -539,23 +539,23 @@ def test_jobs_dupes_finds_and_cancels_newer_copies_and_cancel_resolves_run_id(cl
     code, applied, err = cli("jobs", "dupes", "--target", "dgx", "--apply")
     assert code == 0, err
     assert applied["canceled"] == [ids[1]]
-    assert server.fake.workflow_jobs[("gpu-jobs", ids[1])]["forced_status"] == "ACTIVITY_TASK_STATE_CANCELED"
-    assert server.fake.workflow_jobs[("gpu-jobs", ids[0])]["forced_status"] == "ACTIVITY_TASK_STATE_SCHEDULED"
+    assert server.fake.workflow_jobs[("runs", ids[1])]["forced_status"] == "ACTIVITY_TASK_STATE_CANCELED"
+    assert server.fake.workflow_jobs[("runs", ids[0])]["forced_status"] == "ACTIVITY_TASK_STATE_SCHEDULED"
 
     # A schedule-spawned run has a run id distinct from its activity id; cancel resolves it.
-    server.fake.workflow_jobs[("gpu-jobs", other["id"])]["runId"] = "sched-run-7"
+    server.fake.workflow_jobs[("runs", other["id"])]["runId"] = "sched-run-7"
     code, canceled, err = cli("jobs", "cancel", "--id", other["id"], "--reason", "stale")
     assert code == 0, err
     assert canceled["canceled"] is True
     assert canceled["runId"] == "sched-run-7"
-    assert server.fake.workflow_jobs[("gpu-jobs", other["id"])]["forced_status"] == "ACTIVITY_TASK_STATE_CANCELED"
+    assert server.fake.workflow_jobs[("runs", other["id"])]["forced_status"] == "ACTIVITY_TASK_STATE_CANCELED"
 
 
 def test_jobs_list_and_cancel_traverse_beyond_10_pages(cli, server):
     # Populate 1,105 historical completed jobs so active jobs sit on page 12 (>10 pages of 100).
     for idx in range(1105):
         jid = f"hist-{idx:04d}"
-        server.fake.workflow_jobs[("gpu-jobs", jid)] = {
+        server.fake.workflow_jobs[("runs", jid)] = {
             "id": jid,
             "activityId": jid,
             "runId": jid,
@@ -566,7 +566,7 @@ def test_jobs_list_and_cancel_traverse_beyond_10_pages(cli, server):
             "forced_status": "ACTIVITY_TASK_STATE_COMPLETED",
             "startTime": "2026-11-23T00:00:00Z",
         }
-    server.fake.workflow_jobs[("gpu-jobs", "zzz-active-late")] = {
+    server.fake.workflow_jobs[("runs", "zzz-active-late")] = {
         "id": "zzz-active-late",
         "activityId": "zzz-active-late",
         "runId": "late-sched-run-99",
@@ -583,7 +583,7 @@ def test_jobs_list_and_cancel_traverse_beyond_10_pages(cli, server):
     code2, canceled, err2 = cli("jobs", "cancel", "--id", "zzz-active-late", "--reason", "deep page")
     assert code2 == 0, err2
     assert canceled["runId"] == "late-sched-run-99"
-    assert server.fake.workflow_jobs[("gpu-jobs", "zzz-active-late")]["forced_status"] == "ACTIVITY_TASK_STATE_CANCELED"
+    assert server.fake.workflow_jobs[("runs", "zzz-active-late")]["forced_status"] == "ACTIVITY_TASK_STATE_CANCELED"
 
 
 def _ledger_experiment(i: int):
@@ -649,11 +649,11 @@ def test_bare_jobs_defaults_to_list_and_respects_limit(cli, server):
     for i in range(3):
         code, disp, err = cli("jobs", "submit", "--target", "dgx", "--command", f"echo job-{i}")
         assert code == 0, err
-        server.fake.workflow_jobs[("gpu-jobs", disp["id"])]["forced_status"] = "ACTIVITY_TASK_STATE_SCHEDULED"
+        server.fake.workflow_jobs[("runs", disp["id"])]["forced_status"] = "ACTIVITY_TASK_STATE_SCHEDULED"
 
     code, out, err = cli("jobs")
     assert code == 0, err
-    assert out["namespace"] == "gpu-jobs" and out["count"] == 3 and len(out["data"]) == 3
+    assert out["namespace"] == "runs" and out["count"] == 3 and len(out["data"]) == 3
 
     code, out, err = cli("jobs", "--active", "--target", "dgx")
     assert code == 0, err
@@ -669,7 +669,7 @@ def test_bare_jobs_defaults_to_list_and_respects_limit(cli, server):
 
     code, out, err = cli("jobs", "--limit", "0")
     assert code == 0, err
-    assert out == {"namespace": "gpu-jobs", "count": 0, "data": []}
+    assert out == {"namespace": "runs", "count": 0, "data": []}
 
 
 def test_plural_nouns_query_limit_and_status(cli, server, tmp_path):
@@ -743,7 +743,7 @@ def test_plural_nouns_query_limit_and_status(cli, server, tmp_path):
 
     code, job, err = cli("jobs", "submit", "--target", "dgx", "--command", "echo status-check")
     assert code == 0, err
-    server.fake.workflow_jobs[("gpu-jobs", job["id"])]["forced_status"] = "ACTIVITY_TASK_STATE_SCHEDULED"
+    server.fake.workflow_jobs[("runs", job["id"])]["forced_status"] = "ACTIVITY_TASK_STATE_SCHEDULED"
 
     code, out, err = cli("status", "demo-dev-c-s0")
     assert code == 0, err
@@ -837,14 +837,14 @@ def test_limit_forwarding_one_spelling_and_status_distinct_run_id(cli, server, t
     for i in range(3):
         c, d, e = cli("jobs", "submit", "--target", "dgx", "--command", f"echo alias-{i}")
         assert c == 0, e
-        server.fake.workflow_jobs[("gpu-jobs", d["id"])]["forced_status"] = "ACTIVITY_TASK_STATE_SCHEDULED"
+        server.fake.workflow_jobs[("runs", d["id"])]["forced_status"] = "ACTIVITY_TASK_STATE_SCHEDULED"
 
     code, jobs, err = cli("jobs", "--active", "--limit", "2")
     assert code == 0, err
     assert jobs["count"] == 2
 
     # `status` resolves workflow jobs whose `runId` differs from `activityId` and annotates `waiting_on`.
-    server.fake.workflow_jobs[("gpu-jobs", "sched-act-9")] = {
+    server.fake.workflow_jobs[("runs", "sched-act-9")] = {
         "id": "sched-act-9",
         "activityId": "sched-act-9",
         "runId": "sched-run-999",

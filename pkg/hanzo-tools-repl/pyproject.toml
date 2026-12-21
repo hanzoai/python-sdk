@@ -49,3 +49,7 @@ include = ["hanzo_tools*"]
 
 [tool.setuptools.package-data]
 hanzo_tools = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

@@ -599,7 +599,7 @@ class Research:
         backend: str | None = None,
         exclude_busy: bool = False,
     ) -> list[Any]:
-        """Discover linked machines (`hanzod` Desktop nodes, `hanzo link` hosts, `dgx`) from `/v1/compute/fleet/workers`."""
+        """Discover linked machines (`hanzod` Desktop nodes, `hanzo link` hosts, `dgx`) from `/v1/fleet/workers`."""
         from . import tasks as _tasks
 
         return _tasks.list_machines(
@@ -629,14 +629,14 @@ class Research:
         dry_run: bool = False,
         job_id: str | None = None,
         run_id: str | None = None,
-        namespace: str = "gpu-jobs",
+        namespace: str = "runs",
         retry_policy: Mapping[str, Any] | None = None,
         heartbeat_timeout: str = "60s",
         start_to_close_timeout: str | None = None,
         request_id: str | None = None,
         identity: str = "",
     ) -> dict[str, Any]:
-        """Dispatch a busy-aware, idempotent standalone activity to `hanzoai/tasks` (`/v1/workflow/namespaces/<ns>/activities`)."""
+        """Dispatch a busy-aware, idempotent standalone activity to `hanzoai/tasks` (`/v1/flow/namespaces/<ns>/activities`)."""
         from . import tasks as _tasks
 
         return _tasks.dispatch_task(
@@ -671,13 +671,13 @@ class Research:
         *,
         target: str | None = None,
         activity_type: str = "research.bench",
-        namespace: str = "gpu-jobs",
+        namespace: str = "runs",
         idempotency_key: str | None = None,
         when_idle_only: bool = True,
         max_compute_seconds: int | None = None,
         **kwargs: Any,
     ) -> dict[str, Any]:
-        """Dispatch a fleet job via `/v1/workflow/namespaces/gpu-jobs/activities`."""
+        """Dispatch a fleet job via `/v1/flow/namespaces/runs/activities`."""
         return self.dispatch_task(
             payload,
             target=target,
@@ -692,12 +692,12 @@ class Research:
     def list_activities(
         self,
         *,
-        namespace: str = "gpu-jobs",
+        namespace: str = "runs",
         active_only: bool = False,
         target: str | None = None,
         limit: int = 50,
     ) -> list[dict[str, Any]]:
-        """List activities in `/v1/workflow/namespaces/<ns>/activities`."""
+        """List activities in `/v1/flow/namespaces/<ns>/activities`."""
         from . import tasks as _tasks
 
         return _tasks.list_activities(
@@ -713,7 +713,7 @@ class Research:
         job_id: str,
         *,
         run_id: str | None = None,
-        namespace: str = "gpu-jobs",
+        namespace: str = "runs",
     ) -> dict[str, Any]:
         """Read one activity's live status and result by ID."""
         from . import tasks as _tasks
@@ -726,7 +726,7 @@ class Research:
         *,
         run_id: str | None = None,
         reason: str = "",
-        namespace: str = "gpu-jobs",
+        namespace: str = "runs",
     ) -> dict[str, Any]:
         """Cancel a queued or running activity by ID (run id resolved when omitted)."""
         from . import tasks as _tasks
@@ -736,7 +736,7 @@ class Research:
     def find_duplicate_activities(
         self,
         *,
-        namespace: str = "gpu-jobs",
+        namespace: str = "runs",
         target: str | None = None,
         cancel: bool = False,
         reason: str = "duplicate of an older identical active job",
@@ -761,14 +761,14 @@ class Research:
         min_memory_gb: float | None = None,
         job_id: str | None = None,
         run_id: str | None = None,
-        namespace: str = "gpu-jobs",
+        namespace: str = "runs",
         retry_policy: Mapping[str, Any] | None = None,
         heartbeat_timeout: str = "60s",
         start_to_close_timeout: str = "1800s",
         request_id: str | None = None,
         identity: str = "",
     ) -> dict[str, Any]:
-        """Submit a remote GPU/compute activity to `/v1/workflow/namespaces/<ns>/activities`."""
+        """Submit a remote GPU/compute activity to `/v1/flow/namespaces/<ns>/activities`."""
         return self.dispatch_task(
             payload,
             target=target if target is not None else gpu,
@@ -791,7 +791,7 @@ class Research:
         job_id: str,
         *,
         run_id: str | None = None,
-        namespace: str = "gpu-jobs",
+        namespace: str = "runs",
         timeout_sec: float = 600.0,
         poll_interval_sec: float = 2.0,
         sse_read_timeout_sec: float = 15.0,
@@ -817,7 +817,7 @@ class Research:
         reason: str = "busy",
         identity: str = "",
         delay_seconds: int = 10,
-        namespace: str = "gpu-jobs",
+        namespace: str = "runs",
     ) -> dict[str, Any]:
         """Release/defer a claimed activity when the worker is busy without failing the job."""
         from . import tasks as _tasks
@@ -852,7 +852,7 @@ class Research:
         idempotency_key: str | None = None,
         force_new: bool = False,
         dry_run: bool = False,
-        namespace: str = "gpu-jobs",
+        namespace: str = "runs",
         timeout_sec: float = 600.0,
         poll_interval_sec: float = 2.0,
     ) -> list[dict[str, Any]]:
@@ -903,12 +903,12 @@ class Research:
         required_backend: str | None = None,
         paused: bool = False,
         note: str = "",
-        namespace: str = "gpu-jobs",
+        namespace: str = "runs",
         retry_policy: Mapping[str, Any] | None = None,
         heartbeat_timeout: str = "60s",
         start_to_close_timeout: str = "1800s",
     ) -> dict[str, Any]:
-        """Create a native `hanzoai/tasks` recurring or cron schedule in `/v1/workflow/namespaces/<ns>/schedules`."""
+        """Create a native `hanzoai/tasks` recurring or cron schedule in `/v1/flow/namespaces/<ns>/schedules`."""
         from . import tasks as _tasks
 
         return _tasks.create_schedule(
@@ -934,13 +934,13 @@ class Research:
             start_to_close_timeout=start_to_close_timeout,
         )
 
-    def list_schedules(self, *, namespace: str = "gpu-jobs") -> list[dict[str, Any]]:
-        """List native `hanzoai/tasks` schedules in `/v1/workflow/namespaces/<ns>/schedules`."""
+    def list_schedules(self, *, namespace: str = "runs") -> list[dict[str, Any]]:
+        """List native `hanzoai/tasks` schedules in `/v1/flow/namespaces/<ns>/schedules`."""
         from . import tasks as _tasks
 
         return _tasks.list_schedules(self, namespace=namespace)
 
-    def describe_schedule(self, schedule_id: str, *, namespace: str = "gpu-jobs") -> dict[str, Any]:
+    def describe_schedule(self, schedule_id: str, *, namespace: str = "runs") -> dict[str, Any]:
         """Describe one native `hanzoai/tasks` schedule."""
         from . import tasks as _tasks
 
@@ -952,7 +952,7 @@ class Research:
         *,
         request_id: str = "",
         overlap_policy: str = "",
-        namespace: str = "gpu-jobs",
+        namespace: str = "runs",
     ) -> dict[str, Any]:
         """Trigger immediate execution of a native `hanzoai/tasks` schedule."""
         from . import tasks as _tasks
@@ -970,7 +970,7 @@ class Research:
         schedule_id: str,
         *,
         note: str = "",
-        namespace: str = "gpu-jobs",
+        namespace: str = "runs",
     ) -> dict[str, Any]:
         """Pause a native `hanzoai/tasks` schedule."""
         from . import tasks as _tasks
@@ -981,7 +981,7 @@ class Research:
         self,
         schedule_id: str,
         *,
-        namespace: str = "gpu-jobs",
+        namespace: str = "runs",
     ) -> dict[str, Any]:
         """Resume/unpause a native `hanzoai/tasks` schedule."""
         from . import tasks as _tasks
@@ -992,7 +992,7 @@ class Research:
         self,
         schedule_id: str,
         *,
-        namespace: str = "gpu-jobs",
+        namespace: str = "runs",
     ) -> dict[str, Any]:
         """Delete a native `hanzoai/tasks` schedule."""
         from . import tasks as _tasks

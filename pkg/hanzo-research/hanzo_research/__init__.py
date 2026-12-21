@@ -89,7 +89,16 @@ from .meta_evolution import (
 from .wal import ResearchWal
 from .lease import CloudLeaseManager, Lease, LeaseLostError, LeaseOutcome
 from .spool import SpoolCursor, SpoolReport, Spooler
-from .tasks import DEFAULT_RETRY_POLICY, LinkedMachine, infer_machine_backends, parse_targets, resolve_task_queue
+from .tasks import (
+    DEFAULT_JOBS_NAMESPACE,
+    DEFAULT_RETRY_POLICY,
+    FLEET_WORKERS_PATH,
+    FLOW_EVENTS_PATH,
+    LinkedMachine,
+    infer_machine_backends,
+    parse_targets,
+    resolve_task_queue,
+)
 from .controller import (
     AutonomousController,
     CampaignRegistry,
@@ -235,6 +244,9 @@ __all__ = [
     "capture",
     "ResearchWal",
     "LinkedMachine",
+    "DEFAULT_JOBS_NAMESPACE",
+    "FLOW_EVENTS_PATH",
+    "FLEET_WORKERS_PATH",
     "DEFAULT_RETRY_POLICY",
     "infer_machine_backends",
     "parse_targets",

@@ -31,7 +31,7 @@ def fleet(server, monkeypatch, tmp_path):
         )
     get = client.http.get
     def read(path, *args, **kwargs):
-        prefix = "/v1/workflow/namespaces/fleet/activities/"
+        prefix = "/v1/flow/namespaces/fleet/activities/"
         if path.startswith(prefix):
             worker, _, tail = path.removeprefix(prefix).partition("/")
             beat = reports[worker]
@@ -103,7 +103,7 @@ def test_no_shared_or_wrong_device_fallback(fleet, server, mismatch):
     elif mismatch == "backend":
         card["backends"] = ["METAL"]
     elif mismatch == "queue":
-        card["queue"] = "gpu-jobs"
+        card["queue"] = "runs"
     elif mismatch == "arch":
         card["arch"] = "amd64"
     elif mismatch == "checkpoint":
@@ -160,7 +160,7 @@ def test_current_worker_beyond_first_page_and_previous_session(fleet, monkeypatc
         return {"events": [beat]}
     monkeypatch.setattr(client.http, "get", read)
     assert report(client, "first") == beat["attributes"]["details"]
-    root = "/v1/workflow/namespaces/fleet/activities/first/first"
+    root = "/v1/flow/namespaces/fleet/activities/first/first"
     assert calls == [root, root + "/history?after=342&pageSize=1"]
 
 

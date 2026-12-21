@@ -7,7 +7,7 @@
     - ``K=5`` watermark + ``P_reserved`` ``SUBMIT`` / ``WITHDRAW`` ``WatermarkSubmissionGate``
     - Official Hanzo Science client helpers:
         * ``register_expected_runs``
-        * ``dispatch_fleet_job`` (``/v1/workflow/namespaces/gpu-jobs/activities``)
+        * ``dispatch_fleet_job`` (``/v1/flow/namespaces/runs/activities``)
         * ``upload_artifact`` (base64 -> ``/v1/research/artifacts``)
 """
 
@@ -623,7 +623,7 @@ def _default_urllib_transport(
 
 
 class HanzoScienceClient:
-    """Lightweight stdlib client for Hanzo Science (`/v1/research` & `/v1/workflow`)."""
+    """Lightweight stdlib client for Hanzo Science (`/v1/research` & `/v1/flow`)."""
 
     def __init__(
         self,
@@ -692,13 +692,13 @@ class HanzoScienceClient:
         self,
         payload: Mapping[str, Any],
         *,
-        namespace: str = "gpu-jobs",
+        namespace: str = "runs",
         activity_type: str = "wsp.autopilot",
         target: str | None = None,
         idempotency_key: str | None = None,
         worker_budget_seconds: int | None = None,
     ) -> dict[str, Any]:
-        """Dispatch a fleet job via ``/v1/workflow/namespaces/gpu-jobs/activities``."""
+        """Dispatch a fleet job via ``/v1/flow/namespaces/runs/activities``."""
         body: dict[str, Any] = {
             "activity_type": activity_type,
             "input": dict(payload),
@@ -711,7 +711,7 @@ class HanzoScienceClient:
         if idempotency_key:
             body["idempotency_key"] = idempotency_key
             extra["Idempotency-Key"] = idempotency_key
-        return self._post(f"/v1/workflow/namespaces/{quote(namespace, safe='')}/activities", body, extra or None)
+        return self._post(f"/v1/flow/namespaces/{quote(namespace, safe='')}/activities", body, extra or None)
 
     def upload_artifact(
         self,
@@ -754,14 +754,14 @@ def register_expected_runs(
 def dispatch_fleet_job(
     payload: Mapping[str, Any],
     *,
-    namespace: str = "gpu-jobs",
+    namespace: str = "runs",
     activity_type: str = "wsp.autopilot",
     target: str | None = None,
     idempotency_key: str | None = None,
     worker_budget_seconds: int | None = None,
     client: HanzoScienceClient | None = None,
 ) -> dict[str, Any]:
-    """Module-level helper dispatching to ``/v1/workflow/namespaces/gpu-jobs/activities``."""
+    """Module-level helper dispatching to ``/v1/flow/namespaces/runs/activities``."""
     return (client or HanzoScienceClient()).dispatch_fleet_job(
         payload,
         namespace=namespace,

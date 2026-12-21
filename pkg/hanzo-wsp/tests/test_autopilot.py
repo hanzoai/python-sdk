@@ -174,7 +174,7 @@ def test_hanzo_science_client_helpers():
 
     assert len(calls) == 3
     assert calls[0][1] == "https://api.hanzo.ai/v1/research/studies/study-1/expected-runs"
-    assert calls[1][1] == "https://api.hanzo.ai/v1/workflow/namespaces/gpu-jobs/activities"
+    assert calls[1][1] == "https://api.hanzo.ai/v1/flow/namespaces/runs/activities"
     assert calls[1][3]["Idempotency-Key"] == "idem-123"
     assert calls[2][1] == "https://api.hanzo.ai/v1/research/artifacts"
     assert calls[2][2]["content"] == base64.b64encode(raw).decode("ascii")

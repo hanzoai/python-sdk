@@ -1,9 +1,12 @@
-"""A write-ahead log of research events: appended, fsynced, hash-chained (the crate's `wal.rs`).
+"""A write-through write-ahead log of research events: fsynced, hash-chained, streamed to cloud.
 
 Each line is one `ResearchEvent`; its `previous_event_hash` is the digest of the line before
 (64 zeros for the first), so editing, dropping or reordering a line breaks the chain, which
 `verify` finds on `open` and on demand. Advisory `flock` on `<wal>.lock` serializes writers
 across OS processes, and `append_idempotent` deduplicates retries by RFC 8785 `event_id`.
+When cloud credentials or an explicit `Research` client are configured, every append writes
+through immediately to `/v1/research/evidence`; the local file serves strictly as a crash-safe
+offline retry buffer.
 """
 
 from __future__ import annotations
@@ -15,7 +18,7 @@ from typing import Any, Iterable
 
 from . import canonical
 from .lineage import ResearchEvent
-from .wire import now
+from .wire import now, token
 
 __all__ = ["ResearchWal", "GENESIS", "read", "verify", "ordered", "default_event_id"]
 
@@ -38,16 +41,77 @@ def default_event_id(run_id: str, worker_id: str, event_type: str, payload: Any)
 class ResearchWal:
     """One worker's log for one run, at `<dir>/wal.jsonl` (`wal-<worker>.jsonl` past worker-0)."""
 
-    def __init__(self, path: str, run_id: str, worker_id: str, sequence: int, last: str):
+    def __init__(
+        self,
+        path: str,
+        run_id: str,
+        worker_id: str,
+        sequence: int,
+        last: str,
+        *,
+        client: Any = None,
+        cloud_stream: bool = True,
+        cursor_path: str | None = None,
+    ):
         self.path, self.run_id, self.worker_id = path, run_id, worker_id
         self.sequence, self.last_event_hash = sequence, last
+        self._client = client
+        self._client_checked = client is not None
+        self._cloud_stream = bool(cloud_stream)
+        self.cursor_path = cursor_path or (os.path.splitext(path)[0] + ".cursor.json")
+        self.last_spool_report: Any = None
 
     @property
     def lock_path(self) -> str:
         return self.path + ".lock"
 
+    def _resolve_cloud_client(self, client: Any = None) -> Any | None:
+        if client is not None:
+            return client
+        if self._client is not None:
+            return self._client
+        if not self._cloud_stream or self._client_checked:
+            return None
+        self._client_checked = True
+        try:
+            tok = token()
+        except Exception:
+            return None
+        if not tok:
+            return None
+        from .client import Research
+
+        self._client = Research()
+        return self._client
+
+    def stream_to_cloud(self, client: Any = None) -> Any | None:
+        """Write-through drain of uncommitted WAL entries to `/v1/research/evidence`."""
+        active = self._resolve_cloud_client(client)
+        if active is None or not hasattr(active, "evidence"):
+            return None
+        from .spool import Spooler
+
+        report = Spooler.drain(
+            active,
+            self.path,
+            self.cursor_path,
+            max_retries=0,
+            base_backoff_sec=0.0,
+        )
+        self.last_spool_report = report
+        return report
+
     @classmethod
-    def open(cls, run_dir: str, run_id: str, worker_id: str = "worker-0") -> ResearchWal:
+    def open(
+        cls,
+        run_dir: str,
+        run_id: str,
+        worker_id: str = "worker-0",
+        *,
+        client: Any = None,
+        cloud_stream: bool = True,
+        cursor_path: str | None = None,
+    ) -> ResearchWal:
         """Open or create the log, mending only a torn tail and verifying the entire hash chain."""
         os.makedirs(run_dir, exist_ok=True)
         name = "wal.jsonl" if worker_id in ("", "worker-0") else f"wal-{worker_id}.jsonl"
@@ -59,10 +123,19 @@ class ResearchWal:
             last = verify(path)
             events = read(path)
             sequence = events[-1].sequence if events else 0
-        return cls(path, run_id, worker_id, sequence, last)
+        return cls(
+            path,
+            run_id,
+            worker_id,
+            sequence,
+            last,
+            client=client,
+            cloud_stream=cloud_stream,
+            cursor_path=cursor_path,
+        )
 
-    def append(self, event_type: str, payload: Any) -> ResearchEvent:
-        """Append one event under advisory flock and fsync it before returning."""
+    def append(self, event_type: str, payload: Any, *, client: Any = None) -> ResearchEvent:
+        """Append one event under advisory flock, fsync, and write through to cloud when reachable."""
         plain = json.loads(json.dumps(payload, allow_nan=False, sort_keys=True))
         with open(self.lock_path, "a+b") as lfp:
             fcntl.flock(lfp.fileno(), fcntl.LOCK_EX)
@@ -89,7 +162,8 @@ class ResearchWal:
                 f.flush()
                 os.fsync(f.fileno())
             self.sequence, self.last_event_hash = seq, event.digest()
-            return event
+        self.stream_to_cloud(client)
+        return event
 
     def append_idempotent(
         self,
@@ -97,8 +171,9 @@ class ResearchWal:
         payload: Any,
         *,
         event_id: str | None = None,
+        client: Any = None,
     ) -> ResearchEvent:
-        """Append idempotently under flock; returns existing event on matching retry or raises on collision."""
+        """Append idempotently under flock and write through to cloud when reachable."""
         plain = json.loads(json.dumps(payload, allow_nan=False, sort_keys=True))
         eid = event_id or default_event_id(self.run_id, self.worker_id, event_type, plain)
         want_payload_hash = canonical.digest(plain)
@@ -112,29 +187,32 @@ class ResearchWal:
                         raise ValueError(f"idempotent event_id collision with different payload: {eid}")
                     self.sequence = events[-1].sequence
                     self.last_event_hash = events[-1].digest()
-                    return existing
-            if events:
-                seq = events[-1].sequence + 1
-                prev = events[-1].digest()
+                    event = existing
+                    break
             else:
-                seq = 1
-                prev = GENESIS
-            event = ResearchEvent.new(
-                self.run_id,
-                self.worker_id,
-                eid,
-                seq,
-                prev,
-                plain,
-                now(),
-            )
-            line = json.dumps(event.dump(), ensure_ascii=False, separators=(",", ":"))
-            with open(self.path, "a", encoding="utf-8") as f:
-                f.write(line + "\n")
-                f.flush()
-                os.fsync(f.fileno())
-            self.sequence, self.last_event_hash = seq, event.digest()
-            return event
+                if events:
+                    seq = events[-1].sequence + 1
+                    prev = events[-1].digest()
+                else:
+                    seq = 1
+                    prev = GENESIS
+                event = ResearchEvent.new(
+                    self.run_id,
+                    self.worker_id,
+                    eid,
+                    seq,
+                    prev,
+                    plain,
+                    now(),
+                )
+                line = json.dumps(event.dump(), ensure_ascii=False, separators=(",", ":"))
+                with open(self.path, "a", encoding="utf-8") as f:
+                    f.write(line + "\n")
+                    f.flush()
+                    os.fsync(f.fileno())
+                self.sequence, self.last_event_hash = seq, event.digest()
+        self.stream_to_cloud(client)
+        return event
 
 
 def read(path: str) -> list[ResearchEvent]:

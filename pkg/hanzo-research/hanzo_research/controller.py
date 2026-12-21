@@ -426,8 +426,10 @@ class AutonomousController:
         repo_dir: str | Path = ".",
         max_trials_per_objective: int = 64,
         worker_id: str | None = None,
+        client: Research | None = None,
     ):
-        self.ledger = LocalResearchLedger(ledger_dir)
+        self._client = client
+        self.ledger = LocalResearchLedger(ledger_dir, client=client)
         self.state_dir = Path(state_dir or (self.ledger.root / "controller")).expanduser().resolve()
         self.state_dir.mkdir(parents=True, exist_ok=True)
         self.trials_path = self.state_dir / "trials.json"
@@ -451,8 +453,8 @@ class AutonomousController:
         rows = sorted((t.dump() for t in by_id.values()), key=lambda r: (r["started_at"], r["trial_id"]))
         _write_atomic(self.trials_path, (json.dumps(rows, indent=2, sort_keys=True) + "\n").encode("utf-8"))
 
-    def _wal_emit(self, event_type: str, payload: Mapping[str, Any]) -> None:
-        wal = ResearchWal.open(str(self.ledger.wal_dir), self.ledger.run_id)
+    def _wal_emit(self, event_type: str, payload: Mapping[str, Any], *, client: Research | None = None) -> None:
+        wal = ResearchWal.open(str(self.ledger.wal_dir), self.ledger.run_id, client=client or self._client)
         wal.append(event_type, dict(payload))
 
     def _refuted_signatures(self) -> set[tuple[str, str, str, str]]:
@@ -722,7 +724,7 @@ class AutonomousController:
                     self._save_trial(t)
 
         # Step 2: Pull cloud state if credentials or an explicit client exist.
-        active_client = client
+        active_client = client or self._client
         if active_client is None and (auto_sync or use_tasks):
             try:
                 tok = token()
@@ -732,6 +734,11 @@ class AutonomousController:
                 active_client = None
         if use_tasks and active_client is None:
             raise RuntimeError("remote hanzoai/tasks execution (--via-tasks / --remote-target) requires a Research client")
+        prev_ledger_client = self.ledger._client
+        prev_ctrl_client = self._client
+        if active_client is not None and auto_sync:
+            self.ledger._client = active_client
+            self._client = active_client
         if active_client is not None:
             self.ledger.pull_from_cloud(active_client)
 
@@ -1100,6 +1107,8 @@ class AutonomousController:
                     "sync_receipts": sync_receipts,
                 }
         finally:
+            self.ledger._client = prev_ledger_client
+            self._client = prev_ctrl_client
             try:
                 lease_mgr.release_lease(active_lease, final_state=final_lease_state)
             except Exception:

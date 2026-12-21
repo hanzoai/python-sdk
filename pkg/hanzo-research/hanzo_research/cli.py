@@ -42,7 +42,7 @@ from .errors import Error, Missing
 from .protocol import LocalResearchLedger
 from .provenance import capture
 from .testing import impacted_benchmarks
-from .wire import dump
+from .wire import dump, token
 
 KINDS = {"benchmark": "benchmarks", "study": "studies", "paper": "papers"}
 DEFAULT_LEDGER = os.path.expanduser("~/.hanzo/research")
@@ -211,7 +211,7 @@ def main(argv: Iterable[str] | None = None) -> int:
 
     s = cmd("status", help="what an id names: a run, else a study, else a job")
     s.add_argument("id")
-    s.add_argument("--namespace", default="gpu-jobs", help="hanzoai/tasks namespace of the job (default gpu-jobs)")
+    s.add_argument("--namespace", default="runs", help="hanzoai/tasks namespace of the job (default runs)")
     s.add_argument("--run-id", help="optional task run id of the job")
     s.add_argument("--project", dest="scope", help="narrow runs and studies to one project of the org")
 
@@ -260,11 +260,14 @@ def main(argv: Iterable[str] | None = None) -> int:
         s.add_argument(f"--{f}")
     s.add_argument("--of", dest="owner", help="claims: only this org's")
 
-    s = cmd("ledger", help="the evidence ledger in the cloud (`/v1/research/evidence`)")
+    s = cmd("ledger", help="the evidence ledger in the cloud (`/v1/research/evidence`; pass --local or --dir for local buffer)")
     s.add_argument("--limit", type=int, help="the first N records")
+    s.add_argument("--local", action="store_true", help="read local offline WAL buffer instead of cloud /v1/research/evidence")
+    s.add_argument("--dir", help="explicit local ledger directory (omit to read cloud /v1/research/evidence)")
 
-    s = cmd("query", help="rich query of experiments across local ledger (--dir) or /v1/research")
-    s.add_argument("--dir", help="local ledger directory (omit to query cloud /v1/research)")
+    s = cmd("query", help="rich query of experiments across cloud /v1/research (pass --local or --dir for local buffer)")
+    s.add_argument("--local", action="store_true", help="query local offline ledger buffer instead of cloud /v1/research")
+    s.add_argument("--dir", help="explicit local ledger directory (omit to query cloud /v1/research)")
     s.add_argument("--study")
     s.add_argument("--verdict")
     s.add_argument("--repo")
@@ -274,12 +277,14 @@ def main(argv: Iterable[str] | None = None) -> int:
     s.add_argument("--limit", type=int, help="maximum records to return")
 
     s = cmd("failures", help="list refuted experiments with failure_diagnosis before proposing new runs")
-    s.add_argument("--dir", help="local ledger directory (omit to query cloud /v1/research)")
+    s.add_argument("--local", action="store_true", help="query local offline ledger buffer instead of cloud /v1/research")
+    s.add_argument("--dir", help="explicit local ledger directory (omit to query cloud /v1/research)")
     s.add_argument("--domain", help="study, repo, or domain substring filter")
     s.add_argument("--limit", type=int, help="the first N records")
 
     s = cmd("next", help="rank highest-ROI open research opportunities")
-    s.add_argument("--dir", help="local ledger directory (omit to query cloud /v1/research)")
+    s.add_argument("--local", action="store_true", help="query local offline ledger buffer instead of cloud /v1/research")
+    s.add_argument("--dir", help="explicit local ledger directory (omit to query cloud /v1/research)")
     s.add_argument("--domain", help="optional domain filter")
     s.add_argument("--limit", type=int, default=10, help="the first N opportunities (default 10)")
 
@@ -315,7 +320,7 @@ def main(argv: Iterable[str] | None = None) -> int:
     s.add_argument("action", choices=("status", "validate"))
     _add_auto_args(s, require_executor=False)
 
-    s = cmd("machines", help="discover linked hanzod / hanzo link machines from /v1/compute/fleet/workers")
+    s = cmd("machines", help="discover linked hanzod / hanzo link machines from /v1/fleet/workers")
     s.add_argument("--limit", type=int, help="the first N machines")
     s.add_argument("--capability", help="filter by worker capability (e.g. research.bench, hanzod.run)")
     s.add_argument("--backend", help="filter by execution backend (CUDA, METAL, ROCM, VULKAN, CPU)")
@@ -344,7 +349,7 @@ def main(argv: Iterable[str] | None = None) -> int:
         default="list",
         choices=("list", "submit", "dupes", "cancel", "priority", "pause", "resume", "retry", "drain", "undrain"),
     )
-    s.add_argument("--namespace", default="gpu-jobs", help="hanzoai/tasks namespace (default gpu-jobs)")
+    s.add_argument("--namespace", default="runs", help="hanzoai/tasks namespace (default runs)")
     s.add_argument("--id", dest="job_id", help="job/activity id (for `jobs cancel`; `jobs submit` may name the new job)")
     s.add_argument("--run-id", help="optional run id (resolved from the queue when omitted)")
     s.add_argument("--active", action="store_true", help="show only non-terminal (queued/running) jobs")
@@ -426,7 +431,7 @@ def main(argv: Iterable[str] | None = None) -> int:
 
     s = cmd("schedule", help="manage recurring native hanzoai/tasks schedules")
     s.add_argument("action", choices=("create", "list", "describe", "trigger", "pause", "resume", "delete"))
-    s.add_argument("--namespace", default="gpu-jobs", help="hanzoai/tasks namespace (default gpu-jobs)")
+    s.add_argument("--namespace", default="runs", help="hanzoai/tasks namespace (default runs)")
     s.add_argument("--id", dest="schedule_id", help="schedule id")
     s.add_argument("--interval", help="recurring interval (e.g. 30m, 2h)")
     s.add_argument("--cron", help="cron expression (e.g. '0 */2 * * *')")
@@ -482,7 +487,7 @@ def _resolve_status(
     r: Research,
     target_id: str,
     *,
-    namespace: str = "gpu-jobs",
+    namespace: str = "runs",
     run_id: str | None = None,
     project: str | None = None,
 ) -> dict[str, Any]:
@@ -637,19 +642,43 @@ def _submit(r: Research, a: argparse.Namespace) -> Any:
     return dispatched
 
 
+def _local_dir_if_requested(a: argparse.Namespace) -> str | None:
+    if getattr(a, "dir", None):
+        return os.path.expanduser(a.dir)
+    if getattr(a, "local", False):
+        return _default_ledger_dir()
+    return None
+
+
+def _auto_drain_buffered(client: Research) -> None:
+    """Drain any offline-buffered local receipts/WAL entries transparently after cloud writes."""
+    root = Path(_default_ledger_dir()).expanduser()
+    if not (root / "records").is_dir() and not (root / "wal").is_dir():
+        return
+    ledger = LocalResearchLedger(root, client=client, cloud_stream=False)
+    if ledger.has_pending_buffer():
+        ledger.sync_to_cloud(client)
+
+
 def run(a: argparse.Namespace) -> Any:
     cmd = a.cmd
     if cmd == "opportunities":
-        ledger = LocalResearchLedger(a.dir)
+        ledger = LocalResearchLedger(a.dir, cloud_stream=False)
         ops = [
             dict(op.dump(), priority_score=op.priority_score)
             for op in ledger.opportunities.items.values()
             if a.domain is None or op.domain == a.domain
         ]
         return _cap(sorted(ops, key=lambda o: (-o["priority_score"], o["opportunity_id"])), a.limit)
-    if cmd == "query" and a.dir:
+    local_dir = _local_dir_if_requested(a)
+    if cmd == "ledger" and local_dir:
         limit = _validate_limit(a.limit)
-        ledger = LocalResearchLedger(os.path.expanduser(a.dir))
+        ledger = LocalResearchLedger(local_dir, cloud_stream=False)
+        rows = [rc.dump() for rc in ledger.receipts()]
+        return {"data": _cap(rows, limit), "total": len(rows), "local": True}
+    if cmd == "query" and local_dir:
+        limit = _validate_limit(a.limit)
+        ledger = LocalResearchLedger(local_dir, cloud_stream=False)
         return _cap(
             [
                 x.dump()
@@ -664,11 +693,11 @@ def run(a: argparse.Namespace) -> Any:
             ],
             limit,
         )
-    if cmd == "failures" and a.dir:
-        ledger = LocalResearchLedger(a.dir)
+    if cmd == "failures" and local_dir:
+        ledger = LocalResearchLedger(local_dir, cloud_stream=False)
         return _cap([x.dump() for x in ledger.prior_failures(a.domain)], a.limit)
-    if cmd == "next" and a.dir:
-        ledger = LocalResearchLedger(a.dir)
+    if cmd == "next" and local_dir:
+        ledger = LocalResearchLedger(local_dir, cloud_stream=False)
         return [
             dict(op.dump(), priority_score=op.priority_score)
             for op in ledger.recommended_experiments(domain=a.domain, top_k=_validate_limit(a.limit))
@@ -702,9 +731,15 @@ def run(a: argparse.Namespace) -> Any:
         if not a.executor:
             raise ValueError(f"{action} requires --executor")
         use_remote = bool(a.via_tasks or a.remote_target)
+        has_auth = False
+        if a.auto_sync and not (a.base or use_remote):
+            try:
+                has_auth = bool(token())
+            except Exception:
+                has_auth = False
         opt_client = (
             Research(base=a.base, project=a.project, org=a.org, repo=a.repo_dir)
-            if (a.base or use_remote)
+            if (a.base or use_remote or has_auth)
             else None
         )
         if action == "tick":
@@ -804,7 +839,7 @@ def run(a: argparse.Namespace) -> Any:
             return r.cancel_activity(a.job_id, run_id=a.run_id, reason=a.reason, namespace=a.namespace)
         if a.action in ("drain", "undrain"):
             verb = "pause" if a.action == "drain" else "resume"
-            return r.http.post(f"/v1/compute/fleet/workers/{a.job_id}/{verb}", {"reason": a.reason})
+            return r.http.post(f"/v1/fleet/workers/{a.job_id}/{verb}", {"reason": a.reason})
         body: dict[str, Any] = {"reason": a.reason}
         if a.run_id:
             body["run"] = a.run_id
@@ -932,7 +967,9 @@ def run(a: argparse.Namespace) -> Any:
         filed = plan(read(a.file), a.kind)
         if a.dry:
             return filed
-        return dict(r.record(**filed))
+        out = dict(r.record(**filed))
+        _auto_drain_buffered(r)
+        return out
     if cmd in READS:
         w = cmd
         limit = _validate_limit(getattr(a, "limit", None))

@@ -625,10 +625,10 @@ class Fake:
             return ok(self.eval_get(who, path.removeprefix("/v1/eval/runs/")))
         if path == "/v1/devices" and method == "GET":
             return ok({"devices": self.devices})
-        if path == "/v1/compute/fleet/workers" and method == "GET":
+        if path == "/v1/fleet/workers" and method == "GET":
             return ok({"workers": list(self.fleet_workers)})
-        if path.startswith("/v1/compute/fleet/workers/") and method == "POST":
-            wid, _, verb = path.removeprefix("/v1/compute/fleet/workers/").partition("/")
+        if path.startswith("/v1/fleet/workers/") and method == "POST":
+            wid, _, verb = path.removeprefix("/v1/fleet/workers/").partition("/")
             if verb in ("pause", "resume"):
                 return ok({"worker": wid, "paused": verb == "pause", "reason": (body or {}).get("reason", "")})
         if path.startswith("/v1/compute/fleet/jobs/") and method == "POST":
@@ -649,14 +649,14 @@ class Fake:
                 return ok({"mission": parts[0], "task": parts[2], "action": parts[3], **(body or {})})
         if path == "/v1/agent/targets" and method == "GET":
             return ok({"targets": list(self.agent_targets)})
-        if path == "/v1/workflow/namespaces" and method == "POST":
+        if path == "/v1/flow/namespaces" and method == "POST":
             b = body or {}
             ns_name = str((b.get("namespaceInfo") or {}).get("name") or b.get("name") or "default")
             rec = dict(b, name=ns_name)
             self.workflow_namespaces[ns_name] = rec
             return ok(rec)
-        if path.startswith("/v1/workflow/namespaces/"):
-            rest = path.removeprefix("/v1/workflow/namespaces/")
+        if path.startswith("/v1/flow/namespaces/"):
+            rest = path.removeprefix("/v1/flow/namespaces/")
             segs = [s for s in rest.split("/") if s]
             if len(segs) == 4 and segs[0] == "fleet" and segs[1] == "activities" and method == "GET":
                 pres = self.fleet_presence.get(segs[2])
@@ -724,7 +724,7 @@ class Fake:
                     if isinstance(b.get("activityType"), dict)
                     else None
                 ) or str(b.get("type") or "research.bench")
-                queue = str(b.get("taskQueue") or "gpu-jobs")
+                queue = str(b.get("taskQueue") or "runs")
                 self.workflow_jobs[(ns, jid)] = {
                     "id": jid,
                     "activityId": jid,
@@ -1086,7 +1086,7 @@ class Server:
                 pass
 
             def answer(self) -> None:
-                if self.command == "GET" and self.path.split("?", 1)[0] == "/v1/workflow/events":
+                if self.command == "GET" and self.path.split("?", 1)[0] == "/v1/flow/events":
                     raw_tok = (self.headers.get("Authorization") or "").removeprefix("Bearer ")
                     if raw_tok in fake.expired:
                         self.send_response(401)

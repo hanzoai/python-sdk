@@ -98,7 +98,7 @@ def report(client: Any, worker: str) -> Mapping[str, Any]:
     key = quote(worker, safe="")
     # The activity's input is fixed at registration. Only the most recent
     # heartbeat records the queues the daemon polls and what is loaded now.
-    path = f"/v1/workflow/namespaces/fleet/activities/{key}/{key}"
+    path = f"/v1/flow/namespaces/fleet/activities/{key}/{key}"
     try:
         # History ids restart at registration. Pages past the active length can
         # contain another session's events, even when read in reverse.

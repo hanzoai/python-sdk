@@ -2,7 +2,7 @@
 
 Routes recurring research schedules, targeted durable runs (`evo`, `dgx`, `evo,dgx`),
 cross-architecture fan-out, busy-aware deferral retries, and SSE completion streaming through
-`/v1/workflow/namespaces/<ns>`, `/v1/workflow/events`, `/v1/compute/fleet/workers`, and `/v1/agent/targets`.
+`/v1/flow/namespaces/<ns>`, `/v1/flow/events`, `/v1/fleet/workers`, and `/v1/agent/targets`.
 """
 
 from __future__ import annotations
@@ -25,6 +25,10 @@ if TYPE_CHECKING:
     from .client import Research
 
 __all__ = [
+    "DEFAULT_JOBS_NAMESPACE",
+    "FLOW_NAMESPACES_PATH",
+    "FLOW_EVENTS_PATH",
+    "FLEET_WORKERS_PATH",
     "DEFAULT_RETRY_POLICY",
     "LinkedMachine",
     "infer_machine_backends",
@@ -41,7 +45,7 @@ __all__ = [
     "wait_gpu_job",
     "release_gpu_job",
     "orchestrate_across_machines",
-    "ensure_workflow_namespace",
+    "ensure_flow_namespace",
     "create_schedule",
     "list_schedules",
     "describe_schedule",
@@ -50,6 +54,11 @@ __all__ = [
     "resume_schedule",
     "delete_schedule",
 ]
+
+DEFAULT_JOBS_NAMESPACE = "runs"
+FLOW_NAMESPACES_PATH = "/v1/flow/namespaces"
+FLOW_EVENTS_PATH = "/v1/flow/events"
+FLEET_WORKERS_PATH = "/v1/fleet/workers"
 
 DEFAULT_RETRY_POLICY: dict[str, Any] = {
     "initialInterval": "5s",
@@ -215,8 +224,8 @@ def infer_machine_backends(row: Mapping[str, Any]) -> list[str]:
 def resolve_task_queue(client: Research, target: str | None) -> str:
     """Queue names use the registry's device id. Hostnames are selectors only."""
     cleaned = (target or "").strip()
-    if not cleaned or cleaned.lower() == "any" or cleaned == "gpu-jobs":
-        return "gpu-jobs"
+    if not cleaned or cleaned.lower() == "any" or cleaned == DEFAULT_JOBS_NAMESPACE:
+        return DEFAULT_JOBS_NAMESPACE
     return "gpu:" + device_for(registry(client), cleaned.removeprefix("gpu:"))
 
 
@@ -259,10 +268,10 @@ def list_machines(
     backend: str | None = None,
     exclude_busy: bool = False,
 ) -> list[LinkedMachine]:
-    """Discover linked machines by merging `/v1/compute/fleet/workers` and `/v1/agent/targets` (`evo`, `dgx`, etc.)."""
+    """Discover linked machines by merging `/v1/fleet/workers` and `/v1/agent/targets` (`evo`, `dgx`, etc.)."""
     fleet_rows: list[Any] = []
     try:
-        resp = client.http.get("/v1/compute/fleet/workers")
+        resp = client.http.get(FLEET_WORKERS_PATH)
         if isinstance(resp, Mapping):
             fleet_rows = list(resp.get("workers") or resp.get("data") or [])
         elif isinstance(resp, list):
@@ -296,7 +305,7 @@ def list_machines(
         if busy_flag is None:
             enc_id = quote(mid, safe="")
             try:
-                pres = client.http.get(f"/v1/workflow/namespaces/fleet/activities/{enc_id}/{enc_id}")
+                pres = client.http.get(f"{FLOW_NAMESPACES_PATH}/fleet/activities/{enc_id}/{enc_id}")
                 if isinstance(pres, Mapping):
                     for sub in (pres, pres.get("input"), pres.get("details"), pres.get("result")):
                         if isinstance(sub, Mapping):
@@ -583,10 +592,10 @@ def describe_activity(
     job_id: str,
     *,
     run_id: str | None = None,
-    namespace: str = "gpu-jobs",
+    namespace: str = DEFAULT_JOBS_NAMESPACE,
 ) -> dict[str, Any]:
-    """Read one activity's live status and result by ID (`GET /v1/workflow/namespaces/<ns>/activities/<id>/<run_id>`)."""
-    ns = (namespace or "").strip() or "gpu-jobs"
+    """Read one activity's live status and result by ID (`GET /v1/flow/namespaces/<ns>/activities/<id>/<run_id>`)."""
+    ns = (namespace or "").strip() or DEFAULT_JOBS_NAMESPACE
     aid = job_id.strip()
     if not aid:
         raise ValueError("job_id is required")
@@ -596,14 +605,14 @@ def describe_activity(
 def list_activities(
     client: Research,
     *,
-    namespace: str = "gpu-jobs",
+    namespace: str = DEFAULT_JOBS_NAMESPACE,
     active_only: bool = False,
     target: str | None = None,
     limit: int = 50,
     max_pages: int = 200,
 ) -> list[dict[str, Any]]:
-    """List activities in `/v1/workflow/namespaces/<ns>/activities` with optional active/target filtering."""
-    ns = quote((namespace or "").strip() or "gpu-jobs", safe="")
+    """List activities in `/v1/flow/namespaces/<ns>/activities` with optional active/target filtering."""
+    ns = quote((namespace or "").strip() or DEFAULT_JOBS_NAMESPACE, safe="")
     want_queue = resolve_task_queue(client, target) if (target and target.strip() and target.strip().lower() != "any") else None
     cap = max(1, int(limit))
     results: list[dict[str, Any]] = []
@@ -611,7 +620,7 @@ def list_activities(
     seen_cursors: set[str] = set()
     for _ in range(max(1, int(max_pages))):
         q = f"?pageSize=100&cursor={quote(cursor, safe='')}" if cursor else "?pageSize=100"
-        resp = client.http.get(f"/v1/workflow/namespaces/{ns}/activities{q}")
+        resp = client.http.get(f"{FLOW_NAMESPACES_PATH}/{ns}/activities{q}")
         if not isinstance(resp, Mapping):
             break
         rows = resp.get("activities") or resp.get("data") or []
@@ -658,15 +667,15 @@ def cancel_activity(
     run_id: str | None = None,
     reason: str = "",
     identity: str = "",
-    namespace: str = "gpu-jobs",
+    namespace: str = DEFAULT_JOBS_NAMESPACE,
 ) -> dict[str, Any]:
-    """Cancel a queued or running activity (`POST /v1/workflow/namespaces/<ns>/activities/<id>/<run_id>/cancel`)."""
-    ns = (namespace or "").strip() or "gpu-jobs"
+    """Cancel a queued or running activity (`POST /v1/flow/namespaces/<ns>/activities/<id>/<run_id>/cancel`)."""
+    ns = (namespace or "").strip() or DEFAULT_JOBS_NAMESPACE
     aid = job_id.strip()
     if not aid:
         raise ValueError("job_id is required")
     rid = (run_id or "").strip() or _resolve_run_id(client, ns, aid)
-    path = f"/v1/workflow/namespaces/{quote(ns, safe='')}/activities/{quote(aid, safe='')}/{quote(rid, safe='')}/cancel"
+    path = f"{FLOW_NAMESPACES_PATH}/{quote(ns, safe='')}/activities/{quote(aid, safe='')}/{quote(rid, safe='')}/cancel"
     resp = client.http.post(path, {"reason": reason or "canceled by operator", "identity": identity})
     out = dict(resp) if isinstance(resp, Mapping) else {}
     out.setdefault("id", aid)
@@ -678,7 +687,7 @@ def cancel_activity(
 def find_duplicate_activities(
     client: Research,
     *,
-    namespace: str = "gpu-jobs",
+    namespace: str = DEFAULT_JOBS_NAMESPACE,
     target: str | None = None,
     cancel: bool = False,
     reason: str = "duplicate of an older identical active job",
@@ -688,7 +697,7 @@ def find_duplicate_activities(
     Two jobs are duplicates when they share namespace, queue, type, and normalized input
     (the same key `dispatch_task` uses). With `cancel=True` every newer copy is canceled.
     """
-    ns = (namespace or "").strip() or "gpu-jobs"
+    ns = (namespace or "").strip() or DEFAULT_JOBS_NAMESPACE
     rows = list_activities(client, namespace=ns, active_only=True, target=target, limit=5000, max_pages=200)
     groups: dict[str, list[dict[str, Any]]] = {}
     for row in rows:
@@ -826,7 +835,7 @@ def dispatch_task(
     dry_run: bool = False,
     job_id: str | None = None,
     run_id: str | None = None,
-    namespace: str = "gpu-jobs",
+    namespace: str = DEFAULT_JOBS_NAMESPACE,
     retry_policy: Mapping[str, Any] | None = None,
     heartbeat_timeout: str = "60s",
     start_to_close_timeout: str | None = None,
@@ -845,9 +854,9 @@ def dispatch_task(
       reuses the completed result if `COMPLETED`, and advances to `-r2` only if prior attempt failed.
     - Pass `force_new=True` to intentionally opt out and spawn a fresh parallel job.
     """
-    ns = (namespace or "").strip() or "gpu-jobs"
+    ns = (namespace or "").strip() or DEFAULT_JOBS_NAMESPACE
     raw_target = (target or "").strip()
-    is_targeted = bool(raw_target and raw_target.lower() != "any" and raw_target != "gpu-jobs")
+    is_targeted = bool(raw_target and raw_target.lower() != "any" and raw_target != DEFAULT_JOBS_NAMESPACE)
     machine_name = raw_target.removeprefix("gpu:") if is_targeted else "any"
     queue = resolve_task_queue(client, raw_target)
     act_type = (activity_type or "").strip() or "research.bench"
@@ -1003,7 +1012,7 @@ def dispatch_task(
     if identity.strip():
         body["identity"] = identity.strip()
 
-    resp = client.http.post(f"/v1/workflow/namespaces/{quote(ns, safe='')}/activities", body)
+    resp = client.http.post(f"{FLOW_NAMESPACES_PATH}/{quote(ns, safe='')}/activities", body)
     out = dict(resp) if isinstance(resp, Mapping) else {}
     exec_ref = out.get("execution") if isinstance(out.get("execution"), Mapping) else {}
     resolved_id = str(exec_ref.get("workflowId") or out.get("activityId") or out.get("id") or jid)
@@ -1053,7 +1062,7 @@ def _describe_activity(client: Research, ns: str, job_id: str, run_id: str) -> d
     enc_ns = quote(ns, safe="")
     enc_aid = quote(job_id, safe="")
     enc_rid = quote(run_id, safe="")
-    path = f"/v1/workflow/namespaces/{enc_ns}/activities/{enc_aid}/{enc_rid}"
+    path = f"{FLOW_NAMESPACES_PATH}/{enc_ns}/activities/{enc_aid}/{enc_rid}"
     try:
         resp = client.http.get(path)
     except Denied as err:
@@ -1118,14 +1127,14 @@ def wait_gpu_job(
     job_id: str,
     *,
     run_id: str | None = None,
-    namespace: str = "gpu-jobs",
+    namespace: str = DEFAULT_JOBS_NAMESPACE,
     timeout_sec: float = 600.0,
     poll_interval_sec: float = 2.0,
     sse_read_timeout_sec: float = 15.0,
 ) -> dict[str, Any]:
     """Wait for activity completion via immediate status pre-check + bounded-timeout SSE stream.
 
-    - Checks `GET /v1/workflow/namespaces/<ns>/activities/<id>/<run_id>` immediately BEFORE opening SSE
+    - Checks `GET /v1/flow/namespaces/<ns>/activities/<id>/<run_id>` immediately BEFORE opening SSE
       so sub-50ms jobs on `evo`/`dgx` return immediately without opening SSE.
     - Bounds each SSE socket read window (`sse_read_timeout_sec`, default 15s) so missed SSE events
       re-check activity status periodically without hanging until `timeout_sec`.
@@ -1133,7 +1142,7 @@ def wait_gpu_job(
     """
     import socket as _socket
 
-    ns = (namespace or "").strip() or "gpu-jobs"
+    ns = (namespace or "").strip() or DEFAULT_JOBS_NAMESPACE
     aid = job_id.strip()
     rid = (run_id or job_id).strip()
 
@@ -1176,7 +1185,7 @@ def wait_gpu_job(
             auth_refreshed = False
             try:
                 per_read_timeout = min(sse_window, max(0.05, remaining))
-                stream = client.http.open_stream("/v1/workflow/events", timeout=per_read_timeout)
+                stream = client.http.open_stream(FLOW_EVENTS_PATH, timeout=per_read_timeout)
                 term_event = _consume_sse_until_terminal(stream, ns, aid, rid, _note_defer)
                 snap = _describe_activity(client, ns, aid, rid)
                 st = str(snap.get("status") or snap.get("state") or "")
@@ -1189,7 +1198,7 @@ def wait_gpu_job(
                         auth_refreshed = True
                         reconnect_attempt = 0
                     else:
-                        raise Denied("workflow SSE stream refused (401/403)", http_err.code, "GET", "/v1/workflow/events") from None
+                        raise Denied("flow SSE stream refused (401/403)", http_err.code, "GET", FLOW_EVENTS_PATH) from None
                 elif http_err.code in (404, 405, 501):
                     sse_supported = False
                 else:
@@ -1228,7 +1237,7 @@ def wait_gpu_job(
                 time.sleep(backoff)
                 continue
 
-        # Fallback only if server endpoint does not expose `/v1/workflow/events` SSE.
+        # Fallback only if server endpoint does not expose `/v1/flow/events` SSE.
         rem = deadline - time.monotonic()
         if rem > 0:
             time.sleep(min(rem, max(0.01, float(poll_interval_sec))))
@@ -1242,10 +1251,10 @@ def release_gpu_job(
     reason: str = "busy",
     identity: str = "",
     delay_seconds: int = 10,
-    namespace: str = "gpu-jobs",
+    namespace: str = DEFAULT_JOBS_NAMESPACE,
 ) -> dict[str, Any]:
     """Release/defer a claimed activity without failing it (`POST .../activities/<id>/<run>/release`)."""
-    ns = quote((namespace or "").strip() or "gpu-jobs", safe="")
+    ns = quote((namespace or "").strip() or DEFAULT_JOBS_NAMESPACE, safe="")
     aid = quote(activity_id.strip(), safe="")
     rid = quote((run_id or activity_id).strip(), safe="")
     body = {
@@ -1253,7 +1262,7 @@ def release_gpu_job(
         "identity": identity,
         "delaySeconds": max(0, int(delay_seconds)),
     }
-    resp = client.http.post(f"/v1/workflow/namespaces/{ns}/activities/{aid}/{rid}/release", body)
+    resp = client.http.post(f"{FLOW_NAMESPACES_PATH}/{ns}/activities/{aid}/{rid}/release", body)
     return dict(resp) if isinstance(resp, Mapping) else {"status": "released"}
 
 
@@ -1293,7 +1302,7 @@ def orchestrate_across_machines(
     idempotency_key: str | None = None,
     force_new: bool = False,
     dry_run: bool = False,
-    namespace: str = "gpu-jobs",
+    namespace: str = DEFAULT_JOBS_NAMESPACE,
     timeout_sec: float = 600.0,
     poll_interval_sec: float = 2.0,
 ) -> list[dict[str, Any]]:
@@ -1511,9 +1520,9 @@ def orchestrate_across_machines(
     return completed
 
 
-def ensure_workflow_namespace(client: Research, namespace: str = "gpu-jobs") -> None:
-    """Best-effort registration of `/v1/workflow/namespaces` before creating schedules."""
-    ns = (namespace or "").strip() or "gpu-jobs"
+def ensure_flow_namespace(client: Research, namespace: str = DEFAULT_JOBS_NAMESPACE) -> None:
+    """Best-effort registration of `/v1/flow/namespaces` before creating schedules."""
+    ns = (namespace or "").strip() or DEFAULT_JOBS_NAMESPACE
     body = {
         "name": ns,
         "namespaceInfo": {
@@ -1525,7 +1534,7 @@ def ensure_workflow_namespace(client: Research, namespace: str = "gpu-jobs") -> 
         "isActive": True,
     }
     try:
-        client.http.post("/v1/workflow/namespaces", body)
+        client.http.post(FLOW_NAMESPACES_PATH, body)
     except Exception:
         pass
 
@@ -1548,7 +1557,7 @@ def create_schedule(
     required_backend: str | None = None,
     paused: bool = False,
     note: str = "",
-    namespace: str = "gpu-jobs",
+    namespace: str = DEFAULT_JOBS_NAMESPACE,
     retry_policy: Mapping[str, Any] | None = None,
     heartbeat_timeout: str = "60s",
     start_to_close_timeout: str = "1800s",
@@ -1597,9 +1606,9 @@ def create_schedule(
         }
 
     single_target = targets[0] if targets else None
-    is_targeted = bool(single_target and single_target.lower() != "any" and single_target != "gpu-jobs")
-    ns = (namespace or "").strip() or "gpu-jobs"
-    ensure_workflow_namespace(client, ns)
+    is_targeted = bool(single_target and single_target.lower() != "any" and single_target != DEFAULT_JOBS_NAMESPACE)
+    ns = (namespace or "").strip() or DEFAULT_JOBS_NAMESPACE
+    ensure_flow_namespace(client, ns)
 
     spec: dict[str, Any] = {}
     if crn:
@@ -1686,31 +1695,31 @@ def create_schedule(
             f"delete it first (`hanzo-research schedule delete --namespace {ns} --id {sid}`) or choose a new --id",
             409,
             "POST",
-            f"/v1/workflow/namespaces/{ns}/schedules",
+            f"{FLOW_NAMESPACES_PATH}/{ns}/schedules",
             existing_sch,
         )
-    resp = client.http.post(f"/v1/workflow/namespaces/{quote(ns, safe='')}/schedules", body)
+    resp = client.http.post(f"{FLOW_NAMESPACES_PATH}/{quote(ns, safe='')}/schedules", body)
     out = dict(resp) if isinstance(resp, Mapping) else body
     out.setdefault("deduplicated", False)
     out.setdefault("already_exists", False)
     return out
 
 
-def list_schedules(client: Research, *, namespace: str = "gpu-jobs") -> list[dict[str, Any]]:
-    """List schedules in `/v1/workflow/namespaces/<ns>/schedules`."""
-    ns = quote((namespace or "").strip() or "gpu-jobs", safe="")
-    resp = client.http.get(f"/v1/workflow/namespaces/{ns}/schedules")
+def list_schedules(client: Research, *, namespace: str = DEFAULT_JOBS_NAMESPACE) -> list[dict[str, Any]]:
+    """List schedules in `/v1/flow/namespaces/<ns>/schedules`."""
+    ns = quote((namespace or "").strip() or DEFAULT_JOBS_NAMESPACE, safe="")
+    resp = client.http.get(f"{FLOW_NAMESPACES_PATH}/{ns}/schedules")
     if isinstance(resp, Mapping):
         rows = resp.get("schedules") or resp.get("data") or []
         return [dict(r) for r in rows if isinstance(r, Mapping)]
     return []
 
 
-def describe_schedule(client: Research, schedule_id: str, *, namespace: str = "gpu-jobs") -> dict[str, Any]:
-    """Describe one schedule (`GET /v1/workflow/namespaces/<ns>/schedules/<id>`)."""
-    ns = quote((namespace or "").strip() or "gpu-jobs", safe="")
+def describe_schedule(client: Research, schedule_id: str, *, namespace: str = DEFAULT_JOBS_NAMESPACE) -> dict[str, Any]:
+    """Describe one schedule (`GET /v1/flow/namespaces/<ns>/schedules/<id>`)."""
+    ns = quote((namespace or "").strip() or DEFAULT_JOBS_NAMESPACE, safe="")
     sid = quote(schedule_id.strip(), safe="")
-    resp = client.http.get(f"/v1/workflow/namespaces/{ns}/schedules/{sid}")
+    resp = client.http.get(f"{FLOW_NAMESPACES_PATH}/{ns}/schedules/{sid}")
     return dict(resp) if isinstance(resp, Mapping) else {}
 
 
@@ -1720,15 +1729,15 @@ def trigger_schedule(
     *,
     request_id: str = "",
     overlap_policy: str = "",
-    namespace: str = "gpu-jobs",
+    namespace: str = DEFAULT_JOBS_NAMESPACE,
 ) -> dict[str, Any]:
-    """Trigger an immediate schedule execution (`POST /v1/workflow/namespaces/<ns>/schedules/<id>/trigger`)."""
-    ns = quote((namespace or "").strip() or "gpu-jobs", safe="")
+    """Trigger an immediate schedule execution (`POST /v1/flow/namespaces/<ns>/schedules/<id>/trigger`)."""
+    ns = quote((namespace or "").strip() or DEFAULT_JOBS_NAMESPACE, safe="")
     sid = quote(schedule_id.strip(), safe="")
     body: dict[str, Any] = {"requestId": request_id.strip() or f"trig-{sid}-{int(time.time() * 1000)}"}
     if overlap_policy.strip():
         body["overlapPolicy"] = overlap_policy.strip()
-    resp = client.http.post(f"/v1/workflow/namespaces/{ns}/schedules/{sid}/trigger", body)
+    resp = client.http.post(f"{FLOW_NAMESPACES_PATH}/{ns}/schedules/{sid}/trigger", body)
     return dict(resp) if isinstance(resp, Mapping) else {"status": "triggered"}
 
 
@@ -1737,12 +1746,12 @@ def pause_schedule(
     schedule_id: str,
     *,
     note: str = "",
-    namespace: str = "gpu-jobs",
+    namespace: str = DEFAULT_JOBS_NAMESPACE,
 ) -> dict[str, Any]:
-    """Pause a schedule (`POST /v1/workflow/namespaces/<ns>/schedules/<id>/pause`)."""
-    ns = quote((namespace or "").strip() or "gpu-jobs", safe="")
+    """Pause a schedule (`POST /v1/flow/namespaces/<ns>/schedules/<id>/pause`)."""
+    ns = quote((namespace or "").strip() or DEFAULT_JOBS_NAMESPACE, safe="")
     sid = quote(schedule_id.strip(), safe="")
-    resp = client.http.post(f"/v1/workflow/namespaces/{ns}/schedules/{sid}/pause", {"note": note})
+    resp = client.http.post(f"{FLOW_NAMESPACES_PATH}/{ns}/schedules/{sid}/pause", {"note": note})
     return dict(resp) if isinstance(resp, Mapping) else {"status": "paused"}
 
 
@@ -1750,12 +1759,12 @@ def resume_schedule(
     client: Research,
     schedule_id: str,
     *,
-    namespace: str = "gpu-jobs",
+    namespace: str = DEFAULT_JOBS_NAMESPACE,
 ) -> dict[str, Any]:
-    """Resume/unpause a schedule (`POST /v1/workflow/namespaces/<ns>/schedules/<id>/unpause`)."""
-    ns = quote((namespace or "").strip() or "gpu-jobs", safe="")
+    """Resume/unpause a schedule (`POST /v1/flow/namespaces/<ns>/schedules/<id>/unpause`)."""
+    ns = quote((namespace or "").strip() or DEFAULT_JOBS_NAMESPACE, safe="")
     sid = quote(schedule_id.strip(), safe="")
-    resp = client.http.post(f"/v1/workflow/namespaces/{ns}/schedules/{sid}/unpause", {})
+    resp = client.http.post(f"{FLOW_NAMESPACES_PATH}/{ns}/schedules/{sid}/unpause", {})
     return dict(resp) if isinstance(resp, Mapping) else {"status": "running"}
 
 
@@ -1763,10 +1772,10 @@ def delete_schedule(
     client: Research,
     schedule_id: str,
     *,
-    namespace: str = "gpu-jobs",
+    namespace: str = DEFAULT_JOBS_NAMESPACE,
 ) -> dict[str, Any]:
-    """Delete a schedule (`DELETE /v1/workflow/namespaces/<ns>/schedules/<id>`)."""
-    ns = quote((namespace or "").strip() or "gpu-jobs", safe="")
+    """Delete a schedule (`DELETE /v1/flow/namespaces/<ns>/schedules/<id>`)."""
+    ns = quote((namespace or "").strip() or DEFAULT_JOBS_NAMESPACE, safe="")
     sid = quote(schedule_id.strip(), safe="")
-    resp = client.http.delete(f"/v1/workflow/namespaces/{ns}/schedules/{sid}")
+    resp = client.http.delete(f"{FLOW_NAMESPACES_PATH}/{ns}/schedules/{sid}")
     return dict(resp) if isinstance(resp, Mapping) else {"status": "deleted"}

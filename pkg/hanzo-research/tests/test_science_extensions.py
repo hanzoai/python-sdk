@@ -19,7 +19,7 @@ class _StubTransport:
         self.calls.append(("GET", path, params))
         if path == "/v1/devices":
             return {"devices": [{"id": "dev_" + "1" * 32, "name": "gpu-1", "state": "online", "run_jobs": True}]}
-        if path == "/v1/compute/fleet/workers":
+        if path == "/v1/fleet/workers":
             return {"workers": [{"id": "w1", "name": "gpu-1", "status": "online", "capabilities": ["gpu"]}]}
         if "/activities/" in path:
             raise Missing("not found", 404)
@@ -44,7 +44,7 @@ def test_register_expected_runs():
     assert len(body["expected_runs"]) == 1
 
 
-def test_dispatch_fleet_job_routes_to_gpu_jobs_activities():
+def test_dispatch_fleet_job_routes_to_runs_activities():
     stub = _StubTransport()
     client = Research(transport=stub)
     resp = client.dispatch_fleet_job(
@@ -55,7 +55,7 @@ def test_dispatch_fleet_job_routes_to_gpu_jobs_activities():
     )
     assert resp.get("activityId") or resp.get("id")
     assert any(
-        method == "POST" and path == "/v1/workflow/namespaces/gpu-jobs/activities"
+        method == "POST" and path == "/v1/flow/namespaces/runs/activities"
         for method, path, _ in stub.calls
     )
 

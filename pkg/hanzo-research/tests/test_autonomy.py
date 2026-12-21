@@ -666,7 +666,7 @@ def test_native_tasks_linked_machines_busy_deferral_schedules_and_remote_tick(
 
     client = _client(server)
 
-    # 1. Linked-machine discovery & filtering (merges /v1/compute/fleet/workers + /v1/agent/targets)
+    # 1. Linked-machine discovery & filtering (merges /v1/fleet/workers + /v1/agent/targets)
     online = client.list_machines()
     assert [m.id for m in online] == ["dgx", "macbook-hanzod"]
     all_linked = client.list_machines(only_online=False)
@@ -704,7 +704,7 @@ def test_native_tasks_linked_machines_busy_deferral_schedules_and_remote_tick(
         wait=False,
     )
     assert [j["taskQueue"] for j in fanout_jobs] == ["gpu:" + device_id("dgx"), "gpu:" + device_id("macbook-hanzod")]
-    stored_mac_job = server.fake.workflow_jobs[("gpu-jobs", "xarch-bench-macbook-hanzod")]
+    stored_mac_job = server.fake.workflow_jobs[("runs", "xarch-bench-macbook-hanzod")]
     assert stored_mac_job["input"]["when_idle_only"] is True
     assert stored_mac_job["retryPolicy"]["maximumAttempts"] == 8
     assert stored_mac_job["heartbeatTimeout"] == "60s"
@@ -721,7 +721,7 @@ def test_native_tasks_linked_machines_busy_deferral_schedules_and_remote_tick(
     assert rel["deferCount"] == 1
     assert rel["lastBusyReason"] == "active_dev_session"
 
-    # wait_gpu_job streams SSE from /v1/workflow/events (activity.deferred -> activity.completed)
+    # wait_gpu_job streams SSE from /v1/flow/events (activity.deferred -> activity.completed)
     sse_before = server.fake.sse_streams_opened
     done_mac = client.wait_gpu_job(
         "xarch-bench-macbook-hanzod",
@@ -733,13 +733,13 @@ def test_native_tasks_linked_machines_busy_deferral_schedules_and_remote_tick(
     assert done_mac["deferCount"] >= 1
     assert done_mac["result"]["tok_per_sec"] == pytest.approx(182.4)
 
-    # Best-idle selection when fanout=False picks idle dgx, or shared gpu-jobs when all matching are busy
+    # Best-idle selection when fanout=False picks idle dgx, or shared runs when all matching are busy
     best_idle = client.orchestrate_across_machines("echo bench", capability="research.bench", fanout=False)
     assert best_idle[0]["taskQueue"] == "gpu:" + device_id("dgx")
     fallback_shared = client.orchestrate_across_machines(
         "echo metal-bench", capability="research.bench", backend="METAL", fanout=False
     )
-    assert fallback_shared[0]["taskQueue"] == "gpu-jobs"
+    assert fallback_shared[0]["taskQueue"] == "runs"
     assert fallback_shared[0]["input"]["required_backend"] == "METAL"
 
     # 3. Native hanzoai/tasks recurring & cron schedule CRUD

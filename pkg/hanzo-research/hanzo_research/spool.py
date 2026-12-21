@@ -15,6 +15,7 @@ import time
 from typing import Any
 
 from . import wal
+from .errors import Denied, Invalid
 from .wire import Evidence, Source, Wire, now
 
 __all__ = ["SpoolCursor", "SpoolReport", "Spooler"]
@@ -97,6 +98,8 @@ class Spooler:
                 try:
                     client.evidence(record, idempotency_key=ev_digest)
                     break
+                except (Invalid, Denied):
+                    raise
                 except Exception as exc:
                     attempt += 1
                     if attempt > max_retries:

@@ -1,19 +1,32 @@
-"""
-Unified REPL Tool with Multi-Language Jupyter Kernel Support.
+"""Persistent stateful workspace REPL tool (`repl`) aligned with Hanzo CLI / MCP / Gen.
 
-Provides persistent interactive sessions for code evaluation across languages.
-Uses Jupyter kernels as backend for consistent cross-language experience.
+Canonical multi-language REPL (`lang: "py" | "ts" | "js" | "rs" | "go" | "cpp" | "sh"`,
+default `"py"`, explicitly rejecting `"p"` and unknown identifiers):
+- `py`: persistent Python 3 worker with NDJSON sentinel framing, warm globals,
+  stdout/stderr capture, last-expression `repr`, and structured tracebacks.
+- `js` / `ts`: persistent Node.js `vm.createContext` worker keeping bindings warm across turns.
+- `sh`: persistent `/bin/sh` subshell with randomized sentinel framing keeping cwd and env warm.
+- `rs` / `go` / `cpp`: cached incremental scratch runners under a per-session temp directory.
 """
 
 from __future__ import annotations
 
-import uuid
 import asyncio
-from typing import Any
+from dataclasses import dataclass, field
 from datetime import datetime
-from dataclasses import field, dataclass
+import hashlib
+import json
+import os
+from pathlib import Path
+import secrets
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from typing import Any
+import uuid
 
-# Jupyter client imports
 try:
     from jupyter_client import KernelManager as JupyterKernelManager
     from jupyter_client.asynchronous import AsyncKernelClient
@@ -24,33 +37,214 @@ except ImportError:
     JupyterKernelManager = None
     AsyncKernelClient = None
 
-from hanzo_tools.core import BaseTool
+try:
+    from hanzo_tools.core import BaseTool
+except ImportError:
 
-# Language to kernel mapping
+    class BaseTool:  # type: ignore[no-redef]
+        """Minimal fallback base when hanzo-tools-core is not installed."""
+
+        name: str = ""
+        description: str = ""
+
+        def __init__(self) -> None:
+            pass
+
+
+REPL_LANGS: tuple[str, ...] = ("py", "ts", "js", "rs", "go", "cpp", "sh")
+DEFAULT_LANG = "py"
+DEFAULT_TIMEOUT_SECS = 30
+MAX_TIMEOUT_SECS = 300
+MAX_OUTPUT_BYTES = 64 * 1024
+_FRAME_PREFIX = "__HANZO_REPL_FRAME_7f3a__:"
+_ALLOWED_ARGS = frozenset({"code", "lang", "reset", "timeout_secs", "cwd"})
+
+# Canonical language code -> Jupyter kernel mapping (strictly keyed by REPL_LANGS).
 LANGUAGE_KERNELS: dict[str, str] = {
-    # Python variants
-    "python": "python3",
-    "python3": "python3",
     "py": "python3",
-    "ipython": "python3",
-    # JavaScript/TypeScript
-    "javascript": "tslab",
-    "js": "tslab",
-    "typescript": "tslab",
     "ts": "tslab",
-    "node": "tslab",
-    # Shell
-    "bash": "bash",
-    "sh": "bash",
-    "shell": "bash",
-    "zsh": "bash",
-    # Other languages (require kernel installation)
-    "ruby": "ruby",
+    "js": "tslab",
+    "rs": "evcxr",
     "go": "gophernotes",
-    "rust": "evcxr",
-    "julia": "julia-1.10",
-    "r": "ir",
+    "cpp": "xcpp17",
+    "sh": "bash",
 }
+
+REPL_DESCRIPTION = (
+    'Run stateful code in a persistent workspace REPL '
+    '(py default; ts, js, rs, go, cpp, sh). Rejects "p" and unknown languages.'
+)
+
+REPL_INPUT_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {
+        "code": {
+            "type": "string",
+            "description": "Source code to execute in the workspace REPL.",
+        },
+        "lang": {
+            "type": "string",
+            "enum": list(REPL_LANGS),
+            "default": DEFAULT_LANG,
+            "description": 'REPL language (default: "py"; "p" is explicitly rejected).',
+        },
+        "reset": {
+            "type": "boolean",
+            "default": False,
+            "description": "Reset persistent session state for this language before executing.",
+        },
+        "timeout_secs": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Per-call timeout in seconds (default: 30, max: 300).",
+        },
+        "cwd": {
+            "type": "string",
+            "description": "Optional working directory for execution.",
+        },
+    },
+    "required": ["code"],
+    "additionalProperties": False,
+}
+
+_PY_DRIVER = f"""
+import ast, contextlib, io, json, sys, traceback
+
+PREFIX = {_FRAME_PREFIX!r}
+G = {{"__name__": "__main__"}}
+sys.path.insert(0, ".")
+
+def run_cell(code):
+    out = io.StringIO()
+    err = io.StringIO()
+    exit_code = 0
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        try:
+            tree = ast.parse(code, mode="exec")
+            if tree.body and isinstance(tree.body[-1], ast.Expr):
+                last = ast.Expression(tree.body.pop().value)
+                if tree.body:
+                    exec(compile(tree, "<repl>", "exec"), G, G)
+                val = eval(compile(last, "<repl>", "eval"), G, G)
+                if val is not None:
+                    print(repr(val))
+            else:
+                exec(compile(tree, "<repl>", "exec"), G, G)
+        except SystemExit as e:
+            exit_code = int(e.code) if isinstance(e.code, int) else (0 if e.code is None else 1)
+        except BaseException:
+            exit_code = 1
+            traceback.print_exc(file=err)
+    return {{"exit_code": exit_code, "stdout": out.getvalue(), "stderr": err.getvalue()}}
+
+for raw in sys.stdin:
+    raw = raw.strip()
+    if not raw:
+        continue
+    req = json.loads(raw)
+    res = run_cell(req.get("code", ""))
+    sys.__stdout__.write(PREFIX + json.dumps(res) + "\\n")
+    sys.__stdout__.flush()
+"""
+
+_NODE_DRIVER = f"""
+const readline = require("node:readline");
+const util = require("node:util");
+const vm = require("node:vm");
+const moduleMod = require("node:module");
+
+const PREFIX = {_FRAME_PREFIX!r};
+const IS_TS = process.env.HANZO_REPL_IS_TS === "1";
+const ctx = vm.createContext({{
+  console: {{}},
+  process,
+  Buffer,
+  URL,
+  URLSearchParams,
+  setTimeout,
+  clearTimeout,
+  require,
+}});
+
+const rl = readline.createInterface({{ input: process.stdin, crlfDelay: Infinity }});
+rl.on("line", (line) => {{
+  const trimmed = line.trim();
+  if (!trimmed) return;
+  let out = "";
+  let err = "";
+  let exit_code = 0;
+  ctx.console = {{
+    log: (...a) => {{ out += util.format(...a) + "\\n"; }},
+    info: (...a) => {{ out += util.format(...a) + "\\n"; }},
+    warn: (...a) => {{ err += util.format(...a) + "\\n"; }},
+    error: (...a) => {{ err += util.format(...a) + "\\n"; }},
+  }};
+  try {{
+    const req = JSON.parse(trimmed);
+    let src = String(req.code || "");
+    if (IS_TS && typeof moduleMod.stripTypeScriptTypes === "function") {{
+      src = moduleMod.stripTypeScriptTypes(src, {{ mode: "strip" }});
+    }}
+    const val = vm.runInContext(src, ctx, {{ filename: IS_TS ? "<repl.ts>" : "<repl.js>" }});
+    if (val !== undefined) {{
+      out += util.inspect(val, {{ depth: 4, colors: false }}) + "\\n";
+    }}
+  }} catch (e) {{
+    exit_code = 1;
+    err += (e && e.stack ? e.stack : String(e)) + "\\n";
+  }}
+  process.stdout.write(PREFIX + JSON.stringify({{ exit_code, stdout: out, stderr: err }}) + "\\n");
+}});
+"""
+
+
+def parse_repl_lang(raw: Any = None) -> str:
+    """Parse an optional `lang` parameter; defaults to `"py"` when omitted.
+
+    Explicitly rejects `"p"`, empty string, legacy aliases, and any unknown identifier.
+    """
+    if raw is None:
+        return DEFAULT_LANG
+    if not isinstance(raw, str):
+        raise ValueError(f"invalid repl lang '{raw}' (expected one of: {', '.join(REPL_LANGS)})")
+    cleaned = raw.strip()
+    if cleaned in REPL_LANGS:
+        return cleaned
+    raise ValueError(f"invalid repl lang '{cleaned}' (expected one of: {', '.join(REPL_LANGS)})")
+
+
+def _is_secret_env_key(key: str) -> bool:
+    u = key.upper()
+    return (
+        u.endswith("_API_KEY")
+        or u.endswith("_TOKEN")
+        or u.endswith("_SECRET")
+        or u.endswith("_PASSWORD")
+        or u.startswith("AWS_")
+        or u
+        in {
+            "HANZO_API_KEY",
+            "HANZO_USER_KEY",
+            "OPENAI_API_KEY",
+            "ANTHROPIC_API_KEY",
+            "GITHUB_TOKEN",
+            "GH_TOKEN",
+        }
+    )
+
+
+def _clean_env(extra: dict[str, str] | None = None) -> dict[str, str]:
+    env = {k: v for k, v in os.environ.items() if not _is_secret_env_key(k)}
+    if extra:
+        env.update(extra)
+    return env
+
+
+def _clamp_output(text: str) -> str:
+    raw = text.encode("utf-8", errors="replace")
+    if len(raw) <= MAX_OUTPUT_BYTES:
+        return text
+    return raw[:MAX_OUTPUT_BYTES].decode("utf-8", errors="ignore") + "\n... [output truncated]"
 
 
 @dataclass
@@ -67,20 +261,20 @@ class ExecutionResult:
 
 @dataclass
 class KernelSession:
-    """Represents an active kernel session."""
+    """Represents an active Jupyter kernel session."""
 
     id: str
     language: str
     kernel_name: str
-    manager: Any  # JupyterKernelManager
-    client: Any  # AsyncKernelClient
+    manager: Any
+    client: Any
     created_at: datetime = field(default_factory=datetime.now)
     execution_count: int = 0
     history: list[tuple[str, ExecutionResult]] = field(default_factory=list)
 
 
 class KernelManager:
-    """Manages multiple Jupyter kernel sessions."""
+    """Manages Jupyter kernel sessions keyed by canonical REPL language codes (`py` default)."""
 
     _instance: KernelManager | None = None
 
@@ -98,80 +292,65 @@ class KernelManager:
 
     async def start_kernel(
         self,
-        language: str = "python",
+        lang: str = DEFAULT_LANG,
         session_id: str | None = None,
     ) -> KernelSession:
-        """Start a new kernel session."""
+        """Start a new kernel session for a canonical `REPL_LANGS` code."""
+        canonical = parse_repl_lang(lang)
         if not JUPYTER_AVAILABLE:
             raise RuntimeError(
                 "jupyter-client not installed. Install with: pip install hanzo-tools-repl[full]"
             )
 
-        kernel_name = LANGUAGE_KERNELS.get(language.lower(), language)
-        session_id = session_id or f"{language}_{uuid.uuid4().hex[:8]}"
+        kernel_name = LANGUAGE_KERNELS[canonical]
+        session_id = session_id or f"{canonical}_{uuid.uuid4().hex[:8]}"
 
         async with self._lock:
             if session_id in self.sessions:
                 return self.sessions[session_id]
 
-            # Create kernel manager
             km = JupyterKernelManager(kernel_name=kernel_name)
             km.start_kernel()
-
-            # Get async client
             client = km.client()
             client.start_channels()
-
-            # Wait for kernel ready
             await asyncio.sleep(0.5)
 
             session = KernelSession(
                 id=session_id,
-                language=language,
+                language=canonical,
                 kernel_name=kernel_name,
                 manager=km,
                 client=client,
             )
-
             self.sessions[session_id] = session
-
             if self.default_session is None:
                 self.default_session = session_id
-
             return session
 
     async def execute(
         self,
         code: str,
         session_id: str | None = None,
-        timeout: float = 30.0,
+        timeout: float = float(DEFAULT_TIMEOUT_SECS),
     ) -> ExecutionResult:
-        """Execute code in a kernel session."""
+        """Execute code in a Jupyter kernel session."""
         session_id = session_id or self.default_session
-
         if not session_id or session_id not in self.sessions:
-            # Auto-start default Python kernel
-            session = await self.start_kernel("python")
+            session = await self.start_kernel(DEFAULT_LANG)
             session_id = session.id
 
         session = self.sessions[session_id]
         start_time = datetime.now()
-
         try:
-            # Execute code
-            msg_id = session.client.execute(code)
-
+            session.client.execute(code)
             output_parts: list[str] = []
             error_output: str | None = None
             data: dict[str, Any] = {}
 
-            # Collect results
             while True:
                 try:
                     msg = await asyncio.wait_for(
-                        asyncio.to_thread(
-                            session.client.get_iopub_msg, timeout=timeout
-                        ),
+                        asyncio.to_thread(session.client.get_iopub_msg, timeout=timeout),
                         timeout=timeout,
                     )
                 except asyncio.TimeoutError:
@@ -179,30 +358,23 @@ class KernelManager:
 
                 msg_type = msg.get("msg_type", "")
                 content = msg.get("content", {})
-
                 if msg_type == "stream":
                     output_parts.append(content.get("text", ""))
-
                 elif msg_type == "execute_result":
                     data = content.get("data", {})
                     if "text/plain" in data:
                         output_parts.append(data["text/plain"])
-
                 elif msg_type == "display_data":
                     data.update(content.get("data", {}))
                     if "text/plain" in data:
                         output_parts.append(data["text/plain"])
-
                 elif msg_type == "error":
                     error_output = "\n".join(content.get("traceback", []))
-
-                elif msg_type == "status":
-                    if content.get("execution_state") == "idle":
-                        break
+                elif msg_type == "status" and content.get("execution_state") == "idle":
+                    break
 
             duration = (datetime.now() - start_time).total_seconds() * 1000
             session.execution_count += 1
-
             result = ExecutionResult(
                 success=error_output is None,
                 output="".join(output_parts),
@@ -211,23 +383,14 @@ class KernelManager:
                 data=data,
                 duration_ms=duration,
             )
-
-            # Add to history
             session.history.append((code, result))
-
             return result
-
         except Exception as e:
-            return ExecutionResult(
-                success=False,
-                output="",
-                error=str(e),
-            )
+            return ExecutionResult(success=False, output="", error=str(e))
 
     async def stop_kernel(self, session_id: str | None = None) -> bool:
         """Stop a kernel session."""
         session_id = session_id or self.default_session
-
         if not session_id or session_id not in self.sessions:
             return False
 
@@ -235,10 +398,8 @@ class KernelManager:
             session = self.sessions.pop(session_id)
             session.client.stop_channels()
             session.manager.shutdown_kernel()
-
             if self.default_session == session_id:
                 self.default_session = next(iter(self.sessions), None)
-
             return True
 
     async def stop_all(self) -> int:
@@ -253,7 +414,7 @@ class KernelManager:
         return [
             {
                 "id": s.id,
-                "language": s.language,
+                "lang": s.language,
                 "kernel": s.kernel_name,
                 "created": s.created_at.isoformat(),
                 "executions": s.execution_count,
@@ -262,229 +423,351 @@ class KernelManager:
             for s in self.sessions.values()
         ]
 
-    def get_history(
-        self,
-        session_id: str | None = None,
-        limit: int = 20,
-    ) -> list[dict[str, Any]]:
-        """Get execution history for a session."""
-        session_id = session_id or self.default_session
-
-        if not session_id or session_id not in self.sessions:
-            return []
-
-        session = self.sessions[session_id]
-        history = session.history[-limit:]
-
-        return [
-            {
-                "index": i + 1,
-                "code": code,
-                "success": result.success,
-                "output": result.output[:500] if result.output else None,
-                "error": result.error[:200] if result.error else None,
-            }
-            for i, (code, result) in enumerate(history)
-        ]
-
     @staticmethod
     def list_available_kernels() -> list[dict[str, str]]:
         """List available Jupyter kernels."""
         if not JUPYTER_AVAILABLE:
             return []
-
         try:
             from jupyter_client.kernelspec import find_kernel_specs
 
-            specs = find_kernel_specs()
-            return [{"name": name, "path": path} for name, path in specs.items()]
+            return [{"name": name, "path": path} for name, path in find_kernel_specs().items()]
         except Exception:
             return []
 
 
+class _PersistentWorker:
+    def __init__(self, lang: str, cwd: str) -> None:
+        self.lang = lang
+        self.cwd = cwd
+        self.proc: asyncio.subprocess.Process | None = None
+
+    async def ensure_started(self) -> asyncio.subprocess.Process:
+        if self.proc is not None and self.proc.returncode is None:
+            return self.proc
+        if self.lang == "py":
+            cmd = [sys.executable, "-u", "-c", _PY_DRIVER]
+            env = _clean_env()
+        elif self.lang in ("js", "ts"):
+            cmd = ["node", "-e", _NODE_DRIVER]
+            env = _clean_env({"HANZO_REPL_IS_TS": "1" if self.lang == "ts" else "0"})
+        elif self.lang == "sh":
+            cmd = ["/bin/sh"]
+            env = _clean_env()
+        else:
+            raise ValueError(f"unsupported persistent worker lang: {self.lang}")
+
+        self.proc = await asyncio.create_subprocess_exec(
+            *cmd,
+            stdin=asyncio.subprocess.PIPE,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.STDOUT if self.lang == "sh" else asyncio.subprocess.PIPE,
+            cwd=self.cwd,
+            env=env,
+        )
+        return self.proc
+
+    async def kill(self) -> None:
+        proc = self.proc
+        self.proc = None
+        if proc is None:
+            return
+        if proc.returncode is None:
+            try:
+                proc.kill()
+            except ProcessLookupError:
+                pass
+            try:
+                await asyncio.wait_for(proc.wait(), timeout=2.0)
+            except Exception:
+                pass
+
+    async def run(self, code: str, timeout_secs: int) -> tuple[int, str, str, bool]:
+        proc = await self.ensure_started()
+        assert proc.stdin is not None and proc.stdout is not None
+
+        if self.lang == "sh":
+            sentinel = f"__HANZO_SH_{secrets.token_hex(8)}__"
+            payload = f"{code}\n__hz_rc=$?\nprintf '\\n{sentinel}:%d\\n' \"$__hz_rc\"\n"
+            proc.stdin.write(payload.encode("utf-8"))
+            await proc.stdin.drain()
+            lines: list[str] = []
+            try:
+                while True:
+                    raw = await asyncio.wait_for(proc.stdout.readline(), timeout=float(timeout_secs))
+                    if not raw:
+                        await self.kill()
+                        raise RuntimeError("sh repl worker exited unexpectedly")
+                    line = raw.decode("utf-8", errors="replace")
+                    stripped = line.rstrip("\r\n")
+                    if stripped.startswith(f"{sentinel}:"):
+                        rc = int(stripped.split(":", 1)[1])
+                        out = "".join(lines)
+                        if out.endswith("\n"):
+                            out = out[:-1]
+                        return rc, _clamp_output(out), "", False
+                    lines.append(line)
+            except asyncio.TimeoutError:
+                await self.kill()
+                return 124, "", f"repl timed out after {timeout_secs}s", True
+
+        req = json.dumps({"code": code}) + "\n"
+        proc.stdin.write(req.encode("utf-8"))
+        await proc.stdin.drain()
+        try:
+            while True:
+                raw = await asyncio.wait_for(proc.stdout.readline(), timeout=float(timeout_secs))
+                if not raw:
+                    await self.kill()
+                    raise RuntimeError(f"{self.lang} repl worker exited unexpectedly")
+                text = raw.decode("utf-8", errors="replace").rstrip("\r\n")
+                if text.startswith(_FRAME_PREFIX):
+                    frame = json.loads(text[len(_FRAME_PREFIX) :])
+                    return (
+                        int(frame.get("exit_code", 0)),
+                        _clamp_output(str(frame.get("stdout", ""))),
+                        _clamp_output(str(frame.get("stderr", ""))),
+                        False,
+                    )
+        except asyncio.TimeoutError:
+            await self.kill()
+            return 124, "", f"repl timed out after {timeout_secs}s", True
+
+
 class ReplTool(BaseTool):
-    """
-    Multi-language REPL with Jupyter kernel backend.
-
-    Provides interactive code evaluation for agents across languages:
-    - Python, Node.js/TypeScript, Bash, and any Jupyter kernel
-
-    Actions:
-    - start: Start a new kernel session
-    - eval: Execute code in a session
-    - stop: Stop a kernel session
-    - list: List active sessions
-    - history: Get execution history
-    - kernels: List available kernels
-
-    Examples:
-        repl(action="start", language="python")
-        repl(action="eval", code="x = 1 + 1; print(x)")
-        repl(action="eval", code="console.log('hello')", language="node")
-        repl(action="history", limit=10)
-        repl(action="stop")
-    """
+    """Persistent stateful workspace REPL tool (`py` default; `ts|js|rs|go|cpp|sh`)."""
 
     name = "repl"
 
     @property
     def description(self) -> str:
-        return """Multi-language REPL with persistent Jupyter kernel sessions.
+        return REPL_DESCRIPTION
 
-ACTIONS:
-- start: Start kernel (language: python|node|typescript|bash|ruby|go|rust)
-- eval: Execute code (code: string, language?: string, session?: string)
-- stop: Stop kernel (session?: string)
-- list: List active sessions
-- history: Get execution history (session?: string, limit?: int)
-- kernels: List available Jupyter kernels
-
-LANGUAGES: python, node/javascript/typescript, bash/shell, ruby, go, rust
-
-EXAMPLES:
-  repl(action="start", language="python")
-  repl(action="eval", code="print('hello')")
-  repl(action="eval", code="const x = [1,2,3].map(n => n*2)", language="node")
-  repl(action="history")
-  repl(action="stop")"""
+    @classmethod
+    def schema(cls) -> dict[str, Any]:
+        """Return canonical MCP tool definition aligned with hanzoai/mcp & hanzoai/gen."""
+        return {
+            "name": cls.name,
+            "description": REPL_DESCRIPTION,
+            "inputSchema": REPL_INPUT_SCHEMA,
+        }
 
     def __init__(self) -> None:
         super().__init__()
         self.manager = KernelManager.get_instance()
+        self._workers: dict[str, _PersistentWorker] = {}
+        self._scratch_dir: Path | None = None
+
+    def _scratch(self) -> Path:
+        if self._scratch_dir is None or not self._scratch_dir.exists():
+            self._scratch_dir = Path(tempfile.mkdtemp(prefix=f"hanzo-repl-{os.getpid()}-"))
+        return self._scratch_dir
+
+    async def _run_compiled(self, lang: str, code: str, cwd: str, timeout_secs: int) -> tuple[int, str, str, bool]:
+        digest = hashlib.sha256(f"{lang}:{code}".encode("utf-8")).hexdigest()[:16]
+        work = self._scratch() / f"{lang}-{digest}"
+        work.mkdir(parents=True, exist_ok=True)
+        env = _clean_env()
+
+        if lang == "rs":
+            src = work / "main.rs"
+            binary = work / "main"
+            wrapped = code if "fn main" in code else f"fn main() {{\n{code}\n}}\n"
+            src.write_text(wrapped, encoding="utf-8")
+            if not binary.exists():
+                comp = await self._exec_oneshot(["rustc", str(src), "-o", str(binary)], cwd, env, timeout_secs)
+                if comp[0] != 0 or comp[3]:
+                    return comp
+            return await self._exec_oneshot([str(binary)], cwd, env, timeout_secs)
+
+        if lang == "go":
+            src = work / "main.go"
+            wrapped = code if "package main" in code else f"package main\nimport \"fmt\"\nvar _ = fmt.Println\nfunc main() {{\n{code}\n}}\n"
+            src.write_text(wrapped, encoding="utf-8")
+            return await self._exec_oneshot(["go", "run", str(src)], cwd, env, timeout_secs)
+
+        if lang == "cpp":
+            src = work / "main.cpp"
+            binary = work / "main"
+            wrapped = code if "int main" in code else f"#include <iostream>\nint main() {{\n{code}\nreturn 0;\n}}\n"
+            src.write_text(wrapped, encoding="utf-8")
+            if not binary.exists():
+                comp = await self._exec_oneshot(
+                    ["c++", "-std=c++17", str(src), "-o", str(binary)], cwd, env, timeout_secs
+                )
+                if comp[0] != 0 or comp[3]:
+                    return comp
+            return await self._exec_oneshot([str(binary)], cwd, env, timeout_secs)
+
+        raise ValueError(f"unsupported compiled lang: {lang}")
+
+    @staticmethod
+    async def _exec_oneshot(
+        cmd: list[str], cwd: str, env: dict[str, str], timeout_secs: int
+    ) -> tuple[int, str, str, bool]:
+        proc = await asyncio.create_subprocess_exec(
+            *cmd,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+            cwd=cwd,
+            env=env,
+        )
+        try:
+            out_b, err_b = await asyncio.wait_for(proc.communicate(), timeout=float(timeout_secs))
+            return (
+                int(proc.returncode or 0),
+                _clamp_output(out_b.decode("utf-8", errors="replace")),
+                _clamp_output(err_b.decode("utf-8", errors="replace")),
+                False,
+            )
+        except asyncio.TimeoutError:
+            try:
+                proc.kill()
+            except ProcessLookupError:
+                pass
+            await proc.wait()
+            return 124, "", f"repl timed out after {timeout_secs}s", True
+
+    async def reset(self, lang: str | None = None) -> None:
+        """Reset persistent session state for one language (or all when `lang` is None)."""
+        if lang is None:
+            for key in list(self._workers.keys()):
+                worker = self._workers.pop(key)
+                await worker.kill()
+            return
+        canonical = parse_repl_lang(lang)
+        worker = self._workers.pop(canonical, None)
+        if worker is not None:
+            await worker.kill()
+
+    async def aclose(self) -> None:
+        """Terminate all persistent REPL workers and clean scratch artifacts."""
+        await self.reset(None)
+        if self._scratch_dir is not None and self._scratch_dir.exists():
+            shutil.rmtree(self._scratch_dir, ignore_errors=True)
+            self._scratch_dir = None
+
+    @staticmethod
+    def _fail(lang: str, code: str, message: str) -> dict[str, Any]:
+        return {
+            "ok": False,
+            "data": None,
+            "error": {"code": code, "message": message},
+            "meta": {"tool": "repl", "lang": lang},
+        }
 
     async def call(
         self,
-        action: str = "eval",
-        code: str | None = None,
-        language: str = "python",
-        session: str | None = None,
-        limit: int = 20,
-        timeout: float = 30.0,
+        ctx: Any = None,
+        *,
+        code: Any = None,
+        lang: Any = None,
+        reset: bool = False,
+        timeout_secs: Any = DEFAULT_TIMEOUT_SECS,
+        cwd: str | None = None,
         **kwargs: Any,
-    ) -> str:
-        """Execute REPL action."""
+    ) -> dict[str, Any]:
+        """Execute code in the persistent workspace REPL."""
+        unknown = sorted(set(kwargs.keys()) - _ALLOWED_ARGS)
+        if unknown:
+            return self._fail("parse", "INVALID_ARGS", f"unknown repl parameter(s): {', '.join(unknown)}")
 
-        action = action.lower()
+        if not isinstance(code, str):
+            return self._fail("parse", "INVALID_ARGS", "code (string) is required")
 
-        if action == "start":
-            return await self._start(language, session)
-
-        elif action in ("eval", "execute", "run"):
-            if not code:
-                return "Error: code parameter required for eval action"
-            return await self._eval(code, language, session, timeout)
-
-        elif action == "stop":
-            return await self._stop(session)
-
-        elif action == "list":
-            return self._list()
-
-        elif action == "history":
-            return self._history(session, limit)
-
-        elif action == "kernels":
-            return self._kernels()
-
-        else:
-            return f"Unknown action: {action}. Use: start, eval, stop, list, history, kernels"
-
-    async def _start(self, language: str, session_id: str | None) -> str:
-        """Start a new kernel session."""
         try:
-            session = await self.manager.start_kernel(language, session_id)
-            return f"""Kernel started:
-  Session: {session.id}
-  Language: {session.language}
-  Kernel: {session.kernel_name}
+            canonical_lang = parse_repl_lang(lang)
+        except ValueError as exc:
+            return self._fail(str(lang if lang is not None else DEFAULT_LANG), "INVALID_ARGS", str(exc))
 
-Use repl(action="eval", code="...") to execute code."""
-        except Exception as e:
-            return f"Error starting kernel: {e}"
+        if isinstance(timeout_secs, bool) or not isinstance(timeout_secs, int) or timeout_secs < 1:
+            return self._fail(canonical_lang, "INVALID_ARGS", "timeout_secs must be an integer >= 1")
+        bounded_timeout = min(timeout_secs, MAX_TIMEOUT_SECS)
 
-    async def _eval(
-        self,
-        code: str,
-        language: str,
-        session_id: str | None,
-        timeout: float,
-    ) -> str:
-        """Execute code in a session."""
-        # Auto-start kernel if needed
-        if not self.manager.sessions:
-            await self.manager.start_kernel(language)
-        elif session_id is None and language != "python":
-            # Start language-specific kernel if not exists
-            lang_sessions = [
-                s
-                for s in self.manager.sessions.values()
-                if s.language.lower() == language.lower()
-            ]
-            if not lang_sessions:
-                await self.manager.start_kernel(language)
-
-        result = await self.manager.execute(code, session_id, timeout)
-
-        if result.success:
-            output = result.output or "(no output)"
-            return f"""[{result.execution_count}] {output}"""
-        else:
-            return f"""[{result.execution_count}] Error:
-{result.error}"""
-
-    async def _stop(self, session_id: str | None) -> str:
-        """Stop a kernel session."""
-        if session_id == "all":
-            count = await self.manager.stop_all()
-            return f"Stopped {count} kernel(s)"
-
-        success = await self.manager.stop_kernel(session_id)
-        if success:
-            return f"Kernel stopped: {session_id or 'default'}"
-        return "No active kernel to stop"
-
-    def _list(self) -> str:
-        """List active sessions."""
-        sessions = self.manager.list_sessions()
-        if not sessions:
-            return "No active REPL sessions"
-
-        lines = ["Active REPL sessions:"]
-        for s in sessions:
-            default = " (default)" if s["is_default"] else ""
-            lines.append(
-                f"  {s['id']}: {s['language']} ({s['kernel']}) - {s['executions']} executions{default}"
+        work_dir = cwd.strip() if isinstance(cwd, str) and cwd.strip() else os.getcwd()
+        if not os.path.isdir(work_dir):
+            return self._fail(
+                canonical_lang, "INVALID_ARGS", f"cwd does not exist or is not a directory: {work_dir}"
             )
-        return "\n".join(lines)
 
-    def _history(self, session_id: str | None, limit: int) -> str:
-        """Get execution history."""
-        history = self.manager.get_history(session_id, limit)
-        if not history:
-            return "No execution history"
+        do_reset = bool(reset)
+        if do_reset:
+            await self.reset(canonical_lang)
 
-        lines = ["Execution history:"]
-        for h in history:
-            status = "OK" if h["success"] else "ERR"
-            code_preview = h["code"][:50].replace("\n", "\\n")
-            if len(h["code"]) > 50:
-                code_preview += "..."
-            lines.append(f"  [{h['index']}] {status}: {code_preview}")
-        return "\n".join(lines)
+        started = time.monotonic()
+        try:
+            if canonical_lang in ("py", "js", "ts", "sh"):
+                worker = self._workers.get(canonical_lang)
+                if worker is None or worker.cwd != work_dir:
+                    if worker is not None:
+                        await worker.kill()
+                    worker = _PersistentWorker(canonical_lang, work_dir)
+                    self._workers[canonical_lang] = worker
+                exit_code, stdout, stderr, timed_out = await worker.run(code, bounded_timeout)
+            else:
+                exit_code, stdout, stderr, timed_out = await self._run_compiled(
+                    canonical_lang, code, work_dir, bounded_timeout
+                )
+        except Exception as exc:
+            return self._fail(canonical_lang, "REPL_ERROR", str(exc))
 
-    def _kernels(self) -> str:
-        """List available kernels."""
-        kernels = self.manager.list_available_kernels()
-        if not kernels:
-            return "No Jupyter kernels found. Install with: pip install ipykernel"
+        duration_ms = round((time.monotonic() - started) * 1000.0, 2)
+        return {
+            "ok": True,
+            "data": {
+                "lang": canonical_lang,
+                "exit_code": exit_code,
+                "timed_out": timed_out,
+                "duration_ms": duration_ms,
+                "stdout": stdout,
+                "stderr": stderr,
+                "reset": do_reset,
+            },
+            "error": None,
+            "meta": {"tool": "repl", "lang": canonical_lang},
+        }
 
-        lines = ["Available Jupyter kernels:"]
-        for k in kernels:
-            lines.append(f"  {k['name']}")
+    def register(self, mcp_server: Any) -> None:
+        """Register the canonical `repl` tool with a FastMCP server."""
+        from mcp.server.fastmcp.tools.base import Tool as FastMCPTool
+        from mcp.server.fastmcp.utilities.func_metadata import ArgModelBase, FuncMetadata
+        from pydantic import ConfigDict
 
-        lines.append("\nSupported language aliases:")
-        for lang, kernel in sorted(set((v, k) for k, v in LANGUAGE_KERNELS.items())):
-            aliases = [k for k, v in LANGUAGE_KERNELS.items() if v == lang]
-            lines.append(f"  {lang}: {', '.join(aliases)}")
+        class _ReplArgs(ArgModelBase):
+            model_config = ConfigDict(extra="forbid", arbitrary_types_allowed=True)
+            code: str
+            lang: str = DEFAULT_LANG
+            reset: bool = False
+            timeout_secs: int = DEFAULT_TIMEOUT_SECS
+            cwd: str | None = None
 
-        return "\n".join(lines)
+        tool_ref = self
+
+        async def _handler(
+            ctx: Any,
+            code: str,
+            lang: str = DEFAULT_LANG,
+            reset: bool = False,
+            timeout_secs: int = DEFAULT_TIMEOUT_SECS,
+            cwd: str | None = None,
+        ) -> str:
+            result = await tool_ref.call(
+                ctx,
+                code=code,
+                lang=lang,
+                reset=reset,
+                timeout_secs=timeout_secs,
+                cwd=cwd,
+            )
+            return json.dumps(result)
+
+        tool = FastMCPTool(
+            fn=_handler,
+            name=self.name,
+            description=self.description,
+            parameters=REPL_INPUT_SCHEMA,
+            fn_metadata=FuncMetadata(arg_model=_ReplArgs),
+            is_async=True,
+            context_kwarg="ctx",
+        )
+        mcp_server._tool_manager._tools[self.name] = tool

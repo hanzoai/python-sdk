@@ -22,9 +22,10 @@ from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 from . import canonical
+from .errors import Denied, Invalid
 from .transfer import DeadEndEntry, TransferCatalog, TransferEngine, generate_transfer_hypotheses
 from .wal import ResearchWal
-from .wire import Benchmark, Study, Wire, now
+from .wire import Benchmark, Study, Wire, now, token
 
 __all__ = [
     "ResearchBudget",
@@ -480,15 +481,31 @@ class SyncReceipt(Wire):
 
 
 class LocalResearchLedger:
-    """Shared WAL-first local ledger + idempotent `/v1/research` sync queue."""
+    """Cloud-streaming write-through ledger with local WAL offline retry buffer."""
 
     @classmethod
-    def open(cls, root: str | Path, run_id: str = "hanzo-shared") -> LocalResearchLedger:
-        return cls(root, run_id=run_id)
+    def open(
+        cls,
+        root: str | Path,
+        run_id: str = "hanzo-shared",
+        *,
+        client: Any = None,
+        cloud_stream: bool = True,
+    ) -> LocalResearchLedger:
+        return cls(root, run_id=run_id, client=client, cloud_stream=cloud_stream)
 
-    def __init__(self, root: str | Path, run_id: str = "hanzo-shared"):
+    def __init__(
+        self,
+        root: str | Path,
+        run_id: str = "hanzo-shared",
+        *,
+        client: Any = None,
+        cloud_stream: bool = True,
+    ):
         self.root = Path(root).expanduser().resolve()
         self.run_id = run_id
+        self._client = client
+        self._cloud_stream = bool(cloud_stream)
         self.records_dir = self.root / "records"
         self.artifacts_dir = self.root / "artifacts"
         self.receipts_dir = self.root / "receipts"
@@ -499,6 +516,61 @@ class LocalResearchLedger:
         self.opportunities = OpportunityQueue(self.root / "opportunities.json")
         for d in (self.records_dir, self.artifacts_dir, self.receipts_dir, self.wal_dir):
             d.mkdir(parents=True, exist_ok=True)
+
+    def _resolve_cloud_client(self, client: Any = None) -> Any | None:
+        if client is not None:
+            return client
+        if self._client is not None:
+            return self._client
+        if not self._cloud_stream:
+            return None
+        try:
+            tok = token()
+        except Exception:
+            return None
+        if not tok:
+            return None
+        from .client import Research
+
+        self._client = Research()
+        return self._client
+
+    def has_pending_buffer(self) -> bool:
+        """True if any local receipt is awaiting cloud sync or any local WAL has uncommitted events."""
+        for rc in self.receipts():
+            if rc.status != "synced_verified" or not rc.readback_verified:
+                return True
+        from . import wal as _wal
+        from .spool import Spooler
+
+        for wf in sorted(self.wal_dir.glob("wal*.jsonl")):
+            if not wf.is_file() or wf.stat().st_size == 0:
+                continue
+            cursor = Spooler.load_cursor(wf.with_suffix(".cursor.json"))
+            events = _wal.read(str(wf))
+            if any(ev.sequence > cursor.committed_seq for ev in events):
+                return True
+        return False
+
+    def drain_wal_to_cloud(self, client: Any) -> list[dict[str, Any]]:
+        """Drain every local WAL file in `self.wal_dir` to `/v1/research/evidence`."""
+        if not hasattr(client, "evidence"):
+            return []
+        from .spool import Spooler
+
+        reports: list[dict[str, Any]] = []
+        for wf in sorted(self.wal_dir.glob("wal*.jsonl")):
+            if not wf.is_file() or wf.stat().st_size == 0:
+                continue
+            rep = Spooler.drain(
+                client,
+                wf,
+                wf.with_suffix(".cursor.json"),
+                max_retries=0,
+                base_backoff_sec=0.0,
+            )
+            reports.append(rep.dump())
+        return reports
 
     @staticmethod
     def _safe_name(exp_id: str) -> str:
@@ -550,6 +622,7 @@ class LocalResearchLedger:
         worker_id: str = "worker-0",
         auto_transfer: bool = True,
         transfer_catalog: TransferCatalog | None = None,
+        client: Any = None,
     ) -> dict[str, Any]:
         if not exp.recorded_at:
             exp.recorded_at = now()
@@ -595,7 +668,14 @@ class LocalResearchLedger:
                 self.opportunities.add(op)
                 generated_ops.append(op)
 
-        wal = ResearchWal.open(str(self.wal_dir), self.run_id, worker_id=worker_id)
+        active_client = self._resolve_cloud_client(client)
+        wal = ResearchWal.open(
+            str(self.wal_dir),
+            self.run_id,
+            worker_id=worker_id,
+            client=None,
+            cloud_stream=False,
+        )
         wal_ev = wal.append(
             "experiment_recorded",
             {
@@ -621,12 +701,18 @@ class LocalResearchLedger:
             readback_verified=False,
         )
         self._write_receipt(receipt)
+        if active_client is not None:
+            synced = self.sync_to_cloud(active_client)
+            matched = next((r for r in synced if r.experiment_id == exp.experiment_id), None)
+            if matched is not None:
+                receipt = matched
         return {
             "experiment_id": exp.experiment_id,
             "record_sha256": rec_sha,
             "wal_seq": wal_ev.sequence,
             "wal_hash": wal_ev.digest(),
             "generated_opportunities": [op.opportunity_id for op in generated_ops],
+            "cloud_synced": receipt.status == "synced_verified" and receipt.readback_verified,
             "receipt": receipt.dump(),
         }
 
@@ -644,6 +730,7 @@ class LocalResearchLedger:
         reason: str,
         *,
         worker_id: str = "worker-0",
+        client: Any = None,
     ) -> ExperimentRecordV2:
         """Retract a recorded experiment: preserves historical evidence while excluding it from canonical wins."""
         why = (reason or "").strip()
@@ -664,7 +751,14 @@ class LocalResearchLedger:
         tmp.write_bytes(rec_bytes)
         os.replace(tmp, rec_path)
 
-        wal = ResearchWal.open(str(self.wal_dir), self.run_id, worker_id=worker_id)
+        active_client = self._resolve_cloud_client(client)
+        wal = ResearchWal.open(
+            str(self.wal_dir),
+            self.run_id,
+            worker_id=worker_id,
+            client=None,
+            cloud_stream=False,
+        )
         wal.append(
             "experiment_retracted",
             {
@@ -682,6 +776,8 @@ class LocalResearchLedger:
             readback_verified=False,
         )
         self._write_receipt(receipt)
+        if active_client is not None:
+            self.sync_to_cloud(active_client)
         return rec
 
     def query_all(self, *, include_retracted: bool = False) -> list[ExperimentRecordV2]:
@@ -981,6 +1077,8 @@ class LocalResearchLedger:
                     readback_verified=all_ok,
                     error="" if all_ok else "readback verification incomplete",
                 )
+            except (Invalid, Denied):
+                raise
             except Exception as exc:
                 receipt = SyncReceipt(
                     experiment_id=rec.experiment_id,
@@ -993,4 +1091,5 @@ class LocalResearchLedger:
                 )
             self._write_receipt(receipt)
             results.append(receipt)
+        self.drain_wal_to_cloud(client)
         return results
