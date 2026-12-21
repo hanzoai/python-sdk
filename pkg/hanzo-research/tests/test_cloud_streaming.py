@@ -176,3 +176,127 @@ def test_server_validation_and_auth_errors_never_silently_buffer(tmp_path):
     ledger = LocalResearchLedger(tmp_path / "ledger-auth", client=_RejectingClient(Denied("forbidden", 403)))
     with pytest.raises(Denied, match="forbidden"):
         ledger.record_experiment(_exp("auth-fail-1"), artifacts={"trace": b'{"x":1}'})
+
+
+def test_sync_plane_422_never_blocks_other_planes_artifacts_and_marks_partial_sync(server, tmp_path):
+    """A 422 server-gate error never blocks studies/experiments/artifacts and truthfully marks partial_sync."""
+    ledger = LocalResearchLedger(tmp_path / "ledger-422", cloud_stream=False)
+    ledger.record_experiment(_exp("gate-422-1"), artifacts={"trace": b'{"metric":1.4}'})
+
+    real_client = Research(base=server.url, api_key=HANZO, repo=".")
+    uploaded_count = 0
+    real_upload = real_client.upload_artifact
+
+    def _counting_upload(*args: Any, **kwargs: Any) -> Any:
+        nonlocal uploaded_count
+        uploaded_count += 1
+        return real_upload(*args, **kwargs)
+
+    class _RunsGate422Client:
+        """Wraps real Research client while simulating a 422 rejection on the record plane."""
+
+        def __init__(self, inner: Research) -> None:
+            self._inner = inner
+            self.http = inner.http
+            self.record_calls = 0
+
+        def record(self, benchmarks=(), studies=(), papers=()):
+            self.record_calls += 1
+            # Benchmarks & studies still persist via inner, then simulate a 422 runs gate error.
+            self._inner.record(benchmarks=benchmarks, studies=studies, papers=papers)
+            raise Invalid(
+                'POST /v1/research/runs: 422: run "gate-422-1" sets questions, answered, when, ended, measures: '
+                "a number, a count and a time are made by the server and filed only by the eval service (POST /v1/eval/runs)",
+                422,
+                "POST",
+                "/v1/research/runs",
+            )
+
+        def ingest(self, **kwargs: Any) -> Any:
+            return self._inner.ingest(**kwargs)
+
+        def upload_artifact(self, *args: Any, **kwargs: Any) -> Any:
+            return _counting_upload(*args, **kwargs)
+
+        def get_artifact(self, sha: str) -> bytes:
+            return self._inner.get_artifact(sha)
+
+        def studies(self, **kwargs: Any) -> Any:
+            return self._inner.studies(**kwargs)
+
+        def query(self, **kwargs: Any) -> Any:
+            return self._inner.query(**kwargs)
+
+        def evidence(self, *args: Any, **kwargs: Any) -> Any:
+            return self._inner.evidence(*args, **kwargs)
+
+    gated = _RunsGate422Client(real_client)
+    receipts = ledger.sync_to_cloud(gated)
+    assert len(receipts) == 1
+    rc = receipts[0]
+    # Truthful partial_sync: never fabricates readback_verified=True when a 422 gate occurred.
+    assert rc.status == "partial_sync"
+    assert rc.readback_verified is False
+    assert "422" in rc.error and "/v1/eval/runs" in rc.error
+    # Benchmarks, studies, experiments, SHA-256 artifacts, and WAL evidence all synced cleanly!
+    assert "trace" in rc.uploaded_artifacts and "record" in rc.uploaded_artifacts
+    assert any(s.id == "cloud-stream-study" for s in real_client.studies(id="cloud-stream-study"))
+    assert any(e.id == "gate-422-1" for e in real_client.query())
+    assert len(real_client.evidence_versions("wal://hanzo-shared/1")) == 1
+
+    # Re-syncing is idempotent: already-verified artifact SHAs are not re-uploaded.
+    first_uploads = uploaded_count
+    assert first_uploads == 2  # trace + record
+    receipts_again = ledger.sync_to_cloud(gated)
+    assert uploaded_count == first_uploads
+    assert receipts_again[0].status == "partial_sync"
+    assert receipts_again[0].uploaded_artifacts == rc.uploaded_artifacts
+
+
+def test_sync_hoists_query_once_and_cli_sync_drains_both_wal_and_records(server, monkeypatch, tmp_path, capsys):
+    ledger_dir = tmp_path / "batch-ledger"
+    ledger = LocalResearchLedger(ledger_dir, cloud_stream=False)
+    for i in range(5):
+        ledger.record_experiment(_exp(f"hoist-{i}", study="shared-study"), artifacts={"trace": f'{{"i":{i}}}'.encode()})
+
+    # Also append a standalone WAL event to prove `hanzo-research sync` drains wal/ alongside records/.
+    standalone_wal = ResearchWal.open(str(ledger_dir / "wal"), "hanzo-shared", cloud_stream=False)
+    standalone_wal.append("controller_tick", {"step": 99})
+
+    real_client = Research(base=server.url, api_key=HANZO, repo=".")
+    query_calls = 0
+    studies_calls = 0
+    real_query = real_client.query
+    real_studies = real_client.studies
+
+    def _counted_query(*args: Any, **kwargs: Any) -> Any:
+        nonlocal query_calls
+        query_calls += 1
+        return real_query(*args, **kwargs)
+
+    def _counted_studies(*args: Any, **kwargs: Any) -> Any:
+        nonlocal studies_calls
+        studies_calls += 1
+        return real_studies(*args, **kwargs)
+
+    monkeypatch.setattr(real_client, "query", _counted_query)
+    monkeypatch.setattr(real_client, "studies", _counted_studies)
+
+    receipts = ledger.sync_to_cloud(real_client)
+    assert len(receipts) == 5
+    assert all(r.status == "synced_verified" and r.readback_verified for r in receipts)
+    # Eliminated N+1: 1 query() call and 1 studies() call for all 5 records in the same study!
+    assert query_calls == 1
+    assert studies_calls == 1
+    assert len(real_client.evidence_versions("wal://hanzo-shared/6")) == 1
+
+    # Now append one more WAL-only event and run `hanzo-research sync --dir ...` to verify CLI drains WAL too.
+    standalone_wal.append("post_sync_event", {"step": 100})
+    monkeypatch.setenv("HANZO_API_KEY", HANZO)
+    monkeypatch.setenv("RESEARCH_BASE", server.url)
+    code = cli_main(["--base", server.url, "sync", "--dir", str(ledger_dir)])
+    assert code == 0
+    out = json.loads(capsys.readouterr().out)
+    assert len(out) == 5 and all(r["status"] == "synced_verified" for r in out)
+    assert len(real_client.evidence_versions("wal://hanzo-shared/7")) == 1
+

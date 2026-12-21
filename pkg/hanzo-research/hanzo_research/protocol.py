@@ -506,6 +506,7 @@ class LocalResearchLedger:
         self.run_id = run_id
         self._client = client
         self._cloud_stream = bool(cloud_stream)
+        self.last_wal_reports: list[dict[str, Any]] = []
         self.records_dir = self.root / "records"
         self.artifacts_dir = self.root / "artifacts"
         self.receipts_dir = self.root / "receipts"
@@ -535,6 +536,14 @@ class LocalResearchLedger:
         self._client = Research()
         return self._client
 
+    @staticmethod
+    def _cursor_for_wal(wal_file: Path) -> Path:
+        if wal_file.name == "wal.jsonl":
+            legacy_cursor = wal_file.parent / "cursor.json"
+            if legacy_cursor.is_file() and not wal_file.with_suffix(".cursor.json").is_file():
+                return legacy_cursor
+        return wal_file.with_suffix(".cursor.json")
+
     def has_pending_buffer(self) -> bool:
         """True if any local receipt is awaiting cloud sync or any local WAL has uncommitted events."""
         for rc in self.receipts():
@@ -546,15 +555,22 @@ class LocalResearchLedger:
         for wf in sorted(self.wal_dir.glob("wal*.jsonl")):
             if not wf.is_file() or wf.stat().st_size == 0:
                 continue
-            cursor = Spooler.load_cursor(wf.with_suffix(".cursor.json"))
+            cursor = Spooler.load_cursor(self._cursor_for_wal(wf))
             events = _wal.read(str(wf))
             if any(ev.sequence > cursor.committed_seq for ev in events):
                 return True
         return False
 
-    def drain_wal_to_cloud(self, client: Any) -> list[dict[str, Any]]:
+    def drain_wal_to_cloud(
+        self,
+        client: Any,
+        *,
+        max_retries: int = 0,
+        base_backoff_sec: float = 0.0,
+    ) -> list[dict[str, Any]]:
         """Drain every local WAL file in `self.wal_dir` to `/v1/research/evidence`."""
         if not hasattr(client, "evidence"):
+            self.last_wal_reports = []
             return []
         from .spool import Spooler
 
@@ -565,11 +581,12 @@ class LocalResearchLedger:
             rep = Spooler.drain(
                 client,
                 wf,
-                wf.with_suffix(".cursor.json"),
-                max_retries=0,
-                base_backoff_sec=0.0,
+                self._cursor_for_wal(wf),
+                max_retries=max_retries,
+                base_backoff_sec=base_backoff_sec,
             )
             reports.append(rep.dump())
+        self.last_wal_reports = reports
         return reports
 
     @staticmethod
@@ -972,13 +989,15 @@ class LocalResearchLedger:
             raise ValueError("artifact readback SHA-256 mismatch")
         return expected_sha
 
-    def sync_to_cloud(self, client: Any) -> list[SyncReceipt]:
+    def sync_to_cloud(self, client: Any, *, wal_retries: int = 0) -> list[SyncReceipt]:
         """Execute `docs/research-sync.md` contract across both record and experiment planes.
 
-        Uploads Benchmark, aggregated Study, Experiment (with epistemic verdict and
-        failure_diagnosis), and EVERY local raw artifact + ExperimentRecordV2 JSON, then
-        verifies exact byte-for-byte SHA-256 read-back on every artifact. It files no run:
-        a run is made by the eval service (`POST /v1/eval/runs`), never by a caller.
+        Uploads Benchmark + aggregated Study (`client.record`), Experiment (`client.ingest`),
+        and EVERY local raw artifact + ExperimentRecordV2 JSON with byte-for-byte SHA-256
+        read-back verification, then drains `self.wal_dir` via `Spooler.drain`.
+        Never bundles `runs` into `client.record` (runs are filed only by `/v1/eval/runs`);
+        an HTTP 422 (`Invalid`) on one plane never blocks the other planes or artifacts, and
+        truthfully records `status="partial_sync"`, `readback_verified=False`.
         """
         all_recs = self.query(include_retracted=True)
         by_study: dict[str, list[ExperimentRecordV2]] = {}
@@ -986,19 +1005,31 @@ class LocalResearchLedger:
             if not r.is_retracted():
                 by_study.setdefault(r.study, []).append(r)
 
-        results: list[SyncReceipt] = []
-        for rec in all_recs:
+        results: list[SyncReceipt | None] = [None] * len(all_recs)
+        pending_verify: list[tuple[int, ExperimentRecordV2, str, dict[str, str], str, list[str]]] = []
+
+        for idx, rec in enumerate(all_recs):
             safe = self._safe_name(rec.experiment_id)
-            receipt_path = self.receipts_dir / f"{safe}.receipt.json"
-            if receipt_path.is_file():
-                existing = SyncReceipt.load(json.loads(receipt_path.read_text(encoding="utf-8")))
-                if existing.status == "synced_verified" and existing.readback_verified:
-                    results.append(existing)
-                    continue
             rec_path = self.records_dir / f"{safe}.json"
             rec_bytes = rec_path.read_bytes()
             rec_sha = hashlib.sha256(rec_bytes).hexdigest()
+
+            receipt_path = self.receipts_dir / f"{safe}.receipt.json"
+            prev_verified: dict[str, str] = {}
+            if receipt_path.is_file():
+                existing = SyncReceipt.load(json.loads(receipt_path.read_text(encoding="utf-8")))
+                if (
+                    existing.status == "synced_verified"
+                    and existing.readback_verified
+                    and existing.record_sha256 == rec_sha
+                ):
+                    results[idx] = existing
+                    continue
+                if existing.record_sha256 == rec_sha and existing.uploaded_artifacts:
+                    prev_verified = dict(existing.uploaded_artifacts)
+
             uploaded_arts: dict[str, str] = {}
+            plane_errors: list[str] = []
             try:
                 study_recs = by_study.get(rec.study, [rec])
                 study_runs = [sr.experiment_id for sr in study_recs]
@@ -1025,14 +1056,29 @@ class LocalResearchLedger:
                     limits=rec.failure_diagnosis,
                     when=rec.recorded_at,
                 )
-                client.record(benchmarks=[bench], studies=[study])
+
+                try:
+                    client.record(benchmarks=[bench], studies=[study])
+                except Denied:
+                    raise
+                except Invalid as exc:
+                    plane_errors.append(f"record: {exc}")
+
                 if hasattr(client, "ingest"):
-                    client.ingest(experiments=[rec.to_experiment_wire()])
+                    try:
+                        client.ingest(experiments=[rec.to_experiment_wire()])
+                    except Denied:
+                        raise
+                    except Invalid as exc:
+                        plane_errors.append(f"ingest: {exc}")
 
                 # Upload and byte-verify every raw artifact whose bytes exist locally in self.artifacts_dir.
                 for art_name, art_sha in sorted(rec.artifact_hashes.items()):
                     art_file = self.artifacts_dir / art_sha
                     if art_file.is_file():
+                        if prev_verified.get(art_name) == art_sha:
+                            uploaded_arts[art_name] = art_sha
+                            continue
                         raw_data = art_file.read_bytes()
                         mtype = "application/json" if art_name.endswith("json") else "application/octet-stream"
                         verified_sha = self._upload_and_verify_artifact(
@@ -1046,38 +1092,20 @@ class LocalResearchLedger:
                         uploaded_arts[art_name] = verified_sha
 
                 # Upload and byte-verify canonical ExperimentRecordV2 JSON record itself.
-                verified_rec_sha = self._upload_and_verify_artifact(
-                    client,
-                    artifact_id=f"{rec.experiment_id}:record",
-                    run_id=rec.experiment_id,
-                    data=rec_bytes,
-                    media_type="application/json",
-                    canonicalization="json",
-                )
-                uploaded_arts["record"] = verified_rec_sha
-
-                if rec.is_retracted():
-                    got_study = True
-                    got_exp = True
+                if prev_verified.get("record") == rec_sha:
+                    verified_rec_sha = rec_sha
                 else:
-                    got_study = any(getattr(s, "id", "") == rec.study for s in client.studies(id=rec.study))
-
-                    got_exp = True
-                    if hasattr(client, "query"):
-                        exp_rows = client.query()
-                        got_exp = any(getattr(e, "id", "") == rec.experiment_id for e in exp_rows)
-
-                all_ok = bool(got_study and got_exp and verified_rec_sha == rec_sha)
-                receipt = SyncReceipt(
-                    experiment_id=rec.experiment_id,
-                    record_sha256=rec_sha,
-                    artifact_sha256=rec_sha,
-                    uploaded_artifacts=uploaded_arts,
-                    status="synced_verified" if all_ok else "partial_sync",
-                    readback_verified=all_ok,
-                    error="" if all_ok else "readback verification incomplete",
-                )
-            except (Invalid, Denied):
+                    verified_rec_sha = self._upload_and_verify_artifact(
+                        client,
+                        artifact_id=f"{rec.experiment_id}:record",
+                        run_id=rec.experiment_id,
+                        data=rec_bytes,
+                        media_type="application/json",
+                        canonicalization="json",
+                    )
+                uploaded_arts["record"] = verified_rec_sha
+                pending_verify.append((idx, rec, rec_sha, uploaded_arts, verified_rec_sha, plane_errors))
+            except Denied:
                 raise
             except Exception as exc:
                 receipt = SyncReceipt(
@@ -1089,7 +1117,67 @@ class LocalResearchLedger:
                     readback_verified=False,
                     error=str(exc)[:500],
                 )
+                self._write_receipt(receipt)
+                results[idx] = receipt
+
+        # Hoist read-back queries once outside the per-record loop (eliminating N+1 cloud queries).
+        need_readback = any(not rec.is_retracted() for _, rec, _, _, _, _ in pending_verify)
+        cloud_exp_ids: set[str] | None = None
+        query_error = ""
+        if need_readback and hasattr(client, "query"):
+            try:
+                cloud_exp_ids = {str(getattr(e, "id", "")) for e in client.query()}
+            except Denied:
+                raise
+            except Exception as exc:
+                query_error = str(exc)[:300]
+
+        study_ok_cache: dict[str, bool] = {}
+        study_errors: dict[str, str] = {}
+        for idx, rec, rec_sha, uploaded_arts, verified_rec_sha, plane_errors in pending_verify:
+            errs = list(plane_errors)
+            if rec.is_retracted():
+                got_study = True
+                got_exp = True
+            else:
+                if rec.study not in study_ok_cache:
+                    try:
+                        study_ok_cache[rec.study] = any(
+                            getattr(s, "id", "") == rec.study for s in client.studies(id=rec.study)
+                        )
+                    except Denied:
+                        raise
+                    except Exception as exc:
+                        study_ok_cache[rec.study] = False
+                        study_errors[rec.study] = str(exc)[:300]
+                got_study = study_ok_cache[rec.study]
+                if rec.study in study_errors:
+                    errs.append(f"studies: {study_errors[rec.study]}")
+
+                if cloud_exp_ids is not None:
+                    got_exp = rec.experiment_id in cloud_exp_ids
+                elif query_error:
+                    got_exp = False
+                    errs.append(f"query: {query_error}")
+                else:
+                    got_exp = True
+
+            all_ok = bool(not errs and got_study and got_exp and verified_rec_sha == rec_sha)
+            receipt = SyncReceipt(
+                experiment_id=rec.experiment_id,
+                record_sha256=rec_sha,
+                artifact_sha256=rec_sha,
+                uploaded_artifacts=uploaded_arts,
+                status="synced_verified" if all_ok else "partial_sync",
+                readback_verified=all_ok,
+                error="" if all_ok else ("; ".join(errs) or "readback verification incomplete")[:500],
+            )
             self._write_receipt(receipt)
-            results.append(receipt)
-        self.drain_wal_to_cloud(client)
-        return results
+            results[idx] = receipt
+
+        self.drain_wal_to_cloud(
+            client,
+            max_retries=wal_retries,
+            base_backoff_sec=0.05 if wal_retries else 0.0,
+        )
+        return [r for r in results if r is not None]

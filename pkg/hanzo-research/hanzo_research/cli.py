@@ -933,8 +933,8 @@ def run(a: argparse.Namespace) -> Any:
             return r.resume_schedule(a.schedule_id, namespace=a.namespace)
         return r.delete_schedule(a.schedule_id, namespace=a.namespace)
     if cmd == "sync":
-        ledger = LocalResearchLedger(a.dir)
-        return [rc.dump() for rc in ledger.sync_to_cloud(r)]
+        ledger = LocalResearchLedger(a.dir, cloud_stream=False)
+        return [rc.dump() for rc in ledger.sync_to_cloud(r, wal_retries=2)]
     if cmd == "spool":
         from .spool import Spooler
 
