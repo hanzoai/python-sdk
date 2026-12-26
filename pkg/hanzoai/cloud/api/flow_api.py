@@ -552,7 +552,7 @@ class FlowApi:
 
         return self.api_client.param_serialize(
             method='GET',
-            resource_path='/v1/flow/runs',
+            resource_path='/v1/flows/runs',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
@@ -799,7 +799,7 @@ class FlowApi:
 
         return self.api_client.param_serialize(
             method='GET',
-            resource_path='/v1/flow/status',
+            resource_path='/v1/flows/status',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
@@ -1907,7 +1907,7 @@ class FlowApi:
 
         return self.api_client.param_serialize(
             method='POST',
-            resource_path='/v1/flow/runs',
+            resource_path='/v1/flows/runs',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,

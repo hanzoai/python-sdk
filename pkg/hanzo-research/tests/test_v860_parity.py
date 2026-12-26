@@ -162,7 +162,7 @@ def test_python_sdk_operation_manifest_contract_validator():
             "command": ["hanzo", cmd, "status"],
             "summary": f"Inspect {cmd}",
             "httpMethod": "GET",
-            "route": "/v1/flow/status" if cmd == "run" else "/v1/fleet/workers",
+            "route": "/v1/flows/status" if cmd == "run" else "/v1/fleet/workers",
             "permissions": [f"{cmd}:read"],
             "supportsLocal": False,
             "supportsCloud": True,
@@ -182,7 +182,7 @@ def test_python_sdk_operation_manifest_contract_validator():
     }
     summary = verify_python_sdk_manifest(manifest, require_canonical_top_commands=True)
     assert summary["operationCount"] == len(REQUIRED_TOP_LEVEL_COMMANDS)
-    assert "/v1/flow/status" in {op["route"] for op in valid_ops}
+    assert "/v1/flows/status" in {op["route"] for op in valid_ops}
     assert "/v1/fleet/workers" in {op["route"] for op in valid_ops}
 
     # Rejects every forbidden legacy token from CLI v8.6.0 parity gate.
