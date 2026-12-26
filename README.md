@@ -195,6 +195,25 @@ The dozen long-running operations whose `202` means "accepted, working on it"
 carry their own schema and pass straight through — the body is the
 discriminator, not the status code.
 
+## Native Binary ZAP Transport (`/v1/zap`, `/v1/ws`, `/v1/sse`, `zap+pq://`)
+
+All Hanzo services speak the canonical `/v1/<svc>` namespace (HIP-0119 /
+HIP-0128 — never `/api/*`, zero gRPC, zero sidecars) alongside Pure-PQ native
+binary ZAP ([HIP-1482](https://hips.hanzo.ai/hip-1482-quasar-infrastructure-ha-fencing-and-poai-compute-receipts)):
+
+- **Binary ZAP RPC:** `/v1/zap` (`Content-Type: application/x-zap`) and direct `zap+pq://<host>:<port>`
+- **Binary WebSocket duplex:** `/v1/ws`
+- **SSE compatibility stream:** `/v1/sse`
+- **Durable tasks (`hanzo-tasks`):** Native `/v1/tasks` + binary ZAP wakeups (zero gRPC / zero `:7233`)
+
+```python
+import hanzoai
+
+# Route httpx requests over native binary ZAP (requires optional `hanzo-zap`)
+with hanzoai.zap_http_client("api.hanzo.ai:3692") as http:
+    resp = http.get("https://api.hanzo.ai/v1/models")
+```
+
 ## Examples
 
 `examples/` carries one directory per flow. Each is a whole path through one part

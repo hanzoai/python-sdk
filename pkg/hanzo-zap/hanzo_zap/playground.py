@@ -33,7 +33,7 @@ class PlaygroundClient:
     async def discover_agents(self, space_id: str) -> list[dict[str, Any]]:
         """Discover agents in a space via gossip tracker."""
         resp = await self._client.get(
-            f"/api/v1/spaces/{space_id}/agents/discover"
+            f"/v1/spaces/{space_id}/agents/discover"
         )
         resp.raise_for_status()
         return resp.json().get("agents") or []
@@ -45,7 +45,7 @@ class PlaygroundClient:
     ) -> AsyncIterator[dict[str, Any]]:
         """Stream all agent events in a space via SSE."""
         async with self._client.stream(
-            "GET", f"/api/v1/spaces/{space_id}/agents/events"
+            "GET", f"/v1/spaces/{space_id}/agents/events"
         ) as resp:
             async for line in resp.aiter_lines():
                 if line.startswith("data: "):
@@ -60,7 +60,7 @@ class PlaygroundClient:
         """Stream events for a specific agent via SSE."""
         async with self._client.stream(
             "GET",
-            f"/api/v1/spaces/{space_id}/agents/{agent_id}/events",
+            f"/v1/spaces/{space_id}/agents/{agent_id}/events",
         ) as resp:
             async for line in resp.aiter_lines():
                 if line.startswith("data: "):
@@ -80,7 +80,7 @@ class PlaygroundClient:
     ) -> dict[str, Any]:
         """Send a human message to a specific agent."""
         resp = await self._client.post(
-            f"/api/v1/spaces/{space_id}/agents/{agent_id}/inject",
+            f"/v1/spaces/{space_id}/agents/{agent_id}/inject",
             json={"message": message, "sender_name": sender_name},
         )
         resp.raise_for_status()
@@ -94,7 +94,7 @@ class PlaygroundClient:
     ) -> dict[str, Any]:
         """Broadcast a human message to all agents in a space."""
         resp = await self._client.post(
-            f"/api/v1/spaces/{space_id}/agents/broadcast",
+            f"/v1/spaces/{space_id}/agents/broadcast",
             json={"message": message, "sender_name": sender_name},
         )
         resp.raise_for_status()
@@ -105,7 +105,7 @@ class PlaygroundClient:
     async def git_status(self, space_id: str) -> dict[str, Any]:
         """Get git status for a space."""
         resp = await self._client.get(
-            f"/api/v1/spaces/{space_id}/git/status"
+            f"/v1/spaces/{space_id}/git/status"
         )
         resp.raise_for_status()
         return resp.json()
@@ -115,7 +115,7 @@ class PlaygroundClient:
     ) -> dict[str, Any]:
         """Clone a git repository into a space."""
         resp = await self._client.post(
-            f"/api/v1/spaces/{space_id}/git/clone",
+            f"/v1/spaces/{space_id}/git/clone",
             json={"url": url, "branch": branch},
         )
         resp.raise_for_status()
@@ -136,7 +136,7 @@ class PlaygroundClient:
         if author_name:
             body["author"] = {"name": author_name, "email": author_email}
         resp = await self._client.post(
-            f"/api/v1/spaces/{space_id}/git/commit", json=body
+            f"/v1/spaces/{space_id}/git/commit", json=body
         )
         resp.raise_for_status()
         return resp.json()
@@ -146,7 +146,7 @@ class PlaygroundClient:
     ) -> list[dict[str, Any]]:
         """Get git log for a space."""
         resp = await self._client.get(
-            f"/api/v1/spaces/{space_id}/git/log", params={"limit": limit}
+            f"/v1/spaces/{space_id}/git/log", params={"limit": limit}
         )
         resp.raise_for_status()
         return resp.json().get("commits", [])
@@ -154,7 +154,7 @@ class PlaygroundClient:
     async def git_branches(self, space_id: str) -> list[dict[str, Any]]:
         """List git branches in a space."""
         resp = await self._client.get(
-            f"/api/v1/spaces/{space_id}/git/branches"
+            f"/v1/spaces/{space_id}/git/branches"
         )
         resp.raise_for_status()
         return resp.json().get("branches", [])
@@ -164,7 +164,7 @@ class PlaygroundClient:
     ) -> list[dict[str, Any]]:
         """Browse files in a space repository."""
         resp = await self._client.get(
-            f"/api/v1/spaces/{space_id}/git/files", params={"path": path}
+            f"/v1/spaces/{space_id}/git/files", params={"path": path}
         )
         resp.raise_for_status()
         return resp.json().get("files", [])

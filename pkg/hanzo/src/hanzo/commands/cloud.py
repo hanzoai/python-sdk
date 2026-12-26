@@ -74,9 +74,9 @@ SERVICES = {
     },
     "tasks": {
         "name": "Workflow Engine",
-        "description": "Temporal for durable workflows",
-        "env_prefix": "TEMPORAL",
-        "default_port": 7233,
+        "description": "Native Hanzo Tasks durable workflow engine (/v1/tasks, zero gRPC)",
+        "env_prefix": "HANZO_TASKS",
+        "default_port": 8080,
         "lifecycle": ["start", "stop", "restart"],
     },
     "queues": {

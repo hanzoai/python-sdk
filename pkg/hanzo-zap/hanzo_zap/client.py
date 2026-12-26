@@ -50,13 +50,13 @@ class ZapClient:
         Connect to a ZAP server.
 
         Args:
-            url: Server URL (zap:// or zaps:// for TLS)
+            url: Server URL (zap://, zaps://, or zap+pq:// for Pure-PQ TLS)
 
         Returns:
             Connected ZapClient instance
         """
         parsed = urlparse(url)
-        use_tls = parsed.scheme == "zaps"
+        use_tls = parsed.scheme in ("zaps", "zap+pq", "zap+tls")
         host = parsed.hostname or "localhost"
         port = parsed.port or 9999
 

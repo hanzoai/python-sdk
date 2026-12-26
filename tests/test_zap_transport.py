@@ -209,3 +209,13 @@ def test_zap_http_client_returns_httpx_client() -> None:
         assert isinstance(client._transport, ZapTransport)  # type: ignore[attr-defined]
     finally:
         client.close()
+
+
+def test_canonical_zap_transport_constants() -> None:
+    from hanzoai.zap import SSE_PATH, WS_PATH, ZAP_CONTENT_TYPE, ZAP_PATH, ZAP_PQ_SCHEME
+
+    assert ZAP_PATH == "/v1/zap"
+    assert WS_PATH == "/v1/ws"
+    assert SSE_PATH == "/v1/sse"
+    assert ZAP_CONTENT_TYPE == "application/x-zap"
+    assert ZAP_PQ_SCHEME == "zap+pq://"
