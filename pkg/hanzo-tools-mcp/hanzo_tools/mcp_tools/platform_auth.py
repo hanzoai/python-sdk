@@ -121,7 +121,7 @@ class PlatformClient:
             raise RuntimeError("Client not initialized")
 
         try:
-            response = await self._client.get("/api/v1/user/me")
+            response = await self._client.get("/v1/user/me")
             if response.status_code == 200:
                 return {"authenticated": True, "user": response.json()}
             return {"authenticated": False, "error": "Invalid API key"}
@@ -133,7 +133,7 @@ class PlatformClient:
         if not self._client:
             raise RuntimeError("Client not initialized")
 
-        response = await self._client.get("/api/v1/projects")
+        response = await self._client.get("/v1/projects")
         return response.json()
 
     async def list_applications(self, project_id: str) -> Dict[str, Any]:
@@ -141,7 +141,7 @@ class PlatformClient:
         if not self._client:
             raise RuntimeError("Client not initialized")
 
-        response = await self._client.get(f"/api/v1/projects/{project_id}/applications")
+        response = await self._client.get(f"/v1/projects/{project_id}/applications")
         return response.json()
 
     async def get_deploy_token(self, app_id: str) -> Optional[str]:
@@ -150,7 +150,7 @@ class PlatformClient:
             raise RuntimeError("Client not initialized")
 
         # Get application details including refresh token
-        response = await self._client.get(f"/api/v1/applications/{app_id}")
+        response = await self._client.get(f"/v1/applications/{app_id}")
         if response.status_code != 200:
             return None
 
@@ -163,7 +163,7 @@ class PlatformClient:
             raise RuntimeError("Client not initialized")
 
         response = await self._client.post(
-            "/api/v1/api-keys",
+            "/v1/api-keys",
             json={"name": name, "expiresAt": None},
         )
 

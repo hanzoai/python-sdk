@@ -203,6 +203,31 @@ class TestPlaygroundClient:
         # client should be closed after exit
         assert pc._client.is_closed
 
+    @pytest.mark.asyncio
+    async def test_canonical_v1_paths_no_legacy_api_prefix(self):
+        seen: list[str] = []
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            seen.append(request.url.path)
+            return httpx.Response(200, json={"agents": [], "commits": [], "branches": [], "files": []})
+
+        pc = PlaygroundClient(base_url="https://api.hanzo.ai")
+        await pc._client.aclose()
+        pc._client = httpx.AsyncClient(base_url=pc.base_url, transport=httpx.MockTransport(handler))
+        try:
+            await pc.discover_agents("sp-1")
+            await pc.inject_message("sp-1", "ag-1", "hi")
+            await pc.broadcast_message("sp-1", "all")
+            await pc.git_status("sp-1")
+            await pc.git_branches("sp-1")
+            await pc.git_files("sp-1")
+        finally:
+            await pc.close()
+
+        assert seen
+        assert all(p.startswith("/v1/spaces/sp-1/") for p in seen), f"non-canonical paths: {seen}"
+        assert all("/api/" not in p for p in seen), f"legacy /api/ prefix found: {seen}"
+
 
 # -- Import sanity -----------------------------------------------------------
 

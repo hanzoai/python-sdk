@@ -1,8 +1,14 @@
-"""Optional ZAP-native transport for the Hanzo client.
+"""Optional ZAP-native transport for the Hanzo client (`/v1/zap`, HIP-0119 / HIP-0128 / HIP-1482).
 
-This module lets the standard :class:`~hanzoai.Hanzo` / :class:`~hanzoai.AsyncHanzo`
-client speak Hanzo's zero-copy binary wire protocol (``ZAP``) instead of HTTP/1.1,
-*without any change to the public client class or a single resource method*.
+This module lets any httpx-based caller speak Hanzo's zero-copy, zero-gRPC, Pure-PQ
+binary wire protocol (``ZAP`` / ``zap+pq://``) instead of HTTP/1.1, without changing
+the public client API.
+
+Canonical transport endpoints across Hanzo Cloud:
+* **Binary ZAP RPC**: ``/v1/zap`` (``Content-Type: application/x-zap``)
+* **Binary WebSocket duplex**: ``/v1/ws``
+* **HTTP/2 SSE compatibility stream**: ``/v1/sse``
+* **Direct Pure-PQ binary ZAP**: ``zap+pq://<host>:<port>`` (default port ``3692``)
 
 The seam is httpx's pluggable transport. The Hanzo client already accepts a custom
 ``http_client``; this module supplies an :class:`httpx.BaseTransport` (and its async
@@ -60,6 +66,11 @@ if TYPE_CHECKING:
     from hanzo_zap import CloudClient
 
 __all__ = [
+    "ZAP_PATH",
+    "WS_PATH",
+    "SSE_PATH",
+    "ZAP_CONTENT_TYPE",
+    "ZAP_PQ_SCHEME",
     "ZapTransport",
     "AsyncZapTransport",
     "zap_http_client",
@@ -67,6 +78,11 @@ __all__ = [
     "method_from_path",
 ]
 
+ZAP_PATH = "/v1/zap"
+WS_PATH = "/v1/ws"
+SSE_PATH = "/v1/sse"
+ZAP_CONTENT_TYPE = "application/x-zap"
+ZAP_PQ_SCHEME = "zap+pq://"
 DEFAULT_NODE_ID = "python-sdk"
 ZAP_ENDPOINT_ENV = "HANZO_ZAP_ENDPOINT"
 
