@@ -6,6 +6,7 @@ distribution, and this names them:
 
     import hanzo
     hanzo.cloud     # the Open AI Cloud client, generated from the document
+    hanzo.zoo       # research, models and release evidence
     hanzo.mcp       # tools over the Model Context Protocol
     hanzo.agents    # the agent runtime
     hanzo.cli       # the command line
@@ -49,9 +50,9 @@ _ELSEWHERE = {
 }
 
 # Submodules of this package, deferred for the same reason.
-_OWN = ("cli",)
+_OWN = ("cli", "zoo")
 
-__all__ = ["__version__", "cli", "main", *sorted(_ELSEWHERE)]
+__all__ = ["__version__", *_OWN, "main", *sorted(_ELSEWHERE)]
 
 
 def __getattr__(name: str):
@@ -64,8 +65,7 @@ def __getattr__(name: str):
         except ModuleNotFoundError as exc:
             dist = _ELSEWHERE[name].replace("_", "-")
             raise AttributeError(
-                f"hanzo.{name} needs the {dist} distribution, which is not installed: "
-                f"pip install {dist}"
+                f"hanzo.{name} needs the {dist} distribution, which is not installed: pip install {dist}"
             ) from exc
     elif name == "main":
         mod = import_module(".cli", __name__)

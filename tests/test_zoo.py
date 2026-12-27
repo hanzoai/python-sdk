@@ -6,13 +6,13 @@ import json
 import time
 import asyncio
 import threading
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Dict, List, Tuple
+from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import parse_qs, urlparse
 
 import pytest
 
-from hanzoai import Client, AsyncZoo, Fault, ZooStreamEvent, zoo
+from hanzoai import Fault, Client, AsyncZoo, ZooStreamEvent, zoo
 
 
 class _MockZooState:
@@ -77,9 +77,7 @@ def _start_mock_server() -> Tuple[ThreadingHTTPServer, str, _MockZooState]:
                 self.send_header("Cache-Control", "no-cache")
                 self.end_headers()
                 self.wfile.write(b": keepalive\n\n")
-                self.wfile.write(
-                    b'event: snapshot\ndata: {"visibility":"public","families":[{"id":"zen"}]}\n\n'
-                )
+                self.wfile.write(b'event: snapshot\ndata: {"visibility":"public","families":[{"id":"zen"}]}\n\n')
                 self.wfile.flush()
                 frame2 = (
                     'id: 7\nevent: generation_updated\ndata: {"id":"zen7","stage":"gating","title":"Hanzo \u00d7 Zoo"}\n\n'
@@ -346,7 +344,9 @@ def _start_mock_server() -> Tuple[ThreadingHTTPServer, str, _MockZooState]:
             elif key == "POST /v1/zoo/families/zen/generations/zen7/audits":
                 body = parsed_body or {}
                 if body.get("format") == "pq2_0":
-                    self._send_json(422, {"code": "unprocessable", "detail": "forbidden 2-bit ternary pretender format"})
+                    self._send_json(
+                        422, {"code": "unprocessable", "detail": "forbidden 2-bit ternary pretender format"}
+                    )
                     return
                 self._send_json(
                     200,
@@ -356,7 +356,8 @@ def _start_mock_server() -> Tuple[ThreadingHTTPServer, str, _MockZooState]:
                             "family": "zen",
                             "species": "zen",
                             "generation": "zen7",
-                            "artifact_key": body.get("artifact_key") or f"{body.get('format')}:{str(body.get('hf_repo', '')).lower()}",
+                            "artifact_key": body.get("artifact_key")
+                            or f"{body.get('format')}:{str(body.get('hf_repo', '')).lower()}",
                             "format": body.get("format", ""),
                             "hf_repo": body.get("hf_repo", ""),
                             "weight_sha256": body.get("weight_sha256", ""),
@@ -436,7 +437,11 @@ def _start_mock_server() -> Tuple[ThreadingHTTPServer, str, _MockZooState]:
             elif key == "GET /v1/zoo/datasets":
                 self._send_json(
                     200,
-                    {"visibility": "public", "data": [{"id": "ds_1", "name": "Zen Bench", "domain": "coding"}], "total": 1},
+                    {
+                        "visibility": "public",
+                        "data": [{"id": "ds_1", "name": "Zen Bench", "domain": "coding"}],
+                        "total": 1,
+                    },
                 )
             elif key == "GET /v1/zoo/commons":
                 self._send_json(
@@ -517,7 +522,7 @@ def _start_mock_server() -> Tuple[ThreadingHTTPServer, str, _MockZooState]:
     return server, f"http://127.0.0.1:{port}", state
 
 
-def test_zoo_sync_all_18_endpoints_and_dashboard_url() -> None:
+def test_zoo_sync_catalog_and_dashboard_url() -> None:
     server, base, state = _start_mock_server()
     try:
         client = Client(base=base)
@@ -543,9 +548,9 @@ def test_zoo_sync_all_18_endpoints_and_dashboard_url() -> None:
         upd_gen = client.zoo.update_generation(
             "zen",
             "zen7",
-            {"stage": "public", "owner": "zen-release", "fencing_token": 7, "holder": "agent-1"},
+            {"stage": "qualifying", "owner": "zen-release", "fencing_token": 7, "holder": "agent-1"},
         )
-        assert upd_gen.generation.stage == "public"
+        assert upd_gen.generation.stage == "qualifying"
         assert state.calls[-1]["method"] == "PUT"
         assert state.calls[-1]["body"]["fencing_token"] == 7
         assert state.calls[-1]["body"]["holder"] == "agent-1"

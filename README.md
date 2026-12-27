@@ -120,6 +120,35 @@ Apart from that one replay on a 401, one of these calls is one request, and
 through `Client`, a 429 or 503 with `Retry-After` makes them sleep for it and
 try three more times.
 
+## Hanzo Zoo
+
+Use `client.zoo` for the research catalog and Science Ledger projections at `/v1/zoo`. The fleet and private views require Hanzo IAM authorization in the active organization.
+
+```python
+from hanzoai import Client
+from hanzoai.zoo import AsyncZoo
+
+client = Client()
+app = client.zoo
+runs = app.runs(include_private=True, limit=20)
+experiments = app.experiments(include_private=True, status="running")
+fleet = app.fleet(include_private=True, history=True)
+frontier = app.benchmarks(view="pareto", axis="latency")
+async_app = AsyncZoo(client)
+```
+
+The `hanzo` package also exports these clients through `hanzo.zoo`. Python exposes the attribution schema as `scientist_schema` and uses `schema` in API records.
+
+### Interpreting a record
+
+Read `sources`, `observed_at`, `history_truncated` and `next_cursor` before counting work. An unavailable source leaves activity unknown. A Science record marked `unverified_running` needs a fresh Compute observation. `historical_import` records describe past work.
+
+On a job, `target` is a requested placement and `claimed_worker` is the scheduler's binding. In Science attribution, `agent_model` describes the researcher and `model` identifies the subject when explicitly recorded. Treat declarations as unverified and skip conflicting attributions. An absent `autonomous` field means unknown.
+
+Use the same filters with each returned cursor. Benchmarks support `compare`, `leaderboard` and `pareto` views. Keep protocols, cohorts, scoring modes and checkpoints separate.
+
+From the workspace, run `uv run python scripts/qualify_zoo.py` to check anonymous reads, private denials, the event stream and service health. Supply a Cloud base URL as the first argument to test an independent installation.
+
 ## Auth
 
 IAM is the only authority. The client holds its own application's `clientId` and

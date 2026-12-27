@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any, Dict, Tuple, Mapping, Optional
 from dataclasses import field, dataclass
 
-from hanzoai.wire import flag, rows, text, number
+from hanzoai.wire import flag, rows, text, number, strings
 
 #: Canonical Server-Sent Events emitted on ``GET /v1/zoo/stream``.
 ZOO_STREAM_EVENTS: Tuple[str, ...] = (
@@ -30,6 +30,28 @@ def _opt_float(body: Any, key: str) -> Optional[float]:
 
 
 # ── Atomic Generation Leases ─────────────────────────────────────────────────
+
+
+@dataclass(frozen=True)
+class GateStatus:
+    program: str = ""
+    gate_total: int = 0
+    bf16_gates_passed: int = 0
+    quant_gates_passed: int = 0
+    certified: bool = False
+    receipt_refs: Tuple[str, ...] = ()
+
+    @classmethod
+    def read(cls, body: Any) -> "GateStatus":
+        b = _dict(body)
+        return cls(
+            program=text(b, "program"),
+            gate_total=number(b, "gate_total"),
+            bf16_gates_passed=number(b, "bf16_gates_passed"),
+            quant_gates_passed=number(b, "quant_gates_passed"),
+            certified=flag(b, "certified"),
+            receipt_refs=strings(b, "receipt_refs"),
+        )
 
 
 @dataclass(frozen=True)

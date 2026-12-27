@@ -1,39 +1,27 @@
-"""Typed response dataclasses for the ``/v1/zoo/*`` Global AI Zoo API."""
+"""Typed responses for the Hanzo Zoo API."""
 
 from __future__ import annotations
 
-import json
 from typing import Any, Dict, Tuple, Mapping, Optional
 from dataclasses import field, dataclass
 
+from hanzoai import zoo_records as records
 from hanzoai.wire import flag, rows, text, number, strings
-from hanzoai.stream import SSEEvent
+from hanzoai.zoo_index import ScientificAttribution
+from hanzoai.zoo_records import SPECIES as SPECIES, ZooStreamEvent as ZooStreamEvent
 from hanzoai.zoo_release_types import (
     ZOO_STREAM_EVENTS,
-    AuditCheck,
-    GenerationLease,
     LeaseOut,
+    AuditCheck,
+    GateStatus as GateStatus,
+    WeightAudit,
+    WeightAuditOut,
+    GenerationLease,
+    ReleaseIndexOut,
     ReleaseIndexEntry,
     ReleaseIndexGroup,
-    ReleaseIndexOut,
-    ReleaseIndexSummary,
-    WeightAudit,
     WeightAuditChecks,
-    WeightAuditOut,
-)
-
-#: Canonical top-level AI species identifiers on ``/v1/zoo/families``.
-SPECIES: Tuple[str, ...] = (
-    "zen",
-    "kai",
-    "enso",
-    "sekai",
-    "jin",
-    "satori",
-    "zoo",
-    "search",
-    "guard",
-    "agents",
+    ReleaseIndexSummary,
 )
 
 
@@ -63,27 +51,6 @@ def _opt_float(body: Any, key: str) -> Optional[float]:
 
 
 # ── Typed response models ────────────────────────────────────────────────────
-
-
-@dataclass(frozen=True)
-class ZooStreamEvent:
-    """One parsed Server-Sent Events frame from ``GET /v1/zoo/stream``."""
-
-    event: str = "message"
-    data: Any = None
-    raw_data: str = ""
-    id: Optional[str] = None
-    retry: Optional[int] = None
-
-    @classmethod
-    def from_sse(cls, ev: SSEEvent) -> "ZooStreamEvent":
-        parsed: Any = None
-        if ev.data:
-            try:
-                parsed = json.loads(ev.data)
-            except ValueError:
-                parsed = ev.data
-        return cls(event=ev.event, data=parsed, raw_data=ev.data, id=ev.id, retry=ev.retry)
 
 
 @dataclass(frozen=True)
@@ -146,11 +113,21 @@ class OverviewOut:
     memory_banks: Dict[str, Any] = field(default_factory=dict)
     chain: Dict[str, Any] = field(default_factory=dict)
     raw: Dict[str, Any] = field(default_factory=dict)
+    sources: records.SourceReport | None = field(default=None, kw_only=True)
+    families_endpoint: str | None = field(default=None, kw_only=True)
+    specimens_endpoint: str | None = field(default=None, kw_only=True)
+    governance: records.GovernanceLinks | None = field(default=None, kw_only=True)
 
     @classmethod
     def read(cls, body: Any) -> "OverviewOut":
         b = _dict(body)
         return cls(
+            sources=records.SourceReport.model_validate(b["sources"]) if b.get("sources") is not None else None,
+            families_endpoint=_opt_str(b, "families_endpoint"),
+            specimens_endpoint=_opt_str(b, "specimens_endpoint"),
+            governance=records.GovernanceLinks.model_validate(b["governance"])
+            if b.get("governance") is not None
+            else None,
             visibility=text(b, "visibility"),
             models=_dict(b.get("models")),
             studies_total=number(b, "studies_total"),
@@ -192,28 +169,6 @@ class FormatVariant:
             sha256_ready=flag(b, "sha256_ready"),
             status=text(b, "status"),
             notes=text(b, "notes"),
-        )
-
-
-@dataclass(frozen=True)
-class GateStatus:
-    program: str = ""
-    gate_total: int = 0
-    bf16_gates_passed: int = 0
-    quant_gates_passed: int = 0
-    certified: bool = False
-    receipt_refs: Tuple[str, ...] = ()
-
-    @classmethod
-    def read(cls, body: Any) -> "GateStatus":
-        b = _dict(body)
-        return cls(
-            program=text(b, "program"),
-            gate_total=number(b, "gate_total"),
-            bf16_gates_passed=number(b, "bf16_gates_passed"),
-            quant_gates_passed=number(b, "quant_gates_passed"),
-            certified=flag(b, "certified"),
-            receipt_refs=strings(b, "receipt_refs"),
         )
 
 
@@ -331,11 +286,29 @@ class FamilySummary:
     readiness: FamilyReadiness = field(default_factory=FamilyReadiness)
     generations: Tuple[GenerationRecord, ...] = ()
     raw: Dict[str, Any] = field(default_factory=dict)
+    root_architecture: str | None = field(default=None, kw_only=True)
+    base_models: tuple[records.ZooBaseModelRef, ...] = field(default=(), kw_only=True)
+    specimen_count: int | None = field(default=None, kw_only=True)
+    open_weight: bool | None = field(default=None, kw_only=True)
+    default_license: str | None = field(default=None, kw_only=True)
+    governance: records.ZooFamilyGovernance | None = field(default=None, kw_only=True)
+    evolution_summary: records.ZooEvolutionSummary | None = field(default=None, kw_only=True)
 
     @classmethod
     def read(cls, body: Any) -> "FamilySummary":
         b = _dict(body)
         return cls(
+            root_architecture=_opt_str(b, "root_architecture"),
+            base_models=tuple(records.ZooBaseModelRef.model_validate(v) for v in rows(b, "base_models")),
+            specimen_count=_opt_int(b, "specimen_count"),
+            open_weight=b.get("open_weight") if isinstance(b.get("open_weight"), bool) else None,
+            default_license=_opt_str(b, "default_license"),
+            governance=records.ZooFamilyGovernance.model_validate(b["governance"])
+            if b.get("governance") is not None
+            else None,
+            evolution_summary=records.ZooEvolutionSummary.model_validate(b["evolution_summary"])
+            if b.get("evolution_summary") is not None
+            else None,
             id=text(b, "id"),
             species=text(b, "species"),
             name=text(b, "name"),
@@ -392,11 +365,15 @@ class StatusUpdate:
     actor: str = ""
     created_at: str = ""
     raw: Dict[str, Any] = field(default_factory=dict)
+    digest: str | None = field(default=None, kw_only=True)
+    model: str | None = field(default=None, kw_only=True)
 
     @classmethod
     def read(cls, body: Any) -> "StatusUpdate":
         b = _dict(body)
         return cls(
+            digest=_opt_str(b, "digest"),
+            model=_opt_str(b, "model"),
             id=text(b, "id"),
             family=text(b, "family"),
             species=text(b, "species"),
@@ -433,11 +410,23 @@ class ZooRun:
     ended: str = ""
     notes: str = ""
     raw: Dict[str, Any] = field(default_factory=dict)
+    evidence: str | None = field(default=None, kw_only=True)
+    attribution: ScientificAttribution | None = field(default=None, kw_only=True)
+    track: str | None = field(default=None, kw_only=True)
+    receipt_sha256: str | None = field(default=None, kw_only=True)
+    checkpoint_sha256: str | None = field(default=None, kw_only=True)
 
     @classmethod
     def read(cls, body: Any) -> "ZooRun":
         b = _dict(body)
         return cls(
+            evidence=_opt_str(b, "evidence"),
+            attribution=ScientificAttribution.model_validate(b["attribution"])
+            if b.get("attribution") is not None
+            else None,
+            track=_opt_str(b, "track"),
+            receipt_sha256=_opt_str(b, "receipt_sha256"),
+            checkpoint_sha256=_opt_str(b, "checkpoint_sha256"),
             id=text(b, "id"),
             domain=text(b, "domain"),
             model=text(b, "model"),
@@ -582,6 +571,35 @@ class ZooModel:
     recent_runs: Tuple[Dict[str, Any], ...] = ()
     shared_memory_banks: Tuple[Dict[str, Any], ...] = ()
     raw: Dict[str, Any] = field(default_factory=dict)
+    releases: tuple[records.Release, ...] = field(default=(), kw_only=True)
+    variant_runs: tuple[records.RunRef, ...] = field(default=(), kw_only=True)
+    activity: records.Activity | None = field(default=None, kw_only=True)
+    release: records.Release | None = field(default=None, kw_only=True)
+    listed: bool | None = field(default=None, kw_only=True)
+    evidence: records.EvidenceCounts | None = field(default=None, kw_only=True)
+    last_updated: str | None = field(default=None, kw_only=True)
+    family_slug: str | None = field(default=None, kw_only=True)
+    generation: int | None = field(default=None, kw_only=True)
+    visibility: str | None = field(default=None, kw_only=True)
+    availability: str | None = field(default=None, kw_only=True)
+    foundation: str | None = field(default=None, kw_only=True)
+    thinking_mode: str | None = field(default=None, kw_only=True)
+    looping_mode: str | None = field(default=None, kw_only=True)
+    capabilities: tuple[str, ...] = field(default=(), kw_only=True)
+    hardware_class: str | None = field(default=None, kw_only=True)
+    shared_weights: bool | None = field(default=None, kw_only=True)
+    shared_weights_base: str | None = field(default=None, kw_only=True)
+    paired_required: bool | None = field(default=None, kw_only=True)
+    certified: bool | None = field(default=None, kw_only=True)
+    gates_summary: records.ZooGatesSummary | None = field(default=None, kw_only=True)
+    formats: tuple[records.ZooModelFormat, ...] = field(default=(), kw_only=True)
+    hf_repos: tuple[str, ...] = field(default=(), kw_only=True)
+    blockers: tuple[str, ...] = field(default=(), kw_only=True)
+    owner: str | None = field(default=None, kw_only=True)
+    eta: str | None = field(default=None, kw_only=True)
+    active_job_id: str | None = field(default=None, kw_only=True)
+    notes: str | None = field(default=None, kw_only=True)
+    updated_at: str | None = field(default=None, kw_only=True)
 
     @classmethod
     def read(cls, body: Any) -> "ZooModel":
@@ -591,6 +609,37 @@ class ZooModel:
         pricing = _dict(b.get("pricing")) if isinstance(b.get("pricing"), Mapping) else None
         telemetry = _dict(b.get("telemetry")) if isinstance(b.get("telemetry"), Mapping) else None
         return cls(
+            releases=tuple(records.Release.model_validate(v) for v in rows(b, "releases")),
+            variant_runs=tuple(records.RunRef.model_validate(v) for v in rows(b, "variant_runs")),
+            activity=records.Activity.model_validate(b["activity"]) if b.get("activity") is not None else None,
+            release=records.Release.model_validate(b["release"]) if b.get("release") is not None else None,
+            listed=b.get("listed") if isinstance(b.get("listed"), bool) else None,
+            evidence=records.EvidenceCounts.model_validate(b["evidence"]) if b.get("evidence") is not None else None,
+            last_updated=_opt_str(b, "last_updated"),
+            family_slug=_opt_str(b, "family_slug"),
+            generation=_opt_int(b, "generation"),
+            visibility=_opt_str(b, "visibility"),
+            availability=_opt_str(b, "availability"),
+            foundation=_opt_str(b, "foundation"),
+            thinking_mode=_opt_str(b, "thinking_mode"),
+            looping_mode=_opt_str(b, "looping_mode"),
+            capabilities=strings(b, "capabilities"),
+            hardware_class=_opt_str(b, "hardware_class"),
+            shared_weights=b.get("shared_weights") if isinstance(b.get("shared_weights"), bool) else None,
+            shared_weights_base=_opt_str(b, "shared_weights_base"),
+            paired_required=b.get("paired_required") if isinstance(b.get("paired_required"), bool) else None,
+            certified=b.get("certified") if isinstance(b.get("certified"), bool) else None,
+            gates_summary=records.ZooGatesSummary.model_validate(b["gates_summary"])
+            if b.get("gates_summary") is not None
+            else None,
+            formats=tuple(records.ZooModelFormat.model_validate(v) for v in rows(b, "formats")),
+            hf_repos=strings(b, "hf_repos"),
+            blockers=strings(b, "blockers"),
+            owner=_opt_str(b, "owner"),
+            eta=_opt_str(b, "eta"),
+            active_job_id=_opt_str(b, "active_job_id"),
+            notes=_opt_str(b, "notes"),
+            updated_at=_opt_str(b, "updated_at"),
             id=text(b, "id"),
             name=text(b, "name"),
             family=text(b, "family"),
@@ -616,12 +665,14 @@ class ModelsOut:
     total: int = 0
     by_family: Dict[str, int] = field(default_factory=dict)
     raw: Dict[str, Any] = field(default_factory=dict)
+    sources: records.SourceReport | None = field(default=None, kw_only=True)
 
     @classmethod
     def read(cls, body: Any) -> "ModelsOut":
         b = _dict(body)
         items = tuple(ZooModel.read(m) for m in rows(b, "data"))
         return cls(
+            sources=records.SourceReport.model_validate(b["sources"]) if b.get("sources") is not None else None,
             visibility=text(b, "visibility"),
             data=items,
             total=number(b, "total") if "total" in b else len(items),
@@ -635,11 +686,25 @@ class ModelDetailOut:
     visibility: str = ""
     model: ZooModel = field(default_factory=ZooModel)
     raw: Dict[str, Any] = field(default_factory=dict)
+    sources: records.SourceReport | None = field(default=None, kw_only=True)
+    gate_specs: tuple[records.ZooGateSpec, ...] = field(default=(), kw_only=True)
+    provenance: records.ZooModelProvenance | None = field(default=None, kw_only=True)
+    updates: tuple[records.ZooUpdateEntry, ...] = field(default=(), kw_only=True)
 
     @classmethod
     def read(cls, body: Any) -> "ModelDetailOut":
         b = _dict(body)
-        return cls(visibility=text(b, "visibility"), model=ZooModel.read(b.get("model")), raw=b)
+        return cls(
+            sources=records.SourceReport.model_validate(b["sources"]) if b.get("sources") is not None else None,
+            gate_specs=tuple(records.ZooGateSpec.model_validate(v) for v in rows(b, "gate_specs")),
+            provenance=records.ZooModelProvenance.model_validate(b["provenance"])
+            if b.get("provenance") is not None
+            else None,
+            updates=tuple(records.ZooUpdateEntry.model_validate(v) for v in rows(b, "updates")),
+            visibility=text(b, "visibility"),
+            model=ZooModel.read(b.get("model")),
+            raw=b,
+        )
 
 
 @dataclass(frozen=True)
@@ -686,12 +751,14 @@ class DatasetsOut:
     data: Tuple[ZooDataset, ...] = ()
     total: int = 0
     raw: Dict[str, Any] = field(default_factory=dict)
+    sources: records.SourceReport | None = field(default=None, kw_only=True)
 
     @classmethod
     def read(cls, body: Any) -> "DatasetsOut":
         b = _dict(body)
         items = tuple(ZooDataset.read(d) for d in rows(b, "data"))
         return cls(
+            sources=records.SourceReport.model_validate(b["sources"]) if b.get("sources") is not None else None,
             visibility=text(b, "visibility"),
             data=items,
             total=number(b, "total") if "total" in b else len(items),
@@ -706,12 +773,19 @@ class RunsOut:
     total: int = 0
     next_cursor: str = ""
     raw: Dict[str, Any] = field(default_factory=dict)
+    sources: records.SourceReport | None = field(default=None, kw_only=True)
 
     @classmethod
     def read(cls, body: Any) -> "RunsOut":
         b = _dict(body)
-        items = tuple(ZooRun.read(r) for r in rows(b, "data"))
+        data, total = b.get("data"), b.get("total")
+        if not isinstance(data, list) or type(total) is not int or total < len(data):
+            raise ValueError("Incomplete Zoo run page")
+        items = tuple(ZooRun.read(r) for r in data)
+        if any(not r.id or (b.get("visibility") == "public" and r.attribution is not None) for r in items):
+            raise ValueError("Invalid Zoo run record")
         return cls(
+            sources=records.SourceReport.model_validate(b["sources"]) if b.get("sources") is not None else None,
             visibility=text(b, "visibility"),
             data=items,
             total=number(b, "total") if "total" in b else len(items),
@@ -730,11 +804,13 @@ class FederatedOut:
     aggregation: Dict[str, Any] = field(default_factory=dict)
     governance_url: str = ""
     raw: Dict[str, Any] = field(default_factory=dict)
+    sources: records.SourceReport | None = field(default=None, kw_only=True)
 
     @classmethod
     def read(cls, body: Any) -> "FederatedOut":
         b = _dict(body)
         return cls(
+            sources=records.SourceReport.model_validate(b["sources"]) if b.get("sources") is not None else None,
             visibility=text(b, "visibility"),
             mode=text(b, "mode"),
             specifications=tuple(_dict(s) for s in rows(b, "specifications")),
@@ -822,12 +898,14 @@ class MemoryBanksOut:
     data: Tuple[MemoryBank, ...] = ()
     total: int = 0
     raw: Dict[str, Any] = field(default_factory=dict)
+    sources: records.SourceReport | None = field(default=None, kw_only=True)
 
     @classmethod
     def read(cls, body: Any) -> "MemoryBanksOut":
         b = _dict(body)
         items = tuple(MemoryBank.read(m) for m in rows(b, "data"))
         return cls(
+            sources=records.SourceReport.model_validate(b["sources"]) if b.get("sources") is not None else None,
             visibility=text(b, "visibility"),
             data=items,
             total=number(b, "total") if "total" in b else len(items),
@@ -888,17 +966,17 @@ class CommonsOut:
     total: int = 0
     by_kind: Dict[str, int] = field(default_factory=dict)
     raw: Dict[str, Any] = field(default_factory=dict)
+    sources: records.SourceReport | None = field(default=None, kw_only=True)
 
     @classmethod
     def read(cls, body: Any) -> "CommonsOut":
         b = _dict(body)
         items = tuple(CommonsArtifact.read(a) for a in rows(b, "data"))
         return cls(
+            sources=records.SourceReport.model_validate(b["sources"]) if b.get("sources") is not None else None,
             visibility=text(b, "visibility"),
             data=items,
             total=number(b, "total") if "total" in b else len(items),
             by_kind=_int_map(b.get("by_kind")),
             raw=b,
         )
-
-
