@@ -101,9 +101,9 @@ infra = [
 
 [project.urls]
 Homepage = "https://hanzo.ai"
-Repository = "https://github.com/hanzoai/python-sdk"
+Repository = "https://git.hanzo.ai/hanzoai/python-sdk"
 Documentation = "https://docs.hanzo.ai/cli"
-"Bug Tracker" = "https://github.com/hanzoai/python-sdk/issues"
+"Bug Tracker" = "https://git.hanzo.ai/hanzoai/python-sdk/issues"
 
 [build-system]
 requires = ["hatchling"]

@@ -222,7 +222,7 @@ class DevToolsCore:
                 {
                     "id": "no_generated_edits",
                     "type": "generated",
-                    "glob": "api/pb/**",
+                    "glob": "api/zap/**",
                     "forbid_writes": True,
                 },
             ],

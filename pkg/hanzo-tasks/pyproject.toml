@@ -29,7 +29,7 @@ dependencies = [
 [project.urls]
 Homepage = "https://hanzo.ai"
 Documentation = "https://hanzo.ai/docs/tasks"
-Repository = "https://github.com/hanzoai/python-sdk"
+Repository = "https://git.hanzo.ai/hanzoai/python-sdk"
 
 [project.optional-dependencies]
 dev = [

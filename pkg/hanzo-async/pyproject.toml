@@ -29,7 +29,7 @@ full = [
 dev = ["pytest>=7.0.0", "pytest-asyncio>=0.21.0", "ruff>=0.14.0"]
 
 [project.urls]
-"Homepage" = "https://github.com/hanzoai/python-sdk"
+"Homepage" = "https://git.hanzo.ai/hanzoai/python-sdk"
 
 [tool.setuptools.packages.find]
 where = ["."]

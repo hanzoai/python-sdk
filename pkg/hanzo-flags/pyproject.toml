@@ -31,7 +31,7 @@ dev = ["pytest>=7.0.0", "ruff>=0.1.0", "mypy>=1.0.0"]
 [project.urls]
 Homepage = "https://hanzo.ai"
 Documentation = "https://docs.hanzo.ai"
-Repository = "https://github.com/hanzoai/python-sdk"
+Repository = "https://git.hanzo.ai/hanzoai/python-sdk"
 
 [build-system]
 requires = ["hatchling"]

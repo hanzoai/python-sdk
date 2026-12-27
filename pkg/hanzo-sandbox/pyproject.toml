@@ -19,8 +19,8 @@ keywords = ["hanzo", "sandbox", "isolation", "unshare"]
 dependencies = []
 
 [project.urls]
-"Homepage" = "https://github.com/hanzoai/python-sdk"
-"Bug Tracker" = "https://github.com/hanzoai/python-sdk/issues"
+"Homepage" = "https://git.hanzo.ai/hanzoai/python-sdk"
+"Bug Tracker" = "https://git.hanzo.ai/hanzoai/python-sdk/issues"
 
 [tool.setuptools.packages.find]
 where = ["."]

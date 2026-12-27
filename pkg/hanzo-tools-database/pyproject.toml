@@ -35,7 +35,7 @@ vector = [
 dev = ["pytest>=7.0.0", "ruff>=0.14.0"]
 
 [project.urls]
-"Homepage" = "https://github.com/hanzoai/python-sdk"
+"Homepage" = "https://git.hanzo.ai/hanzoai/python-sdk"
 
 [project.entry-points."hanzo.tools"]
 database = "hanzo_tools.database:TOOLS"

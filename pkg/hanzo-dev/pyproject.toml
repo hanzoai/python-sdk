@@ -39,8 +39,8 @@ dependencies = [
 [project.urls]
 Homepage = "https://hanzo.ai"
 Documentation = "https://docs.hanzo.ai/dev"
-Repository = "https://github.com/hanzoai/python-sdk"
-Issues = "https://github.com/hanzoai/python-sdk/issues"
+Repository = "https://git.hanzo.ai/hanzoai/python-sdk"
+Issues = "https://git.hanzo.ai/hanzoai/python-sdk/issues"
 
 [project.optional-dependencies]
 lsp = ["hanzo-lsp>=0.1.0"]

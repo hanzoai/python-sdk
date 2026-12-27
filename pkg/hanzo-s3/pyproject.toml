@@ -36,8 +36,8 @@ dev = [
 [project.urls]
 Homepage = "https://s3.hanzo.ai"
 Documentation = "https://docs.hanzo.ai/s3"
-Backend = "https://github.com/hanzoai/s3"
-Source = "https://github.com/hanzoai/python-sdk"
+Backend = "https://git.hanzo.ai/hanzoai/s3"
+Source = "https://git.hanzo.ai/hanzoai/python-sdk"
 
 [build-system]
 requires = ["hatchling"]

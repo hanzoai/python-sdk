@@ -14,18 +14,25 @@ from pydantic import Field, BaseModel
 
 
 class VectorConfig(BaseModel):
-    """Configuration for Qdrant vector database connection."""
+    """Configuration for vector database connection (ZAP/HTTP default, no gRPC default)."""
 
-    host: str = Field(default="localhost", description="Qdrant server host")
-    port: int = Field(default=6333, description="Qdrant REST API port")
-    grpc_port: int = Field(default=6334, description="Qdrant gRPC port")
-    api_key: Optional[str] = Field(default=None, description="API key for Qdrant Cloud")
+    host: str = Field(default="localhost", description="Vector server host")
+    port: int = Field(default=6333, description="Vector HTTP/ZAP API port")
+    zap_url: Optional[str] = Field(
+        default=None, description="Optional Pure-PQ ZAP endpoint (zap+pq://host:port)"
+    )
+    grpc_port: Optional[int] = Field(
+        default=None, description="Optional legacy gRPC port (disabled by default)"
+    )
+    api_key: Optional[str] = Field(default=None, description="API key for vector service")
     url: Optional[str] = Field(
         default=None, description="Full URL (overrides host/port)"
     )
     https: bool = Field(default=False, description="Use HTTPS")
     timeout: float = Field(default=30.0, description="Request timeout in seconds")
-    prefer_grpc: bool = Field(default=True, description="Prefer gRPC over REST")
+    prefer_grpc: bool = Field(
+        default=False, description="Legacy gRPC opt-in (disabled by default; use ZAP/HTTP)"
+    )
 
     @classmethod
     def from_env(cls) -> VectorConfig:
@@ -33,19 +40,24 @@ class VectorConfig(BaseModel):
 
         Environment variables:
             QDRANT_HOST: Server host (default: localhost)
-            QDRANT_PORT: REST API port (default: 6333)
-            QDRANT_GRPC_PORT: gRPC port (default: 6334)
+            QDRANT_PORT: HTTP API port (default: 6333)
+            QDRANT_ZAP_URL: Optional ZAP endpoint (zap+pq://host:port)
             QDRANT_API_KEY: API key for authentication
             QDRANT_URL: Full URL (overrides host/port)
             QDRANT_HTTPS: Use HTTPS (default: false)
+            QDRANT_PREFER_GRPC: Legacy gRPC opt-in (default: false)
         """
+        raw_grpc_port = os.getenv("QDRANT_GRPC_PORT")
         return cls(
             host=os.getenv("QDRANT_HOST", "localhost"),
             port=int(os.getenv("QDRANT_PORT", "6333")),
-            grpc_port=int(os.getenv("QDRANT_GRPC_PORT", "6334")),
+            zap_url=os.getenv("QDRANT_ZAP_URL") or os.getenv("HANZO_VECTOR_ZAP_URL"),
+            grpc_port=int(raw_grpc_port) if raw_grpc_port else None,
             api_key=os.getenv("QDRANT_API_KEY"),
             url=os.getenv("QDRANT_URL"),
             https=os.getenv("QDRANT_HTTPS", "").lower() in ("true", "1", "yes"),
+            prefer_grpc=os.getenv("QDRANT_PREFER_GRPC", "").lower()
+            in ("true", "1", "yes"),
         )
 
 
@@ -117,15 +129,17 @@ class VectorClient:
                 prefer_grpc=self.config.prefer_grpc,
             )
         else:
-            self._async_client = AsyncQdrantClient(
-                host=self.config.host,
-                port=self.config.port,
-                grpc_port=self.config.grpc_port,
-                api_key=self.config.api_key,
-                https=self.config.https,
-                timeout=self.config.timeout,
-                prefer_grpc=self.config.prefer_grpc,
-            )
+            kwargs: dict[str, Any] = {
+                "host": self.config.host,
+                "port": self.config.port,
+                "api_key": self.config.api_key,
+                "https": self.config.https,
+                "timeout": self.config.timeout,
+                "prefer_grpc": self.config.prefer_grpc,
+            }
+            if self.config.prefer_grpc and self.config.grpc_port is not None:
+                kwargs["grpc_port"] = self.config.grpc_port
+            self._async_client = AsyncQdrantClient(**kwargs)
 
     async def close(self) -> None:
         """Close the connection."""

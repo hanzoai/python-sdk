@@ -183,7 +183,7 @@ def schema():
 @click.argument("name")
 @click.option("--file", "-f", type=click.Path(exists=True), help="Schema file")
 @click.option(
-    "--format", "fmt", type=click.Choice(["json", "avro", "protobuf"]), default="json"
+    "--format", "fmt", type=click.Choice(["zap", "json", "avro"]), default="zap"
 )
 @click.option("--version", "-v", help="Schema version")
 def schema_register(name: str, file: str, fmt: str, version: str):

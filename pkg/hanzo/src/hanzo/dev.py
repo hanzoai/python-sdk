@@ -1636,7 +1636,7 @@ Examples:
                 console.print("[yellow]Expected location: ~/work/hanzo/ide[/yellow]")
                 console.print("To set up:")
                 console.print(
-                    "  • git clone https://github.com/hanzoai/ide ~/work/hanzo/ide"
+                    "  • git clone https://git.hanzo.ai/hanzoai/ide ~/work/hanzo/ide"
                 )
                 console.print("  • cd ~/work/hanzo/ide && npm install")
                 return

@@ -29,7 +29,7 @@ agents = "hanzo_agents.cli:main"
 
 [project.urls]
 Homepage = "https://hanzo.ai"
-Repository = "https://github.com/hanzoai/python-sdk"
+Repository = "https://git.hanzo.ai/hanzoai/python-sdk"
 Documentation = "https://docs.hanzo.ai"
 
 [build-system]

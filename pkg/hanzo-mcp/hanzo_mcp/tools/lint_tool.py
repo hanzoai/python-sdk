@@ -11,7 +11,7 @@ Backends:
 - rs: cargo clippy
 - cc: clang-tidy (optional)
 - sol: slither (optional)
-- schema: buf lint
+- schema: zap lint (.zap)
 
 Options:
 - fix: Apply fixes where supported
@@ -47,7 +47,7 @@ class LintTool(DevToolBase):
             elif self.language == "sol":
                 return await self._lint_solidity()
             elif self.language == "schema":
-                return await self._lint_protobuf()
+                return await self._lint_zap()
             else:
                 return create_dev_result(
                     ok=False,
@@ -285,9 +285,9 @@ class LintTool(DevToolBase):
             exit_code=result.returncode,
         )
 
-    async def _lint_protobuf(self) -> DevResult:
-        """Lint Protocol Buffer files"""
-        cmd = ["buf", "lint"]
+    async def _lint_zap(self) -> DevResult:
+        """Lint ZAP schema files"""
+        cmd = ["zap", "lint"]
 
         result = self._run_command(cmd)
 
@@ -295,7 +295,7 @@ class LintTool(DevToolBase):
             ok=result.returncode == 0,
             root=self.workspace["root"],
             language_used=self.language,
-            backend_used="buf",
+            backend_used="zap",
             scope_resolved=self.resolved["scope"],
             stdout=result.stdout,
             stderr=result.stderr,

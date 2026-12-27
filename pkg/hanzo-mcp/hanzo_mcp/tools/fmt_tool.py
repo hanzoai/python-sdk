@@ -11,7 +11,7 @@ Backends:
 - rs: cargo fmt
 - cc: clang-format
 - sol: forge fmt / prettier
-- schema: buf format (proto)
+- schema: zap fmt (.zap)
 """
 
 from typing import Any, Dict, List, Optional
@@ -43,7 +43,7 @@ class FmtTool(DevToolBase):
             elif self.language == "sol":
                 return await self._format_solidity()
             elif self.language == "schema":
-                return await self._format_protobuf()
+                return await self._format_zap()
             else:
                 return create_dev_result(
                     ok=False,
@@ -269,22 +269,22 @@ class FmtTool(DevToolBase):
             touched_files=sol_files if result.returncode == 0 else [],
         )
 
-    async def _format_protobuf(self) -> DevResult:
-        """Format Protocol Buffer files using buf"""
+    async def _format_zap(self) -> DevResult:
+        """Format ZAP schema files using zap fmt"""
         files = self.resolved["files"]
-        proto_files = [f for f in files if f.endswith(".proto")]
+        zap_files = [f for f in files if f.endswith(".zap")]
 
-        if not proto_files:
+        if not zap_files:
             return create_dev_result(
                 ok=True,
                 root=self.workspace["root"],
                 language_used=self.language,
-                backend_used="buf",
+                backend_used="zap",
                 scope_resolved=self.resolved["scope"],
-                stdout="No protobuf files to format",
+                stdout="No ZAP schema files to format",
             )
 
-        cmd = ["buf", "format", "-w"] + proto_files
+        cmd = ["zap", "fmt", "-w"] + zap_files
 
         result = self._run_command(cmd)
 
@@ -292,12 +292,12 @@ class FmtTool(DevToolBase):
             ok=result.returncode == 0,
             root=self.workspace["root"],
             language_used=self.language,
-            backend_used="buf",
+            backend_used="zap",
             scope_resolved=self.resolved["scope"],
             stdout=result.stdout,
             stderr=result.stderr,
             exit_code=result.returncode,
-            touched_files=proto_files if result.returncode == 0 else [],
+            touched_files=zap_files if result.returncode == 0 else [],
         )
 
     async def _format_with_prettier(self, files: List[str]) -> DevResult:

@@ -46,9 +46,9 @@ dev = [
 test = "hanzo_tools.test:TOOLS"
 
 [project.urls]
-Homepage = "https://github.com/hanzoai/python-sdk"
+Homepage = "https://git.hanzo.ai/hanzoai/python-sdk"
 Documentation = "https://docs.hanzo.ai"
-Repository = "https://github.com/hanzoai/python-sdk"
+Repository = "https://git.hanzo.ai/hanzoai/python-sdk"
 
 [tool.hatch.build.targets.wheel]
 packages = ["hanzo_tools"]

@@ -41,7 +41,7 @@ def start_router(ctx, port: int, config: Optional[str], detach: bool):
         console.print("[red]Error:[/red] Hanzo router not found")
         console.print("\nPlease clone the router:")
         console.print(
-            "  git clone https://github.com/hanzoai/router.git ~/work/hanzo/router"
+            "  git clone https://git.hanzo.ai/hanzoai/router.git ~/work/hanzo/router"
         )
         return
 

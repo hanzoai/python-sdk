@@ -38,7 +38,7 @@ dev = [
 ]
 
 [project.urls]
-"Homepage" = "https://github.com/hanzoai/python-sdk"
+"Homepage" = "https://git.hanzo.ai/hanzoai/python-sdk"
 
 [project.entry-points."hanzo.tools"]
 repl = "hanzo_tools.repl:TOOLS"

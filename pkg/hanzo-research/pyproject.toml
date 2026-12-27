@@ -22,8 +22,8 @@ hanzo-research = "hanzo_research.cli:main"
 
 [project.urls]
 Homepage = "https://hanzo.ai"
-Documentation = "https://github.com/hanzoai/python-sdk/blob/main/docs/content/docs/research.mdx"
-Repository = "https://github.com/hanzoai/python-sdk"
+Documentation = "https://git.hanzo.ai/hanzoai/python-sdk/blob/main/docs/content/docs/research.mdx"
+Repository = "https://git.hanzo.ai/hanzoai/python-sdk"
 
 [dependency-groups]
 dev = ["pytest>=8"]

@@ -31,8 +31,8 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/hanzoai/agent"
-Repository = "https://github.com/hanzoai/agent"
+Homepage = "https://git.hanzo.ai/hanzoai/agent"
+Repository = "https://git.hanzo.ai/hanzoai/agent"
 
 [project.optional-dependencies]
 # Web3 integration - wallet, transactions, on-chain identity

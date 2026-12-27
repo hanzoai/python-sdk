@@ -30,8 +30,8 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/hanzoai/python-sdk"
-Repository = "https://github.com/hanzoai/python-sdk/tree/main/pkg/hanzo-zap"
+Homepage = "https://git.hanzo.ai/hanzoai/python-sdk"
+Repository = "https://git.hanzo.ai/hanzoai/python-sdk/tree/main/pkg/hanzo-zap"
 Documentation = "https://hanzo.ai/docs/zap"
 
 [project.optional-dependencies]

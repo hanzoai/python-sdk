@@ -72,10 +72,10 @@ hanzo-memory-server = "hanzo_memory.server:run"
 hanzo-memory-mcp = "hanzo_memory.mcp.server:main"
 
 [project.urls]
-Homepage = "https://github.com/hanzoai/memory"
+Homepage = "https://git.hanzo.ai/hanzoai/memory"
 Documentation = "https://docs.hanzo.ai/memory"
-Repository = "https://github.com/hanzoai/memory"
-Issues = "https://github.com/hanzoai/memory/issues"
+Repository = "https://git.hanzo.ai/hanzoai/memory"
+Issues = "https://git.hanzo.ai/hanzoai/memory/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -12,7 +12,7 @@ Rules:
 Example rules for Hanzo ecosystem:
 - no node in sdk: forbid import prefix in sdk/** of github.com/luxfi/node/
 - no net/http in api/** contracts
-- no edits under generated: api/pb/**, api/capnp/**
+- no edits under generated: api/zap/**
 """
 
 import re
@@ -36,7 +36,7 @@ class GuardRule:
 class RegexRule(GuardRule):
     """Regex pattern rule"""
 
-    pattern: str
+    pattern: str = ""
     message: str = "Pattern match found"
 
 
@@ -44,7 +44,7 @@ class RegexRule(GuardRule):
 class ImportRule(GuardRule):
     """Import prefix rule"""
 
-    forbid_import_prefix: str
+    forbid_import_prefix: str = ""
     message: str = "Forbidden import found"
 
 
@@ -187,7 +187,7 @@ class GuardTool(DevToolBase):
             "**/*.h",
             "**/*.hpp",
             "**/*.sol",
-            "**/*.proto",
+            "**/*.zap",
         ]
 
         for pattern in patterns:
@@ -384,18 +384,11 @@ HANZO_DEFAULT_RULES = [
         "message": "API contract should be transport agnostic",
     },
     {
-        "id": "protect-generated-pb",
-        "glob": "api/pb/**/*",
+        "id": "protect-generated-zap",
+        "glob": "api/zap/**/*",
         "forbid_writes": True,
-        "description": "Protect generated protobuf files",
-        "message": "Generated protobuf files should not be manually edited",
-    },
-    {
-        "id": "protect-generated-capnp",
-        "glob": "api/capnp/**/*",
-        "forbid_writes": True,
-        "description": "Protect generated Cap'n Proto files",
-        "message": "Generated Cap'n Proto files should not be manually edited",
+        "description": "Protect generated ZAP schema files",
+        "message": "Generated ZAP files should not be manually edited",
     },
     {
         "id": "no-todo-in-main",

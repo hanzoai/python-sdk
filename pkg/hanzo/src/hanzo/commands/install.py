@@ -1366,7 +1366,7 @@ def install_cas(component: str, setup: bool, start: bool):
             "description": "Authentication/IAM - Single Sign-On",
             "path": cas_dir / "hanzo-iam",
             "port": 8000,
-            "repo": "https://github.com/hanzoai/iam",
+            "repo": "https://git.hanzo.ai/hanzoai/iam",
             "docs": "https://docs.hanzo.ai/iam",
         },
         "casibase": {

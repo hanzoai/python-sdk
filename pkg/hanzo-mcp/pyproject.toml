@@ -69,8 +69,8 @@ dependencies = [
 # Or when published, add them back as dependencies
 
 [project.urls]
-"Homepage" = "https://github.com/hanzoai/mcp"
-"Bug Tracker" = "https://github.com/hanzoai/mcp/issues"
+"Homepage" = "https://git.hanzo.ai/hanzoai/mcp"
+"Bug Tracker" = "https://git.hanzo.ai/hanzoai/mcp/issues"
 "Documentation" = "https://mcp.hanzo.ai"
 
 [project.optional-dependencies]

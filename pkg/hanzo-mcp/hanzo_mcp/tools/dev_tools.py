@@ -31,8 +31,7 @@ BackendType = Literal[
     "cmake",
     "ninja",
     "make",
-    "buf",
-    "capnp",
+    "zap",
 ]
 
 
@@ -320,6 +319,8 @@ class DevToolBase:
             return "py"
         if any(ext == ".rs" for ext in extensions):
             return "rs"
+        if any(ext == ".zap" for ext in extensions):
+            return "schema"
 
         return self.workspace["primary_language"]
 
@@ -337,7 +338,7 @@ class DevToolBase:
             "rs": "cargo",
             "cc": "cmake",
             "sol": "forge",
-            "schema": "buf",
+            "schema": "zap",
         }
 
         return backend_map.get(lang, "auto")

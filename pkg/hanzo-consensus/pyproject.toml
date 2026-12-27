@@ -17,8 +17,8 @@ classifiers = [
 dependencies = []
 
 [project.urls]
-Homepage = "https://github.com/hanzoai/python-sdk"
-Repository = "https://github.com/hanzoai/python-sdk"
+Homepage = "https://git.hanzo.ai/hanzoai/python-sdk"
+Repository = "https://git.hanzo.ai/hanzoai/python-sdk"
 Documentation = "https://github.com/luxfi/consensus"
 
 [build-system]
