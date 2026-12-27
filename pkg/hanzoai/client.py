@@ -32,6 +32,7 @@ from urllib3.util.retry import Retry
 
 from hanzoai import wire
 from hanzoai.kb import Kb
+from hanzoai.zoo import Zoo
 from hanzoai.audit import Audit
 from hanzoai.grant import Grant
 from hanzoai.graph import Graph
@@ -131,6 +132,7 @@ class Client(ApiClient):
         self.search = Search(self)
         self.kb = Kb(self)
         self.graph = Graph(self)
+        self.zoo = Zoo(self)
 
     def as_(self, subject: str) -> "Client":
         """A client that acts as `subject` — a subject id, or an externalId.

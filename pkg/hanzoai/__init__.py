@@ -92,6 +92,9 @@ _HOME = {
     "astream_chat_completions": "hanzoai.stream",
     "stream_responses": "hanzoai.stream",
     "astream_responses": "hanzoai.stream",
+    "Zoo": "hanzoai.zoo",
+    "AsyncZoo": "hanzoai.zoo",
+    "ZooStreamEvent": "hanzoai.zoo",
 }
 
 #: The capability modules, reachable as `hanzoai.budget` and so on.
@@ -108,6 +111,7 @@ _MODULES = (
     "search",
     "kb",
     "graph",
+    "zoo",
     "usage",
     "stream",
 )
@@ -181,6 +185,7 @@ if TYPE_CHECKING:  # what a type checker and an IDE see, without the import cost
         Allowance as Allowance,
     )
     from hanzoai.client import Client as Client
+    from hanzoai.zoo import Zoo as Zoo, AsyncZoo as AsyncZoo, ZooStreamEvent as ZooStreamEvent
     from hanzoai.policy import Decision as Decision
     from hanzoai.search import Hit as Hit, Hits as Hits, Match as Match, Backend as Backend
     from hanzoai.stream import (
