@@ -92,6 +92,21 @@ def _start_mock_server() -> Tuple[ThreadingHTTPServer, str, _MockZooState]:
                 self.wfile.write(
                     b'id: 8\nevent: status_update\ndata: {"id":"upd_1",\ndata: "title":"12/12 BF16 gate pass"}\n\n'
                 )
+                self.wfile.write(
+                    b'id: 9\nevent: lease_claimed\ndata: {"family":"zen","generation":"zen7","track":"","mode":"exclusive","active":true,"holder":"agent-1","fencing_token":1}\n\n'
+                )
+                self.wfile.write(
+                    b'id: 10\nevent: lease_renewed\ndata: {"family":"zen","generation":"zen7","track":"","mode":"exclusive","active":true,"holder":"agent-1","fencing_token":1}\n\n'
+                )
+                self.wfile.write(
+                    b'id: 11\nevent: lease_released\ndata: {"family":"zen","generation":"zen7","track":"","mode":"exclusive","active":false,"holder":"agent-1","fencing_token":1}\n\n'
+                )
+                self.wfile.write(
+                    b'id: 12\nevent: audit_updated\ndata: {"family":"zen","generation":"zen7","artifact_key":"ptq1_0:zenlm/zen7-mini-35b-a3b-gguf","status":"ready","sha_verified":true}\n\n'
+                )
+                self.wfile.write(
+                    b'id: 13\nevent: audit_confirmed\ndata: {"family":"zen","generation":"zen7","artifact_key":"ptq1_0:zenlm/zen7-mini-35b-a3b-gguf","status":"confirmed","confirmed":true}\n\n'
+                )
                 self.wfile.flush()
                 return
 
@@ -181,6 +196,207 @@ def _start_mock_server() -> Tuple[ThreadingHTTPServer, str, _MockZooState]:
                             "title": parsed_body.get("title", ""),
                             "actor": "hanzo/z",
                             "created_at": "2026-12-27T00:00:00Z",
+                        },
+                    },
+                )
+            elif key == "POST /v1/zoo/families/zen/generations/zen7/claim":
+                if (parsed_body or {}).get("holder") == "conflict-holder":
+                    self._send_json(409, {"code": "lease_conflict", "detail": "already held by agent-1"})
+                    return
+                body = parsed_body or {}
+                track = body.get("track", "")
+                self._send_json(
+                    200,
+                    {
+                        "visibility": "private_included",
+                        "lease": {
+                            "family": "zen",
+                            "species": "zen",
+                            "generation": "zen7",
+                            "track": track,
+                            "mode": "branch" if track else "exclusive",
+                            "active": True,
+                            "holder": body.get("holder", "hanzo/z"),
+                            "work": body.get("work", ""),
+                            "node": body.get("node", ""),
+                            "job_id": body.get("job_id", ""),
+                            "fencing_token": 7,
+                            "ttl_seconds": body.get("ttl_seconds", 1800),
+                        },
+                    },
+                )
+            elif key == "POST /v1/zoo/families/zen/generations/zen7/renew":
+                body = parsed_body or {}
+                track = body.get("track", "")
+                self._send_json(
+                    200,
+                    {
+                        "visibility": "private_included",
+                        "lease": {
+                            "family": "zen",
+                            "species": "zen",
+                            "generation": "zen7",
+                            "track": track,
+                            "mode": "branch" if track else "exclusive",
+                            "active": True,
+                            "holder": body.get("holder", "hanzo/z"),
+                            "work": body.get("work", "gate-eval"),
+                            "job_id": body.get("job_id", "job-1"),
+                            "fencing_token": body.get("fencing_token", 7),
+                            "ttl_seconds": body.get("ttl_seconds", 3600),
+                        },
+                    },
+                )
+            elif key == "POST /v1/zoo/families/zen/generations/zen7/release":
+                body = parsed_body or {}
+                track = body.get("track", "")
+                self._send_json(
+                    200,
+                    {
+                        "visibility": "private_included",
+                        "lease": {
+                            "family": "zen",
+                            "species": "zen",
+                            "generation": "zen7",
+                            "track": track,
+                            "mode": "branch" if track else "exclusive",
+                            "active": False,
+                            "holder": body.get("holder", "hanzo/z"),
+                            "fencing_token": body.get("fencing_token", 7),
+                            "ttl_seconds": 0,
+                        },
+                    },
+                )
+            elif key == "GET /v1/zoo/release-index":
+                self._send_json(
+                    200,
+                    {
+                        "visibility": "private_included" if query.get("include_private") == "true" else "public",
+                        "summary": {
+                            "total_artifacts": 2,
+                            "confirmed_artifacts": 1,
+                            "audited_artifacts": 2,
+                            "ready_artifacts": 1,
+                            "stale_artifacts": 0,
+                            "failing_artifacts": 0,
+                            "pending_artifacts": 0,
+                            "active_leases": 1,
+                            "branch_tracks": 1,
+                        },
+                        "data": [
+                            {
+                                "family": "zen",
+                                "family_name": "Zen",
+                                "species": "zen",
+                                "generation": "zen7",
+                                "generation_name": "Zen 7",
+                                "stage": "gating",
+                                "visibility": "public",
+                                "audit": {
+                                    "family": "zen",
+                                    "species": "zen",
+                                    "generation": "zen7",
+                                    "artifact_key": "ptq1_0:zenlm/zen7-mini-35b-a3b-gguf",
+                                    "format": "ptq1_0",
+                                    "hf_repo": "zenlm/zen7-mini-35b-a3b-GGUF",
+                                    "weight_sha256": "abc123",
+                                    "hf_sha256_match": True,
+                                    "sha_verified": True,
+                                    "gates_passed": 12,
+                                    "gates_total": 12,
+                                    "visibility": "public",
+                                    "status": "confirmed",
+                                    "confirmed": True,
+                                    "checks": {
+                                        "identity": {"status": "pass", "measured_sha256": "abc123"},
+                                        "propaganda": {"status": "pass", "measured_sha256": "abc123"},
+                                        "privacy": {"status": "pass", "measured_sha256": "abc123"},
+                                        "safety": {"status": "pass", "measured_sha256": "abc123"},
+                                        "benchmarks": {"status": "pass", "measured_sha256": "abc123"},
+                                        "performance": {"status": "pass", "measured_sha256": "abc123"},
+                                        "checksum_provenance": {"status": "pass", "measured_sha256": "abc123"},
+                                    },
+                                },
+                                "lease": {
+                                    "family": "zen",
+                                    "generation": "zen7",
+                                    "track": "",
+                                    "mode": "exclusive",
+                                    "active": True,
+                                    "holder": "agent-1",
+                                    "fencing_token": 7,
+                                },
+                                "leases": [
+                                    {
+                                        "family": "zen",
+                                        "generation": "zen7",
+                                        "track": "",
+                                        "mode": "exclusive",
+                                        "active": True,
+                                        "holder": "agent-1",
+                                        "fencing_token": 7,
+                                    }
+                                ],
+                            }
+                        ],
+                        "by_lineage": [{"family": "zen", "family_name": "Zen", "species": "zen", "entries": []}],
+                        "total": 1,
+                    },
+                )
+            elif key == "POST /v1/zoo/families/zen/generations/zen7/audits":
+                body = parsed_body or {}
+                if body.get("format") == "pq2_0":
+                    self._send_json(422, {"code": "unprocessable", "detail": "forbidden 2-bit ternary pretender format"})
+                    return
+                self._send_json(
+                    200,
+                    {
+                        "visibility": "private_included",
+                        "audit": {
+                            "family": "zen",
+                            "species": "zen",
+                            "generation": "zen7",
+                            "artifact_key": body.get("artifact_key") or f"{body.get('format')}:{str(body.get('hf_repo', '')).lower()}",
+                            "format": body.get("format", ""),
+                            "hf_repo": body.get("hf_repo", ""),
+                            "weight_sha256": body.get("weight_sha256", ""),
+                            "hf_sha256_match": bool(body.get("hf_sha256_match")),
+                            "sha_verified": True,
+                            "gates_passed": body.get("gates_passed", 12),
+                            "gates_total": body.get("gates_total", 12),
+                            "visibility": body.get("visibility", "public"),
+                            "checks": body.get("checks", {}),
+                            "status": "ready",
+                            "confirmed": False,
+                        },
+                    },
+                )
+            elif key == "POST /v1/zoo/families/zen/generations/zen7/confirm":
+                body = parsed_body or {}
+                confirmed = bool(body.get("confirmed"))
+                self._send_json(
+                    200,
+                    {
+                        "visibility": "private_included",
+                        "audit": {
+                            "family": "zen",
+                            "species": "zen",
+                            "generation": "zen7",
+                            "artifact_key": body.get("artifact_key", ""),
+                            "format": "ptq1_0",
+                            "hf_repo": "zenlm/zen7-mini-35b-a3b-GGUF",
+                            "weight_sha256": body.get("weight_sha256", ""),
+                            "hf_sha256_match": True,
+                            "sha_verified": True,
+                            "gates_passed": 12,
+                            "gates_total": 12,
+                            "visibility": "public",
+                            "checks": {},
+                            "status": "confirmed" if confirmed else "ready",
+                            "confirmed": confirmed,
+                            "confirmed_by": "hanzo/z",
+                            "confirmed_sha256": body.get("weight_sha256", "") if confirmed else "",
+                            "confirm_note": body.get("note", ""),
                         },
                     },
                 )
@@ -324,9 +540,15 @@ def test_zoo_sync_all_18_endpoints_and_dashboard_url() -> None:
         gen = client.zoo.generation("zen", "zen7", org="hanzo")
         assert gen.generation.id == "zen7"
 
-        upd_gen = client.zoo.update_generation("zen", "zen7", {"stage": "public", "owner": "zen-release"})
+        upd_gen = client.zoo.update_generation(
+            "zen",
+            "zen7",
+            {"stage": "public", "owner": "zen-release", "fencing_token": 7, "holder": "agent-1"},
+        )
         assert upd_gen.generation.stage == "public"
         assert state.calls[-1]["method"] == "PUT"
+        assert state.calls[-1]["body"]["fencing_token"] == 7
+        assert state.calls[-1]["body"]["holder"] == "agent-1"
 
         posted = client.zoo.post_update("zen", "zen7", {"kind": "gate", "title": "12/12 pass"})
         assert posted.update.id == "upd_42"
@@ -383,7 +605,7 @@ def test_zoo_sync_and_async_sse_stream_and_async_facade() -> None:
         client = Client(base=base)
 
         events = list(client.zoo.stream(org="hanzo", include_private=False, species="zen"))
-        assert len(events) == 3
+        assert len(events) == 8
         assert isinstance(events[0], ZooStreamEvent)
         assert events[0].event == "snapshot"
         assert events[0].data["visibility"] == "public"
@@ -393,6 +615,7 @@ def test_zoo_sync_and_async_sse_stream_and_async_facade() -> None:
         assert events[2].id == "8"
         assert events[2].event == "status_update"
         assert events[2].data["title"] == "12/12 BF16 gate pass"
+        assert tuple(e.event for e in events) == zoo.ZOO_STREAM_EVENTS
 
         with pytest.raises(Fault) as exc:
             list(client.zoo.stream(org="forbidden"))
@@ -407,7 +630,7 @@ def test_zoo_sync_and_async_sse_stream_and_async_facade() -> None:
             fams = await azoo.families(species="zen")
             assert fams.summary.species_total == 10
             streamed = [ev async for ev in azoo.stream(org="hanzo", species="zen")]
-            assert [e.event for e in streamed] == ["snapshot", "generation_updated", "status_update"]
+            assert tuple(e.event for e in streamed) == zoo.ZOO_STREAM_EVENTS
 
         asyncio.run(_run_async())
     finally:
@@ -427,6 +650,167 @@ def test_zoo_authenticated_iam_bearer_and_401_refresh() -> None:
         ov = client.zoo.overview()
         assert ov.models["total"] == 65
         assert state.calls[-1]["headers"]["authorization"] == "Bearer tok-fresh"
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+def test_zoo_sync_and_async_leases_and_release_audit_matrix() -> None:
+    server, base, state = _start_mock_server()
+    try:
+        client = Client(base=base)
+
+        # Sync lease lifecycle
+        claimed = client.zoo.claim(
+            "zen",
+            "zen7",
+            holder="agent-1",
+            work="ptq1-qat",
+            node="dgx-1",
+            job_id="job-99",
+            ttl_seconds=1800,
+            track="exp/ptq1",
+            org="hanzo",
+        )
+        assert claimed.lease.active is True
+        assert claimed.lease.mode == "branch"
+        assert claimed.lease.fencing_token == 7
+        assert state.calls[-1]["path"] == "/v1/zoo/families/zen/generations/zen7/claim"
+
+        with pytest.raises(Fault) as conflict:
+            client.zoo.claim("zen", "zen7", {"holder": "conflict-holder"})
+        assert conflict.value.status == 409
+        assert conflict.value.code == "lease_conflict"
+
+        renewed = client.zoo.renew(
+            "zen",
+            "zen7",
+            holder="agent-1",
+            fencing_token=7,
+            ttl_seconds=3600,
+            work="hanzo-gate-12/12",
+            job_id="job-99",
+            track="exp/ptq1",
+            org="hanzo",
+        )
+        assert renewed.lease.active is True
+        assert renewed.lease.ttl_seconds == 3600
+        assert state.calls[-1]["body"]["fencing_token"] == 7
+
+        released = client.zoo.release(
+            "zen",
+            "zen7",
+            holder="agent-1",
+            fencing_token=7,
+            track="exp/ptq1",
+            force=False,
+            org="hanzo",
+        )
+        assert released.lease.active is False
+        assert state.calls[-1]["path"] == "/v1/zoo/families/zen/generations/zen7/release"
+
+        # Sync Release Audit Matrix
+        idx = client.zoo.release_index(
+            species="zen",
+            family="zen",
+            status="confirmed",
+            confirmed=True,
+            org="hanzo",
+            include_private=True,
+        )
+        assert idx.visibility == "private_included"
+        assert idx.summary.confirmed_artifacts == 1
+        assert idx.data[0].audit.artifact_key == "ptq1_0:zenlm/zen7-mini-35b-a3b-gguf"
+        assert idx.data[0].lease is not None
+        assert idx.data[0].lease.fencing_token == 7
+        assert state.calls[-1]["query"] == {
+            "species": "zen",
+            "family": "zen",
+            "status": "confirmed",
+            "confirmed": "true",
+            "org": "hanzo",
+            "include_private": "true",
+        }
+
+        recorded = client.zoo.record_audit(
+            "zen",
+            "zen7",
+            {
+                "org": "hanzo",
+                "format": "ptq1_0",
+                "hf_repo": "zenlm/zen7-mini-35b-a3b-GGUF",
+                "weight_sha256": "abc123",
+                "hf_sha256_match": True,
+                "gates_passed": 12,
+                "gates_total": 12,
+                "checks": {"identity": {"status": "pass", "measured_sha256": "abc123"}},
+            },
+        )
+        assert recorded.audit.status == "ready"
+        assert recorded.audit.sha_verified is True
+
+        with pytest.raises(Fault) as rejected:
+            client.zoo.record_audit(
+                "zen",
+                "zen7",
+                format="pq2_0",
+                hf_repo="zenlm/zen7-mini-35b-a3b-GGUF",
+                weight_sha256="abc123",
+                checks={},
+            )
+        assert rejected.value.status == 422
+
+        confirmed = client.zoo.confirm_audit(
+            "zen",
+            "zen7",
+            org="hanzo",
+            artifact_key="ptq1_0:zenlm/zen7-mini-35b-a3b-gguf",
+            weight_sha256="abc123",
+            confirmed=True,
+            note="12/12 gate verified",
+        )
+        assert confirmed.audit.confirmed is True
+        assert confirmed.audit.status == "confirmed"
+        assert confirmed.audit.confirm_note == "12/12 gate verified"
+
+        # Async parity for all 6 methods
+        async def _run_async() -> None:
+            azoo = AsyncZoo(client)
+            a_claim = await azoo.claim("zen", "zen7", holder="async-agent", ttl_seconds=900)
+            assert a_claim.lease.active is True
+            assert a_claim.lease.mode == "exclusive"
+
+            a_renew = await azoo.renew("zen", "zen7", holder="async-agent", fencing_token=7, ttl_seconds=1800)
+            assert a_renew.lease.ttl_seconds == 1800
+
+            a_release = await azoo.release("zen", "zen7", holder="async-agent", fencing_token=7)
+            assert a_release.lease.active is False
+
+            a_idx = await azoo.release_index(species="zen", confirmed="true")
+            assert a_idx.total == 1
+
+            a_rec = await azoo.record_audit(
+                "zen",
+                "zen7",
+                format="ptq1_0",
+                hf_repo="zenlm/zen7-mini-35b-a3b-GGUF",
+                weight_sha256="abc123",
+                hf_sha256_match=True,
+                checks={"identity": {"status": "pass", "measured_sha256": "abc123"}},
+            )
+            assert a_rec.audit.sha_verified is True
+
+            a_conf = await azoo.confirm_audit(
+                "zen",
+                "zen7",
+                artifact_key="ptq1_0:zenlm/zen7-mini-35b-a3b-gguf",
+                weight_sha256="abc123",
+                confirmed=True,
+                note="async sign-off",
+            )
+            assert a_conf.audit.confirmed is True
+
+        asyncio.run(_run_async())
     finally:
         server.shutdown()
         server.server_close()

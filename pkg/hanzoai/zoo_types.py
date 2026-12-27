@@ -8,6 +8,19 @@ from dataclasses import field, dataclass
 
 from hanzoai.wire import flag, rows, text, number, strings
 from hanzoai.stream import SSEEvent
+from hanzoai.zoo_release_types import (
+    ZOO_STREAM_EVENTS,
+    AuditCheck,
+    GenerationLease,
+    LeaseOut,
+    ReleaseIndexEntry,
+    ReleaseIndexGroup,
+    ReleaseIndexOut,
+    ReleaseIndexSummary,
+    WeightAudit,
+    WeightAuditChecks,
+    WeightAuditOut,
+)
 
 #: Canonical top-level AI species identifiers on ``/v1/zoo/families``.
 SPECIES: Tuple[str, ...] = (
@@ -231,6 +244,8 @@ class GenerationRecord:
     gate: GateStatus = field(default_factory=GateStatus)
     blockers: Tuple[str, ...] = ()
     next_milestone: str = ""
+    lease: Optional[GenerationLease] = None
+    leases: Tuple[GenerationLease, ...] = ()
     updated_at: str = ""
     updated_by: str = ""
     raw: Dict[str, Any] = field(default_factory=dict)
@@ -238,6 +253,7 @@ class GenerationRecord:
     @classmethod
     def read(cls, body: Any) -> "GenerationRecord":
         b = _dict(body)
+        raw_lease = b.get("lease")
         return cls(
             id=text(b, "id"),
             family=text(b, "family"),
@@ -264,6 +280,8 @@ class GenerationRecord:
             gate=GateStatus.read(b.get("gate")),
             blockers=strings(b, "blockers"),
             next_milestone=text(b, "next_milestone"),
+            lease=GenerationLease.read(raw_lease) if isinstance(raw_lease, Mapping) else None,
+            leases=tuple(GenerationLease.read(item) for item in rows(b, "leases")),
             updated_at=text(b, "updated_at"),
             updated_by=text(b, "updated_by"),
             raw=b,
@@ -489,6 +507,9 @@ class GenerationDetailOut:
     family: str = ""
     species: str = ""
     generation: GenerationRecord = field(default_factory=GenerationRecord)
+    lease: Optional[GenerationLease] = None
+    leases: Tuple[GenerationLease, ...] = ()
+    audits: Tuple[WeightAudit, ...] = ()
     benchmarks: Dict[str, Any] = field(default_factory=dict)
     recent_runs: Tuple[ZooRun, ...] = ()
     recent_updates: Tuple[StatusUpdate, ...] = ()
@@ -497,11 +518,15 @@ class GenerationDetailOut:
     @classmethod
     def read(cls, body: Any) -> "GenerationDetailOut":
         b = _dict(body)
+        raw_lease = b.get("lease")
         return cls(
             visibility=text(b, "visibility"),
             family=text(b, "family"),
             species=text(b, "species"),
             generation=GenerationRecord.read(b.get("generation")),
+            lease=GenerationLease.read(raw_lease) if isinstance(raw_lease, Mapping) else None,
+            leases=tuple(GenerationLease.read(item) for item in rows(b, "leases")),
+            audits=tuple(WeightAudit.read(a) for a in rows(b, "audits")),
             benchmarks=_dict(b.get("benchmarks")),
             recent_runs=tuple(ZooRun.read(r) for r in rows(b, "recent_runs")),
             recent_updates=tuple(StatusUpdate.read(u) for u in rows(b, "recent_updates")),

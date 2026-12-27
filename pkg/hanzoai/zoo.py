@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import json
 import asyncio
-from typing import TYPE_CHECKING, Any, Dict, Mapping, Optional
+from typing import TYPE_CHECKING, Any, Dict, Union, Mapping, Optional
 from urllib.parse import quote, urlencode
 from collections.abc import Iterator, AsyncIterator
 
@@ -21,6 +21,8 @@ from hanzoai.answer import Fault, value
 from hanzoai.stream import iter_sse, aiter_sse
 from hanzoai.zoo_types import (
     SPECIES,
+    ZOO_STREAM_EVENTS,
+    AuditCheck,
     ChainOut,
     CommonsArtifact,
     CommonsOut,
@@ -33,20 +35,29 @@ from hanzoai.zoo_types import (
     FormatVariant,
     GateStatus,
     GenerationDetailOut,
+    GenerationLease,
     GenerationRecord,
     GlobalSpeciesSummary,
     HealthOut,
     HealthUpstreams,
+    LeaseOut,
     MemoryBank,
     MemoryBanksOut,
     ModelDetailOut,
     ModelsOut,
     OverviewOut,
     PostUpdateOut,
+    ReleaseIndexEntry,
+    ReleaseIndexGroup,
+    ReleaseIndexOut,
+    ReleaseIndexSummary,
     RunsOut,
     StatusUpdate,
     UpdatesOut,
     UpstreamStatus,
+    WeightAudit,
+    WeightAuditChecks,
+    WeightAuditOut,
     ZooDataset,
     ZooModel,
     ZooRun,
@@ -58,6 +69,7 @@ if TYPE_CHECKING:
 
 __all__ = [
     "SPECIES",
+    "ZOO_STREAM_EVENTS",
     "ZooStreamEvent",
     "UpstreamStatus",
     "HealthUpstreams",
@@ -65,6 +77,16 @@ __all__ = [
     "OverviewOut",
     "FormatVariant",
     "GateStatus",
+    "GenerationLease",
+    "LeaseOut",
+    "AuditCheck",
+    "WeightAuditChecks",
+    "WeightAudit",
+    "WeightAuditOut",
+    "ReleaseIndexSummary",
+    "ReleaseIndexEntry",
+    "ReleaseIndexGroup",
+    "ReleaseIndexOut",
     "GenerationRecord",
     "FamilyReadiness",
     "FamilySummary",
@@ -295,6 +317,111 @@ class Zoo:
             self._call(
                 "POST",
                 f"/v1/zoo/families/{_encode_seg(family)}/generations/{_encode_seg(gen)}/updates",
+                body=payload,
+            )
+        )
+
+    def claim(
+        self,
+        family: str,
+        gen: str,
+        body: Optional[Mapping[str, Any]] = None,
+        **fields: Any,
+    ) -> LeaseOut:
+        payload = {**(dict(body) if body else {}), **fields}
+        return LeaseOut.read(
+            self._call(
+                "POST",
+                f"/v1/zoo/families/{_encode_seg(family)}/generations/{_encode_seg(gen)}/claim",
+                body=payload,
+            )
+        )
+
+    def renew(
+        self,
+        family: str,
+        gen: str,
+        body: Optional[Mapping[str, Any]] = None,
+        **fields: Any,
+    ) -> LeaseOut:
+        payload = {**(dict(body) if body else {}), **fields}
+        return LeaseOut.read(
+            self._call(
+                "POST",
+                f"/v1/zoo/families/{_encode_seg(family)}/generations/{_encode_seg(gen)}/renew",
+                body=payload,
+            )
+        )
+
+    def release(
+        self,
+        family: str,
+        gen: str,
+        body: Optional[Mapping[str, Any]] = None,
+        **fields: Any,
+    ) -> LeaseOut:
+        payload = {**(dict(body) if body else {}), **fields}
+        return LeaseOut.read(
+            self._call(
+                "POST",
+                f"/v1/zoo/families/{_encode_seg(family)}/generations/{_encode_seg(gen)}/release",
+                body=payload,
+            )
+        )
+
+    def release_index(
+        self,
+        *,
+        species: Optional[str] = None,
+        family: Optional[str] = None,
+        status: Optional[str] = None,
+        confirmed: Optional[Union[bool, str]] = None,
+        org: Optional[str] = None,
+        include_private: Optional[bool] = None,
+    ) -> ReleaseIndexOut:
+        return ReleaseIndexOut.read(
+            self._call(
+                "GET",
+                "/v1/zoo/release-index",
+                query={
+                    "species": species,
+                    "family": family,
+                    "status": status,
+                    "confirmed": confirmed,
+                    "org": org,
+                    "include_private": include_private,
+                },
+            )
+        )
+
+    def record_audit(
+        self,
+        family: str,
+        gen: str,
+        body: Optional[Mapping[str, Any]] = None,
+        **fields: Any,
+    ) -> WeightAuditOut:
+        payload = {**(dict(body) if body else {}), **fields}
+        return WeightAuditOut.read(
+            self._call(
+                "POST",
+                f"/v1/zoo/families/{_encode_seg(family)}/generations/{_encode_seg(gen)}/audits",
+                body=payload,
+            )
+        )
+
+    def confirm_audit(
+        self,
+        family: str,
+        gen: str,
+        body: Optional[Mapping[str, Any]] = None,
+        **fields: Any,
+    ) -> WeightAuditOut:
+        payload = {**(dict(body) if body else {}), **fields}
+        return WeightAuditOut.read(
+            self._call(
+                "POST",
+                f"/v1/zoo/families/{_encode_seg(family)}/generations/{_encode_seg(gen)}/confirm",
                 body=payload,
             )
         )
@@ -577,6 +704,54 @@ class AsyncZoo:
         **fields: Any,
     ) -> PostUpdateOut:
         return await asyncio.to_thread(self._sync.post_update, family, gen, body, **fields)
+
+    async def claim(
+        self,
+        family: str,
+        gen: str,
+        body: Optional[Mapping[str, Any]] = None,
+        **fields: Any,
+    ) -> LeaseOut:
+        return await asyncio.to_thread(self._sync.claim, family, gen, body, **fields)
+
+    async def renew(
+        self,
+        family: str,
+        gen: str,
+        body: Optional[Mapping[str, Any]] = None,
+        **fields: Any,
+    ) -> LeaseOut:
+        return await asyncio.to_thread(self._sync.renew, family, gen, body, **fields)
+
+    async def release(
+        self,
+        family: str,
+        gen: str,
+        body: Optional[Mapping[str, Any]] = None,
+        **fields: Any,
+    ) -> LeaseOut:
+        return await asyncio.to_thread(self._sync.release, family, gen, body, **fields)
+
+    async def release_index(self, **kwargs: Any) -> ReleaseIndexOut:
+        return await asyncio.to_thread(self._sync.release_index, **kwargs)
+
+    async def record_audit(
+        self,
+        family: str,
+        gen: str,
+        body: Optional[Mapping[str, Any]] = None,
+        **fields: Any,
+    ) -> WeightAuditOut:
+        return await asyncio.to_thread(self._sync.record_audit, family, gen, body, **fields)
+
+    async def confirm_audit(
+        self,
+        family: str,
+        gen: str,
+        body: Optional[Mapping[str, Any]] = None,
+        **fields: Any,
+    ) -> WeightAuditOut:
+        return await asyncio.to_thread(self._sync.confirm_audit, family, gen, body, **fields)
 
     async def updates(self, **kwargs: Any) -> UpdatesOut:
         return await asyncio.to_thread(self._sync.updates, **kwargs)
