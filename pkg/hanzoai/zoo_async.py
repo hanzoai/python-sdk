@@ -48,6 +48,7 @@ from hanzoai.zoo_records import (
     UpdateGenerationBody,
 )
 from hanzoai.zoo_portfolio import DashboardOut, ZooGenerationDetailOut
+from hanzoai.zoo_release_types import RecordAuditBody, ConfirmAuditBody
 
 if TYPE_CHECKING:
     from hanzoai.client import Client
@@ -172,19 +173,19 @@ class AsyncZoo:
         self,
         family: str,
         gen: str,
-        body: Optional[Mapping[str, Any]] = None,
-        **fields: Any,
+        body: Optional[RecordAuditBody] = None,
+        **fields: Unpack[RecordAuditBody],
     ) -> WeightAuditOut:
-        return await asyncio.to_thread(self._sync.record_audit, family, gen, body, **fields)
+        return await asyncio.to_thread(lambda: self._sync.record_audit(family, gen, body, **fields))
 
     async def confirm_audit(
         self,
         family: str,
         gen: str,
-        body: Optional[Mapping[str, Any]] = None,
-        **fields: Any,
+        body: Optional[ConfirmAuditBody] = None,
+        **fields: Unpack[ConfirmAuditBody],
     ) -> WeightAuditOut:
-        return await asyncio.to_thread(self._sync.confirm_audit, family, gen, body, **fields)
+        return await asyncio.to_thread(lambda: self._sync.confirm_audit(family, gen, body, **fields))
 
     async def updates(self, **kwargs: Any) -> UpdatesOut:
         return await asyncio.to_thread(self._sync.updates, **kwargs)

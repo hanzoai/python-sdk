@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, Tuple, Mapping, Optional
+from typing import Any, Dict, Tuple, Literal, Mapping, Optional, TypedDict
 from dataclasses import field, dataclass
 
 from hanzoai.wire import flag, rows, text, number, strings
@@ -159,6 +159,66 @@ class WeightAuditChecks:
         )
 
 
+class AuditCheckBody(TypedDict, total=False):
+    status: Literal["pass", "reported", "pending", "fail", "stale"]
+    measured_sha256: str
+    receipt_url: str
+    summary: str
+    score: float
+
+
+class RecordAuditBody(TypedDict, total=False):
+    org: str
+    artifact_key: str
+    format: str
+    hf_repo: str
+    hf_revision: str
+    weight_sha256: str
+    hf_sha256_match: bool
+    decode_tok_s: float
+    ttft_ms: float
+    peak_vram_gib: float
+    gate_program: str
+    gates_passed: int
+    gates_total: int
+    track: str
+    visibility: Literal["private"]
+    checks: Mapping[str, AuditCheckBody]
+
+
+class ConfirmAuditBody(TypedDict, total=False):
+    """Bind confirmation or revocation to the current report's evidence digest."""
+
+    org: str
+    artifact_key: str
+    weight_sha256: str
+    evidence_digest: str
+    confirmed: bool
+    note: str
+
+
+@dataclass(frozen=True)
+class AuditDeclaration:
+    """A reporter's assertions, kept separate from verified Science fields."""
+
+    hf_sha256_match: bool
+    gate_program: str
+    gates_passed: int
+    gates_total: int
+
+    @classmethod
+    def read(cls, body: Any) -> Optional["AuditDeclaration"]:
+        if not isinstance(body, Mapping):
+            return None
+        b = _dict(body)
+        return cls(
+            hf_sha256_match=flag(b, "hf_sha256_match"),
+            gate_program=text(b, "gate_program"),
+            gates_passed=number(b, "gates_passed"),
+            gates_total=number(b, "gates_total"),
+        )
+
+
 @dataclass(frozen=True)
 class WeightAudit:
     family: str = ""
@@ -190,6 +250,8 @@ class WeightAudit:
     updated_at: str = ""
     updated_by: str = ""
     raw: Dict[str, Any] = field(default_factory=dict)
+    reported: Optional[AuditDeclaration] = None
+    evidence_digest: str = ""
 
     @classmethod
     def read(cls, body: Any) -> "WeightAudit":
@@ -199,6 +261,8 @@ class WeightAudit:
             species=text(b, "species"),
             generation=text(b, "generation"),
             artifact_key=text(b, "artifact_key"),
+            reported=AuditDeclaration.read(b.get("reported")),
+            evidence_digest=text(b, "evidence_digest"),
             format=text(b, "format"),
             hf_repo=text(b, "hf_repo"),
             hf_url=text(b, "hf_url"),

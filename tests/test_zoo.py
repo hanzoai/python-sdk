@@ -522,6 +522,19 @@ def _start_mock_server() -> Tuple[ThreadingHTTPServer, str, _MockZooState]:
     return server, f"http://127.0.0.1:{port}", state
 
 
+def test_reported_checks_are_distinct_from_verified_evidence() -> None:
+    audit = zoo.WeightAudit.read({"reported": {"gates_passed": 12, "hf_sha256_match": True}, "status": "pending"})
+    assert audit.reported and audit.reported.gates_passed == 12
+    assert not audit.gates_passed and not audit.hf_sha256_match
+    assert not audit.sha_verified and not audit.confirmed and not audit.evidence_digest
+    from typing import get_type_hints
+
+    assert {"evidence_digest", "confirmed", "weight_sha256"} <= get_type_hints(zoo.ConfirmAuditBody).keys()
+    inputs = get_type_hints(zoo.RecordAuditBody).keys()
+    assert "hf_revision" in inputs
+    assert not inputs & {"sha_verified", "confirmed", "certified"}
+
+
 def test_family_activity_preserves_unknown_and_idle() -> None:
     from hanzoai.zoo_types import FamilyReadiness, GlobalSpeciesSummary
 

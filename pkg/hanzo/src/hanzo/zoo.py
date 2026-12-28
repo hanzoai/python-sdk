@@ -7,7 +7,13 @@ from hanzoai.zoo import (
     IndexOpts,
     QueueEntry,
     IndexRecord,
+    WeightAudit,
     ActivityWorker,
+    AuditCheckBody,
+    GenerationLease,
+    RecordAuditBody,
+    AuditDeclaration,
+    ConfirmAuditBody,
     ScientificAttribution,
 )
 from hanzoai.client import Client
@@ -22,4 +28,10 @@ __all__ = [
     "ScientificAttribution",
     "QueueEntry",
     "ActivityWorker",
+    "AuditCheckBody",
+    "AuditDeclaration",
+    "RecordAuditBody",
+    "ConfirmAuditBody",
+    "WeightAudit",
+    "GenerationLease",
 ]

@@ -95,6 +95,33 @@ def qualify(base: str) -> None:
         and families.summary.certified_dual_12 == sum(f.readiness.certified_models for f in families.data),
         "inconsistent family totals",
     )
+    releases = app.release_index()
+    require(
+        releases.visibility == "public"
+        and releases.total == len(releases.data) == releases.summary.total_artifacts
+        and not releases.summary.active_leases
+        and not releases.summary.branch_tracks
+        and not releases.summary.audited_artifacts,
+        "invalid public release summary",
+    )
+    grouped = tuple(row for group in releases.by_lineage for row in group.entries)
+    require(len(grouped) == releases.total, "inconsistent release grouping")
+    for row in releases.data + grouped:
+        audit = row.audit
+        require(
+            row.visibility == "public"
+            and row.generation != "zen8"
+            and not row.lease
+            and not row.leases
+            and audit.visibility == "public"
+            and not audit.reported
+            and not audit.confirmed
+            and not audit.evidence_digest
+            and not audit.confirmed_by
+            and not audit.updated_by
+            and audit.hf_revision,
+            "invalid public release record",
+        )
     generations = app.generations()
     require(generations.visibility == "public", "unexpected generation scope")
     core = {g.id: g for g in generations.core or ()}
@@ -139,7 +166,13 @@ def qualify(base: str) -> None:
         app.artifacts(model.id),
     ):
         require(page.visibility == "public" and page.total >= len(page.data), "incomplete public index")
-    for load in (app.runs, app.experiments, app.fleet):
+    try:
+        app.generation("zen", "zen7", track="branch", include_private=True)
+    except Fault as e:
+        require(e.status in (401, 403), "unexpected private branch response")
+    else:
+        raise ValueError("anonymous private branch access")
+    for load in (app.runs, app.experiments, app.fleet, app.release_index):
         try:
             load(include_private=True)
         except Fault as e:

@@ -76,6 +76,7 @@ from hanzoai.zoo_records import (
     UpdateGenerationBody,
 )
 from hanzoai.zoo_portfolio import DashboardOut, ZooGenerationDetailOut
+from hanzoai.zoo_release_types import AuditCheckBody, RecordAuditBody, AuditDeclaration, ConfirmAuditBody
 
 if TYPE_CHECKING:
     from hanzoai.client import Client
@@ -116,6 +117,10 @@ __all__ = [
     "LeaseOut",
     "AuditCheck",
     "WeightAuditChecks",
+    "AuditDeclaration",
+    "AuditCheckBody",
+    "RecordAuditBody",
+    "ConfirmAuditBody",
     "WeightAudit",
     "WeightAuditOut",
     "ReleaseIndexSummary",
@@ -406,12 +411,13 @@ class Zoo:
         *,
         org: Optional[str] = None,
         include_private: Optional[bool] = None,
+        track: Optional[str] = None,
     ) -> GenerationDetailOut:
         return GenerationDetailOut.read(
             self._call(
                 "GET",
                 f"/v1/zoo/families/{_encode_seg(family)}/generations/{_encode_seg(gen)}",
-                query={"org": org, "include_private": include_private},
+                query={"org": org, "include_private": include_private, "track": track},
             )
         )
 
@@ -524,8 +530,8 @@ class Zoo:
         self,
         family: str,
         gen: str,
-        body: Optional[Mapping[str, Any]] = None,
-        **fields: Any,
+        body: Optional[RecordAuditBody] = None,
+        **fields: Unpack[RecordAuditBody],
     ) -> WeightAuditOut:
         payload = {**(dict(body) if body else {}), **fields}
         return WeightAuditOut.read(
@@ -540,8 +546,8 @@ class Zoo:
         self,
         family: str,
         gen: str,
-        body: Optional[Mapping[str, Any]] = None,
-        **fields: Any,
+        body: Optional[ConfirmAuditBody] = None,
+        **fields: Unpack[ConfirmAuditBody],
     ) -> WeightAuditOut:
         payload = {**(dict(body) if body else {}), **fields}
         return WeightAuditOut.read(
@@ -835,6 +841,7 @@ class Zoo:
         include_private: Optional[bool] = None,
         species: Optional[str] = None,
         family: Optional[str] = None,
+        mode: Optional[str] = None,
         chunk_size: int = 1024,
     ) -> Iterator[ZooStreamEvent]:
         """Event-driven SSE iterator over ``GET /v1/zoo/stream`` (zero polling)."""
@@ -842,7 +849,7 @@ class Zoo:
 
         resp = self._open_stream(
             "/v1/zoo/stream",
-            {"org": org, "include_private": include_private, "species": species, "family": family},
+            {"org": org, "include_private": include_private, "species": species, "family": family, "mode": mode},
         )
         for ev in iter_sse(resp, chunk_size=chunk_size):
             yield ZooStreamEvent.from_sse(ev)
@@ -854,6 +861,7 @@ class Zoo:
         include_private: Optional[bool] = None,
         species: Optional[str] = None,
         family: Optional[str] = None,
+        mode: Optional[str] = None,
         chunk_size: int = 1024,
     ) -> AsyncIterator[ZooStreamEvent]:
         """Async event-driven SSE iterator over ``GET /v1/zoo/stream`` (zero polling)."""
@@ -862,7 +870,7 @@ class Zoo:
         resp = await asyncio.to_thread(
             self._open_stream,
             "/v1/zoo/stream",
-            {"org": org, "include_private": include_private, "species": species, "family": family},
+            {"org": org, "include_private": include_private, "species": species, "family": family, "mode": mode},
         )
         async for ev in aiter_sse(resp, chunk_size=chunk_size):
             yield ZooStreamEvent.from_sse(ev)
