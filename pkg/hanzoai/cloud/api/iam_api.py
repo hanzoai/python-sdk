@@ -32,6 +32,7 @@ from hanzoai.cloud.models.iam_auditlogs_list_output import IamAuditlogsListOutpu
 from hanzoai.cloud.models.iam_cert import IamCert
 from hanzoai.cloud.models.iam_certs_delete_output import IamCertsDeleteOutput
 from hanzoai.cloud.models.iam_certs_list_output import IamCertsListOutput
+from hanzoai.cloud.models.iam_charter_body import IamCharterBody
 from hanzoai.cloud.models.iam_config import IamConfig
 from hanzoai.cloud.models.iam_create_input import IamCreateInput
 from hanzoai.cloud.models.iam_create_organization_input import IamCreateOrganizationInput
@@ -41,6 +42,7 @@ from hanzoai.cloud.models.iam_delete_output import IamDeleteOutput
 from hanzoai.cloud.models.iam_delete_response import IamDeleteResponse
 from hanzoai.cloud.models.iam_delete_result import IamDeleteResult
 from hanzoai.cloud.models.iam_delete_session_out import IamDeleteSessionOut
+from hanzoai.cloud.models.iam_iam_health_out import IamIamHealthOut
 from hanzoai.cloud.models.iam_identifier_body import IamIdentifierBody
 from hanzoai.cloud.models.iam_input import IamInput
 from hanzoai.cloud.models.iam_invitation import IamInvitation
@@ -72,6 +74,7 @@ from hanzoai.cloud.models.iam_public_stats import IamPublicStats
 from hanzoai.cloud.models.iam_registration import IamRegistration
 from hanzoai.cloud.models.iam_release_output import IamReleaseOutput
 from hanzoai.cloud.models.iam_reply import IamReply
+from hanzoai.cloud.models.iam_revoke_request import IamRevokeRequest
 from hanzoai.cloud.models.iam_role import IamRole
 from hanzoai.cloud.models.iam_roles_delete_output import IamRolesDeleteOutput
 from hanzoai.cloud.models.iam_roles_list_output import IamRolesListOutput
@@ -9925,6 +9928,255 @@ class IamApi:
 
 
     @validate_call
+    def get_iam_health(
+        self,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> IamIamHealthOut:
+        """Reports whether this replica holds a live identity store and can answer IAM requests.
+
+        Reports whether this replica holds a live identity store and can answer IAM requests. Returns 200 when ready and 503 iam_no_store otherwise so probes never route live auth traffic to a storeless replica.
+
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_iam_health_serialize(
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "IamIamHealthOut",
+            '503': "IamIamHealthOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_iam_health_with_http_info(
+        self,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[IamIamHealthOut]:
+        """Reports whether this replica holds a live identity store and can answer IAM requests.
+
+        Reports whether this replica holds a live identity store and can answer IAM requests. Returns 200 when ready and 503 iam_no_store otherwise so probes never route live auth traffic to a storeless replica.
+
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_iam_health_serialize(
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "IamIamHealthOut",
+            '503': "IamIamHealthOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_iam_health_without_preload_content(
+        self,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Reports whether this replica holds a live identity store and can answer IAM requests.
+
+        Reports whether this replica holds a live identity store and can answer IAM requests. Returns 200 when ready and 503 iam_no_store otherwise so probes never route live auth traffic to a storeless replica.
+
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_iam_health_serialize(
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "IamIamHealthOut",
+            '503': "IamIamHealthOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_iam_health_serialize(
+        self,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/iam/health',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
     def get_iam_invitations(
         self,
         owner: Optional[StrictStr] = None,
@@ -11963,6 +12215,242 @@ class IamApi:
 
 
     @validate_call
+    def get_iam_login_factors(
+        self,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> None:
+        """Lists the factors a held sign-in may be answered with, which of them has a code out, and a masked destination for each.
+
+        Lists the factors a held sign-in may be answered with, which of them has a code out, and a masked destination for each. A page that did not hold the sign-in itself — the one a browser lands on after signing in with another identity provider — has no other way to learn them.
+
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_iam_login_factors_serialize(
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_iam_login_factors_with_http_info(
+        self,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[None]:
+        """Lists the factors a held sign-in may be answered with, which of them has a code out, and a masked destination for each.
+
+        Lists the factors a held sign-in may be answered with, which of them has a code out, and a masked destination for each. A page that did not hold the sign-in itself — the one a browser lands on after signing in with another identity provider — has no other way to learn them.
+
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_iam_login_factors_serialize(
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_iam_login_factors_without_preload_content(
+        self,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Lists the factors a held sign-in may be answered with, which of them has a code out, and a masked destination for each.
+
+        Lists the factors a held sign-in may be answered with, which of them has a code out, and a masked destination for each. A page that did not hold the sign-in itself — the one a browser lands on after signing in with another identity provider — has no other way to learn them.
+
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_iam_login_factors_serialize(
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_iam_login_factors_serialize(
+        self,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/iam/login/factors',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
     def get_iam_memberships(
         self,
         user: Annotated[Optional[StrictStr], Field(description="User is \"<homeOrg>/<username>\" — which organizations that identity may act in.")] = None,
@@ -12234,6 +12722,242 @@ class IamApi:
         return self.api_client.param_serialize(
             method='GET',
             resource_path='/v1/iam/memberships',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_iam_mfa_challenge(
+        self,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> None:
+        """Reads the second step a held sign-in is waiting on, from the challenge cookie the sign-in page holds: its kind, and the factors it may be answered with — preferred first, each saying whether a code is already out and showing a masked destination.
+
+        Reads the second step a held sign-in is waiting on, from the challenge cookie the sign-in page holds: its kind, and the factors it may be answered with — preferred first, each saying whether a code is already out and showing a masked destination. It changes nothing.
+
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_iam_mfa_challenge_serialize(
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_iam_mfa_challenge_with_http_info(
+        self,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[None]:
+        """Reads the second step a held sign-in is waiting on, from the challenge cookie the sign-in page holds: its kind, and the factors it may be answered with — preferred first, each saying whether a code is already out and showing a masked destination.
+
+        Reads the second step a held sign-in is waiting on, from the challenge cookie the sign-in page holds: its kind, and the factors it may be answered with — preferred first, each saying whether a code is already out and showing a masked destination. It changes nothing.
+
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_iam_mfa_challenge_serialize(
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_iam_mfa_challenge_without_preload_content(
+        self,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Reads the second step a held sign-in is waiting on, from the challenge cookie the sign-in page holds: its kind, and the factors it may be answered with — preferred first, each saying whether a code is already out and showing a masked destination.
+
+        Reads the second step a held sign-in is waiting on, from the challenge cookie the sign-in page holds: its kind, and the factors it may be answered with — preferred first, each saying whether a code is already out and showing a masked destination. It changes nothing.
+
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_iam_mfa_challenge_serialize(
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_iam_mfa_challenge_serialize(
+        self,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/iam/mfa/challenge',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
@@ -18189,6 +18913,7 @@ class IamApi:
         owner: Annotated[Optional[StrictStr], Field(description="Owner is the organization whose teams to list: yours when left out.")] = None,
         email: Annotated[Optional[StrictStr], Field(description="Email narrows the page to the accounts carrying one address. Looking a person up by their address is a QUERY over the collection, not an item read: an address is not the natural key, two rows in one org can carry one, and a caller that gets a page SEES both — where a single-item read would have to choose, and choosing is how somebody joins a team under a colleague's identity.")] = None,
         is_admin: Annotated[Optional[StrictBool], Field(description="IsAdmin narrows the page to the org's admins: the accounts that live in it with the org-admin flag. Admins by membership are on the org's roster, GET /v1/iam/memberships?org=, with role admin or owner. The SuperAdmins are the people of the admin org, GET /v1/iam/users?owner=admin, which only a SuperAdmin reads.")] = None,
+        confirmed: Annotated[Optional[StrictBool], Field(description="Confirmed narrows the page to the accounts whose address a code proved (User.Confirmed): what a leaderboard filters on to count people.")] = None,
         limit: Optional[StrictInt] = None,
         offset: Optional[StrictInt] = None,
         _request_timeout: Union[
@@ -18214,6 +18939,8 @@ class IamApi:
         :type email: str
         :param is_admin: IsAdmin narrows the page to the org's admins: the accounts that live in it with the org-admin flag. Admins by membership are on the org's roster, GET /v1/iam/memberships?org=, with role admin or owner. The SuperAdmins are the people of the admin org, GET /v1/iam/users?owner=admin, which only a SuperAdmin reads.
         :type is_admin: bool
+        :param confirmed: Confirmed narrows the page to the accounts whose address a code proved (User.Confirmed): what a leaderboard filters on to count people.
+        :type confirmed: bool
         :param limit:
         :type limit: int
         :param offset:
@@ -18244,6 +18971,7 @@ class IamApi:
             owner=owner,
             email=email,
             is_admin=is_admin,
+            confirmed=confirmed,
             limit=limit,
             offset=offset,
             _request_auth=_request_auth,
@@ -18273,6 +19001,7 @@ class IamApi:
         owner: Annotated[Optional[StrictStr], Field(description="Owner is the organization whose teams to list: yours when left out.")] = None,
         email: Annotated[Optional[StrictStr], Field(description="Email narrows the page to the accounts carrying one address. Looking a person up by their address is a QUERY over the collection, not an item read: an address is not the natural key, two rows in one org can carry one, and a caller that gets a page SEES both — where a single-item read would have to choose, and choosing is how somebody joins a team under a colleague's identity.")] = None,
         is_admin: Annotated[Optional[StrictBool], Field(description="IsAdmin narrows the page to the org's admins: the accounts that live in it with the org-admin flag. Admins by membership are on the org's roster, GET /v1/iam/memberships?org=, with role admin or owner. The SuperAdmins are the people of the admin org, GET /v1/iam/users?owner=admin, which only a SuperAdmin reads.")] = None,
+        confirmed: Annotated[Optional[StrictBool], Field(description="Confirmed narrows the page to the accounts whose address a code proved (User.Confirmed): what a leaderboard filters on to count people.")] = None,
         limit: Optional[StrictInt] = None,
         offset: Optional[StrictInt] = None,
         _request_timeout: Union[
@@ -18298,6 +19027,8 @@ class IamApi:
         :type email: str
         :param is_admin: IsAdmin narrows the page to the org's admins: the accounts that live in it with the org-admin flag. Admins by membership are on the org's roster, GET /v1/iam/memberships?org=, with role admin or owner. The SuperAdmins are the people of the admin org, GET /v1/iam/users?owner=admin, which only a SuperAdmin reads.
         :type is_admin: bool
+        :param confirmed: Confirmed narrows the page to the accounts whose address a code proved (User.Confirmed): what a leaderboard filters on to count people.
+        :type confirmed: bool
         :param limit:
         :type limit: int
         :param offset:
@@ -18328,6 +19059,7 @@ class IamApi:
             owner=owner,
             email=email,
             is_admin=is_admin,
+            confirmed=confirmed,
             limit=limit,
             offset=offset,
             _request_auth=_request_auth,
@@ -18357,6 +19089,7 @@ class IamApi:
         owner: Annotated[Optional[StrictStr], Field(description="Owner is the organization whose teams to list: yours when left out.")] = None,
         email: Annotated[Optional[StrictStr], Field(description="Email narrows the page to the accounts carrying one address. Looking a person up by their address is a QUERY over the collection, not an item read: an address is not the natural key, two rows in one org can carry one, and a caller that gets a page SEES both — where a single-item read would have to choose, and choosing is how somebody joins a team under a colleague's identity.")] = None,
         is_admin: Annotated[Optional[StrictBool], Field(description="IsAdmin narrows the page to the org's admins: the accounts that live in it with the org-admin flag. Admins by membership are on the org's roster, GET /v1/iam/memberships?org=, with role admin or owner. The SuperAdmins are the people of the admin org, GET /v1/iam/users?owner=admin, which only a SuperAdmin reads.")] = None,
+        confirmed: Annotated[Optional[StrictBool], Field(description="Confirmed narrows the page to the accounts whose address a code proved (User.Confirmed): what a leaderboard filters on to count people.")] = None,
         limit: Optional[StrictInt] = None,
         offset: Optional[StrictInt] = None,
         _request_timeout: Union[
@@ -18382,6 +19115,8 @@ class IamApi:
         :type email: str
         :param is_admin: IsAdmin narrows the page to the org's admins: the accounts that live in it with the org-admin flag. Admins by membership are on the org's roster, GET /v1/iam/memberships?org=, with role admin or owner. The SuperAdmins are the people of the admin org, GET /v1/iam/users?owner=admin, which only a SuperAdmin reads.
         :type is_admin: bool
+        :param confirmed: Confirmed narrows the page to the accounts whose address a code proved (User.Confirmed): what a leaderboard filters on to count people.
+        :type confirmed: bool
         :param limit:
         :type limit: int
         :param offset:
@@ -18412,6 +19147,7 @@ class IamApi:
             owner=owner,
             email=email,
             is_admin=is_admin,
+            confirmed=confirmed,
             limit=limit,
             offset=offset,
             _request_auth=_request_auth,
@@ -18436,6 +19172,7 @@ class IamApi:
         owner,
         email,
         is_admin,
+        confirmed,
         limit,
         offset,
         _request_auth,
@@ -18471,6 +19208,10 @@ class IamApi:
         if is_admin is not None:
             
             _query_params.append(('isAdmin', is_admin))
+            
+        if confirmed is not None:
+            
+            _query_params.append(('confirmed', confirmed))
             
         if limit is not None:
             
@@ -19744,6 +20485,242 @@ class IamApi:
         return self.api_client.param_serialize(
             method='GET',
             resource_path='/v1/iam/.well-known/jwks',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_iam_well_known_jwks_json(
+        self,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> None:
+        """Publishes the public keys that verify the tokens issued here — the one URL you point a service at so it can check a token itself, offline, without calling back and without holding any secret of ours.
+
+        Publishes the public keys that verify the tokens issued here — the one URL you point a service at so it can check a token itself, offline, without calling back and without holding any secret of ours.  Keys appear here before they start signing and stay after they stop, so a rotation never leaves a live token unverifiable. Nothing private is ever published.
+
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_iam_well_known_jwks_json_serialize(
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_iam_well_known_jwks_json_with_http_info(
+        self,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[None]:
+        """Publishes the public keys that verify the tokens issued here — the one URL you point a service at so it can check a token itself, offline, without calling back and without holding any secret of ours.
+
+        Publishes the public keys that verify the tokens issued here — the one URL you point a service at so it can check a token itself, offline, without calling back and without holding any secret of ours.  Keys appear here before they start signing and stay after they stop, so a rotation never leaves a live token unverifiable. Nothing private is ever published.
+
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_iam_well_known_jwks_json_serialize(
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_iam_well_known_jwks_json_without_preload_content(
+        self,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Publishes the public keys that verify the tokens issued here — the one URL you point a service at so it can check a token itself, offline, without calling back and without holding any secret of ours.
+
+        Publishes the public keys that verify the tokens issued here — the one URL you point a service at so it can check a token itself, offline, without calling back and without holding any secret of ours.  Keys appear here before they start signing and stay after they stop, so a rotation never leaves a live token unverifiable. Nothing private is ever published.
+
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_iam_well_known_jwks_json_serialize(
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_iam_well_known_jwks_json_serialize(
+        self,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/iam/.well-known/jwks.json',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
@@ -26054,6 +27031,341 @@ class IamApi:
 
 
     @validate_call
+    def post_iam_charter(
+        self,
+        iam_charter_body: IamCharterBody,
+        authorization: Optional[StrictStr] = None,
+        cf_connecting_ip: Optional[StrictStr] = None,
+        x_forwarded_for: Optional[StrictStr] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> IamAnswer:
+        """Founds the org of one account that never reached it: it moves the account into the org it owns already, or into one founded for it, and answers which.
+
+        Founds the org of one account that never reached it: it moves the account into the org it owns already, or into one founded for it, and answers which. With dryRun it answers and writes nothing.  The account keeps its identity — the same stored id, username and address — and brings its keys, passkeys, grants and seats in other orgs with it. Only a platform operator may, and the attempt is recorded whether or not it succeeds.
+
+        :param iam_charter_body: (required)
+        :type iam_charter_body: IamCharterBody
+        :param authorization:
+        :type authorization: str
+        :param cf_connecting_ip:
+        :type cf_connecting_ip: str
+        :param x_forwarded_for:
+        :type x_forwarded_for: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_iam_charter_serialize(
+            iam_charter_body=iam_charter_body,
+            authorization=authorization,
+            cf_connecting_ip=cf_connecting_ip,
+            x_forwarded_for=x_forwarded_for,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "IamAnswer",
+            '400': "IamAnswer",
+            '401': "IamAnswer",
+            '403': "IamAnswer",
+            '404': "IamAnswer",
+            '409': "IamAnswer",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_iam_charter_with_http_info(
+        self,
+        iam_charter_body: IamCharterBody,
+        authorization: Optional[StrictStr] = None,
+        cf_connecting_ip: Optional[StrictStr] = None,
+        x_forwarded_for: Optional[StrictStr] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[IamAnswer]:
+        """Founds the org of one account that never reached it: it moves the account into the org it owns already, or into one founded for it, and answers which.
+
+        Founds the org of one account that never reached it: it moves the account into the org it owns already, or into one founded for it, and answers which. With dryRun it answers and writes nothing.  The account keeps its identity — the same stored id, username and address — and brings its keys, passkeys, grants and seats in other orgs with it. Only a platform operator may, and the attempt is recorded whether or not it succeeds.
+
+        :param iam_charter_body: (required)
+        :type iam_charter_body: IamCharterBody
+        :param authorization:
+        :type authorization: str
+        :param cf_connecting_ip:
+        :type cf_connecting_ip: str
+        :param x_forwarded_for:
+        :type x_forwarded_for: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_iam_charter_serialize(
+            iam_charter_body=iam_charter_body,
+            authorization=authorization,
+            cf_connecting_ip=cf_connecting_ip,
+            x_forwarded_for=x_forwarded_for,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "IamAnswer",
+            '400': "IamAnswer",
+            '401': "IamAnswer",
+            '403': "IamAnswer",
+            '404': "IamAnswer",
+            '409': "IamAnswer",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_iam_charter_without_preload_content(
+        self,
+        iam_charter_body: IamCharterBody,
+        authorization: Optional[StrictStr] = None,
+        cf_connecting_ip: Optional[StrictStr] = None,
+        x_forwarded_for: Optional[StrictStr] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Founds the org of one account that never reached it: it moves the account into the org it owns already, or into one founded for it, and answers which.
+
+        Founds the org of one account that never reached it: it moves the account into the org it owns already, or into one founded for it, and answers which. With dryRun it answers and writes nothing.  The account keeps its identity — the same stored id, username and address — and brings its keys, passkeys, grants and seats in other orgs with it. Only a platform operator may, and the attempt is recorded whether or not it succeeds.
+
+        :param iam_charter_body: (required)
+        :type iam_charter_body: IamCharterBody
+        :param authorization:
+        :type authorization: str
+        :param cf_connecting_ip:
+        :type cf_connecting_ip: str
+        :param x_forwarded_for:
+        :type x_forwarded_for: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_iam_charter_serialize(
+            iam_charter_body=iam_charter_body,
+            authorization=authorization,
+            cf_connecting_ip=cf_connecting_ip,
+            x_forwarded_for=x_forwarded_for,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "IamAnswer",
+            '400': "IamAnswer",
+            '401': "IamAnswer",
+            '403': "IamAnswer",
+            '404': "IamAnswer",
+            '409': "IamAnswer",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_iam_charter_serialize(
+        self,
+        iam_charter_body,
+        authorization,
+        cf_connecting_ip,
+        x_forwarded_for,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        if authorization is not None:
+            _header_params['Authorization'] = authorization
+        if cf_connecting_ip is not None:
+            _header_params['CF-Connecting-IP'] = cf_connecting_ip
+        if x_forwarded_for is not None:
+            _header_params['X-Forwarded-For'] = x_forwarded_for
+        # process the form parameters
+        # process the body parameter
+        if iam_charter_body is not None:
+            _body_params = iam_charter_body
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/iam/charter',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
     def post_iam_delete_membership(
         self,
         _request_timeout: Union[
@@ -27521,6 +28833,314 @@ class IamApi:
 
 
     @validate_call
+    def post_iam_keys_by_owner_by_name_revocation(
+        self,
+        owner: StrictStr,
+        name: StrictStr,
+        iam_revoke_request: IamRevokeRequest,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> IamKey:
+        """Atomically transitions one API key into the terminal Revoked state without touching any editable policy fields (display name, scope, expiration).
+
+        Atomically transitions one API key into the terminal Revoked state without touching any editable policy fields (display name, scope, expiration). If the key is already revoked, it returns the authoritative row untouched so the first revoker and revoke timestamp are always preserved.
+
+        :param owner: (required)
+        :type owner: str
+        :param name: (required)
+        :type name: str
+        :param iam_revoke_request: (required)
+        :type iam_revoke_request: IamRevokeRequest
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_iam_keys_by_owner_by_name_revocation_serialize(
+            owner=owner,
+            name=name,
+            iam_revoke_request=iam_revoke_request,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "IamKey",
+            '202': "Approval",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_iam_keys_by_owner_by_name_revocation_with_http_info(
+        self,
+        owner: StrictStr,
+        name: StrictStr,
+        iam_revoke_request: IamRevokeRequest,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[IamKey]:
+        """Atomically transitions one API key into the terminal Revoked state without touching any editable policy fields (display name, scope, expiration).
+
+        Atomically transitions one API key into the terminal Revoked state without touching any editable policy fields (display name, scope, expiration). If the key is already revoked, it returns the authoritative row untouched so the first revoker and revoke timestamp are always preserved.
+
+        :param owner: (required)
+        :type owner: str
+        :param name: (required)
+        :type name: str
+        :param iam_revoke_request: (required)
+        :type iam_revoke_request: IamRevokeRequest
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_iam_keys_by_owner_by_name_revocation_serialize(
+            owner=owner,
+            name=name,
+            iam_revoke_request=iam_revoke_request,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "IamKey",
+            '202': "Approval",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_iam_keys_by_owner_by_name_revocation_without_preload_content(
+        self,
+        owner: StrictStr,
+        name: StrictStr,
+        iam_revoke_request: IamRevokeRequest,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Atomically transitions one API key into the terminal Revoked state without touching any editable policy fields (display name, scope, expiration).
+
+        Atomically transitions one API key into the terminal Revoked state without touching any editable policy fields (display name, scope, expiration). If the key is already revoked, it returns the authoritative row untouched so the first revoker and revoke timestamp are always preserved.
+
+        :param owner: (required)
+        :type owner: str
+        :param name: (required)
+        :type name: str
+        :param iam_revoke_request: (required)
+        :type iam_revoke_request: IamRevokeRequest
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_iam_keys_by_owner_by_name_revocation_serialize(
+            owner=owner,
+            name=name,
+            iam_revoke_request=iam_revoke_request,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "IamKey",
+            '202': "Approval",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_iam_keys_by_owner_by_name_revocation_serialize(
+        self,
+        owner,
+        name,
+        iam_revoke_request,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if owner is not None:
+            _path_params['owner'] = owner
+        if name is not None:
+            _path_params['name'] = name
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if iam_revoke_request is not None:
+            _body_params = iam_revoke_request
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/iam/keys/{owner}/{name}/revocation',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
     def post_iam_link(
         self,
         _request_timeout: Union[
@@ -27993,6 +29613,242 @@ class IamApi:
 
 
     @validate_call
+    def post_iam_login_factors(
+        self,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> None:
+        """Sends a one-time code over the factor the person picked.
+
+        Sends a one-time code over the factor the person picked. The request names a factor and never a destination: the address is the account's own, and only a factor this sign-in was held offering is served. A code asked for again too soon answers with the one already out.
+
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_iam_login_factors_serialize(
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_iam_login_factors_with_http_info(
+        self,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[None]:
+        """Sends a one-time code over the factor the person picked.
+
+        Sends a one-time code over the factor the person picked. The request names a factor and never a destination: the address is the account's own, and only a factor this sign-in was held offering is served. A code asked for again too soon answers with the one already out.
+
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_iam_login_factors_serialize(
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_iam_login_factors_without_preload_content(
+        self,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Sends a one-time code over the factor the person picked.
+
+        Sends a one-time code over the factor the person picked. The request names a factor and never a destination: the address is the account's own, and only a factor this sign-in was held offering is served. A code asked for again too soon answers with the one already out.
+
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_iam_login_factors_serialize(
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_iam_login_factors_serialize(
+        self,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/iam/login/factors',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
     def post_iam_memberships(
         self,
         _request_timeout: Union[
@@ -28449,6 +30305,242 @@ class IamApi:
         return self.api_client.param_serialize(
             method='POST',
             resource_path='/v1/iam/mfa/preferred',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def post_iam_mfa_send(
+        self,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> None:
+        """Sends a one-time code for one of the held sign-in's delivered factors (sms or email), to the destination on file and nowhere else.
+
+        Sends a one-time code for one of the held sign-in's delivered factors (sms or email), to the destination on file and nowhere else. Asked again too soon, it refuses rather than send twice.
+
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_iam_mfa_send_serialize(
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_iam_mfa_send_with_http_info(
+        self,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[None]:
+        """Sends a one-time code for one of the held sign-in's delivered factors (sms or email), to the destination on file and nowhere else.
+
+        Sends a one-time code for one of the held sign-in's delivered factors (sms or email), to the destination on file and nowhere else. Asked again too soon, it refuses rather than send twice.
+
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_iam_mfa_send_serialize(
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_iam_mfa_send_without_preload_content(
+        self,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Sends a one-time code for one of the held sign-in's delivered factors (sms or email), to the destination on file and nowhere else.
+
+        Sends a one-time code for one of the held sign-in's delivered factors (sms or email), to the destination on file and nowhere else. Asked again too soon, it refuses rather than send twice.
+
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_iam_mfa_send_serialize(
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_iam_mfa_send_serialize(
+        self,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/iam/mfa/send',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
@@ -30134,7 +32226,7 @@ class IamApi:
     ) -> None:
         """Completes a sign-in that came in through another identity provider and still owes a second factor.
 
-        Completes a sign-in that came in through another identity provider and still owes a second factor. The person supplies the factor here and the login finishes.  The account is fixed when the challenge is issued, not by the request, so no one can redirect a half-finished login onto somebody else's account. A wrong factor uses the challenge up: retrying means starting the sign-in again, the same as a mistyped password.
+        Completes a sign-in that came in through another identity provider and still owes a second factor. The person supplies the factor here and the login finishes.  The account is fixed when the challenge is issued, not by the request, so no one can redirect a half-finished login onto somebody else's account. A wrong answer may be tried again a few times; after that the sign-in starts over.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -30196,7 +32288,7 @@ class IamApi:
     ) -> ApiResponse[None]:
         """Completes a sign-in that came in through another identity provider and still owes a second factor.
 
-        Completes a sign-in that came in through another identity provider and still owes a second factor. The person supplies the factor here and the login finishes.  The account is fixed when the challenge is issued, not by the request, so no one can redirect a half-finished login onto somebody else's account. A wrong factor uses the challenge up: retrying means starting the sign-in again, the same as a mistyped password.
+        Completes a sign-in that came in through another identity provider and still owes a second factor. The person supplies the factor here and the login finishes.  The account is fixed when the challenge is issued, not by the request, so no one can redirect a half-finished login onto somebody else's account. A wrong answer may be tried again a few times; after that the sign-in starts over.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -30258,7 +32350,7 @@ class IamApi:
     ) -> RESTResponseType:
         """Completes a sign-in that came in through another identity provider and still owes a second factor.
 
-        Completes a sign-in that came in through another identity provider and still owes a second factor. The person supplies the factor here and the login finishes.  The account is fixed when the challenge is issued, not by the request, so no one can redirect a half-finished login onto somebody else's account. A wrong factor uses the challenge up: retrying means starting the sign-in again, the same as a mistyped password.
+        Completes a sign-in that came in through another identity provider and still owes a second factor. The person supplies the factor here and the login finishes.  The account is fixed when the challenge is issued, not by the request, so no one can redirect a half-finished login onto somebody else's account. A wrong answer may be tried again a few times; after that the sign-in starts over.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -36053,7 +38145,7 @@ class IamApi:
     ) -> None:
         """Completes a wallet sign-in: it verifies the signed challenge and, if it holds, signs the wallet's owner in.
 
-        Completes a wallet sign-in: it verifies the signed challenge and, if it holds, signs the wallet's owner in.  This IS the login — it answers exactly as a password sign-in does, so the rest of your flow does not branch on how somebody arrived.  A wallet no account holds yet creates one, and one address or one network creates only so many in a window, a day by default. Past that the answer is 429 with Retry-After and code wallet_signup_capped; data names the bound (\"ip\" or \"subnet\"), its limit, and its window in seconds. A wallet already on file is never counted.
+        Completes a wallet sign-in: it verifies the signed challenge and, if it holds, signs the wallet's owner in.  This IS the login — it answers exactly as a password sign-in does, so the rest of your flow does not branch on how somebody arrived.  A wallet no account holds yet creates one, and one address or one network creates only so many in a window, a day by default. Past that the answer is 429 with Retry-After and code wallet_signup_capped; data names the bound (\"ip\" or \"subnet\"), its limit, and its window in seconds. A wallet already on file is never counted.  Every account holds an email address a code proved. A first-seen wallet creates one only when the same request carries `email` and the `code` IAM sent to it (POST /v1/iam/verification-codes); an account made by a wallet alone before that was required signs in only once it supplies them, and is the same account after. Without them the answer is 400 code email_required. A throwaway or malformed address is 400 email_invalid, one another account holds is email_taken, and a wrong code is email_code_invalid.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -36115,7 +38207,7 @@ class IamApi:
     ) -> ApiResponse[None]:
         """Completes a wallet sign-in: it verifies the signed challenge and, if it holds, signs the wallet's owner in.
 
-        Completes a wallet sign-in: it verifies the signed challenge and, if it holds, signs the wallet's owner in.  This IS the login — it answers exactly as a password sign-in does, so the rest of your flow does not branch on how somebody arrived.  A wallet no account holds yet creates one, and one address or one network creates only so many in a window, a day by default. Past that the answer is 429 with Retry-After and code wallet_signup_capped; data names the bound (\"ip\" or \"subnet\"), its limit, and its window in seconds. A wallet already on file is never counted.
+        Completes a wallet sign-in: it verifies the signed challenge and, if it holds, signs the wallet's owner in.  This IS the login — it answers exactly as a password sign-in does, so the rest of your flow does not branch on how somebody arrived.  A wallet no account holds yet creates one, and one address or one network creates only so many in a window, a day by default. Past that the answer is 429 with Retry-After and code wallet_signup_capped; data names the bound (\"ip\" or \"subnet\"), its limit, and its window in seconds. A wallet already on file is never counted.  Every account holds an email address a code proved. A first-seen wallet creates one only when the same request carries `email` and the `code` IAM sent to it (POST /v1/iam/verification-codes); an account made by a wallet alone before that was required signs in only once it supplies them, and is the same account after. Without them the answer is 400 code email_required. A throwaway or malformed address is 400 email_invalid, one another account holds is email_taken, and a wrong code is email_code_invalid.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -36177,7 +38269,7 @@ class IamApi:
     ) -> RESTResponseType:
         """Completes a wallet sign-in: it verifies the signed challenge and, if it holds, signs the wallet's owner in.
 
-        Completes a wallet sign-in: it verifies the signed challenge and, if it holds, signs the wallet's owner in.  This IS the login — it answers exactly as a password sign-in does, so the rest of your flow does not branch on how somebody arrived.  A wallet no account holds yet creates one, and one address or one network creates only so many in a window, a day by default. Past that the answer is 429 with Retry-After and code wallet_signup_capped; data names the bound (\"ip\" or \"subnet\"), its limit, and its window in seconds. A wallet already on file is never counted.
+        Completes a wallet sign-in: it verifies the signed challenge and, if it holds, signs the wallet's owner in.  This IS the login — it answers exactly as a password sign-in does, so the rest of your flow does not branch on how somebody arrived.  A wallet no account holds yet creates one, and one address or one network creates only so many in a window, a day by default. Past that the answer is 429 with Retry-After and code wallet_signup_capped; data names the bound (\"ip\" or \"subnet\"), its limit, and its window in seconds. A wallet already on file is never counted.  Every account holds an email address a code proved. A first-seen wallet creates one only when the same request carries `email` and the `code` IAM sent to it (POST /v1/iam/verification-codes); an account made by a wallet alone before that was required signs in only once it supplies them, and is the same account after. Without them the answer is 400 code email_required. A throwaway or malformed address is 400 email_invalid, one another account holds is email_taken, and a wrong code is email_code_invalid.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -39784,6 +41876,7 @@ class IamApi:
         iam_password_body: IamPasswordBody,
         cookie: Optional[StrictStr] = None,
         authorization: Optional[StrictStr] = None,
+        x_mfa_challenge: Optional[StrictStr] = None,
         sec_fetch_site: Optional[StrictStr] = None,
         origin: Optional[StrictStr] = None,
         host: Optional[StrictStr] = None,
@@ -39811,6 +41904,8 @@ class IamApi:
         :type cookie: str
         :param authorization:
         :type authorization: str
+        :param x_mfa_challenge:
+        :type x_mfa_challenge: str
         :param sec_fetch_site:
         :type sec_fetch_site: str
         :param origin:
@@ -39845,6 +41940,7 @@ class IamApi:
             iam_password_body=iam_password_body,
             cookie=cookie,
             authorization=authorization,
+            x_mfa_challenge=x_mfa_challenge,
             sec_fetch_site=sec_fetch_site,
             origin=origin,
             host=host,
@@ -39877,6 +41973,7 @@ class IamApi:
         iam_password_body: IamPasswordBody,
         cookie: Optional[StrictStr] = None,
         authorization: Optional[StrictStr] = None,
+        x_mfa_challenge: Optional[StrictStr] = None,
         sec_fetch_site: Optional[StrictStr] = None,
         origin: Optional[StrictStr] = None,
         host: Optional[StrictStr] = None,
@@ -39904,6 +42001,8 @@ class IamApi:
         :type cookie: str
         :param authorization:
         :type authorization: str
+        :param x_mfa_challenge:
+        :type x_mfa_challenge: str
         :param sec_fetch_site:
         :type sec_fetch_site: str
         :param origin:
@@ -39938,6 +42037,7 @@ class IamApi:
             iam_password_body=iam_password_body,
             cookie=cookie,
             authorization=authorization,
+            x_mfa_challenge=x_mfa_challenge,
             sec_fetch_site=sec_fetch_site,
             origin=origin,
             host=host,
@@ -39970,6 +42070,7 @@ class IamApi:
         iam_password_body: IamPasswordBody,
         cookie: Optional[StrictStr] = None,
         authorization: Optional[StrictStr] = None,
+        x_mfa_challenge: Optional[StrictStr] = None,
         sec_fetch_site: Optional[StrictStr] = None,
         origin: Optional[StrictStr] = None,
         host: Optional[StrictStr] = None,
@@ -39997,6 +42098,8 @@ class IamApi:
         :type cookie: str
         :param authorization:
         :type authorization: str
+        :param x_mfa_challenge:
+        :type x_mfa_challenge: str
         :param sec_fetch_site:
         :type sec_fetch_site: str
         :param origin:
@@ -40031,6 +42134,7 @@ class IamApi:
             iam_password_body=iam_password_body,
             cookie=cookie,
             authorization=authorization,
+            x_mfa_challenge=x_mfa_challenge,
             sec_fetch_site=sec_fetch_site,
             origin=origin,
             host=host,
@@ -40058,6 +42162,7 @@ class IamApi:
         iam_password_body,
         cookie,
         authorization,
+        x_mfa_challenge,
         sec_fetch_site,
         origin,
         host,
@@ -40089,6 +42194,8 @@ class IamApi:
             _header_params['Cookie'] = cookie
         if authorization is not None:
             _header_params['Authorization'] = authorization
+        if x_mfa_challenge is not None:
+            _header_params['X-MFA-Challenge'] = x_mfa_challenge
         if sec_fetch_site is not None:
             _header_params['Sec-Fetch-Site'] = sec_fetch_site
         if origin is not None:

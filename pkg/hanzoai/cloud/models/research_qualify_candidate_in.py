@@ -32,10 +32,9 @@ class ResearchQualifyCandidateIn(BaseModel):
     evolution_fitness: Optional[ResearchEvolutionFitness] = Field(default=None, description="EvolutionFitness is the optional Level 2 meta-evolutionary fitness vector.")
     id: Optional[StrictStr] = Field(default=None, description="ID is the target candidate's sha256:... candidate_id from the URL path.")
     product_fitness: Optional[ResearchProductFitness] = Field(default=None, description="ProductFitness is the verified Level 1 fitness vector measured by the qualifier.")
-    promote: Optional[StrictBool] = Field(default=None, description="Promote transitions the candidate directly to promoted when true; otherwise status becomes qualified.")
-    rollback_target: Optional[StrictStr] = Field(default=None, description="RollbackTarget names the pinned parent candidate_id or baseline artifact digest to roll back to if post-promotion monitoring regresses; defaults to parent_ids[0].")
+    promote: Optional[StrictBool] = Field(default=None, description="Promote is refused when true: qualification is evidence, and promotion is a person's act (POST /v1/research/candidates/{id}/promote).")
     signature: Optional[StrictStr] = Field(default=None, description="Signature is the qualifier's optional cryptographic signature over candidate_id.")
-    __properties: ClassVar[List[str]] = ["evidence_refs", "evolution_fitness", "id", "product_fitness", "promote", "rollback_target", "signature"]
+    __properties: ClassVar[List[str]] = ["evidence_refs", "evolution_fitness", "id", "product_fitness", "promote", "signature"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -99,7 +98,6 @@ class ResearchQualifyCandidateIn(BaseModel):
             "id": obj.get("id"),
             "product_fitness": ResearchProductFitness.from_dict(obj["product_fitness"]) if obj.get("product_fitness") is not None else None,
             "promote": obj.get("promote"),
-            "rollback_target": obj.get("rollback_target"),
             "signature": obj.get("signature")
         })
         return _obj

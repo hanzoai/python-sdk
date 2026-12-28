@@ -36,8 +36,10 @@ from hanzoai.cloud.api.dataroom_api import DataroomApi
 from hanzoai.cloud.api.dataset_api import DatasetApi
 from hanzoai.cloud.api.deploy_api import DeployApi
 from hanzoai.cloud.api.destination_api import DestinationApi
+from hanzoai.cloud.api.devices_api import DevicesApi
 from hanzoai.cloud.api.dns_api import DnsApi
 from hanzoai.cloud.api.domain_api import DomainApi
+from hanzoai.cloud.api.edge_api import EdgeApi
 from hanzoai.cloud.api.email_api import EmailApi
 from hanzoai.cloud.api.engine_api import EngineApi
 from hanzoai.cloud.api.entitlement_api import EntitlementApi
@@ -60,6 +62,7 @@ from hanzoai.cloud.api.graph_api import GraphApi
 from hanzoai.cloud.api.guide_api import GuideApi
 from hanzoai.cloud.api.help_api import HelpApi
 from hanzoai.cloud.api.iam_api import IamApi
+from hanzoai.cloud.api.inbox_api import InboxApi
 from hanzoai.cloud.api.index_api import IndexApi
 from hanzoai.cloud.api.ingress_api import IngressApi
 from hanzoai.cloud.api.kms_api import KmsApi
@@ -67,16 +70,19 @@ from hanzoai.cloud.api.knowledge_api import KnowledgeApi
 from hanzoai.cloud.api.kv_api import KvApi
 from hanzoai.cloud.api.label_api import LabelApi
 from hanzoai.cloud.api.leaderboard_api import LeaderboardApi
+from hanzoai.cloud.api.learning_api import LearningApi
 from hanzoai.cloud.api.legal_api import LegalApi
 from hanzoai.cloud.api.library_api import LibraryApi
 from hanzoai.cloud.api.licensing_api import LicensingApi
 from hanzoai.cloud.api.link_api import LinkApi
 from hanzoai.cloud.api.lsp_api import LspApi
-from hanzoai.cloud.api.machines_api import MachinesApi
+from hanzoai.cloud.api.mail_api import MailApi
 from hanzoai.cloud.api.market_api import MarketApi
 from hanzoai.cloud.api.marketing_api import MarketingApi
 from hanzoai.cloud.api.marketplace_api import MarketplaceApi
+from hanzoai.cloud.api.markets_api import MarketsApi
 from hanzoai.cloud.api.meet_api import MeetApi
+from hanzoai.cloud.api.memory_api import MemoryApi
 from hanzoai.cloud.api.metrics_api import MetricsApi
 from hanzoai.cloud.api.ml_api import MlApi
 from hanzoai.cloud.api.mq_api import MqApi
@@ -101,18 +107,19 @@ from hanzoai.cloud.api.reference_api import ReferenceApi
 from hanzoai.cloud.api.referral_api import ReferralApi
 from hanzoai.cloud.api.registry_api import RegistryApi
 from hanzoai.cloud.api.research_api import ResearchApi
+from hanzoai.cloud.api.review_api import ReviewApi
 from hanzoai.cloud.api.reward_api import RewardApi
 from hanzoai.cloud.api.risk_api import RiskApi
 from hanzoai.cloud.api.s3_api import S3Api
 from hanzoai.cloud.api.sandbox_api import SandboxApi
 from hanzoai.cloud.api.sbom_api import SbomApi
+from hanzoai.cloud.api.science_api import ScienceApi
 from hanzoai.cloud.api.search_api import SearchApi
 from hanzoai.cloud.api.security_api import SecurityApi
 from hanzoai.cloud.api.seo_api import SeoApi
 from hanzoai.cloud.api.settings_api import SettingsApi
 from hanzoai.cloud.api.share_api import ShareApi
 from hanzoai.cloud.api.social_api import SocialApi
-from hanzoai.cloud.api.sources_api import SourcesApi
 from hanzoai.cloud.api.space_api import SpaceApi
 from hanzoai.cloud.api.standing_api import StandingApi
 from hanzoai.cloud.api.studio_api import StudioApi
@@ -138,4 +145,5 @@ from hanzoai.cloud.api.websearch_api import WebsearchApi
 from hanzoai.cloud.api.workflow_api import WorkflowApi
 from hanzoai.cloud.api.world_api import WorldApi
 from hanzoai.cloud.api.x402_api import X402Api
+from hanzoai.cloud.api.zoo_api import ZooApi
 

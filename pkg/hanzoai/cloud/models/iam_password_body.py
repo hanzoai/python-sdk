@@ -26,12 +26,13 @@ class IamPasswordBody(BaseModel):
     """
     IamPasswordBody
     """ # noqa: E501
+    challenge: Optional[StrictStr] = None
     code: Optional[StrictStr] = Field(default=None, description="Code is the one-time code delivered to the account's own address.")
     old_password: Optional[StrictStr] = Field(default=None, description="OldPassword is the credential being replaced, the proof a signed-in caller gives instead of a code.", alias="oldPassword")
     organization: Optional[StrictStr] = Field(default=None, description="The account being recovered, for a caller who cannot be signed in. Read on the CODE arm only — a signed-in caller is resolved from its own session or token, never from these.")
     password: Optional[StrictStr] = Field(default=None, description="Password is the new credential. It must satisfy the platform floor and the organization's own complexity options.")
     username: Optional[StrictStr] = Field(default=None, description="email, username OR phone")
-    __properties: ClassVar[List[str]] = ["code", "oldPassword", "organization", "password", "username"]
+    __properties: ClassVar[List[str]] = ["challenge", "code", "oldPassword", "organization", "password", "username"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -84,6 +85,7 @@ class IamPasswordBody(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
+            "challenge": obj.get("challenge"),
             "code": obj.get("code"),
             "oldPassword": obj.get("oldPassword"),
             "organization": obj.get("organization"),

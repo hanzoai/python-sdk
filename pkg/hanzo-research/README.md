@@ -1,12 +1,10 @@
 # hanzo-research
 
-Use `hanzo-research machines` to inspect available workers. A target name resolves to one
-opted-in device from `/v1/devices`. Queue names contain that registry ID. Ambiguous names
-fail before submission. Use `jobs submit --pool dgx,evo,isis,ra` with a backend, a memory
-budget, a compute limit and a stable idempotency key for one bounded job. A pool needs
-a recent heartbeat with matching architecture, capacity and any requested identity pins.
-The selected worker rechecks the request at claim time. Submit benchmark evaluations
-through Cloud Eval, which owns the sealed items and grading.
+`hanzo-research run` queues a build, test, serve, bench, eval or train on `POST /v1/science/runs`;
+`queue`, `cancel` and `machines` read and end what is queued. `--target` takes a device id or a
+machine name, which Cloud resolves. A bench, eval or train names a study and a benchmark and is
+pre-registered before it is queued. Submit benchmark evaluations through Cloud Eval, which owns
+the sealed items and grading.
 
 Run a benchmark on Hanzo's cloud and read what it scored (`/v1/eval`), and read the research
 plane (`/v1/research`) and the benchmark arena (`/v1/benchmark`). A scored run has one
@@ -138,12 +136,12 @@ hanzo-research arena leaderboard --benchmark gpqa_diamond
 hanzo-research studies --limit 20                             # also `benchmarks`, `papers`, `experiments`, `artifacts`, `projects`, `totals`
 hanzo-research ledger --limit 20                              # the evidence ledger in the cloud (`/v1/research/evidence`)
 hanzo-research sync --dir ~/.hanzo/research                   # file the local write-ahead ledger to the cloud
-hanzo-research machines --limit 20                            # {"count": N, "data": [...]}
-hanzo-research jobs --limit 20                                # {"namespace", "count", "data": [...]}; `jobs dupes`, `jobs cancel --id`
-hanzo-research jobs submit --target dgx --command "uv run eval.py"   # queue a command on a linked machine
+hanzo-research machines                                       # each computer once, {"count": N, "data": [...]}
+hanzo-research run --kind test --target dgx --command "uv run pytest" --wait
+hanzo-research queue                                          # runs with state, machine and why they wait
+hanzo-research cancel RUN_ID
+hanzo-research jobs priority --id JOB_ID --tier p1            # also `pause`, `resume`, `retry`, `drain`, `undrain`
 hanzo-research schedule list                                  # recurring jobs: create, describe, trigger, pause, resume, delete
-hanzo-research dispatch --kind bench --repo hanzoai/cli --command "cargo test" --budget-micro-usd 500000
-hanzo-research cancel DISPATCHED_JOB_ID                       # end a dispatched job
 hanzo-research query --dir ~/.hanzo/research --search "32k gb10"
 hanzo-research failures --dir ~/.hanzo/research --domain bitcos
 hanzo-research next --dir ~/.hanzo/research --limit 5
@@ -188,11 +186,9 @@ in this workspace may install one.
   with per-look checkpoint resume), Beta-Binomial/mixture-SPRT `paired_accuracy_look` +
   `power_analysis`, dependency-scoped `impacted_benchmarks`, and `AutonomousController`
   (`tick` / `loop`, including `--via-tasks --remote-target dgx`).
-- `tasks`: native `hanzoai/tasks` scheduling and linked-machine (`hanzod` / `hanzo link` /
-  `evo` / `dgx`) orchestration (`list_machines` merging `/v1/fleet/workers` and
-  `/v1/agent/targets`, `dispatch_task`, `orchestrate_across_machines` with `--target evo,dgx`
-  72h durable queuing and `--fanout`, busy deferral `release_gpu_job`, SSE event-driven
-  `wait_gpu_job` via `/v1/flow/events`, and `create_schedule` / `list_schedules` /
+- `science`: `client.science.runs.create|list|get|cancel|wait` and `client.science.machines.list`
+  over `/v1/science`; `wait` is woken by `/v1/flow/events`.
+- `tasks`: recurring `hanzoai/tasks` schedules (`create_schedule` / `list_schedules` /
   `describe_schedule` / `trigger_schedule` / `pause_schedule` / `resume_schedule` /
   `delete_schedule`).
 

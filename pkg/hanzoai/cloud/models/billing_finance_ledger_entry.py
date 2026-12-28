@@ -27,13 +27,14 @@ class BillingFinanceLedgerEntry(BaseModel):
     BillingFinanceLedgerEntry
     """ # noqa: E501
     account: Optional[StrictStr] = None
+    amount_usd: Optional[StrictStr] = Field(default=None, description="AmountUsd is the signed posting amount exact to 18 decimal places (from the ledger's atto-USD value, never rounded to cents or 0 for sub-cent usage calls), so summing AmountUsd across all postings reconciles to the exact wallet balance with zero hidden drift.", alias="amountUsd")
     balance_cents: Optional[StrictInt] = Field(default=None, alias="balanceCents")
     cents: Optional[StrictInt] = None
     currency: Optional[StrictStr] = None
     var_date: Optional[StrictStr] = Field(default=None, alias="date")
     description: Optional[StrictStr] = None
     id: Optional[StrictStr] = None
-    __properties: ClassVar[List[str]] = ["account", "balanceCents", "cents", "currency", "date", "description", "id"]
+    __properties: ClassVar[List[str]] = ["account", "amountUsd", "balanceCents", "cents", "currency", "date", "description", "id"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -87,6 +88,7 @@ class BillingFinanceLedgerEntry(BaseModel):
 
         _obj = cls.model_validate({
             "account": obj.get("account"),
+            "amountUsd": obj.get("amountUsd"),
             "balanceCents": obj.get("balanceCents"),
             "cents": obj.get("cents"),
             "currency": obj.get("currency"),

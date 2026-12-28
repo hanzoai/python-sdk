@@ -103,7 +103,7 @@ _HOME = {
     "Gpus": "hanzoai.gpus",
     "GpuJob": "hanzoai.gpus",
     "GpuProgress": "hanzoai.gpus",
-    "ResearchDispatchReceipt": "hanzoai.gpus",
+    "Science": "hanzoai.science",
 }
 
 #: The capability modules, reachable as `hanzoai.budget` and so on.
@@ -126,6 +126,7 @@ _MODULES = (
     "sync",
     "autopilot",
     "gpus",
+    "science",
     "usage",
     "stream",
 )
@@ -163,7 +164,6 @@ if TYPE_CHECKING:  # what a type checker and an IDE see, without the import cost
         Gpus as Gpus,
         GpuJob as GpuJob,
         GpuProgress as GpuProgress,
-        ResearchDispatchReceipt as ResearchDispatchReceipt,
     )
     from hanzoai.page import Page as Page
     from hanzoai.post import Post as Post
@@ -223,4 +223,5 @@ if TYPE_CHECKING:  # what a type checker and an IDE see, without the import cost
         astream_chat_completions as astream_chat_completions,
     )
     from hanzoai.plugins import PLUGIN_KINDS as PLUGIN_KINDS, Plugins as Plugins
+    from hanzoai.science import Science as Science
     from hanzoai.autopilot import Autopilot as Autopilot

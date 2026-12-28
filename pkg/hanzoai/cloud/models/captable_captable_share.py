@@ -38,8 +38,9 @@ class CaptableCaptableShare(BaseModel):
     share_class_type: Optional[StrictStr] = Field(default=None, description="ShareClassType is that class's type, COMMON or PREFERRED.", alias="shareClassType")
     stakeholder_id: Optional[StrictStr] = Field(default=None, description="StakeholderID is the holder of the certificate.", alias="stakeholderId")
     stakeholder_name: Optional[StrictStr] = Field(default=None, description="StakeholderName is that holder's name.", alias="stakeholderName")
-    status: Optional[StrictStr] = Field(default=None, description="Status is ACTIVE or DRAFT.")
-    __properties: ClassVar[List[str]] = ["capitalContribution", "certificateId", "companyLegends", "id", "issueDate", "pricePerShare", "quantity", "shareClassId", "shareClassName", "shareClassType", "stakeholderId", "stakeholderName", "status"]
+    status: Optional[StrictStr] = Field(default=None, description="Status is ACTIVE, DRAFT, SIGNED or PENDING.")
+    vested: Optional[StrictInt] = Field(default=None, description="Vested is how many of the certificate's shares have vested today (UTC): from the vesting start date, or the issue date when none was given, monthly over vestingYears with nothing before the cliff. A certificate with no vesting term is fully vested.")
+    __properties: ClassVar[List[str]] = ["capitalContribution", "certificateId", "companyLegends", "id", "issueDate", "pricePerShare", "quantity", "shareClassId", "shareClassName", "shareClassType", "stakeholderId", "stakeholderName", "status", "vested"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -104,7 +105,8 @@ class CaptableCaptableShare(BaseModel):
             "shareClassType": obj.get("shareClassType"),
             "stakeholderId": obj.get("stakeholderId"),
             "stakeholderName": obj.get("stakeholderName"),
-            "status": obj.get("status")
+            "status": obj.get("status"),
+            "vested": obj.get("vested")
         })
         return _obj
 

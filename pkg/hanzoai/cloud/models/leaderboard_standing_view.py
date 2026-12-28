@@ -33,7 +33,7 @@ class LeaderboardStandingView(BaseModel):
     rows: Optional[List[LeaderboardStandingRow]] = Field(default=None, description="Rows are the ranks the reader may see, best first. Always a list.")
     scored: Optional[StrictInt] = Field(default=None, description="Scored is how many of them hold any point; the rest are at the bottom.")
     var_self: Optional[LeaderboardStandingSelf] = Field(default=None, description="Self is the reader's own place; absent when not signed in.", alias="self")
-    total: Optional[StrictInt] = Field(default=None, description="Total is how many orgs are ranked: every org IAM holds that is not a held one.")
+    total: Optional[StrictInt] = Field(default=None, description="Total is how many orgs are ranked: every confirmed org IAM holds that is not a held one.")
     __properties: ClassVar[List[str]] = ["available", "locked", "rows", "scored", "self", "total"]
 
     model_config = ConfigDict(

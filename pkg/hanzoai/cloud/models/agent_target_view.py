@@ -30,9 +30,11 @@ class AgentTargetView(BaseModel):
     """ # noqa: E501
     capacity: Optional[StrictStr] = Field(default=None, description="Capacity is a human summary of what the machine has (\"8 vCPU / 32G\", \"1× GB10\"), up to 256 characters. Prose for a card — Spec is the same thing in a form a scheduler can read, and nothing derives one from the other.")
     created_at: Optional[StrictStr] = Field(default=None, description="CreatedAt is when the machine was first registered, RFC 3339 in UTC. A re-link refreshes the row and leaves this alone, so it dates the machine and not the connection.", alias="createdAt")
+    device_id: Optional[StrictStr] = Field(default=None, description="DeviceID is the /v1/devices record this machine is, as its heartbeat last named it: a device the machine's owner linked, checked against the device registry when it was first named. It is how a fleet view joins this row to that record. Several rows may name one device (a renamed host registers a new row); a view takes the newest by updatedAt. Absent when the machine names none.", alias="deviceId")
     folders: Optional[List[StrictStr]] = Field(default=None, description="Folders are the folders on this machine the web may start runs in, as its owner granted them: a run may work in one or under one. A machine reads them on every heartbeat and drops any folder that is no longer here.")
     host: Optional[StrictStr] = Field(default=None, description="Host is the hostname sessions on this machine report, and it is a JOIN KEY, not a label: a session naming this host counts against the load below even when it names no target id, and a re-link of the same (org, host, owner) refreshes this row instead of creating a second. Empty means the machine is addressable only by ID.")
     id: Optional[StrictStr] = Field(default=None, description="ID is the machine's handle, minted as \"tgt_\" + 32 hex characters. It is what a session records to say it ran here, and what every later patch, claim or delete addresses.")
+    instructions_hash: Optional[StrictStr] = Field(default=None, description="InstructionsHash is the optional digest of the machine's active local instructions (such as AGENTS.md or CLAUDE.md), reported on register or heartbeat so the CLI and Console can verify instruction sync.", alias="instructionsHash")
     kind: Optional[StrictStr] = Field(default=None, description="Kind is what sort of destination this is, from a closed five: laptop | cloud | gpu | cluster | machine. A register that named none is a `machine`.")
     label: Optional[StrictStr] = Field(default=None, description="Label is the name a person gave the machine (\"workshop\"), up to 128 characters. Required at register, free text, and the only field here meant for reading rather than matching.")
     metrics: Optional[AgentMetrics] = Field(default=None, description="Metrics is what the machine was DOING at its last heartbeat — loadavg, memory, accelerator utilization. Absent when it has never beaten. It is a SNAPSHOT: the series over time lives in the fleet samples, not here.")
@@ -44,7 +46,7 @@ class AgentTargetView(BaseModel):
     status: Optional[StrictStr] = Field(default=None, description="Status is the EFFECTIVE liveness — online | offline | draining — not the stored one. offline and draining are operator INTENT and are reported as they stand; `online` is checked against the heartbeat, and a machine that has beaten before but not in the last 90 seconds reports offline whatever its row says. A target that has NEVER beaten keeps its stored status, because a hand-registered destination has no fact to check.")
     terminal: Optional[StrictStr] = Field(default=None, description="Terminal is where the machine's live terminal can be watched, an https URL. It is the machine's own fact, kept alive by the machine's heartbeat: present only while the machine is online and has restated it within the last 90 seconds, so it does not outlive the shell it points at, and it does not depend on any session surviving the session reaper. Shown only to the machine's owner (or an org admin); a colleague's machine never carries it.")
     updated_at: Optional[StrictStr] = Field(default=None, description="UpdatedAt is the last write to the row, same format — which for a beating machine is its last heartbeat, since a heartbeat IS a write.", alias="updatedAt")
-    __properties: ClassVar[List[str]] = ["capacity", "createdAt", "folders", "host", "id", "kind", "label", "metrics", "metricsAt", "running", "serving", "sessions", "spec", "status", "terminal", "updatedAt"]
+    __properties: ClassVar[List[str]] = ["capacity", "createdAt", "deviceId", "folders", "host", "id", "instructionsHash", "kind", "label", "metrics", "metricsAt", "running", "serving", "sessions", "spec", "status", "terminal", "updatedAt"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -105,9 +107,11 @@ class AgentTargetView(BaseModel):
         _obj = cls.model_validate({
             "capacity": obj.get("capacity"),
             "createdAt": obj.get("createdAt"),
+            "deviceId": obj.get("deviceId"),
             "folders": obj.get("folders"),
             "host": obj.get("host"),
             "id": obj.get("id"),
+            "instructionsHash": obj.get("instructionsHash"),
             "kind": obj.get("kind"),
             "label": obj.get("label"),
             "metrics": AgentMetrics.from_dict(obj["metrics"]) if obj.get("metrics") is not None else None,

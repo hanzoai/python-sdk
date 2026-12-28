@@ -4,10 +4,11 @@
     hanzo-research eval get EVAL_RUN_ID
     hanzo-research post plan.json                       # benchmark, study and paper definitions
     hanzo-research runs --benchmark decision.latency --limit 20
-    hanzo-research status RUN_OR_STUDY_OR_JOB_ID
+    hanzo-research status RUN_OR_STUDY_ID
     hanzo-research ledger --limit 20
-    hanzo-research dispatch --kind bench --repo hanzoai/cli --command "cargo test" --budget-micro-usd 500000
-    hanzo-research jobs submit --target dgx --command "uv run eval.py"
+    hanzo-research run --kind test --target dgx --command "uv run pytest" --wait
+    hanzo-research queue
+    hanzo-research cancel RUN_ID
     hanzo-research query --dir ~/.hanzo/research --study bitcos --verdict proven
     hanzo-research failures --dir ~/.hanzo/research --domain bitcos
     hanzo-research next --dir ~/.hanzo/research --limit 5
@@ -17,9 +18,9 @@
     hanzo-research sync --dir ~/.hanzo/research
 
 Every answer is JSON on stdout, shaped as the `hanzo` CLI and the hanzo-mcp `research` tool answer it:
-`machines` is `{count, data}`, `jobs` is `{namespace, count, data}`, `status` is `{kind, id, data}`.
+`machines` and `queue` are `{count, data}`, `status` is `{kind, id, data}`.
 `--json` is accepted on every command so one command line runs on all three. A word that is no verb is
-refused in one line that names the right one. `dispatch` is the managed Science job (`/v1/research/dispatch`),
+refused in one line that names the right one. `run`, `queue`, `cancel` and `machines` are `/v1/science`,
 `ledger` the cloud evidence (`/v1/research/evidence`), `sync` the local write-ahead log filed to the cloud.
 The token is HANZO_API_KEY, else `hanzo auth token`.
 """
@@ -33,7 +34,6 @@ import json
 import argparse
 from typing import Any, Iterable, NoReturn
 from pathlib import Path
-from urllib.parse import quote
 
 from .wire import dump, token
 from .client import Research
@@ -61,9 +61,12 @@ READS = {
 
 # What a word that is no verb was meant to be, keyed by the command line it was refused on.
 MEANT = {
-    "hanzo-research run": "use `runs`",
+    "hanzo-research dispatch": "use `run`",
+    "hanzo-research jobs submit": "use `run`",
+    "hanzo-research jobs list": "use `queue`",
+    "hanzo-research jobs cancel": "use `cancel`",
     "hanzo-research study": "use `studies`",
-    "hanzo-research job": "use `jobs`",
+    "hanzo-research job": "use `queue`",
     "hanzo-research machine": "use `machines`",
     "hanzo-research get": "use `status`",
     "hanzo-research show": "use `status`",
@@ -71,12 +74,11 @@ MEANT = {
     "hanzo-research ls": "use the plural noun: `runs`, `studies`, `benchmarks`, `papers`, `experiments`, `artifacts`, `projects` or `totals`",
     "hanzo-research fleet": "use `machines`",
     "hanzo-research workers": "use `machines`",
-    "hanzo-research queue": "use `jobs`",
     "hanzo-research sync-wal": "use `sync`",
-    "hanzo-research submit": "use `jobs submit`",
+    "hanzo-research submit": "use `run`",
     "hanzo-research create": "use `post`",
     "hanzo-research jobs get": "use `status`",
-    "hanzo-research jobs enqueue": "use `submit`",
+    "hanzo-research jobs enqueue": "use `run`",
     "hanzo-research controller tick": "use `tick`",
     "hanzo-research controller loop": "use `loop`",
 }
@@ -209,10 +211,8 @@ def main(argv: Iterable[str] | None = None) -> int:
         if noun != "projects":
             s.add_argument("--project", dest="scope", help="narrow to one project of the org")
 
-    s = cmd("status", help="what an id names: a run, else a study, else a job")
+    s = cmd("status", help="what an id names: a study, else a run in the ledger or on the queue")
     s.add_argument("id")
-    s.add_argument("--namespace", default="runs", help="hanzoai/tasks namespace of the job (default runs)")
-    s.add_argument("--run-id", help="optional task run id of the job")
     s.add_argument("--project", dest="scope", help="narrow runs and studies to one project of the org")
 
     s = cmd("grant", help="visibility and consent for runs, or an artifact by --sha256")
@@ -320,99 +320,43 @@ def main(argv: Iterable[str] | None = None) -> int:
     s.add_argument("action", choices=("status", "validate"))
     _add_auto_args(s, require_executor=False)
 
-    s = cmd("machines", help="discover linked hanzod / hanzo link machines from /v1/fleet/workers")
-    s.add_argument("--limit", type=int, help="the first N machines")
-    s.add_argument("--capability", help="filter by worker capability (e.g. research.bench, hanzod.run)")
-    s.add_argument("--backend", help="filter by execution backend (CUDA, METAL, ROCM, VULKAN, CPU)")
-    s.add_argument("--include-offline", action="store_true", help="include offline machines")
-    s.add_argument("--exclude-busy", action="store_true", help="exclude currently busy machines")
+    cmd("machines", help="each computer once: device id, name, online, memory and what it runs")
 
-    s = cmd("dispatch", help="dispatch a managed Science build, test, train or bench job (`POST /v1/research/dispatch`)")
-    s.add_argument("--kind", required=True, choices=("build", "test", "train", "bench"), help="workload kind")
-    s.add_argument("--command", required=True, help="command to execute inside the managed job")
-    s.add_argument("--repo", help="target repository (e.g. hanzoai/cli)")
-    s.add_argument("--ref", help="git ref, branch, or commit SHA")
-    s.add_argument("--study", dest="study_id", help="study id to associate with this dispatch")
-    s.add_argument("--experiment", dest="experiment_id", help="experiment id to associate with this dispatch")
-    s.add_argument("--zoo-family", dest="zoo_family", help="canonical Zoo model family (e.g. zen6, zen7, kai, satori)")
-    s.add_argument("--species", help="canonical Zoo top-level AI species (e.g. zen, kai, satori)")
-    s.add_argument("--lineage-id", dest="lineage_id", help="Zoo model lineage or specimen ancestry id")
-    s.add_argument("--hypothesis-id", dest="hypothesis_id", help="preregistered Science hypothesis id")
-    s.add_argument("--budget-micro-usd", type=int, help="maximum budget in micro-USD (> 0)")
-    s.add_argument("--timeout-seconds", type=int, help="maximum execution time in seconds (> 0)")
-    s.add_argument("--idempotency-key", help="client-supplied key that prevents a duplicate launch")
+    s = cmd("run", help="queue a build, test, serve, bench, eval or train (`POST /v1/science/runs`)")
+    s.add_argument("--kind", required=True, choices=("build", "test", "serve", "bench", "eval", "train"))
+    s.add_argument("--command", required=True, help="command the machine runs")
+    s.add_argument("--target", help="device id or machine name; cloud chooses when omitted")
+    s.add_argument("--backend", dest="required_backend", help="CPU, CUDA, NVFP4, METAL, ROCM or VULKAN")
+    s.add_argument("--memory-gb", type=int, help="memory the command needs, in GiB")
+    s.add_argument("--timeout-seconds", type=int, help="bound on one attempt, enforced by the worker")
+    s.add_argument("--artifact", dest="artifact_paths", action="append", help="path to collect (repeatable)")
+    s.add_argument("--repo", help="repository the command is about")
+    s.add_argument("--ref", help="git ref or commit")
+    s.add_argument("--study", dest="study_id", help="study id (required for bench, eval and train)")
+    s.add_argument("--benchmark", dest="benchmark_id", help="benchmark id (required for bench, eval and train)")
+    s.add_argument("--hypothesis", dest="hypothesis_id", help="pre-registered hypothesis id")
+    s.add_argument("--idempotency-key", help="key that prevents a duplicate launch")
+    s.add_argument("--wait", action="store_true", help="wait for the run to end")
+    s.add_argument("--wait-seconds", type=float, default=600.0, help="how long --wait waits")
 
-    s = cmd("cancel", help="cancel a dispatched Science job (`POST /v1/research/dispatch/{id}/cancel`)")
-    s.add_argument("id", help="dispatched job id")
+    s = cmd("queue", help="runs with state, machine, who asked and why they wait (`GET /v1/science/runs`)")
+    s.add_argument("--kind", help="filter by run kind")
+    s.add_argument("--study", help="filter by study id")
+    s.add_argument("--benchmark", help="filter by benchmark id")
+    s.add_argument("--limit", type=int, help="the first N runs")
+
+    s = cmd("cancel", help="cancel a queued or running run")
+    s.add_argument("id", help="run id")
     s.add_argument("--reason", default="", help="audit reason recorded on cancel")
 
-    s = cmd("jobs", help="list, submit, deduplicate, control, and cancel queued/running tasks in hanzoai/tasks")
-    s.add_argument(
-        "action",
-        nargs="?",
-        default="list",
-        choices=("list", "submit", "dupes", "cancel", "priority", "pause", "resume", "retry", "drain", "undrain"),
-    )
-    s.add_argument("--namespace", default="runs", help="hanzoai/tasks namespace (default runs)")
-    s.add_argument("--id", dest="job_id", help="job/activity id (for `jobs cancel`; `jobs submit` may name the new job)")
-    s.add_argument("--run-id", help="optional run id (resolved from the queue when omitted)")
-    s.add_argument("--active", action="store_true", help="show only non-terminal (queued/running) jobs")
-    s.add_argument("--target", help="target machine id (e.g. dgx) to filter by, or to submit to ('any', default: best idle / fanout)")
-    s.add_argument("--limit", type=int, default=20, help="maximum jobs to return (default 20)")
-    s.add_argument("--reason", default="", help="audit reason recorded on cancel")
-    s.add_argument(
-        "--apply",
-        action="store_true",
-        help="with `jobs dupes`: cancel every duplicate, keeping the oldest job of each group",
-    )
+    s = cmd("jobs", help="operator controls on the compute fleet queue")
+    s.add_argument("action", choices=("priority", "pause", "resume", "retry", "drain", "undrain"))
+    s.add_argument("--id", dest="job_id", required=True, help="fleet job id, or worker id for drain and undrain")
+    s.add_argument("--run-id", help="optional attempt id")
+    s.add_argument("--reason", default="", help="audit reason")
     s.add_argument("--tier", choices=("p1", "p2", "p3", "p4"), help="target priority tier (`jobs priority`)")
     s.add_argument("--priority", type=int, help="target numeric priority 0..100 (`jobs priority`)")
     s.add_argument("--delta", type=int, help="relative tier step, +1 raises and -1 lowers (`jobs priority`)")
-    s.add_argument("--command", help="shell command or JSON task payload to execute ")
-    s.add_argument("--type", dest="activity_type", default="research.bench", help="activity type (default research.bench)")
-    s.add_argument("--capability", default="research.bench", help="capability filter for orchestration")
-    s.add_argument("--backend", help="required backend (CUDA, METAL, ROCM, VULKAN, CPU)")
-    s.add_argument("--min-memory-gb", type=float, help="minimum memory in GiB")
-    s.add_argument("--pool", help="balance over these comma-separated workers or device IDs, with no shared fallback")
-    s.add_argument("--arch", help="required CPU architecture for a pool job")
-    s.add_argument("--checkpoint-sha256", dest="base_model_sha256", help="pin the engine's base checkpoint")
-    s.add_argument("--weights-sha256", help="pin the engine's loaded weight files")
-    s.add_argument("--config-sha256", help="pin the model architecture by its config digest")
-    s.add_argument("--adapter-sha256", help="pin a loaded adapter in addition to the base model")
-    s.add_argument(
-        "--max-compute-seconds",
-        type=int,
-        help="worker compute budget in seconds enforced inside the job (HIP-1403 §2.2; distinct from --timeout-sec client wait)",
-    )
-    s.add_argument("--sandbox", help="execution sandbox mode (e.g. workspace, vm, auto) without hand-escaping JSON")
-    s.add_argument("--workspace", help="absolute host directory the job runs in (input.workspace; gpu:<host> lanes only)")
-    s.add_argument("--study", dest="study_id", help="HIP-1403 study id to attach to the queued job ")
-    s.add_argument("--hypothesis", dest="hypothesis_id", help="HIP-1403 pre-registered hypothesis id to attach to the queued job")
-    s.add_argument(
-        "--idempotency-key",
-        help="explicit idempotency key: attaches if in-flight and reuses result if already completed (never runs twice)",
-    )
-    s.add_argument(
-        "--force-new",
-        action="store_true",
-        help="bypass automatic duplicate detection and intentionally spawn a fresh parallel job",
-    )
-    s.add_argument(
-        "--dry-run",
-        action="store_true",
-        help="check target resolution and active/completed duplicates without dispatching",
-    )
-    s.add_argument("--fanout", action="store_true", help="fan out across all matching linked machines")
-    s.add_argument("--allow-when-busy", action="store_true", help="run even when machine reports busy")
-    s.add_argument("--wait", action="store_true", help="wait for dispatched tasks to reach a terminal state")
-    s.add_argument(
-        "--timeout-sec",
-        type=float,
-        default=600.0,
-        help="client wait timeout in seconds when --wait is set (does NOT set worker compute budget; use --max-compute-seconds)",
-    )
-
-
 
     s = cmd("missions", help="browse and contribute to Research Missions and Science Objects")
     s.add_argument("action", choices=("list", "create", "tasks", "claim", "submit", "reproduce"))
@@ -487,16 +431,13 @@ def _build_controller(a: argparse.Namespace) -> tuple[AutonomousController, dict
     return ctrl, lin
 
 
-def _resolve_status(
-    r: Research,
-    target_id: str,
-    *,
-    namespace: str = "runs",
-    run_id: str | None = None,
-    project: str | None = None,
-) -> dict[str, Any]:
-    from .tasks import _resolve_run_id, annotate_waiting
-
+def _resolve_status(r: Research, target_id: str, *, project: str | None = None) -> dict[str, Any]:
+    try:
+        studies = r.studies(id=target_id, project=project)
+    except Missing:
+        studies = []
+    if studies:
+        return {"kind": "study", "id": target_id, "data": dump(studies[0])}
     try:
         runs = r.runs(id=target_id, project=project).data
     except Missing:
@@ -504,146 +445,9 @@ def _resolve_status(
     if runs:
         return {"kind": "run", "id": target_id, "data": dump(runs[0])}
     try:
-        studies = r.studies(id=target_id, project=project)
+        return {"kind": "run", "id": target_id, "data": r.science.runs.get(target_id)}
     except Missing:
-        studies = []
-    if studies:
-        return {"kind": "study", "id": target_id, "data": dump(studies[0])}
-
-    job: dict[str, Any] | None = None
-    try:
-        job = r.describe_activity(target_id, run_id=run_id, namespace=namespace)
-    except Missing:
-        job = None
-    except Error as err:
-        if getattr(err, "status", 0) not in (404, 405, 501):
-            raise
-        job = None
-    if job is None and not run_id:
-        try:
-            resolved_run_id = _resolve_run_id(r, namespace, target_id)
-        except Missing:
-            resolved_run_id = target_id
-        except Error as err:
-            if getattr(err, "status", 0) not in (404, 405, 501):
-                raise
-            resolved_run_id = target_id
-        if resolved_run_id != target_id:
-            try:
-                job = r.describe_activity(target_id, run_id=resolved_run_id, namespace=namespace)
-            except Missing:
-                job = None
-            except Error as err:
-                if getattr(err, "status", 0) not in (404, 405, 501):
-                    raise
-                job = None
-    if job is not None:
-        out = dict(annotate_waiting(r, job))
-        exec_ref = out.get("execution") if isinstance(out.get("execution"), dict) else {}
-        out.setdefault("id", str(exec_ref.get("workflowId") or target_id))
-        if exec_ref.get("runId") or run_id:
-            out.setdefault("runId", str(exec_ref.get("runId") or run_id))
-        return {"kind": "job", "id": target_id, "data": out}
-
-    raise Missing(f"no run, study, or job {target_id!r}", 404)
-
-
-def _submit(r: Research, a: argparse.Namespace) -> Any:
-    """`jobs submit`: a command queued on a linked machine, busy-aware and idempotent, through hanzoai/tasks."""
-    if not a.command:
-        raise ValueError("jobs submit requires --command")
-    from .tasks import parse_targets
-
-    try:
-        parsed_cmd = json.loads(a.command)
-        if isinstance(parsed_cmd, dict):
-            payload: Any = parsed_cmd
-        elif isinstance(parsed_cmd, list):
-            payload = {"command": parsed_cmd}
-        else:
-            payload = {"command": a.command}
-    except ValueError:
-        payload = {"command": a.command}
-    if isinstance(payload, dict) and "workdir" in payload:
-        raise ValueError("payload key 'workdir' is ignored by workers; use --workspace or 'workspace'")
-    if a.workspace and isinstance(payload, dict):
-        payload["workspace"] = a.workspace
-    when_idle_only = not a.allow_when_busy
-    targets = parse_targets(a.target)
-    from .placement import PINS
-
-    pins = {k: getattr(a, k) for k in PINS if getattr(a, k) is not None}
-    if pins:
-        if "required_identity" in payload:
-            raise ValueError("specify engine pins once")
-        payload["required_identity"] = pins
-    if a.arch is not None:
-        payload["required_arch"] = a.arch
-    if a.pool is not None and a.job_id:
-        payload["job_id"] = a.job_id
-    if not a.pool and ("required_identity" in payload or "required_arch" in payload):
-        raise ValueError("specify --pool to require a checkpoint or architecture")
-    if a.pool is not None or a.fanout or not targets or len(targets) > 1 or targets[0].lower() == "any":
-        return r.orchestrate_across_machines(
-            payload,
-            pool=a.pool,
-            target=targets if (targets and targets[0].lower() != "any") else None,
-            capability=a.capability or None,
-            backend=a.backend,
-            activity_type=a.activity_type,
-            fanout=a.fanout,
-            wait=a.wait,
-            when_idle_only=when_idle_only,
-            min_memory_gb=a.min_memory_gb,
-            max_compute_seconds=a.max_compute_seconds,
-            sandbox=a.sandbox,
-            study_id=a.study_id,
-            hypothesis_id=a.hypothesis_id,
-            idempotency_key=a.idempotency_key,
-            force_new=a.force_new,
-            dry_run=a.dry_run,
-            namespace=a.namespace,
-            timeout_sec=a.timeout_sec,
-        )
-    dispatched = r.dispatch_task(
-        payload,
-        target=targets[0],
-        activity_type=a.activity_type,
-        when_idle_only=when_idle_only,
-        required_backend=a.backend,
-        min_memory_gb=a.min_memory_gb,
-        max_compute_seconds=a.max_compute_seconds,
-        client_wait_timeout_seconds=a.timeout_sec if a.wait else None,
-        sandbox=a.sandbox,
-        study_id=a.study_id,
-        hypothesis_id=a.hypothesis_id,
-        idempotency_key=a.idempotency_key,
-        force_new=a.force_new,
-        dry_run=a.dry_run,
-        job_id=a.job_id,
-        namespace=a.namespace,
-    )
-    if a.wait and not a.dry_run:
-        from .tasks import _TERMINAL_ACTIVITY_STATES
-
-        st_existing = str(dispatched.get("status") or dispatched.get("state") or "")
-        if dispatched.get("deduplicated") and st_existing in _TERMINAL_ACTIVITY_STATES:
-            return dispatched
-        waited = r.wait_gpu_job(
-            str(dispatched["id"]),
-            run_id=str(dispatched.get("runId") or dispatched["id"]),
-            namespace=a.namespace,
-            timeout_sec=a.timeout_sec,
-        )
-        waited["worker_budget_seconds"] = dispatched.get("worker_budget_seconds")
-        waited["client_wait_timeout_seconds"] = float(a.timeout_sec)
-        waited["deduplicated"] = bool(dispatched.get("deduplicated", False))
-        waited["existing"] = bool(dispatched.get("existing", False))
-        waited["dedup_key"] = dispatched.get("dedup_key")
-        if dispatched.get("dedup_reason"):
-            waited["dedup_reason"] = dispatched["dedup_reason"]
-        return waited
-    return dispatched
+        raise Missing(f"no run or study {target_id!r}", 404) from None
 
 
 def _local_dir_if_requested(a: argparse.Namespace) -> str | None:
@@ -775,76 +579,27 @@ def run(a: argparse.Namespace) -> Any:
 
     r = Research(base=a.base, project=a.project, org=a.org, repo=".")
     if cmd == "machines":
-        rows = [
-            m.dump()
-            for m in r.list_machines(
-                only_online=not a.include_offline,
-                capability=a.capability,
-                backend=a.backend,
-                exclude_busy=a.exclude_busy,
-            )
-        ]
-        rows = _cap(rows, a.limit)
+        rows = r.science.machines.list()
         return {"count": len(rows), "data": rows}
-    if cmd == "dispatch":
-        for flag in ("budget_micro_usd", "timeout_seconds"):
-            if getattr(a, flag) is not None and getattr(a, flag) <= 0:
-                raise ValueError(f"--{flag.replace('_', '-')} must be greater than zero")
-        wanted = {
-            "kind": a.kind,
-            "command": a.command,
-            "repo": a.repo,
-            "ref": a.ref,
-            "study_id": a.study_id,
-            "experiment_id": a.experiment_id,
-            "zoo_family": a.zoo_family.strip().lower() if a.zoo_family else None,
-            "species": a.species.strip().lower() if a.species else None,
-            "lineage_id": a.lineage_id,
-            "hypothesis_id": a.hypothesis_id,
-            "budget_micro_usd": a.budget_micro_usd,
-            "timeout_seconds": a.timeout_seconds,
-            "idempotency_key": a.idempotency_key,
-        }
-        return r.http.post("/v1/research/dispatch", {k: v for k, v in wanted.items() if v not in (None, "")})
+    if cmd == "run":
+        if a.timeout_seconds is not None and a.timeout_seconds <= 0:
+            raise ValueError("--timeout-seconds must be greater than zero")
+        fields = (
+            "kind", "command", "target", "required_backend", "memory_gb", "timeout_seconds",
+            "artifact_paths", "repo", "ref", "study_id", "benchmark_id", "hypothesis_id", "idempotency_key",
+        )
+        made = r.science.runs.create(dispatch=True, **{f: getattr(a, f) for f in fields})
+        return r.science.runs.wait(made["run_id"], timeout=a.wait_seconds) if a.wait else made
+    if cmd == "queue":
+        out = r.science.runs.list(kind=a.kind, study=a.study, benchmark=a.benchmark)
+        rows = _cap(out.get("runs") or [], _validate_limit(a.limit))
+        return {"count": len(rows), "data": rows}
     if cmd == "cancel":
-        body = {"reason": a.reason} if a.reason else {}
-        return r.http.post(f"/v1/research/dispatch/{quote(a.id, safe='')}/cancel", body)
+        return r.science.runs.cancel(a.id, reason=a.reason)
     if cmd == "ledger":
         limit = _validate_limit(a.limit)
         return first(r.http.get("/v1/research/evidence"), limit)
     if cmd == "jobs":
-        from .tasks import annotate_waiting
-
-        if a.action == "submit":
-            return _submit(r, a)
-        if a.action == "list":
-            limit = _validate_limit(a.limit)
-            if limit == 0:
-                return {"namespace": a.namespace, "count": 0, "data": []}
-            rows = _cap(
-                annotate_waiting(
-                    r,
-                    r.list_activities(
-                        namespace=a.namespace,
-                        active_only=a.active,
-                        target=a.target,
-                        limit=limit if limit is not None else 20,
-                    ),
-                ),
-                limit,
-            )
-            return {"namespace": a.namespace, "count": len(rows), "data": rows}
-        if a.action == "dupes":
-            return r.find_duplicate_activities(
-                namespace=a.namespace,
-                target=a.target,
-                cancel=a.apply,
-                reason=a.reason or "duplicate of an older identical active job",
-            )
-        if not a.job_id:
-            raise ValueError(f"jobs {a.action} requires --id")
-        if a.action == "cancel":
-            return r.cancel_activity(a.job_id, run_id=a.run_id, reason=a.reason, namespace=a.namespace)
         if a.action in ("drain", "undrain"):
             verb = "pause" if a.action == "drain" else "resume"
             return r.http.post(f"/v1/fleet/workers/{a.job_id}/{verb}", {"reason": a.reason})
@@ -1014,8 +769,6 @@ def run(a: argparse.Namespace) -> Any:
         return _resolve_status(
             r,
             a.id,
-            namespace=a.namespace,
-            run_id=a.run_id,
             project=a.scope,
         )
     if cmd == "grant":

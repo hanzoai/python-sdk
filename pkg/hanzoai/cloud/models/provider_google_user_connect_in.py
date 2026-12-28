@@ -26,8 +26,10 @@ class ProviderGoogleUserConnectIn(BaseModel):
     """
     ProviderGoogleUserConnectIn
     """ # noqa: E501
+    mode: Optional[StrictStr] = Field(default=None, description="Mode optionally narrows requested permissions across selected services: \"full\" (default), \"readonly\" (read-only Drive, Gmail, and Calendar), or \"file\" (uses drive.file instead of full drive).")
     var_return: Optional[StrictStr] = Field(default=None, description="Return is the page the callback sends the person back to, with complete=google&grant=<id> (or error=google&reason=<why>) added to its query. It must name one of this deployment's return pages; anything else, or nothing, returns to the console's /connectors.", alias="return")
-    __properties: ClassVar[List[str]] = ["return"]
+    services: Optional[List[StrictStr]] = Field(default=None, description="Services optionally selects which Google Workspace services to request: any subset of \"drive\", \"gmail\", and \"calendar\" (or specific scope suffixes such as \"drive.readonly\", \"drive.file\", \"gmail.send\"). Defaults to all three so one sign-in unlocks Drive, Gmail, and Calendar.")
+    __properties: ClassVar[List[str]] = ["mode", "return", "services"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -80,7 +82,9 @@ class ProviderGoogleUserConnectIn(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
-            "return": obj.get("return")
+            "mode": obj.get("mode"),
+            "return": obj.get("return"),
+            "services": obj.get("services")
         })
         return _obj
 

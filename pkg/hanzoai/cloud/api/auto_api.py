@@ -19,6 +19,7 @@ from typing_extensions import Annotated
 from pydantic import Field, StrictBytes, StrictInt, StrictStr
 from typing import Optional, Tuple, Union
 from typing_extensions import Annotated
+from hanzoai.cloud.models.auto_ack_inbox_card_in import AutoAckInboxCardIn
 from hanzoai.cloud.models.auto_automation import AutoAutomation
 from hanzoai.cloud.models.auto_automation_in import AutoAutomationIn
 from hanzoai.cloud.models.auto_automation_page import AutoAutomationPage
@@ -26,12 +27,20 @@ from hanzoai.cloud.models.auto_automation_patch import AutoAutomationPatch
 from hanzoai.cloud.models.auto_automation_run import AutoAutomationRun
 from hanzoai.cloud.models.auto_automation_run_page import AutoAutomationRunPage
 from hanzoai.cloud.models.auto_catalog import AutoCatalog
+from hanzoai.cloud.models.auto_consume_inbox_approval_in import AutoConsumeInboxApprovalIn
 from hanzoai.cloud.models.auto_create_flow_req import AutoCreateFlowReq
+from hanzoai.cloud.models.auto_create_inbox_card_in import AutoCreateInboxCardIn
 from hanzoai.cloud.models.auto_create_version_in import AutoCreateVersionIn
+from hanzoai.cloud.models.auto_decide_inbox_card_in import AutoDecideInboxCardIn
+from hanzoai.cloud.models.auto_decision_outcome import AutoDecisionOutcome
 from hanzoai.cloud.models.auto_flow import AutoFlow
 from hanzoai.cloud.models.auto_flow_page import AutoFlowPage
 from hanzoai.cloud.models.auto_flow_run import AutoFlowRun
 from hanzoai.cloud.models.auto_flow_version import AutoFlowVersion
+from hanzoai.cloud.models.auto_home_summary import AutoHomeSummary
+from hanzoai.cloud.models.auto_inbox_approval_consume_receipt import AutoInboxApprovalConsumeReceipt
+from hanzoai.cloud.models.auto_inbox_card import AutoInboxCard
+from hanzoai.cloud.models.auto_inbox_list import AutoInboxList
 from hanzoai.cloud.models.auto_job import AutoJob
 from hanzoai.cloud.models.auto_job_page import AutoJobPage
 from hanzoai.cloud.models.auto_patch_flow_in import AutoPatchFlowIn
@@ -42,6 +51,7 @@ from hanzoai.cloud.models.auto_run_page import AutoRunPage
 from hanzoai.cloud.models.auto_run_resp import AutoRunResp
 from hanzoai.cloud.models.auto_run_started import AutoRunStarted
 from hanzoai.cloud.models.auto_starter_page import AutoStarterPage
+from hanzoai.cloud.models.auto_task_continuation_view import AutoTaskContinuationView
 from hanzoai.cloud.models.auto_version_page import AutoVersionPage
 from hanzoai.cloud.models.auto_when_in import AutoWhenIn
 from hanzoai.cloud.models.auto_when_out import AutoWhenOut
@@ -2461,6 +2471,1228 @@ class AutoApi:
         return self.api_client.param_serialize(
             method='GET',
             resource_path='/v1/auto/flows/{id}/versions',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_auto_home(
+        self,
+        org: Annotated[Optional[StrictStr], Field(description="Org optionally narrows the summary to one organization in the caller's authorized org set.")] = None,
+        workspace: Annotated[Optional[StrictStr], Field(description="Workspace optionally narrows Inbox cards and task continuations to one workspace/project.")] = None,
+        limit: Annotated[Optional[StrictInt], Field(description="Limit caps the number of prioritized Inbox cards returned (default 50, max 200).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> AutoHomeSummary:
+        """Returns the continuously synthesized Home Pulse summary: real Needs You / Working / Completed counters, prioritized Inbox attention cards, and Activity / Briefing / Schedule summaries scoped to the authenticated principal's authorized organizations and workspace.
+
+        Returns the continuously synthesized Home Pulse summary: real Needs You / Working / Completed counters, prioritized Inbox attention cards, and Activity / Briefing / Schedule summaries scoped to the authenticated principal's authorized organizations and workspace.
+
+        :param org: Org optionally narrows the summary to one organization in the caller's authorized org set.
+        :type org: str
+        :param workspace: Workspace optionally narrows Inbox cards and task continuations to one workspace/project.
+        :type workspace: str
+        :param limit: Limit caps the number of prioritized Inbox cards returned (default 50, max 200).
+        :type limit: int
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_auto_home_serialize(
+            org=org,
+            workspace=workspace,
+            limit=limit,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "AutoHomeSummary",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_auto_home_with_http_info(
+        self,
+        org: Annotated[Optional[StrictStr], Field(description="Org optionally narrows the summary to one organization in the caller's authorized org set.")] = None,
+        workspace: Annotated[Optional[StrictStr], Field(description="Workspace optionally narrows Inbox cards and task continuations to one workspace/project.")] = None,
+        limit: Annotated[Optional[StrictInt], Field(description="Limit caps the number of prioritized Inbox cards returned (default 50, max 200).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[AutoHomeSummary]:
+        """Returns the continuously synthesized Home Pulse summary: real Needs You / Working / Completed counters, prioritized Inbox attention cards, and Activity / Briefing / Schedule summaries scoped to the authenticated principal's authorized organizations and workspace.
+
+        Returns the continuously synthesized Home Pulse summary: real Needs You / Working / Completed counters, prioritized Inbox attention cards, and Activity / Briefing / Schedule summaries scoped to the authenticated principal's authorized organizations and workspace.
+
+        :param org: Org optionally narrows the summary to one organization in the caller's authorized org set.
+        :type org: str
+        :param workspace: Workspace optionally narrows Inbox cards and task continuations to one workspace/project.
+        :type workspace: str
+        :param limit: Limit caps the number of prioritized Inbox cards returned (default 50, max 200).
+        :type limit: int
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_auto_home_serialize(
+            org=org,
+            workspace=workspace,
+            limit=limit,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "AutoHomeSummary",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_auto_home_without_preload_content(
+        self,
+        org: Annotated[Optional[StrictStr], Field(description="Org optionally narrows the summary to one organization in the caller's authorized org set.")] = None,
+        workspace: Annotated[Optional[StrictStr], Field(description="Workspace optionally narrows Inbox cards and task continuations to one workspace/project.")] = None,
+        limit: Annotated[Optional[StrictInt], Field(description="Limit caps the number of prioritized Inbox cards returned (default 50, max 200).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Returns the continuously synthesized Home Pulse summary: real Needs You / Working / Completed counters, prioritized Inbox attention cards, and Activity / Briefing / Schedule summaries scoped to the authenticated principal's authorized organizations and workspace.
+
+        Returns the continuously synthesized Home Pulse summary: real Needs You / Working / Completed counters, prioritized Inbox attention cards, and Activity / Briefing / Schedule summaries scoped to the authenticated principal's authorized organizations and workspace.
+
+        :param org: Org optionally narrows the summary to one organization in the caller's authorized org set.
+        :type org: str
+        :param workspace: Workspace optionally narrows Inbox cards and task continuations to one workspace/project.
+        :type workspace: str
+        :param limit: Limit caps the number of prioritized Inbox cards returned (default 50, max 200).
+        :type limit: int
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_auto_home_serialize(
+            org=org,
+            workspace=workspace,
+            limit=limit,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "AutoHomeSummary",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_auto_home_serialize(
+        self,
+        org,
+        workspace,
+        limit,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        if org is not None:
+            
+            _query_params.append(('org', org))
+            
+        if workspace is not None:
+            
+            _query_params.append(('workspace', workspace))
+            
+        if limit is not None:
+            
+            _query_params.append(('limit', limit))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/auto/home',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_auto_inbox(
+        self,
+        org: Annotated[Optional[StrictStr], Field(description="Org optionally narrows cards to one organization in the caller's authorized org set.")] = None,
+        type: Annotated[Optional[StrictStr], Field(description="Type filters by card kind: decision, todo, or read.")] = None,
+        status: Annotated[Optional[StrictStr], Field(description="Status filters by attention state: needs_you, held, or answered.")] = None,
+        workspace: Annotated[Optional[StrictStr], Field(description="Workspace filters by workspace or project scope.")] = None,
+        agent: Annotated[Optional[StrictStr], Field(description="Agent filters by originating agent name.")] = None,
+        session_id: Annotated[Optional[StrictStr], Field(description="SessionID filters by originating agent session id.")] = None,
+        task_id: Annotated[Optional[StrictStr], Field(description="TaskID filters by task id.")] = None,
+        workflow_run_id: Annotated[Optional[StrictStr], Field(description="WorkflowRunID filters by durable workflow run id.")] = None,
+        limit: Annotated[Optional[StrictInt], Field(description="Limit caps the number of cards returned (default 100, max 500).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> AutoInboxList:
+        """Lists prioritized Inbox attention cards (decision, todo, read) scoped to the authenticated principal's authorized organizations.
+
+        Lists prioritized Inbox attention cards (decision, todo, read) scoped to the authenticated principal's authorized organizations.
+
+        :param org: Org optionally narrows cards to one organization in the caller's authorized org set.
+        :type org: str
+        :param type: Type filters by card kind: decision, todo, or read.
+        :type type: str
+        :param status: Status filters by attention state: needs_you, held, or answered.
+        :type status: str
+        :param workspace: Workspace filters by workspace or project scope.
+        :type workspace: str
+        :param agent: Agent filters by originating agent name.
+        :type agent: str
+        :param session_id: SessionID filters by originating agent session id.
+        :type session_id: str
+        :param task_id: TaskID filters by task id.
+        :type task_id: str
+        :param workflow_run_id: WorkflowRunID filters by durable workflow run id.
+        :type workflow_run_id: str
+        :param limit: Limit caps the number of cards returned (default 100, max 500).
+        :type limit: int
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_auto_inbox_serialize(
+            org=org,
+            type=type,
+            status=status,
+            workspace=workspace,
+            agent=agent,
+            session_id=session_id,
+            task_id=task_id,
+            workflow_run_id=workflow_run_id,
+            limit=limit,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "AutoInboxList",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_auto_inbox_with_http_info(
+        self,
+        org: Annotated[Optional[StrictStr], Field(description="Org optionally narrows cards to one organization in the caller's authorized org set.")] = None,
+        type: Annotated[Optional[StrictStr], Field(description="Type filters by card kind: decision, todo, or read.")] = None,
+        status: Annotated[Optional[StrictStr], Field(description="Status filters by attention state: needs_you, held, or answered.")] = None,
+        workspace: Annotated[Optional[StrictStr], Field(description="Workspace filters by workspace or project scope.")] = None,
+        agent: Annotated[Optional[StrictStr], Field(description="Agent filters by originating agent name.")] = None,
+        session_id: Annotated[Optional[StrictStr], Field(description="SessionID filters by originating agent session id.")] = None,
+        task_id: Annotated[Optional[StrictStr], Field(description="TaskID filters by task id.")] = None,
+        workflow_run_id: Annotated[Optional[StrictStr], Field(description="WorkflowRunID filters by durable workflow run id.")] = None,
+        limit: Annotated[Optional[StrictInt], Field(description="Limit caps the number of cards returned (default 100, max 500).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[AutoInboxList]:
+        """Lists prioritized Inbox attention cards (decision, todo, read) scoped to the authenticated principal's authorized organizations.
+
+        Lists prioritized Inbox attention cards (decision, todo, read) scoped to the authenticated principal's authorized organizations.
+
+        :param org: Org optionally narrows cards to one organization in the caller's authorized org set.
+        :type org: str
+        :param type: Type filters by card kind: decision, todo, or read.
+        :type type: str
+        :param status: Status filters by attention state: needs_you, held, or answered.
+        :type status: str
+        :param workspace: Workspace filters by workspace or project scope.
+        :type workspace: str
+        :param agent: Agent filters by originating agent name.
+        :type agent: str
+        :param session_id: SessionID filters by originating agent session id.
+        :type session_id: str
+        :param task_id: TaskID filters by task id.
+        :type task_id: str
+        :param workflow_run_id: WorkflowRunID filters by durable workflow run id.
+        :type workflow_run_id: str
+        :param limit: Limit caps the number of cards returned (default 100, max 500).
+        :type limit: int
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_auto_inbox_serialize(
+            org=org,
+            type=type,
+            status=status,
+            workspace=workspace,
+            agent=agent,
+            session_id=session_id,
+            task_id=task_id,
+            workflow_run_id=workflow_run_id,
+            limit=limit,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "AutoInboxList",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_auto_inbox_without_preload_content(
+        self,
+        org: Annotated[Optional[StrictStr], Field(description="Org optionally narrows cards to one organization in the caller's authorized org set.")] = None,
+        type: Annotated[Optional[StrictStr], Field(description="Type filters by card kind: decision, todo, or read.")] = None,
+        status: Annotated[Optional[StrictStr], Field(description="Status filters by attention state: needs_you, held, or answered.")] = None,
+        workspace: Annotated[Optional[StrictStr], Field(description="Workspace filters by workspace or project scope.")] = None,
+        agent: Annotated[Optional[StrictStr], Field(description="Agent filters by originating agent name.")] = None,
+        session_id: Annotated[Optional[StrictStr], Field(description="SessionID filters by originating agent session id.")] = None,
+        task_id: Annotated[Optional[StrictStr], Field(description="TaskID filters by task id.")] = None,
+        workflow_run_id: Annotated[Optional[StrictStr], Field(description="WorkflowRunID filters by durable workflow run id.")] = None,
+        limit: Annotated[Optional[StrictInt], Field(description="Limit caps the number of cards returned (default 100, max 500).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Lists prioritized Inbox attention cards (decision, todo, read) scoped to the authenticated principal's authorized organizations.
+
+        Lists prioritized Inbox attention cards (decision, todo, read) scoped to the authenticated principal's authorized organizations.
+
+        :param org: Org optionally narrows cards to one organization in the caller's authorized org set.
+        :type org: str
+        :param type: Type filters by card kind: decision, todo, or read.
+        :type type: str
+        :param status: Status filters by attention state: needs_you, held, or answered.
+        :type status: str
+        :param workspace: Workspace filters by workspace or project scope.
+        :type workspace: str
+        :param agent: Agent filters by originating agent name.
+        :type agent: str
+        :param session_id: SessionID filters by originating agent session id.
+        :type session_id: str
+        :param task_id: TaskID filters by task id.
+        :type task_id: str
+        :param workflow_run_id: WorkflowRunID filters by durable workflow run id.
+        :type workflow_run_id: str
+        :param limit: Limit caps the number of cards returned (default 100, max 500).
+        :type limit: int
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_auto_inbox_serialize(
+            org=org,
+            type=type,
+            status=status,
+            workspace=workspace,
+            agent=agent,
+            session_id=session_id,
+            task_id=task_id,
+            workflow_run_id=workflow_run_id,
+            limit=limit,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "AutoInboxList",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_auto_inbox_serialize(
+        self,
+        org,
+        type,
+        status,
+        workspace,
+        agent,
+        session_id,
+        task_id,
+        workflow_run_id,
+        limit,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        if org is not None:
+            
+            _query_params.append(('org', org))
+            
+        if type is not None:
+            
+            _query_params.append(('type', type))
+            
+        if status is not None:
+            
+            _query_params.append(('status', status))
+            
+        if workspace is not None:
+            
+            _query_params.append(('workspace', workspace))
+            
+        if agent is not None:
+            
+            _query_params.append(('agent', agent))
+            
+        if session_id is not None:
+            
+            _query_params.append(('sessionId', session_id))
+            
+        if task_id is not None:
+            
+            _query_params.append(('taskId', task_id))
+            
+        if workflow_run_id is not None:
+            
+            _query_params.append(('workflowRunId', workflow_run_id))
+            
+        if limit is not None:
+            
+            _query_params.append(('limit', limit))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/auto/inbox',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_auto_inbox_by_id(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the card identifier from the URL path.")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> AutoInboxCard:
+        """Reads one Inbox card by ID within the caller's acting organization.
+
+        Reads one Inbox card by ID within the caller's acting organization.
+
+        :param id: ID is the card identifier from the URL path. (required)
+        :type id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_auto_inbox_by_id_serialize(
+            id=id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "AutoInboxCard",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_auto_inbox_by_id_with_http_info(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the card identifier from the URL path.")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[AutoInboxCard]:
+        """Reads one Inbox card by ID within the caller's acting organization.
+
+        Reads one Inbox card by ID within the caller's acting organization.
+
+        :param id: ID is the card identifier from the URL path. (required)
+        :type id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_auto_inbox_by_id_serialize(
+            id=id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "AutoInboxCard",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_auto_inbox_by_id_without_preload_content(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the card identifier from the URL path.")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Reads one Inbox card by ID within the caller's acting organization.
+
+        Reads one Inbox card by ID within the caller's acting organization.
+
+        :param id: ID is the card identifier from the URL path. (required)
+        :type id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_auto_inbox_by_id_serialize(
+            id=id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "AutoInboxCard",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_auto_inbox_by_id_serialize(
+        self,
+        id,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if id is not None:
+            _path_params['id'] = id
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/auto/inbox/{id}',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_auto_inbox_tasks_by_taskid(
+        self,
+        task_id: Annotated[StrictStr, Field(description="TaskID is the task identifier from the URL path.")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> AutoTaskContinuationView:
+        """Reads the durable pause/resume continuation state for a task within the caller's acting organization.
+
+        Reads the durable pause/resume continuation state for a task within the caller's acting organization.
+
+        :param task_id: TaskID is the task identifier from the URL path. (required)
+        :type task_id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_auto_inbox_tasks_by_taskid_serialize(
+            task_id=task_id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "AutoTaskContinuationView",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_auto_inbox_tasks_by_taskid_with_http_info(
+        self,
+        task_id: Annotated[StrictStr, Field(description="TaskID is the task identifier from the URL path.")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[AutoTaskContinuationView]:
+        """Reads the durable pause/resume continuation state for a task within the caller's acting organization.
+
+        Reads the durable pause/resume continuation state for a task within the caller's acting organization.
+
+        :param task_id: TaskID is the task identifier from the URL path. (required)
+        :type task_id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_auto_inbox_tasks_by_taskid_serialize(
+            task_id=task_id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "AutoTaskContinuationView",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_auto_inbox_tasks_by_taskid_without_preload_content(
+        self,
+        task_id: Annotated[StrictStr, Field(description="TaskID is the task identifier from the URL path.")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Reads the durable pause/resume continuation state for a task within the caller's acting organization.
+
+        Reads the durable pause/resume continuation state for a task within the caller's acting organization.
+
+        :param task_id: TaskID is the task identifier from the URL path. (required)
+        :type task_id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_auto_inbox_tasks_by_taskid_serialize(
+            task_id=task_id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "AutoTaskContinuationView",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_auto_inbox_tasks_by_taskid_serialize(
+        self,
+        task_id,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if task_id is not None:
+            _path_params['taskId'] = task_id
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/auto/inbox/tasks/{taskId}',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
@@ -7639,6 +8871,1441 @@ class AutoApi:
 
 
     @validate_call
+    def post_auto_inbox(
+        self,
+        auto_create_inbox_card_in: AutoCreateInboxCardIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> AutoInboxCard:
+        """Creates a decision, todo, or read card in Inbox.
+
+        Creates a decision, todo, or read card in Inbox. When type is decision, it validates exact non-wildcard non-prod scope, writes an authoritative approval record in automations_approvals, and durably pauses the task with its continuation payload.
+
+        :param auto_create_inbox_card_in: (required)
+        :type auto_create_inbox_card_in: AutoCreateInboxCardIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_auto_inbox_serialize(
+            auto_create_inbox_card_in=auto_create_inbox_card_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '201': "AutoInboxCard",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_auto_inbox_with_http_info(
+        self,
+        auto_create_inbox_card_in: AutoCreateInboxCardIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[AutoInboxCard]:
+        """Creates a decision, todo, or read card in Inbox.
+
+        Creates a decision, todo, or read card in Inbox. When type is decision, it validates exact non-wildcard non-prod scope, writes an authoritative approval record in automations_approvals, and durably pauses the task with its continuation payload.
+
+        :param auto_create_inbox_card_in: (required)
+        :type auto_create_inbox_card_in: AutoCreateInboxCardIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_auto_inbox_serialize(
+            auto_create_inbox_card_in=auto_create_inbox_card_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '201': "AutoInboxCard",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_auto_inbox_without_preload_content(
+        self,
+        auto_create_inbox_card_in: AutoCreateInboxCardIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Creates a decision, todo, or read card in Inbox.
+
+        Creates a decision, todo, or read card in Inbox. When type is decision, it validates exact non-wildcard non-prod scope, writes an authoritative approval record in automations_approvals, and durably pauses the task with its continuation payload.
+
+        :param auto_create_inbox_card_in: (required)
+        :type auto_create_inbox_card_in: AutoCreateInboxCardIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_auto_inbox_serialize(
+            auto_create_inbox_card_in=auto_create_inbox_card_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '201': "AutoInboxCard",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_auto_inbox_serialize(
+        self,
+        auto_create_inbox_card_in,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if auto_create_inbox_card_in is not None:
+            _body_params = auto_create_inbox_card_in
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/auto/inbox',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def post_auto_inbox_by_id_approve(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the decision card identifier from the URL path.")],
+        auto_decide_inbox_card_in: AutoDecideInboxCardIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> AutoDecisionOutcome:
+        """Authorizes a decision card, atomically transitions the underlying automations_approvals record, resumes the paused task exactly once, dispatches one scoped sandbox Factory build, and posts a read card carrying the Factory build receipt back into Inbox.
+
+        Authorizes a decision card, atomically transitions the underlying automations_approvals record, resumes the paused task exactly once, dispatches one scoped sandbox Factory build, and posts a read card carrying the Factory build receipt back into Inbox. Duplicate and concurrent Approve requests are idempotent and return the same resolution without re-triggering a second build.
+
+        :param id: ID is the decision card identifier from the URL path. (required)
+        :type id: str
+        :param auto_decide_inbox_card_in: (required)
+        :type auto_decide_inbox_card_in: AutoDecideInboxCardIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_auto_inbox_by_id_approve_serialize(
+            id=id,
+            auto_decide_inbox_card_in=auto_decide_inbox_card_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "AutoDecisionOutcome",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_auto_inbox_by_id_approve_with_http_info(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the decision card identifier from the URL path.")],
+        auto_decide_inbox_card_in: AutoDecideInboxCardIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[AutoDecisionOutcome]:
+        """Authorizes a decision card, atomically transitions the underlying automations_approvals record, resumes the paused task exactly once, dispatches one scoped sandbox Factory build, and posts a read card carrying the Factory build receipt back into Inbox.
+
+        Authorizes a decision card, atomically transitions the underlying automations_approvals record, resumes the paused task exactly once, dispatches one scoped sandbox Factory build, and posts a read card carrying the Factory build receipt back into Inbox. Duplicate and concurrent Approve requests are idempotent and return the same resolution without re-triggering a second build.
+
+        :param id: ID is the decision card identifier from the URL path. (required)
+        :type id: str
+        :param auto_decide_inbox_card_in: (required)
+        :type auto_decide_inbox_card_in: AutoDecideInboxCardIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_auto_inbox_by_id_approve_serialize(
+            id=id,
+            auto_decide_inbox_card_in=auto_decide_inbox_card_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "AutoDecisionOutcome",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_auto_inbox_by_id_approve_without_preload_content(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the decision card identifier from the URL path.")],
+        auto_decide_inbox_card_in: AutoDecideInboxCardIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Authorizes a decision card, atomically transitions the underlying automations_approvals record, resumes the paused task exactly once, dispatches one scoped sandbox Factory build, and posts a read card carrying the Factory build receipt back into Inbox.
+
+        Authorizes a decision card, atomically transitions the underlying automations_approvals record, resumes the paused task exactly once, dispatches one scoped sandbox Factory build, and posts a read card carrying the Factory build receipt back into Inbox. Duplicate and concurrent Approve requests are idempotent and return the same resolution without re-triggering a second build.
+
+        :param id: ID is the decision card identifier from the URL path. (required)
+        :type id: str
+        :param auto_decide_inbox_card_in: (required)
+        :type auto_decide_inbox_card_in: AutoDecideInboxCardIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_auto_inbox_by_id_approve_serialize(
+            id=id,
+            auto_decide_inbox_card_in=auto_decide_inbox_card_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "AutoDecisionOutcome",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_auto_inbox_by_id_approve_serialize(
+        self,
+        id,
+        auto_decide_inbox_card_in,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if id is not None:
+            _path_params['id'] = id
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if auto_decide_inbox_card_in is not None:
+            _body_params = auto_decide_inbox_card_in
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/auto/inbox/{id}/approve',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def post_auto_inbox_by_id_consume(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the decision card ID (card_...) or authoritative approval ID (appr_...) from the URL path.")],
+        auto_consume_inbox_approval_in: AutoConsumeInboxApprovalIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> AutoInboxApprovalConsumeReceipt:
+        """Atomically verifies and consumes an approved HIP-1452 approval record in automations_approvals (approved -> consumed) for a single downstream side-effect execution.
+
+        Atomically verifies and consumes an approved HIP-1452 approval record in automations_approvals (approved -> consumed) for a single downstream side-effect execution. It enforces acting-org ownership (403 on cross-org), exact action scope match (403), constant-time paramsDigest and policyVersion binding (409), non-self-approval integrity (409), non-expiry (410 Gone), and single-use consumption (409 Conflict on replay or concurrent race losers).
+
+        :param id: ID is the decision card ID (card_...) or authoritative approval ID (appr_...) from the URL path. (required)
+        :type id: str
+        :param auto_consume_inbox_approval_in: (required)
+        :type auto_consume_inbox_approval_in: AutoConsumeInboxApprovalIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_auto_inbox_by_id_consume_serialize(
+            id=id,
+            auto_consume_inbox_approval_in=auto_consume_inbox_approval_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "AutoInboxApprovalConsumeReceipt",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_auto_inbox_by_id_consume_with_http_info(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the decision card ID (card_...) or authoritative approval ID (appr_...) from the URL path.")],
+        auto_consume_inbox_approval_in: AutoConsumeInboxApprovalIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[AutoInboxApprovalConsumeReceipt]:
+        """Atomically verifies and consumes an approved HIP-1452 approval record in automations_approvals (approved -> consumed) for a single downstream side-effect execution.
+
+        Atomically verifies and consumes an approved HIP-1452 approval record in automations_approvals (approved -> consumed) for a single downstream side-effect execution. It enforces acting-org ownership (403 on cross-org), exact action scope match (403), constant-time paramsDigest and policyVersion binding (409), non-self-approval integrity (409), non-expiry (410 Gone), and single-use consumption (409 Conflict on replay or concurrent race losers).
+
+        :param id: ID is the decision card ID (card_...) or authoritative approval ID (appr_...) from the URL path. (required)
+        :type id: str
+        :param auto_consume_inbox_approval_in: (required)
+        :type auto_consume_inbox_approval_in: AutoConsumeInboxApprovalIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_auto_inbox_by_id_consume_serialize(
+            id=id,
+            auto_consume_inbox_approval_in=auto_consume_inbox_approval_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "AutoInboxApprovalConsumeReceipt",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_auto_inbox_by_id_consume_without_preload_content(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the decision card ID (card_...) or authoritative approval ID (appr_...) from the URL path.")],
+        auto_consume_inbox_approval_in: AutoConsumeInboxApprovalIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Atomically verifies and consumes an approved HIP-1452 approval record in automations_approvals (approved -> consumed) for a single downstream side-effect execution.
+
+        Atomically verifies and consumes an approved HIP-1452 approval record in automations_approvals (approved -> consumed) for a single downstream side-effect execution. It enforces acting-org ownership (403 on cross-org), exact action scope match (403), constant-time paramsDigest and policyVersion binding (409), non-self-approval integrity (409), non-expiry (410 Gone), and single-use consumption (409 Conflict on replay or concurrent race losers).
+
+        :param id: ID is the decision card ID (card_...) or authoritative approval ID (appr_...) from the URL path. (required)
+        :type id: str
+        :param auto_consume_inbox_approval_in: (required)
+        :type auto_consume_inbox_approval_in: AutoConsumeInboxApprovalIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_auto_inbox_by_id_consume_serialize(
+            id=id,
+            auto_consume_inbox_approval_in=auto_consume_inbox_approval_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "AutoInboxApprovalConsumeReceipt",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_auto_inbox_by_id_consume_serialize(
+        self,
+        id,
+        auto_consume_inbox_approval_in,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if id is not None:
+            _path_params['id'] = id
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if auto_consume_inbox_approval_in is not None:
+            _body_params = auto_consume_inbox_approval_in
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/auto/inbox/{id}/consume',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def post_auto_inbox_by_id_deny(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the decision card identifier from the URL path.")],
+        auto_decide_inbox_card_in: AutoDecideInboxCardIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> AutoDecisionOutcome:
+        """Denies a decision card, transitions the authoritative approval record to denied, and leaves the paused task held with zero Factory builds dispatched.
+
+        Denies a decision card, transitions the authoritative approval record to denied, and leaves the paused task held with zero Factory builds dispatched. Duplicate Deny requests are idempotent.
+
+        :param id: ID is the decision card identifier from the URL path. (required)
+        :type id: str
+        :param auto_decide_inbox_card_in: (required)
+        :type auto_decide_inbox_card_in: AutoDecideInboxCardIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_auto_inbox_by_id_deny_serialize(
+            id=id,
+            auto_decide_inbox_card_in=auto_decide_inbox_card_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "AutoDecisionOutcome",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_auto_inbox_by_id_deny_with_http_info(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the decision card identifier from the URL path.")],
+        auto_decide_inbox_card_in: AutoDecideInboxCardIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[AutoDecisionOutcome]:
+        """Denies a decision card, transitions the authoritative approval record to denied, and leaves the paused task held with zero Factory builds dispatched.
+
+        Denies a decision card, transitions the authoritative approval record to denied, and leaves the paused task held with zero Factory builds dispatched. Duplicate Deny requests are idempotent.
+
+        :param id: ID is the decision card identifier from the URL path. (required)
+        :type id: str
+        :param auto_decide_inbox_card_in: (required)
+        :type auto_decide_inbox_card_in: AutoDecideInboxCardIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_auto_inbox_by_id_deny_serialize(
+            id=id,
+            auto_decide_inbox_card_in=auto_decide_inbox_card_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "AutoDecisionOutcome",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_auto_inbox_by_id_deny_without_preload_content(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the decision card identifier from the URL path.")],
+        auto_decide_inbox_card_in: AutoDecideInboxCardIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Denies a decision card, transitions the authoritative approval record to denied, and leaves the paused task held with zero Factory builds dispatched.
+
+        Denies a decision card, transitions the authoritative approval record to denied, and leaves the paused task held with zero Factory builds dispatched. Duplicate Deny requests are idempotent.
+
+        :param id: ID is the decision card identifier from the URL path. (required)
+        :type id: str
+        :param auto_decide_inbox_card_in: (required)
+        :type auto_decide_inbox_card_in: AutoDecideInboxCardIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_auto_inbox_by_id_deny_serialize(
+            id=id,
+            auto_decide_inbox_card_in=auto_decide_inbox_card_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "AutoDecisionOutcome",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_auto_inbox_by_id_deny_serialize(
+        self,
+        id,
+        auto_decide_inbox_card_in,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if id is not None:
+            _path_params['id'] = id
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if auto_decide_inbox_card_in is not None:
+            _body_params = auto_decide_inbox_card_in
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/auto/inbox/{id}/deny',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def post_auto_inbox_by_id_read(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the card identifier from the URL path.")],
+        auto_ack_inbox_card_in: AutoAckInboxCardIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> AutoInboxCard:
+        """Marks a read card as read (distinct from approval) or completes a todo card.
+
+        Marks a read card as read (distinct from approval) or completes a todo card. Calling this on a decision card is refused with 409 Conflict.
+
+        :param id: ID is the card identifier from the URL path. (required)
+        :type id: str
+        :param auto_ack_inbox_card_in: (required)
+        :type auto_ack_inbox_card_in: AutoAckInboxCardIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_auto_inbox_by_id_read_serialize(
+            id=id,
+            auto_ack_inbox_card_in=auto_ack_inbox_card_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "AutoInboxCard",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_auto_inbox_by_id_read_with_http_info(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the card identifier from the URL path.")],
+        auto_ack_inbox_card_in: AutoAckInboxCardIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[AutoInboxCard]:
+        """Marks a read card as read (distinct from approval) or completes a todo card.
+
+        Marks a read card as read (distinct from approval) or completes a todo card. Calling this on a decision card is refused with 409 Conflict.
+
+        :param id: ID is the card identifier from the URL path. (required)
+        :type id: str
+        :param auto_ack_inbox_card_in: (required)
+        :type auto_ack_inbox_card_in: AutoAckInboxCardIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_auto_inbox_by_id_read_serialize(
+            id=id,
+            auto_ack_inbox_card_in=auto_ack_inbox_card_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "AutoInboxCard",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_auto_inbox_by_id_read_without_preload_content(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the card identifier from the URL path.")],
+        auto_ack_inbox_card_in: AutoAckInboxCardIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Marks a read card as read (distinct from approval) or completes a todo card.
+
+        Marks a read card as read (distinct from approval) or completes a todo card. Calling this on a decision card is refused with 409 Conflict.
+
+        :param id: ID is the card identifier from the URL path. (required)
+        :type id: str
+        :param auto_ack_inbox_card_in: (required)
+        :type auto_ack_inbox_card_in: AutoAckInboxCardIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_auto_inbox_by_id_read_serialize(
+            id=id,
+            auto_ack_inbox_card_in=auto_ack_inbox_card_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "AutoInboxCard",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_auto_inbox_by_id_read_serialize(
+        self,
+        id,
+        auto_ack_inbox_card_in,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if id is not None:
+            _path_params['id'] = id
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if auto_ack_inbox_card_in is not None:
+            _body_params = auto_ack_inbox_card_in
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/auto/inbox/{id}/read',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
     def post_auto_provider_by_id_run(
         self,
         id: Annotated[StrictStr, Field(description="ID is the provider to run, from the path.")],
@@ -7945,9 +10612,9 @@ class AutoApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> None:
-        """Release a run waiting at an approval step, with the approval payload
+        """Decide a run waiting at an approval step: approve it or deny it
 
-        Delivers the durable `resume` signal to a run parked on a `wait_for_approval` waitpoint and answers `{resumed:true}` once the engine has taken it.  The body is an ARBITRARY JSON value — object, array, string, number — delivered VERBATIM into the workflow as that waitpoint's output, so it is what the steps after the approval read as their input. An empty body resumes with no payload. That open shape is why this route is not a typed op: an operation's input can carry the payload or the run address, never both.  Org-scoped and fails closed: a validated principal is required (401 without one), the run is read under the caller's OWN org so another tenant's run id is a 404, a body that is not JSON is a 400, and a payload over the size limit is a 413 — it becomes durable engine state, so it is bounded here rather than after it lands. The resume is audited as `automations.run.resume`.
+        Decides the approval request a run is parked on at a `wait_for_approval` waitpoint. Only a PERSON on their own sign-in who is an admin of the run's org may decide it (or the one person the step names, who must still be an admin), and never the run's own identity: the person it was made as (also when made with an API key of theirs), whoever pressed Run, or the person of its flow. An application, an API key, an id_token, a delegated run token, a support session and a SuperAdmin switched into the org are refused, as is the requester (403); a caller who may not see the run, a key or an ordinary member among them, is told it does not exist (404). A run an application requested opens no approval: it fails.  Without `approval` and `digest` an authorized caller is answered 428 with the request: its operation, target, its canonical parameters (the step's input and the steps that run after it, from the run's own snapshot, rendered with its trigger payload and earlier outputs), their sha256 digest, expiry and policy version, and nothing is decided. Decide it by presenting what was shown: `?approval=<id>&digest=<paramsDigest>`, with `&decision=deny` to refuse. A digest that is not the request's is 409, a request past its expiry is 410, and one already decided or made under another policy version is 409: the first decision wins and nothing later changes it. Answers `{resumed, decision, approval}` once the engine has taken the decision.  The body is an ARBITRARY JSON value — object, array, string, number — and is the approver's note, delivered into the workflow as `payload` of the waitpoint's output beside `approved`, `by` and `approval`. It decides nothing. That open shape is why this route is not a typed op: an operation's input can carry the payload or the run address, never both.  Org-scoped and fails closed: a validated principal is required (401 without one), the run is read under the caller's OWN org so another org's run id is a 404, a body that is not JSON is a 400, and a payload over the size limit is a 413 — it becomes durable engine state, so it is bounded here rather than after it lands. Every decision, and every refusal, is audited as `automations.run.approval.*`.
 
         :param id: (required)
         :type id: str
@@ -8011,9 +10678,9 @@ class AutoApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[None]:
-        """Release a run waiting at an approval step, with the approval payload
+        """Decide a run waiting at an approval step: approve it or deny it
 
-        Delivers the durable `resume` signal to a run parked on a `wait_for_approval` waitpoint and answers `{resumed:true}` once the engine has taken it.  The body is an ARBITRARY JSON value — object, array, string, number — delivered VERBATIM into the workflow as that waitpoint's output, so it is what the steps after the approval read as their input. An empty body resumes with no payload. That open shape is why this route is not a typed op: an operation's input can carry the payload or the run address, never both.  Org-scoped and fails closed: a validated principal is required (401 without one), the run is read under the caller's OWN org so another tenant's run id is a 404, a body that is not JSON is a 400, and a payload over the size limit is a 413 — it becomes durable engine state, so it is bounded here rather than after it lands. The resume is audited as `automations.run.resume`.
+        Decides the approval request a run is parked on at a `wait_for_approval` waitpoint. Only a PERSON on their own sign-in who is an admin of the run's org may decide it (or the one person the step names, who must still be an admin), and never the run's own identity: the person it was made as (also when made with an API key of theirs), whoever pressed Run, or the person of its flow. An application, an API key, an id_token, a delegated run token, a support session and a SuperAdmin switched into the org are refused, as is the requester (403); a caller who may not see the run, a key or an ordinary member among them, is told it does not exist (404). A run an application requested opens no approval: it fails.  Without `approval` and `digest` an authorized caller is answered 428 with the request: its operation, target, its canonical parameters (the step's input and the steps that run after it, from the run's own snapshot, rendered with its trigger payload and earlier outputs), their sha256 digest, expiry and policy version, and nothing is decided. Decide it by presenting what was shown: `?approval=<id>&digest=<paramsDigest>`, with `&decision=deny` to refuse. A digest that is not the request's is 409, a request past its expiry is 410, and one already decided or made under another policy version is 409: the first decision wins and nothing later changes it. Answers `{resumed, decision, approval}` once the engine has taken the decision.  The body is an ARBITRARY JSON value — object, array, string, number — and is the approver's note, delivered into the workflow as `payload` of the waitpoint's output beside `approved`, `by` and `approval`. It decides nothing. That open shape is why this route is not a typed op: an operation's input can carry the payload or the run address, never both.  Org-scoped and fails closed: a validated principal is required (401 without one), the run is read under the caller's OWN org so another org's run id is a 404, a body that is not JSON is a 400, and a payload over the size limit is a 413 — it becomes durable engine state, so it is bounded here rather than after it lands. Every decision, and every refusal, is audited as `automations.run.approval.*`.
 
         :param id: (required)
         :type id: str
@@ -8077,9 +10744,9 @@ class AutoApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Release a run waiting at an approval step, with the approval payload
+        """Decide a run waiting at an approval step: approve it or deny it
 
-        Delivers the durable `resume` signal to a run parked on a `wait_for_approval` waitpoint and answers `{resumed:true}` once the engine has taken it.  The body is an ARBITRARY JSON value — object, array, string, number — delivered VERBATIM into the workflow as that waitpoint's output, so it is what the steps after the approval read as their input. An empty body resumes with no payload. That open shape is why this route is not a typed op: an operation's input can carry the payload or the run address, never both.  Org-scoped and fails closed: a validated principal is required (401 without one), the run is read under the caller's OWN org so another tenant's run id is a 404, a body that is not JSON is a 400, and a payload over the size limit is a 413 — it becomes durable engine state, so it is bounded here rather than after it lands. The resume is audited as `automations.run.resume`.
+        Decides the approval request a run is parked on at a `wait_for_approval` waitpoint. Only a PERSON on their own sign-in who is an admin of the run's org may decide it (or the one person the step names, who must still be an admin), and never the run's own identity: the person it was made as (also when made with an API key of theirs), whoever pressed Run, or the person of its flow. An application, an API key, an id_token, a delegated run token, a support session and a SuperAdmin switched into the org are refused, as is the requester (403); a caller who may not see the run, a key or an ordinary member among them, is told it does not exist (404). A run an application requested opens no approval: it fails.  Without `approval` and `digest` an authorized caller is answered 428 with the request: its operation, target, its canonical parameters (the step's input and the steps that run after it, from the run's own snapshot, rendered with its trigger payload and earlier outputs), their sha256 digest, expiry and policy version, and nothing is decided. Decide it by presenting what was shown: `?approval=<id>&digest=<paramsDigest>`, with `&decision=deny` to refuse. A digest that is not the request's is 409, a request past its expiry is 410, and one already decided or made under another policy version is 409: the first decision wins and nothing later changes it. Answers `{resumed, decision, approval}` once the engine has taken the decision.  The body is an ARBITRARY JSON value — object, array, string, number — and is the approver's note, delivered into the workflow as `payload` of the waitpoint's output beside `approved`, `by` and `approval`. It decides nothing. That open shape is why this route is not a typed op: an operation's input can carry the payload or the run address, never both.  Org-scoped and fails closed: a validated principal is required (401 without one), the run is read under the caller's OWN org so another org's run id is a 404, a body that is not JSON is a 400, and a payload over the size limit is a 413 — it becomes durable engine state, so it is bounded here rather than after it lands. Every decision, and every refusal, is audited as `automations.run.approval.*`.
 
         :param id: (required)
         :type id: str

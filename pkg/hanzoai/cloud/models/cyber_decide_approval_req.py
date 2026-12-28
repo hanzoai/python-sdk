@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from typing import Optional, Set
 from typing_extensions import Self
@@ -27,8 +27,9 @@ class CyberDecideApprovalReq(BaseModel):
     CyberDecideApprovalReq
     """ # noqa: E501
     decision: StrictStr = Field(description="Decision must be approved, denied, or always_allow.")
+    execute: Optional[StrictBool] = Field(default=None, description="Execute runs the queued command in the engagement sandbox immediately when approved.")
     id: Optional[StrictStr] = Field(default=None, description="ID is the approval identifier from the URL path.")
-    __properties: ClassVar[List[str]] = ["decision", "id"]
+    __properties: ClassVar[List[str]] = ["decision", "execute", "id"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -82,6 +83,7 @@ class CyberDecideApprovalReq(BaseModel):
 
         _obj = cls.model_validate({
             "decision": obj.get("decision"),
+            "execute": obj.get("execute"),
             "id": obj.get("id")
         })
         return _obj

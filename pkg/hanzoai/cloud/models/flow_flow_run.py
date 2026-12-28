@@ -19,6 +19,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
+from hanzoai.cloud.models.flow_flow_object import FlowFlowObject
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -26,11 +27,22 @@ class FlowFlowRun(BaseModel):
     """
     FlowFlowRun
     """ # noqa: E501
-    input: Optional[StrictStr] = Field(default=None, description="Input is the run's chat input value, handed to the graph's input node.")
-    session: Optional[StrictStr] = Field(default=None, description="Session groups runs into one conversation; the product mints one when absent and returns it in the response.")
+    action: Optional[StrictStr] = Field(default=None, description="Action names the exact authorized action when consuming a server approval.")
+    approval: Optional[StrictStr] = Field(default=None, description="Approval is an alias for ApprovalID.")
+    approval_id: Optional[StrictStr] = Field(default=None, description="ApprovalID is the server-issued approval id to atomically consume before execution.")
+    flow: Optional[StrictStr] = Field(default=None, description="Flow is the id of the flow to run.")
+    flow_idempotency_key: Optional[StrictStr] = Field(default=None, description="FlowIdempotencyKey optionally carries the flow-step idempotency key for reconciliation.")
+    idempotency_key: Optional[StrictStr] = Field(default=None, description="IdempotencyKey optionally carries the stage-level idempotency key for reconciliation.")
+    input: Optional[StrictStr] = Field(default=None, description="Input is the run's input value, handed to the graph's trigger node.")
+    object: Optional[FlowFlowObject] = Field(default=None, description="Object identifies the target record bound to the server approval.")
+    opportunity_id: Optional[StrictStr] = Field(default=None, description="OpportunityID optionally links this run to a CRM opportunity for durable reconciliation.")
+    org_id: Optional[StrictStr] = Field(default=None, description="OrgID optionally echoes the caller's org; tenant comes strictly from the validated principal and a mismatch is refused with 403.")
+    person_id: Optional[StrictStr] = Field(default=None, description="PersonID optionally links this run to a CRM person.")
+    session: Optional[StrictStr] = Field(default=None, description="Session groups runs into one conversation; one is minted when absent and returned in the response.")
+    stage: Optional[StrictStr] = Field(default=None, description="Stage names the durable flow stage; at most one active or completed run is permitted per (org, flow, stage).")
     tweaks: Optional[Any] = None
-    workflow: Optional[StrictStr] = Field(default=None, description="Workflow is the UUID of the workflow to run.")
-    __properties: ClassVar[List[str]] = ["input", "session", "tweaks", "workflow"]
+    workflow: Optional[StrictStr] = Field(default=None, description="Workflow is an alias for Flow.")
+    __properties: ClassVar[List[str]] = ["action", "approval", "approval_id", "flow", "flow_idempotency_key", "idempotency_key", "input", "object", "opportunity_id", "org_id", "person_id", "session", "stage", "tweaks", "workflow"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -71,6 +83,9 @@ class FlowFlowRun(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of object
+        if self.object:
+            _dict['object'] = self.object.to_dict()
         # set to None if tweaks (nullable) is None
         # and model_fields_set contains the field
         if self.tweaks is None and "tweaks" in self.model_fields_set:
@@ -88,8 +103,19 @@ class FlowFlowRun(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
+            "action": obj.get("action"),
+            "approval": obj.get("approval"),
+            "approval_id": obj.get("approval_id"),
+            "flow": obj.get("flow"),
+            "flow_idempotency_key": obj.get("flow_idempotency_key"),
+            "idempotency_key": obj.get("idempotency_key"),
             "input": obj.get("input"),
+            "object": FlowFlowObject.from_dict(obj["object"]) if obj.get("object") is not None else None,
+            "opportunity_id": obj.get("opportunity_id"),
+            "org_id": obj.get("org_id"),
+            "person_id": obj.get("person_id"),
             "session": obj.get("session"),
+            "stage": obj.get("stage"),
             "tweaks": obj.get("tweaks"),
             "workflow": obj.get("workflow")
         })

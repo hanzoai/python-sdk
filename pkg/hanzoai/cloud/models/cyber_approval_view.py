@@ -27,19 +27,21 @@ class CyberApprovalView(BaseModel):
     CyberApprovalView
     """ # noqa: E501
     action: Optional[StrictStr] = Field(default=None, description="Action describes the proposed command, probe, or mutation.")
+    command: Optional[StrictStr] = Field(default=None, description="Command is the queued sandbox shell command when originated from chat execution.")
     created_at: Optional[StrictInt] = Field(default=None, description="CreatedAt is when the action entered the queue in Unix milliseconds.", alias="createdAt")
     decided_at: Optional[StrictInt] = Field(default=None, description="DecidedAt records when the decision occurred in Unix milliseconds.", alias="decidedAt")
     decided_by: Optional[StrictStr] = Field(default=None, description="DecidedBy records the authenticated IAM subject who made the decision.", alias="decidedBy")
     engagement_id: Optional[StrictStr] = Field(default=None, description="EngagementID links the request to its engagement.", alias="engagementId")
     id: Optional[StrictStr] = Field(default=None, description="ID uniquely identifies the approval request.")
-    kai_rationale: Optional[StrictStr] = Field(default=None, description="KaiRationale explains why Kai assigned the risk score and required review.", alias="kaiRationale")
+    kai_rationale: Optional[StrictStr] = Field(default=None, description="LegacyRationale is a compatibility alias carrying the same value as Rationale.", alias="kaiRationale")
+    rationale: Optional[StrictStr] = Field(default=None, description="Rationale explains why the risk gate assigned the score and required review.")
     risk_level: Optional[StrictStr] = Field(default=None, description="RiskLevel categorizes the score as low, medium, high, or critical.", alias="riskLevel")
-    risk_score: Optional[StrictInt] = Field(default=None, description="RiskScore is Kai's deterministic risk score from 0 to 100.", alias="riskScore")
+    risk_score: Optional[StrictInt] = Field(default=None, description="RiskScore is the deterministic risk score from 0 to 100.", alias="riskScore")
     status: Optional[StrictStr] = Field(default=None, description="Status is pending, approved, denied, or always_allow.")
     target: Optional[StrictStr] = Field(default=None, description="Target names the host or endpoint affected.")
     task_id: Optional[StrictStr] = Field(default=None, description="TaskID links the request to its task when present.", alias="taskId")
-    tool: Optional[StrictStr] = Field(default=None, description="Tool names the OpenCyber MCP tool or module requesting execution.")
-    __properties: ClassVar[List[str]] = ["action", "createdAt", "decidedAt", "decidedBy", "engagementId", "id", "kaiRationale", "riskLevel", "riskScore", "status", "target", "taskId", "tool"]
+    tool: Optional[StrictStr] = Field(default=None, description="Tool names the tool or module requesting execution.")
+    __properties: ClassVar[List[str]] = ["action", "command", "createdAt", "decidedAt", "decidedBy", "engagementId", "id", "kaiRationale", "rationale", "riskLevel", "riskScore", "status", "target", "taskId", "tool"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -93,12 +95,14 @@ class CyberApprovalView(BaseModel):
 
         _obj = cls.model_validate({
             "action": obj.get("action"),
+            "command": obj.get("command"),
             "createdAt": obj.get("createdAt"),
             "decidedAt": obj.get("decidedAt"),
             "decidedBy": obj.get("decidedBy"),
             "engagementId": obj.get("engagementId"),
             "id": obj.get("id"),
             "kaiRationale": obj.get("kaiRationale"),
+            "rationale": obj.get("rationale"),
             "riskLevel": obj.get("riskLevel"),
             "riskScore": obj.get("riskScore"),
             "status": obj.get("status"),

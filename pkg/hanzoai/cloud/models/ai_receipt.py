@@ -28,12 +28,13 @@ class AiReceipt(BaseModel):
     """ # noqa: E501
     var_class: Optional[StrictStr] = Field(default=None, description="Class is the model's class as billed: premium, ours or free (X-Hanzo-Usage-Class).", alias="class")
     fallback: Optional[StrictStr] = Field(default=None, description="Fallback is the model that answered in place of the one asked, in limited mode (X-Hanzo-Fallback).")
+    jin_shadow: Optional[StrictStr] = None
     paid_by: Optional[StrictStr] = Field(default=None, description="PaidBy is plan, credits or free (X-Hanzo-Paid-By); absent when the answer named no payer, as a free model's does.")
     reason: Optional[StrictStr] = Field(default=None, description="Reason is the refusal code that sent the request to the fallback (X-Hanzo-Usage-Reason).")
     routed: Optional[StrictStr] = Field(default=None, description="Routed is the model `auto` resolved to (X-Routed-Model).")
     served: Optional[StrictStr] = Field(default=None, description="Served is the model that answered (X-Hanzo-Served).")
     usage: Optional[StrictStr] = Field(default=None, description="Usage is where that class stands for the payer: ok, near or limited (X-Hanzo-Usage).")
-    __properties: ClassVar[List[str]] = ["class", "fallback", "paid_by", "reason", "routed", "served", "usage"]
+    __properties: ClassVar[List[str]] = ["class", "fallback", "jin_shadow", "paid_by", "reason", "routed", "served", "usage"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -88,6 +89,7 @@ class AiReceipt(BaseModel):
         _obj = cls.model_validate({
             "class": obj.get("class"),
             "fallback": obj.get("fallback"),
+            "jin_shadow": obj.get("jin_shadow"),
             "paid_by": obj.get("paid_by"),
             "reason": obj.get("reason"),
             "routed": obj.get("routed"),

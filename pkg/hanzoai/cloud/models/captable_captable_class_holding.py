@@ -17,8 +17,8 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
-from typing import Any, ClassVar, Dict, List, Optional
+from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr
+from typing import Any, ClassVar, Dict, List, Optional, Union
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -30,8 +30,9 @@ class CaptableCaptableClassHolding(BaseModel):
     class_type: Optional[StrictStr] = Field(default=None, description="ClassType is COMMON or PREFERRED.", alias="classType")
     issued: Optional[StrictInt] = Field(default=None, description="Issued is how many shares of the class have been issued.")
     name: Optional[StrictStr] = Field(default=None, description="Name is the class name.")
+    ownership_pct: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="OwnershipPct is issued as a percentage of the company's outstandingShares, to two decimals. The classes' percentages add to exactly 100.00, shared out by the largest remainder; 0 when nothing is issued.", alias="ownershipPct")
     share_class_id: Optional[StrictStr] = Field(default=None, description="ShareClassID addresses the class this position is for.", alias="shareClassId")
-    __properties: ClassVar[List[str]] = ["authorized", "classType", "issued", "name", "shareClassId"]
+    __properties: ClassVar[List[str]] = ["authorized", "classType", "issued", "name", "ownershipPct", "shareClassId"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -88,6 +89,7 @@ class CaptableCaptableClassHolding(BaseModel):
             "classType": obj.get("classType"),
             "issued": obj.get("issued"),
             "name": obj.get("name"),
+            "ownershipPct": obj.get("ownershipPct"),
             "shareClassId": obj.get("shareClassId")
         })
         return _obj

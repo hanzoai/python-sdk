@@ -19,6 +19,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional, Union
+from hanzoai.cloud.models.eval_run_ref import EvalRunRef
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -31,11 +32,12 @@ class EvalScoreView(BaseModel):
     id: Optional[StrictStr] = Field(default=None, description="ID is the score event's handle.")
     name: Optional[StrictStr] = Field(default=None, description="Name is the score name, which a rubric of the same name governs.")
     run_name: Optional[StrictStr] = Field(default=None, description="RunName is the run this score was recorded under, when it came from one.", alias="runName")
+    run_ref: Optional[EvalRunRef] = Field(default=None, description="Ref is the shared typed execution reference linking this score across science planes.", alias="runRef")
     string_value: Optional[StrictStr] = Field(default=None, description="StringValue is the label of a CATEGORICAL score.", alias="stringValue")
     timestamp: Optional[StrictStr] = Field(default=None, description="Timestamp is when the score was recorded.")
     trace_id: Optional[StrictStr] = Field(default=None, description="TraceID is the model call this score grades, when it grades one.", alias="traceId")
     value: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="Value is the numeric score; for BOOLEAN it is 0 or 1.")
-    __properties: ClassVar[List[str]] = ["comment", "dataType", "id", "name", "runName", "stringValue", "timestamp", "traceId", "value"]
+    __properties: ClassVar[List[str]] = ["comment", "dataType", "id", "name", "runName", "runRef", "stringValue", "timestamp", "traceId", "value"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -76,6 +78,9 @@ class EvalScoreView(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of run_ref
+        if self.run_ref:
+            _dict['runRef'] = self.run_ref.to_dict()
         return _dict
 
     @classmethod
@@ -93,6 +98,7 @@ class EvalScoreView(BaseModel):
             "id": obj.get("id"),
             "name": obj.get("name"),
             "runName": obj.get("runName"),
+            "runRef": EvalRunRef.from_dict(obj["runRef"]) if obj.get("runRef") is not None else None,
             "stringValue": obj.get("stringValue"),
             "timestamp": obj.get("timestamp"),
             "traceId": obj.get("traceId"),

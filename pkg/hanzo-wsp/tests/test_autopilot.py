@@ -21,7 +21,7 @@ from hanzo_wsp.autopilot import (
     DecontaminationGuard,
     WatermarkSubmissionGate,
     upload_artifact,
-    dispatch_fleet_job,
+    create_run,
     register_expected_runs,
 )
 
@@ -162,20 +162,14 @@ def test_hanzo_science_client_helpers():
     )
 
     register_expected_runs("study-1", [{"benchmark": "rsi.code", "split": "dev"}], client=client)
-    dispatch_fleet_job(
-        {"cmd": "gen wsp autopilot"},
-        target="gpu-h100",
-        idempotency_key="idem-123",
-        worker_budget_seconds=1800,
-        client=client,
-    )
+    create_run({"dispatch": True, "kind": "test", "target": "dgx", "command": "gen wsp autopilot"}, client=client)
     raw = b'{"delta": 0.05}'
     art = upload_artifact("wsp_patch", "run-1", raw, media_type="application/json", client=client)
 
     assert len(calls) == 3
     assert calls[0][1] == "https://api.hanzo.ai/v1/research/studies/study-1/expected-runs"
-    assert calls[1][1] == "https://api.hanzo.ai/v1/flow/namespaces/runs/activities"
-    assert calls[1][3]["Idempotency-Key"] == "idem-123"
+    assert calls[1][1] == "https://api.hanzo.ai/v1/science/runs"
+    assert calls[1][2]["target"] == "dgx"
     assert calls[2][1] == "https://api.hanzo.ai/v1/research/artifacts"
     assert calls[2][2]["content"] == base64.b64encode(raw).decode("ascii")
     assert calls[2][2]["sha256"] == hashlib.sha256(raw).hexdigest()

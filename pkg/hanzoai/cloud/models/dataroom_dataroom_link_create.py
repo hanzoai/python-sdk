@@ -27,15 +27,16 @@ class DataroomDataroomLinkCreate(BaseModel):
     DataroomDataroomLinkCreate
     """ # noqa: E501
     allow_download: Optional[Any] = Field(default=None, alias="allowDownload")
-    allow_list: Optional[List[Any]] = Field(default=None, description="AllowList narrows which addresses pass the email gate. Optional; an entry may be a full address (\"ada@example.com\"), an \"@domain.com\" suffix, or a bare \"domain.com\". An omitted or EMPTY list admits everyone, so a link with no list enforces the email gate alone.", alias="allowList")
+    allow_list: Optional[List[Any]] = Field(default=None, description="AllowList narrows which addresses pass the email gate. Optional; an entry may be a full address (\"ada@example.com\"), an \"@domain.com\" suffix, or a bare \"domain.com\". An omitted or EMPTY list admits everyone, so a link with no list enforces the email gate alone. It must be an array of strings: a value of any other shape is refused 400, never dropped, because a dropped list would admit everyone.", alias="allowList")
     dataroom_id: Optional[Any] = Field(default=None, alias="dataroomId")
-    deny_list: Optional[List[Any]] = Field(default=None, description="DenyList rejects addresses, in the same three forms as the allow list. Optional. It is checked BEFORE the allow list, so deny always wins.", alias="denyList")
+    deny_list: Optional[List[Any]] = Field(default=None, description="DenyList rejects addresses, in the same three forms as the allow list. Optional. It is checked BEFORE the allow list, so deny always wins. Like the allow list it must be an array of strings.", alias="denyList")
     document_id: Optional[Any] = Field(default=None, alias="documentId")
     email_protected: Optional[Any] = Field(default=None, alias="emailProtected")
+    enable_watermark: Optional[Any] = Field(default=None, alias="enableWatermark")
     expires_at: Optional[Any] = Field(default=None, alias="expiresAt")
     name: Optional[Any] = None
     password: Optional[Any] = None
-    __properties: ClassVar[List[str]] = ["allowDownload", "allowList", "dataroomId", "denyList", "documentId", "emailProtected", "expiresAt", "name", "password"]
+    __properties: ClassVar[List[str]] = ["allowDownload", "allowList", "dataroomId", "denyList", "documentId", "emailProtected", "enableWatermark", "expiresAt", "name", "password"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -96,6 +97,11 @@ class DataroomDataroomLinkCreate(BaseModel):
         if self.email_protected is None and "email_protected" in self.model_fields_set:
             _dict['emailProtected'] = None
 
+        # set to None if enable_watermark (nullable) is None
+        # and model_fields_set contains the field
+        if self.enable_watermark is None and "enable_watermark" in self.model_fields_set:
+            _dict['enableWatermark'] = None
+
         # set to None if expires_at (nullable) is None
         # and model_fields_set contains the field
         if self.expires_at is None and "expires_at" in self.model_fields_set:
@@ -129,6 +135,7 @@ class DataroomDataroomLinkCreate(BaseModel):
             "denyList": obj.get("denyList"),
             "documentId": obj.get("documentId"),
             "emailProtected": obj.get("emailProtected"),
+            "enableWatermark": obj.get("enableWatermark"),
             "expiresAt": obj.get("expiresAt"),
             "name": obj.get("name"),
             "password": obj.get("password")

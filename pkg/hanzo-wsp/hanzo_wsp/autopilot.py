@@ -7,7 +7,7 @@
     - ``K=5`` watermark + ``P_reserved`` ``SUBMIT`` / ``WITHDRAW`` ``WatermarkSubmissionGate``
     - Official Hanzo Science client helpers:
         * ``register_expected_runs``
-        * ``dispatch_fleet_job`` (``/v1/flow/namespaces/runs/activities``)
+        * ``create_run`` (``/v1/science/runs``)
         * ``upload_artifact`` (base64 -> ``/v1/research/artifacts``)
 """
 
@@ -54,7 +54,7 @@ __all__ = [
     "SurgicalAutopilot",
     "HanzoScienceClient",
     "register_expected_runs",
-    "dispatch_fleet_job",
+    "create_run",
     "upload_artifact",
 ]
 
@@ -623,7 +623,7 @@ def _default_urllib_transport(
 
 
 class HanzoScienceClient:
-    """Lightweight stdlib client for Hanzo Science (`/v1/research` & `/v1/flow`)."""
+    """Lightweight stdlib client for Hanzo Science (`/v1/science` & `/v1/research`)."""
 
     def __init__(
         self,
@@ -688,30 +688,9 @@ class HanzoScienceClient:
             payload["project"] = project or self.project
         return self._post(f"/v1/research/studies/{quote(study_id, safe='')}/expected-runs", payload)
 
-    def dispatch_fleet_job(
-        self,
-        payload: Mapping[str, Any],
-        *,
-        namespace: str = "runs",
-        activity_type: str = "wsp.autopilot",
-        target: str | None = None,
-        idempotency_key: str | None = None,
-        worker_budget_seconds: int | None = None,
-    ) -> dict[str, Any]:
-        """Dispatch a fleet job via ``/v1/flow/namespaces/runs/activities``."""
-        body: dict[str, Any] = {
-            "activity_type": activity_type,
-            "input": dict(payload),
-        }
-        if target:
-            body["task_queue"] = target
-        if worker_budget_seconds is not None:
-            body["worker_budget_seconds"] = int(worker_budget_seconds)
-        extra: dict[str, str] = {}
-        if idempotency_key:
-            body["idempotency_key"] = idempotency_key
-            extra["Idempotency-Key"] = idempotency_key
-        return self._post(f"/v1/flow/namespaces/{quote(namespace, safe='')}/activities", body, extra or None)
+    def create_run(self, run: Mapping[str, Any]) -> dict[str, Any]:
+        """Queue (``dispatch: True``) or record a run on ``POST /v1/science/runs``."""
+        return self._post("/v1/science/runs", dict(run))
 
     def upload_artifact(
         self,
@@ -751,25 +730,9 @@ def register_expected_runs(
     return (client or HanzoScienceClient()).register_expected_runs(study_id, expected_runs, project=project)
 
 
-def dispatch_fleet_job(
-    payload: Mapping[str, Any],
-    *,
-    namespace: str = "runs",
-    activity_type: str = "wsp.autopilot",
-    target: str | None = None,
-    idempotency_key: str | None = None,
-    worker_budget_seconds: int | None = None,
-    client: HanzoScienceClient | None = None,
-) -> dict[str, Any]:
-    """Module-level helper dispatching to ``/v1/flow/namespaces/runs/activities``."""
-    return (client or HanzoScienceClient()).dispatch_fleet_job(
-        payload,
-        namespace=namespace,
-        activity_type=activity_type,
-        target=target,
-        idempotency_key=idempotency_key,
-        worker_budget_seconds=worker_budget_seconds,
-    )
+def create_run(run: Mapping[str, Any], *, client: HanzoScienceClient | None = None) -> dict[str, Any]:
+    """Module-level helper calling ``HanzoScienceClient.create_run``."""
+    return (client or HanzoScienceClient()).create_run(run)
 
 
 def upload_artifact(

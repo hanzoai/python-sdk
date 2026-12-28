@@ -29,6 +29,7 @@ from hanzoai.cloud.models.link_link_list import LinkLinkList
 from hanzoai.cloud.models.link_link_view import LinkLinkView
 from hanzoai.cloud.models.link_revoke_resp import LinkRevokeResp
 from hanzoai.cloud.models.link_route_plan import LinkRoutePlan
+from hanzoai.cloud.models.link_share_link_req import LinkShareLinkReq
 from hanzoai.cloud.models.link_summary_resp import LinkSummaryResp
 
 from hanzoai.cloud.api_client import ApiClient, RequestSerialized
@@ -314,6 +315,7 @@ class LinkApi:
     @validate_call
     def get_link(
         self,
+        scope: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -329,8 +331,10 @@ class LinkApi:
     ) -> LinkLinkList:
         """Lists your linked accounts and the devices they sit on.
 
-        Lists your linked accounts and the devices they sit on.  It answers the caller's own links plus a devices projection of the same rows folded per machine — the cross-machine \"AI Providers / Accounts\" view. A device is a projection, not a stored entity: its labels come from its most-recently-seen account, so there is no device to create and none to garbage-collect. Revoked links are INCLUDED rather than dropped, because a logged-out account keeps its usage history and audit trail. Scoped to the caller: a validated principal and a non-empty org, else 403.
+        Lists your linked accounts and the devices they sit on.  It answers the caller's own links plus a devices projection of the same rows folded per machine — the cross-machine \"AI Providers / Accounts\" view. With `scope=team` or `scope=all`, it also includes active (`status='linked'`) links in the same org whose `share_scope` is `team` or `org`, marking `owned: false` on teammates' links. Private links of teammates and links from other orgs are never returned. Revoked own links are INCLUDED rather than dropped, because a logged-out account keeps its usage history and audit trail. Scoped to the caller: a validated principal and a non-empty org, else 403.
 
+        :param scope:
+        :type scope: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -354,6 +358,7 @@ class LinkApi:
         """ # noqa: E501
 
         _param = self._get_link_serialize(
+            scope=scope,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -377,6 +382,7 @@ class LinkApi:
     @validate_call
     def get_link_with_http_info(
         self,
+        scope: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -392,8 +398,10 @@ class LinkApi:
     ) -> ApiResponse[LinkLinkList]:
         """Lists your linked accounts and the devices they sit on.
 
-        Lists your linked accounts and the devices they sit on.  It answers the caller's own links plus a devices projection of the same rows folded per machine — the cross-machine \"AI Providers / Accounts\" view. A device is a projection, not a stored entity: its labels come from its most-recently-seen account, so there is no device to create and none to garbage-collect. Revoked links are INCLUDED rather than dropped, because a logged-out account keeps its usage history and audit trail. Scoped to the caller: a validated principal and a non-empty org, else 403.
+        Lists your linked accounts and the devices they sit on.  It answers the caller's own links plus a devices projection of the same rows folded per machine — the cross-machine \"AI Providers / Accounts\" view. With `scope=team` or `scope=all`, it also includes active (`status='linked'`) links in the same org whose `share_scope` is `team` or `org`, marking `owned: false` on teammates' links. Private links of teammates and links from other orgs are never returned. Revoked own links are INCLUDED rather than dropped, because a logged-out account keeps its usage history and audit trail. Scoped to the caller: a validated principal and a non-empty org, else 403.
 
+        :param scope:
+        :type scope: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -417,6 +425,7 @@ class LinkApi:
         """ # noqa: E501
 
         _param = self._get_link_serialize(
+            scope=scope,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -440,6 +449,7 @@ class LinkApi:
     @validate_call
     def get_link_without_preload_content(
         self,
+        scope: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -455,8 +465,10 @@ class LinkApi:
     ) -> RESTResponseType:
         """Lists your linked accounts and the devices they sit on.
 
-        Lists your linked accounts and the devices they sit on.  It answers the caller's own links plus a devices projection of the same rows folded per machine — the cross-machine \"AI Providers / Accounts\" view. A device is a projection, not a stored entity: its labels come from its most-recently-seen account, so there is no device to create and none to garbage-collect. Revoked links are INCLUDED rather than dropped, because a logged-out account keeps its usage history and audit trail. Scoped to the caller: a validated principal and a non-empty org, else 403.
+        Lists your linked accounts and the devices they sit on.  It answers the caller's own links plus a devices projection of the same rows folded per machine — the cross-machine \"AI Providers / Accounts\" view. With `scope=team` or `scope=all`, it also includes active (`status='linked'`) links in the same org whose `share_scope` is `team` or `org`, marking `owned: false` on teammates' links. Private links of teammates and links from other orgs are never returned. Revoked own links are INCLUDED rather than dropped, because a logged-out account keeps its usage history and audit trail. Scoped to the caller: a validated principal and a non-empty org, else 403.
 
+        :param scope:
+        :type scope: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -480,6 +492,7 @@ class LinkApi:
         """ # noqa: E501
 
         _param = self._get_link_serialize(
+            scope=scope,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -498,6 +511,7 @@ class LinkApi:
 
     def _get_link_serialize(
         self,
+        scope,
         _request_auth,
         _content_type,
         _headers,
@@ -520,6 +534,10 @@ class LinkApi:
 
         # process the path parameters
         # process the query parameters
+        if scope is not None:
+            
+            _query_params.append(('scope', scope))
+            
         # process the header parameters
         # process the form parameters
         # process the body parameter
@@ -2140,6 +2158,296 @@ class LinkApi:
         return self.api_client.param_serialize(
             method='GET',
             resource_path='/v1/link/usage/summary',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def patch_link_by_id_share(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the link to update, from the path. Scoped to the caller, so another user's or org's id is a 404.")],
+        link_share_link_req: LinkShareLinkReq,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> LinkLinkView:
+        """Updates the opt-in sharing scope (`private`, `team`, or `org`) of one of the caller's own linked accounts.
+
+        Updates the opt-in sharing scope (`private`, `team`, or `org`) of one of the caller's own linked accounts.  Strictly owner-only: another user's or another org's id answers 404 so cross-scope probes cannot confirm existence. Sharing is opt-in and defaults to `private`.
+
+        :param id: ID is the link to update, from the path. Scoped to the caller, so another user's or org's id is a 404. (required)
+        :type id: str
+        :param link_share_link_req: (required)
+        :type link_share_link_req: LinkShareLinkReq
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._patch_link_by_id_share_serialize(
+            id=id,
+            link_share_link_req=link_share_link_req,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "LinkLinkView",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def patch_link_by_id_share_with_http_info(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the link to update, from the path. Scoped to the caller, so another user's or org's id is a 404.")],
+        link_share_link_req: LinkShareLinkReq,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[LinkLinkView]:
+        """Updates the opt-in sharing scope (`private`, `team`, or `org`) of one of the caller's own linked accounts.
+
+        Updates the opt-in sharing scope (`private`, `team`, or `org`) of one of the caller's own linked accounts.  Strictly owner-only: another user's or another org's id answers 404 so cross-scope probes cannot confirm existence. Sharing is opt-in and defaults to `private`.
+
+        :param id: ID is the link to update, from the path. Scoped to the caller, so another user's or org's id is a 404. (required)
+        :type id: str
+        :param link_share_link_req: (required)
+        :type link_share_link_req: LinkShareLinkReq
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._patch_link_by_id_share_serialize(
+            id=id,
+            link_share_link_req=link_share_link_req,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "LinkLinkView",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def patch_link_by_id_share_without_preload_content(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the link to update, from the path. Scoped to the caller, so another user's or org's id is a 404.")],
+        link_share_link_req: LinkShareLinkReq,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Updates the opt-in sharing scope (`private`, `team`, or `org`) of one of the caller's own linked accounts.
+
+        Updates the opt-in sharing scope (`private`, `team`, or `org`) of one of the caller's own linked accounts.  Strictly owner-only: another user's or another org's id answers 404 so cross-scope probes cannot confirm existence. Sharing is opt-in and defaults to `private`.
+
+        :param id: ID is the link to update, from the path. Scoped to the caller, so another user's or org's id is a 404. (required)
+        :type id: str
+        :param link_share_link_req: (required)
+        :type link_share_link_req: LinkShareLinkReq
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._patch_link_by_id_share_serialize(
+            id=id,
+            link_share_link_req=link_share_link_req,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "LinkLinkView",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _patch_link_by_id_share_serialize(
+        self,
+        id,
+        link_share_link_req,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if id is not None:
+            _path_params['id'] = id
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if link_share_link_req is not None:
+            _body_params = link_share_link_req
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='PATCH',
+            resource_path='/v1/link/{id}/share',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,

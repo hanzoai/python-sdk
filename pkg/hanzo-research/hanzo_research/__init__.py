@@ -92,13 +92,10 @@ from .spool import SpoolCursor, SpoolReport, Spooler
 from .tasks import (
     DEFAULT_JOBS_NAMESPACE,
     DEFAULT_RETRY_POLICY,
-    FLEET_WORKERS_PATH,
-    FLOW_EVENTS_PATH,
-    LinkedMachine,
-    infer_machine_backends,
     parse_targets,
     resolve_task_queue,
 )
+from .science import EVENTS_PATH, MACHINES_PATH, RUNS_PATH, Machines, Runs, Science
 from .controller import (
     AutonomousController,
     CampaignRegistry,
@@ -243,12 +240,14 @@ __all__ = [
     "Provenance",
     "capture",
     "ResearchWal",
-    "LinkedMachine",
+    "Science",
+    "Runs",
+    "Machines",
+    "RUNS_PATH",
+    "MACHINES_PATH",
+    "EVENTS_PATH",
     "DEFAULT_JOBS_NAMESPACE",
-    "FLOW_EVENTS_PATH",
-    "FLEET_WORKERS_PATH",
     "DEFAULT_RETRY_POLICY",
-    "infer_machine_backends",
     "parse_targets",
     "resolve_task_queue",
     "ResearchBudget",

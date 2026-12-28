@@ -452,12 +452,10 @@ against api.hanzo.ai and prints pass or fail per rule. Release: tag `hanzo-kai-v
 
 ## hanzo-research — evals on the cloud, reads of `/v1/research` and `/v1/benchmark`
 
-Worker placement reads the current fleet activity's history length and server heartbeat time.
-A live record must match both. An activity restart can leave older events at higher sequence
-numbers. A fleet node takes precedence over the same host's desktop registration. Cloud
-authorizes fleet submissions. Personal devices still require `run_jobs`.
-
-`hanzo-research jobs submit --pool dgx,evo,isis,ra` selects a single consenting device from fresh worker heartbeats. Explicit placement requires the requested capacity, backend and model pins. No match leaves the job unsubmitted. Scored runs go through Eval.
+Every run goes through `/v1/science`: `client.science.runs` and `client.science.machines` in
+`hanzoai` and `hanzo_research`. Cloud resolves a target, deduplicates on `idempotency_key` and says
+why a run waits; the client places nothing. Schedules alone stay on `/v1/flow/namespaces`, which
+Science has no route for.
 
 `pkg/hanzo-research` (`import hanzo_research`, command `hanzo-research`) is the Python peer
 of the Rust crate `hanzo-research` (hanzoai/ml). **A scored run has one producer, the eval
@@ -529,15 +527,15 @@ tool; there is no twin spelling, and `--json` is accepted on every command (JSON
 | one id (run, study or job) | `status ID` | `status id=` | `status ID` | `{kind, id, data}` |
 | cloud evidence | `ledger` | `ledger` | `ledger` | `{data, total}` |
 | the local write-ahead ledger, filed to the cloud | | | `sync` | |
-| machines | `machines` | `machines` | `machines` | `{count, data}` |
-| GPU jobs | `jobs`, `jobs cancel ID` | `jobs` (`list`, `cancel`, `submit`) | `jobs` (`list`, `cancel`, `submit`, `dupes`, ...) | `{namespace, count, data}` |
-| recurring jobs | | `schedule` | `schedule` (`create`, `list`, `describe`, `trigger`, `pause`, `resume`, `delete`) | |
-| managed Science job | `dispatch`, `cancel ID` | `dispatch`, `cancel` | `dispatch`, `cancel ID` | the receipt |
+| machines | `science machines` | `science` | `machines` | `{count, data}` |
+| queue a run | `science run` | `science` | `run` | the receipt |
+| runs on the queue | `science runs` | `science` | `queue` | `{count, data}` |
+| cancel a run | `science cancel ID` | `science` | `cancel ID` | `{run_id, job_id}` |
+| recurring jobs | | | `schedule` (`create`, `list`, `describe`, `trigger`, `pause`, `resume`, `delete`) | |
 | write | `start study\|run` | `eval` (a scored run) | `eval run` (a scored run), `post` (definitions) | |
 
-`dispatch` is the managed Science job (`POST /v1/research/dispatch`) on every surface; a command queued on a
-machine is `jobs submit`. `ledger` is the cloud evidence on every surface; the local write-ahead log is read
-with `query --dir` and filed with `sync`. `--limit N` takes the first N records; `jobs` defaults to 20. A word
+`ledger` is the cloud evidence on every surface; the local write-ahead log is read with `query --dir`
+and filed with `sync`. `--limit N` takes the first N records. A word
 that is no verb is refused in one line that names the right one (`argparse` errors go through `cli.Parser.error`
 and `cli.MEANT`). The reads of `studies`, `benchmarks` and `papers` answer a list here and `{data, total}` in
 the CLI and the MCP tool.

@@ -19,6 +19,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional, Union
+from hanzoai.cloud.models.eval_run_ref import EvalRunRef
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -32,10 +33,11 @@ class EvalScoreReq(BaseModel):
     dataset_name: Optional[StrictStr] = Field(default=None, description="Dataset attaches the score to one dataset.", alias="datasetName")
     name: StrictStr = Field(description="Name is the score name. A rubric of the same name, if the org has declared one, decides this score's type and the values it may take.")
     run_name: Optional[StrictStr] = Field(default=None, description="RunName attaches the score to one run.", alias="runName")
+    run_ref: Optional[EvalRunRef] = Field(default=None, description="Ref optionally attaches the shared typed execution reference (run_id, study_id, benchmark_id, candidate_id, item_id, trace_id) to this score event.", alias="runRef")
     string_value: Optional[StrictStr] = Field(default=None, description="StringValue is the label of a CATEGORICAL score, which must be one the rubric allows.", alias="stringValue")
     trace_id: Optional[StrictStr] = Field(default=None, description="TraceID attaches the score to one model call.", alias="traceId")
     value: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="Value is the numeric score, which must be finite: NaN and Inf are refused. A BOOLEAN score takes 0 or 1.")
-    __properties: ClassVar[List[str]] = ["comment", "dataType", "datasetItemId", "datasetName", "name", "runName", "stringValue", "traceId", "value"]
+    __properties: ClassVar[List[str]] = ["comment", "dataType", "datasetItemId", "datasetName", "name", "runName", "runRef", "stringValue", "traceId", "value"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -76,6 +78,9 @@ class EvalScoreReq(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of run_ref
+        if self.run_ref:
+            _dict['runRef'] = self.run_ref.to_dict()
         return _dict
 
     @classmethod
@@ -94,6 +99,7 @@ class EvalScoreReq(BaseModel):
             "datasetName": obj.get("datasetName"),
             "name": obj.get("name"),
             "runName": obj.get("runName"),
+            "runRef": EvalRunRef.from_dict(obj["runRef"]) if obj.get("runRef") is not None else None,
             "stringValue": obj.get("stringValue"),
             "traceId": obj.get("traceId"),
             "value": obj.get("value")

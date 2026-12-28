@@ -32,10 +32,11 @@ class SocialPostCreateIn(BaseModel):
     channels: Optional[List[StrictStr]] = Field(default=None, description="Channels fans the post out across multiple social networks in one call (for example [\"x\", \"linkedin\", \"bluesky\"]).")
     content: Optional[StrictStr] = Field(default=None, description="Content is the text body of the post (required, bounded at 8192 characters).")
     group: Optional[StrictStr] = Field(default=None, description="Group fans the post out across all connected channels in the named employee or brand group (for example \"Antje Worring\" or \"Hanzo AI\").")
+    idempotency_key: Optional[StrictStr] = Field(default=None, description="IdempotencyKey makes the create safe to repeat: the same key again returns the posts the first call made and sends nothing.", alias="idempotencyKey")
     media: Optional[List[StrictStr]] = Field(default=None, description="Media attaches up to 10 image or video URLs to the post.")
     schedule_at: Optional[StrictInt] = Field(default=None, description="ScheduleAt is the unix timestamp in seconds when a scheduled post becomes due (0 or <= now publishes immediately when Status is \"scheduled\" or \"now\").", alias="scheduleAt")
     status: Optional[StrictStr] = Field(default=None, description="Status sets the initial lifecycle: \"draft\", \"scheduled\", or \"now\" (alias for immediate publish). When omitted, defaults to \"scheduled\" if ScheduleAt > 0, else \"draft\".")
-    __properties: ClassVar[List[str]] = ["accountId", "accountIds", "channel", "channels", "content", "group", "media", "scheduleAt", "status"]
+    __properties: ClassVar[List[str]] = ["accountId", "accountIds", "channel", "channels", "content", "group", "idempotencyKey", "media", "scheduleAt", "status"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -94,6 +95,7 @@ class SocialPostCreateIn(BaseModel):
             "channels": obj.get("channels"),
             "content": obj.get("content"),
             "group": obj.get("group"),
+            "idempotencyKey": obj.get("idempotencyKey"),
             "media": obj.get("media"),
             "scheduleAt": obj.get("scheduleAt"),
             "status": obj.get("status")

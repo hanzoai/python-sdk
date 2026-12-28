@@ -32,7 +32,8 @@ class DataroomDataroomLink(BaseModel):
     dataroom_id: Optional[StrictStr] = Field(default=None, description="DataroomId is the room the link opens, null for a single-document link.", alias="dataroomId")
     deny_list: Optional[List[StrictStr]] = Field(default=None, description="DenyList rejects addresses, in the same three forms as the allow list, and is checked BEFORE it — so deny always wins.", alias="denyList")
     document_id: Optional[StrictStr] = Field(default=None, description="DocumentId is the document the link opens, null for a room link.", alias="documentId")
-    email_protected: Optional[StrictBool] = Field(default=None, description="EmailProtected is whether a visitor must state an address to enter.", alias="emailProtected")
+    email_protected: Optional[StrictBool] = Field(default=None, description="EmailProtected is whether a visitor must state an address to enter. It is always true for a link that names an address in either list.", alias="emailProtected")
+    enable_watermark: Optional[StrictBool] = Field(default=None, description="EnableWatermark is whether viewer sessions render a dynamic viewer watermark.", alias="enableWatermark")
     expires_at: Optional[StrictInt] = Field(default=None, description="ExpiresAt is when the link closes, in unix milliseconds; null never expires.", alias="expiresAt")
     has_password: Optional[StrictBool] = Field(default=None, description="HasPassword reports THAT a password is set. The stored form is a bcrypt hash and no route returns it.", alias="hasPassword")
     id: Optional[StrictStr] = Field(default=None, description="ID is the link id — the public token a visitor opens the room with.")
@@ -40,7 +41,7 @@ class DataroomDataroomLink(BaseModel):
     link_type: Optional[StrictStr] = Field(default=None, description="LinkType is DATAROOM_LINK or DOCUMENT_LINK.", alias="linkType")
     name: Optional[StrictStr] = Field(default=None, description="Name is the link's label, null when none was given.")
     updated_at: Optional[StrictInt] = Field(default=None, description="UpdatedAt is when the link last changed, in unix milliseconds.", alias="updatedAt")
-    __properties: ClassVar[List[str]] = ["allowDownload", "allowList", "createdAt", "dataroomId", "denyList", "documentId", "emailProtected", "expiresAt", "hasPassword", "id", "isArchived", "linkType", "name", "updatedAt"]
+    __properties: ClassVar[List[str]] = ["allowDownload", "allowList", "createdAt", "dataroomId", "denyList", "documentId", "emailProtected", "enableWatermark", "expiresAt", "hasPassword", "id", "isArchived", "linkType", "name", "updatedAt"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -100,6 +101,7 @@ class DataroomDataroomLink(BaseModel):
             "denyList": obj.get("denyList"),
             "documentId": obj.get("documentId"),
             "emailProtected": obj.get("emailProtected"),
+            "enableWatermark": obj.get("enableWatermark"),
             "expiresAt": obj.get("expiresAt"),
             "hasPassword": obj.get("hasPassword"),
             "id": obj.get("id"),

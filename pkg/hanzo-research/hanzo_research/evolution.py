@@ -22,13 +22,14 @@ Supports:
       5. `map_elites_asha` (quality-diversity + successive halving)
       6. `hanzo_hybrid` (cached-repr screening + GP-EI + MAP-Elites/RegEvo + gene transfer)
   - Durable WAL persistence (`ResearchWal`), memory-aware GPU admission (`ResourceAdmissionPolicy`),
-    `CloudLeaseManager` leases, and `hanzoai/tasks` (`hanzod`) dispatch helpers.
+    `CloudLeaseManager` leases, and `/v1/science/runs` dispatch.
 """
 from __future__ import annotations
 
 from collections import deque
 from dataclasses import dataclass, field
 import json
+import shlex
 import math
 import os
 from pathlib import Path
@@ -1439,18 +1440,16 @@ class PopulationLedger:
         items.sort(key=lambda g: (g.generation, g.genome_id))
         return items
 
-    def dispatch_via_tasks(
+    def dispatch(
         self,
         client: Research,
         genome: GenomeRecord,
         command: Sequence[str],
         *,
-        target: str = "local",
+        target: str | None = None,
         lease_manager: CloudLeaseManager | None = None,
     ) -> dict[str, Any]:
-        """Dispatch a genome evaluation durably through `hanzoai/tasks` (`hanzod`) with optional lease claim."""
-        from . import tasks as sdk_tasks
-
+        """Queue a genome evaluation on `/v1/science/runs` with optional lease claim."""
         genome.finalize()
         lease_info: dict[str, Any] = {}
         if lease_manager is not None:
@@ -1464,20 +1463,17 @@ class PopulationLedger:
             }
             if not acquired:
                 return {"dispatched": False, "reason": "lease_held_by_peer", "lease": lease_info}
-        payload = {
-            "genome_id": genome.genome_id,
-            "digest": genome.digest(),
-            "population": genome.population,
-            "benchmark": genome.benchmark,
-            "command": list(command),
-        }
-        resp = sdk_tasks.dispatch_task(
-            client,
-            payload,
+        made = client.science.runs.create(
+            dispatch=True,
+            kind="bench",
+            study_id=genome.population,
+            benchmark_id=genome.benchmark,
+            candidate_id=genome.genome_id,
+            command=shlex.join(command),
             target=target or None,
-            job_id=f"evo-{genome.genome_id}",
             required_backend="CUDA" if genome.config.requires_gpu_backbone() else "CPU",
+            idempotency_key=f"evo-{genome.genome_id}",
         )
         self.wal.append("genome_dispatched", {"genome_id": genome.genome_id, "target": target, "lease": lease_info})
-        return {"dispatched": True, "task": resp, "lease": lease_info}
+        return {"dispatched": True, "run": made, "lease": lease_info}
 

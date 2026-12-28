@@ -31,8 +31,9 @@ class WalletCreateWalletIn(BaseModel):
     chain: Optional[StrictStr] = Field(default=None, description="Chain is the EVM chain this wallet is for, as \"eip155:<n>\" or a bare decimal chain id. Optional; a Safe defaults to the Hanzo L1 (36963).")
     custody: Optional[StrictStr] = Field(default=None, description="Custody selects the signing backend: \"kms\" (in-process, always available), \"mpc\" or \"treasury\" (the deployed MPC ring), or \"safe\" (a Safe smart wallet owned by an MPC key). Empty uses the deployment's default. A backend that is not configured fails CLOSED with 503 rather than fabricating a signature.")
     name: Optional[StrictStr] = Field(default=None, description="Name is the wallet's display label. Optional.")
+    scheme: Optional[StrictStr] = Field(default=None, description="Scheme selects the wallet's cryptographic signature family: \"pulsar\" (pure post-quantum FIPS 204 ML-DSA-65), \"hybrid\" (EVM secp256k1 + ML-DSA-65), \"frost\" (Ed25519), or \"secp256k1\" (legacy EVM). Empty defaults to \"secp256k1\". P-256 and X-Wing are forbidden.")
     tier: Optional[StrictStr] = Field(default=None, description="Tier is the MPC wallet tier: hot, warm, cold, gas, bridge, contract_admin, validator, quarantine or disaster_recovery. Empty defaults to hot.")
-    __properties: ClassVar[List[str]] = ["accountId", "agent", "chain", "custody", "name", "tier"]
+    __properties: ClassVar[List[str]] = ["accountId", "agent", "chain", "custody", "name", "scheme", "tier"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -90,6 +91,7 @@ class WalletCreateWalletIn(BaseModel):
             "chain": obj.get("chain"),
             "custody": obj.get("custody"),
             "name": obj.get("name"),
+            "scheme": obj.get("scheme"),
             "tier": obj.get("tier")
         })
         return _obj

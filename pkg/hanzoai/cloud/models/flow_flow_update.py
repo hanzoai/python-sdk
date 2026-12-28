@@ -28,10 +28,12 @@ class FlowFlowUpdate(BaseModel):
     """ # noqa: E501
     data: Optional[Any] = None
     description: Optional[StrictStr] = Field(default=None, description="Description replaces the description when present.")
-    locked: Optional[StrictBool] = Field(default=None, description="Locked freezes or unfreezes the workflow against edits when present.")
-    name: Optional[StrictStr] = Field(default=None, description="Name renames the workflow when present.")
-    workflow: Optional[StrictStr] = Field(default=None, description="Workflow is the workflow's UUID, taken from the path.")
-    __properties: ClassVar[List[str]] = ["data", "description", "locked", "name", "workflow"]
+    enabled: Optional[StrictBool] = Field(default=None, description="Enabled activates or deactivates the flow and arms/disarms its durable schedule when present.")
+    flow: Optional[StrictStr] = Field(default=None, description="Flow is the flow's id, taken from the path.")
+    locked: Optional[StrictBool] = Field(default=None, description="Locked freezes or unfreezes the flow against edits when present.")
+    name: Optional[StrictStr] = Field(default=None, description="Name renames the flow when present.")
+    schedule: Optional[StrictStr] = Field(default=None, description="Schedule sets or clears the top-level cron schedule when present.")
+    __properties: ClassVar[List[str]] = ["data", "description", "enabled", "flow", "locked", "name", "schedule"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -91,9 +93,11 @@ class FlowFlowUpdate(BaseModel):
         _obj = cls.model_validate({
             "data": obj.get("data"),
             "description": obj.get("description"),
+            "enabled": obj.get("enabled"),
+            "flow": obj.get("flow"),
             "locked": obj.get("locked"),
             "name": obj.get("name"),
-            "workflow": obj.get("workflow")
+            "schedule": obj.get("schedule")
         })
         return _obj
 

@@ -33,11 +33,13 @@ class ResearchEvolutionCandidate(BaseModel):
     artifact_digest: Optional[StrictStr] = Field(default=None, description="ArtifactDigest is the content-addressed digest (sha256:...) of the mutated artifact bundle.")
     attestations: Optional[List[ResearchCandidateAttestation]] = Field(default=None, description="Attestations lists independent verification and qualification attestations.")
     candidate_id: Optional[StrictStr] = Field(default=None, description="CandidateID is the sha256:<hex> digest of the canonical candidate payload (excluding signature, attestations, and mutable lifecycle fields).")
+    content_hash: Optional[StrictStr] = Field(default=None, description="ContentHash is the hash of this state of the candidate; a promotion or a rollback names the state it acts on by it.")
     contributors: Optional[List[ResearchAttributionShare]] = Field(default=None, description="Contributors holds fractional attribution shares summing to 1.0 for XP projection.")
     created_at: Optional[StrictStr] = Field(default=None, description="CreatedAt is the RFC 3339 UTC timestamp when the candidate was proposed.")
     diff_ref: Optional[StrictStr] = Field(default=None, description="DiffRef is the content-addressed unified diff or patch bundle against parent_ids[0].")
     evidence_refs: Optional[List[StrictStr]] = Field(default=None, description="EvidenceRefs lists content-addressed Evidence or Run digests produced by evaluating this candidate.")
     evolution_fitness: Optional[ResearchEvolutionFitness] = Field(default=None, description="EvolutionFitness holds optional Level 2 meta-evolutionary yield and lift metrics.")
+    filed_by: Optional[StrictStr] = Field(default=None, description="FiledBy is the validated caller who filed the candidate.")
     gate_ref: Optional[StrictStr] = Field(default=None, description="GateRef names the evaluation benchmark or conformance suite version gating this candidate.")
     mutation_surface: Optional[StrictStr] = Field(default=None, description="MutationSurface names the single permitted architectural surface modified: harness.policy, engine.strategy, router.cascade, model.adapter, or research.protocol.")
     parent_ids: Optional[List[StrictStr]] = Field(default=None, description="ParentIDs lists one or more parent candidate_ids (or [\"root\"] for genesis baselines), forming a directed acyclic lineage graph.")
@@ -53,7 +55,7 @@ class ResearchEvolutionCandidate(BaseModel):
     spec_version: Optional[StrictStr] = Field(default=None, description="SpecVersion is the target Hanzo OS standard.json semantic version (for example \"1.0.0\").")
     status: Optional[StrictStr] = Field(default=None, description="Status is proposed, qualified, promoted, retired, or retracted.")
     was_qualified: Optional[StrictBool] = Field(default=None, description="WasQualified records whether this candidate passed independent qualification before any subsequent retraction, enabling exact XP reversal.")
-    __properties: ClassVar[List[str]] = ["artifact_digest", "attestations", "candidate_id", "contributors", "created_at", "diff_ref", "evidence_refs", "evolution_fitness", "gate_ref", "mutation_surface", "parent_ids", "product_fitness", "project", "proposer", "qualified_at", "qualified_by", "retracted_by", "rollback_target", "seq", "signature", "spec_version", "status", "was_qualified"]
+    __properties: ClassVar[List[str]] = ["artifact_digest", "attestations", "candidate_id", "content_hash", "contributors", "created_at", "diff_ref", "evidence_refs", "evolution_fitness", "filed_by", "gate_ref", "mutation_surface", "parent_ids", "product_fitness", "project", "proposer", "qualified_at", "qualified_by", "retracted_by", "rollback_target", "seq", "signature", "spec_version", "status", "was_qualified"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -129,11 +131,13 @@ class ResearchEvolutionCandidate(BaseModel):
             "artifact_digest": obj.get("artifact_digest"),
             "attestations": [ResearchCandidateAttestation.from_dict(_item) for _item in obj["attestations"]] if obj.get("attestations") is not None else None,
             "candidate_id": obj.get("candidate_id"),
+            "content_hash": obj.get("content_hash"),
             "contributors": [ResearchAttributionShare.from_dict(_item) for _item in obj["contributors"]] if obj.get("contributors") is not None else None,
             "created_at": obj.get("created_at"),
             "diff_ref": obj.get("diff_ref"),
             "evidence_refs": obj.get("evidence_refs"),
             "evolution_fitness": ResearchEvolutionFitness.from_dict(obj["evolution_fitness"]) if obj.get("evolution_fitness") is not None else None,
+            "filed_by": obj.get("filed_by"),
             "gate_ref": obj.get("gate_ref"),
             "mutation_surface": obj.get("mutation_surface"),
             "parent_ids": obj.get("parent_ids"),

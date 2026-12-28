@@ -27,21 +27,28 @@ class ResearchRun(BaseModel):
     """
     ResearchRun
     """ # noqa: E501
+    agent_harness: Optional[StrictStr] = Field(default=None, description="AgentHarness identifies the agent harness or runtime that drove execution (e.g. \"antigravity\", \"claude-code\", \"codex\", \"hanzo-dev\", \"gen\"). Persisted and queryable via ?agent_harness= and grouped in GET /v1/research/correlate.")
+    agent_model: Optional[StrictStr] = Field(default=None, description="AgentModel identifies the AI model that executed or authored this run (e.g. \"gpt6.3-astra\", \"fable-5.2\", \"zen7\", \"antigravity\"). Persisted and queryable via ?agent_model= and grouped in GET /v1/research/correlate.")
     answered: Optional[StrictInt] = Field(default=None, description="Answered is how many of them it actually answered. Null means the record does not say. Below Questions the run is partial; above it the two counts contradict each other and the run is inconsistent.")
     baseline: Optional[StrictBool] = Field(default=None, description="Baseline marks a run as the reference the others are read against. It changes nothing about how the run is stored or compared; it is how a board knows which line to draw first.")
     benchmark: Optional[StrictStr] = Field(default=None, description="Benchmark is the ResearchBenchmark id this run measured against. Nothing checks that the definition is recorded — a run may be filed before its benchmark is — but a comparison across two different values here is refused.")
     by: Optional[StrictStr] = Field(default=None, description="By names who ran it: the person, the job, the fleet. Empty means the record does not say.")
+    candidate: Optional[StrictStr] = Field(default=None, description="Candidate is the candidate_id (sha256:<hex>) of the EvolutionCandidate this run evaluated, when it evaluated one. It is what binds a run to a candidate: promotion is gated on the reviews of every run naming the candidate, never on runs the candidate chose to cite.")
     canonical: Optional[StrictBool] = Field(default=None, description="Canonical is DERIVED on read, never stored: a version is canonical when it is the latest-appended non-retracted version of its id.")
     commit: Optional[StrictStr] = Field(default=None, description="Commit is the commit the harness was frozen at. Together with the digests above and the knobs beside them it is what \"re-runnable from its own record\" means.")
     completion: Optional[StrictStr] = Field(default=None, description="Completion is DERIVED on read from Questions, Answered and Ended, and is never stored or taken from a write: complete, partial, inconsistent or unknown. It is the field a published number must be checked against.")
+    cost_usd: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="CostUSD is the reported execution cost in US dollars, when recorded.")
     dataset_digest: Optional[StrictStr] = Field(default=None, description="DatasetDigest is the sha256 of the dataset the run scored against. It is the strongest single guard on comparability: two runs over different dataset digests measured different items.")
+    duration_ms: Optional[StrictInt] = Field(default=None, description="DurationMS is the wall-clock execution duration in milliseconds, when recorded.")
     embedder: Optional[StrictStr] = Field(default=None, description="Embedder is the embedding model the run retrieved with. Empty means the record does not say, or the run retrieved nothing.")
     ended: Optional[StrictStr] = Field(default=None, description="Ended is when it stopped, RFC3339. Empty means the record does not say it ever did — which alone keeps completion at unknown, however well the counts agree.")
+    experiment_group: Optional[StrictStr] = Field(default=None, description="ExperimentGroup ties head-to-head runs across different agent models and harnesses executing the same task or benchmark together for correlation and leaderboard ranking.")
     facts_digest: Optional[StrictStr] = Field(default=None, description="FactsDigest is the sha256 of the extracted-fact layer the run retrieved over, for runs that have one.")
     id: Optional[StrictStr] = Field(default=None, description="ID is the run's stable id — the run directory's name by convention, `<benchmark>-<split>-<config>-<system>`, carrying no date. It is the key versions accrue under: a correction re-sent with this id appends a new version beside the old rather than replacing it, which is how a run published from a checkpoint is fixed without erasing what was published. Required on a write.")
     k: Optional[StrictInt] = Field(default=None, description="K is the retrieval depth. Null means the record does not say — never 0, which would claim the run retrieved nothing.")
     key: Optional[StrictStr] = Field(default=None, description="Key is the measurement's identity, DERIVED on read and never taken from a write: sha256 over what decides the number — benchmark, split, system, version, k, temperature, max_tokens, embedder, reader and the four digests — and over nothing about who ran it, when, at which commit or what it found. Two runs with one key measured the same thing, so a harness asks ?key= before it spends and measures again only when told to.")
     max_tokens: Optional[StrictInt] = Field(default=None, description="MaxTokens is the reader's answer cap. Null means the record does not say.")
+    mcp_client: Optional[StrictStr] = Field(default=None, description="MCPClient identifies the MCP client that submitted this run (e.g. \"hanzo-mcp@1.1.43\", \"antigravity@1.0\"), confirming native Hanzo MCP execution provenance.")
     measures: Optional[List[ResearchMeasure]] = Field(default=None, description="Measures are the run's numbers, one row per (category, metric), with the intervals the harness reported.")
     notes: Optional[StrictStr] = Field(default=None, description="Notes is anything about this execution a reader needs that no field above carries — a fallback that was hit, a category that was skipped.")
     project: Optional[StrictStr] = Field(default=None, description="Project is the sub-scope inside the org this run is filed under. On a write it is the SERVER's value — the caller's project scope — and a project sent in the body is ignored.")
@@ -60,7 +67,7 @@ class ResearchRun(BaseModel):
     version: Optional[StrictStr] = Field(default=None, description="Version is the system's own version at the time it was measured. Empty means the record does not say, and two runs of one system at unrecorded versions are not known to be two runs of the same thing.")
     visibility: Optional[StrictStr] = Field(default=None, description="Visibility is private, org or public. A write forces private whatever the body says; only a grant moves it.")
     when: Optional[StrictStr] = Field(default=None, description="When is when the run started, RFC3339. Empty means the record does not say. It is what ?since= and ?until= bound a listing by.")
-    __properties: ClassVar[List[str]] = ["answered", "baseline", "benchmark", "by", "canonical", "commit", "completion", "dataset_digest", "embedder", "ended", "facts_digest", "id", "k", "key", "max_tokens", "measures", "notes", "project", "prompt", "prompt_digest", "publishable", "questions", "reader", "revision", "split", "store_digest", "study", "system", "temperature", "trainable", "version", "visibility", "when"]
+    __properties: ClassVar[List[str]] = ["agent_harness", "agent_model", "answered", "baseline", "benchmark", "by", "candidate", "canonical", "commit", "completion", "cost_usd", "dataset_digest", "duration_ms", "embedder", "ended", "experiment_group", "facts_digest", "id", "k", "key", "max_tokens", "mcp_client", "measures", "notes", "project", "prompt", "prompt_digest", "publishable", "questions", "reader", "revision", "split", "store_digest", "study", "system", "temperature", "trainable", "version", "visibility", "when"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -120,21 +127,28 @@ class ResearchRun(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
+            "agent_harness": obj.get("agent_harness"),
+            "agent_model": obj.get("agent_model"),
             "answered": obj.get("answered"),
             "baseline": obj.get("baseline"),
             "benchmark": obj.get("benchmark"),
             "by": obj.get("by"),
+            "candidate": obj.get("candidate"),
             "canonical": obj.get("canonical"),
             "commit": obj.get("commit"),
             "completion": obj.get("completion"),
+            "cost_usd": obj.get("cost_usd"),
             "dataset_digest": obj.get("dataset_digest"),
+            "duration_ms": obj.get("duration_ms"),
             "embedder": obj.get("embedder"),
             "ended": obj.get("ended"),
+            "experiment_group": obj.get("experiment_group"),
             "facts_digest": obj.get("facts_digest"),
             "id": obj.get("id"),
             "k": obj.get("k"),
             "key": obj.get("key"),
             "max_tokens": obj.get("max_tokens"),
+            "mcp_client": obj.get("mcp_client"),
             "measures": [ResearchMeasure.from_dict(_item) for _item in obj["measures"]] if obj.get("measures") is not None else None,
             "notes": obj.get("notes"),
             "project": obj.get("project"),

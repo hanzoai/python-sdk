@@ -35,8 +35,10 @@ class EsignEsignRecipient(BaseModel):
     send_status: Optional[StrictStr] = Field(default=None, description="SendStatus is NOT_SENT until the document goes out, then SENT. A CC recipient is SENT from the moment they are added.", alias="sendStatus")
     signed_at: Optional[StrictInt] = Field(default=None, description="SignedAt is when they finished or declined, in unix milliseconds; null while neither has happened.", alias="signedAt")
     signing_order: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="SigningOrder is their position in a SEQUENTIAL document, null when they were added without one. A PARALLEL document ignores it.", alias="signingOrder")
+    signing_path: Optional[StrictStr] = Field(default=None, description="SigningPath is the signer's API path, the one send answers. It is set only on a read of a single document that is PENDING, and only for a SIGNER or APPROVER; null on a listing, on every other status, for every other role, and for a support session. It holds the signer's token, so treat it as a secret.", alias="signingPath")
     signing_status: Optional[StrictStr] = Field(default=None, description="SigningStatus is NOT_SIGNED, SIGNED or REJECTED. A CC recipient is SIGNED from the moment they are added, because they are never asked.", alias="signingStatus")
-    __properties: ClassVar[List[str]] = ["email", "id", "name", "readStatus", "rejectionReason", "role", "sendStatus", "signedAt", "signingOrder", "signingStatus"]
+    signing_url: Optional[StrictStr] = Field(default=None, description="SigningURL is the address of the signer's signing page, the link send mails, under the same conditions as signingPath and also null when the deployment has no signing page. It holds the signer's token, so treat it as a secret.", alias="signingUrl")
+    __properties: ClassVar[List[str]] = ["email", "id", "name", "readStatus", "rejectionReason", "role", "sendStatus", "signedAt", "signingOrder", "signingPath", "signingStatus", "signingUrl"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -98,7 +100,9 @@ class EsignEsignRecipient(BaseModel):
             "sendStatus": obj.get("sendStatus"),
             "signedAt": obj.get("signedAt"),
             "signingOrder": obj.get("signingOrder"),
-            "signingStatus": obj.get("signingStatus")
+            "signingPath": obj.get("signingPath"),
+            "signingStatus": obj.get("signingStatus"),
+            "signingUrl": obj.get("signingUrl")
         })
         return _obj
 

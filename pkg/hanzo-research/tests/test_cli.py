@@ -128,25 +128,24 @@ def test_the_shared_verbs_answer_as_the_hanzo_cli_and_the_mcp_tool_do(cli, serve
     code, out, _ = cli("status", "s2")
     assert out["kind"] == "study" and out["id"] == "s2" and out["data"]["id"] == "s2"
     code, out, err = cli("status", "nothing")
-    assert code == 1 and "no run, study, or job 'nothing'" in err
+    assert code == 1 and "no run or study 'nothing'" in err
 
     code, out, _ = cli("ledger", "--limit", "5")
     assert code == 0 and out == {"data": [], "total": 0}
-    code, out, _ = cli("jobs")
-    assert code == 0 and out == {"namespace": "runs", "count": 0, "data": []}
-    server.fake.fleet_workers[:] = [{"id": "dgx", "hostname": "dgx", "status": "online"}, {"id": "ra", "hostname": "ra", "status": "online"}]
-    code, out, _ = cli("machines", "--limit", "1")
-    assert out["count"] == 1 and [m["id"] for m in out["data"]] == ["dgx"]
+    code, out, _ = cli("queue")
+    assert code == 0 and out == {"count": 0, "data": []}
+    server.fake.machines[:] = [{"device_id": "dev_" + "a" * 32, "name": "dgx", "online": True, "runs": []}]
+    code, out, _ = cli("machines")
+    assert out["count"] == 1 and [m["name"] for m in out["data"]] == ["dgx"]
 
 
 def test_a_word_that_is_no_verb_is_refused_in_one_line_naming_the_right_one(capsys):
     for argv, line in (
         (["get", "x"], "hanzo-research: no verb `get`; use `status`. Verbs: post, runs, studies, benchmarks"),
         (["list", "runs"], "hanzo-research: no verb `list`; use the plural noun: `runs`, `studies`"),
-        (["run", "--id", "x"], "hanzo-research: no verb `run`; use `runs`. Verbs: post"),
-        (["job"], "hanzo-research: no verb `job`; use `jobs`. Verbs: post"),
-        (["queue"], "hanzo-research: no verb `queue`; use `jobs`. Verbs: post"),
-        (["jobs", "get"], "hanzo-research jobs: no verb `get`; use `status`. Verbs: list, submit, dupes, cancel"),
+        (["dispatch"], "hanzo-research: no verb `dispatch`; use `run`. Verbs: post"),
+        (["job"], "hanzo-research: no verb `job`; use `queue`. Verbs: post"),
+        (["jobs", "get"], "hanzo-research jobs: no verb `get`; use `status`. Verbs: priority, pause, resume"),
         (["sync-wal"], "hanzo-research: no verb `sync-wal`; use `sync`. Verbs: post"),
         (["controller", "tick"], "hanzo-research controller: no verb `tick`; use `tick`. Verbs: status, validate"),
         (["frobnicate"], "hanzo-research: no verb `frobnicate`. Verbs: post, runs"),
@@ -155,30 +154,6 @@ def test_a_word_that_is_no_verb_is_refused_in_one_line_naming_the_right_one(caps
             main(argv)
         err = capsys.readouterr().err
         assert e.value.code == 2 and len(err.strip().splitlines()) == 1 and line in err, err
-
-
-def test_dispatch_is_the_managed_science_job_and_cancel_ends_it(cli, server):
-    code, out, err = cli(
-        "dispatch", "--kind", "bench", "--repo", "hanzoai/cli", "--ref", "main", "--command", "cargo test",
-        "--study", "s1", "--experiment", "e1", "--budget-micro-usd", "500000", "--timeout-seconds", "900",
-        "--idempotency-key", "k1",
-    )
-    assert code == 0, err
-    sent = server.fake.requests[-1]
-    assert sent["path"] == "/v1/research/dispatch" and sent["method"] == "POST"
-    assert sent["body"] == {
-        "kind": "bench", "command": "cargo test", "repo": "hanzoai/cli", "ref": "main", "study_id": "s1",
-        "experiment_id": "e1", "budget_micro_usd": 500000, "timeout_seconds": 900, "idempotency_key": "k1",
-    }
-    code, out, err = cli("cancel", out["id"], "--reason", "budget")
-    assert code == 0, err
-    sent = server.fake.requests[-1]
-    assert sent["path"] == f"/v1/research/dispatch/{out['id']}/cancel" and sent["body"] == {"reason": "budget"}
-    # A dispatch names its kind and command, and a budget is positive.
-    code, _, err = cli("dispatch", "--kind", "bench", "--command", "x", "--budget-micro-usd", "0")
-    assert code == 2 and "greater than zero" in err
-    with pytest.raises(SystemExit):
-        cli("dispatch", "--kind", "deploy", "--command", "x")
 
 
 def test_provenance_and_arena(cli, server):
@@ -194,218 +169,7 @@ def test_provenance_and_arena(cli, server):
     assert out["rows"] == []
 
 
-def test_jobs_submit_separates_worker_budget_and_client_wait_timeout(cli, server):
-    code, out, err = cli(
-        "jobs",
-        "submit",
-        "--target",
-        "dgx",
-        "--backend",
-        "CUDA",
-        "--max-compute-seconds",
-        "900",
-        "--timeout-sec",
-        "120",
-        "--command",
-        "echo ok",
-    )
-    assert code == 0, err
-    assert out["worker_budget_seconds"] == 900
-    assert out["client_wait_timeout_seconds"] is None
-    assert out["input"]["max_compute_seconds"] == 900
-    post_reqs = [q for q in server.fake.requests if q["method"] == "POST" and "/activities" in q["path"]]
-    assert post_reqs, server.fake.requests
-    assert post_reqs[-1]["body"]["input"]["max_compute_seconds"] == 900
-    assert post_reqs[-1]["body"]["startToCloseTimeout"] == "900s"
-
-
-def test_jobs_submit_prevents_inflight_duplicates_and_normalizes_whitespace(cli, server):
-    code1, out1, err1 = cli(
-        "jobs",
-        "submit",
-        "--target",
-        "dgx",
-        "--backend",
-        "CUDA",
-        "--max-compute-seconds",
-        "900",
-        "--sandbox",
-        "workspace",
-        "--study",
-        "methods-cross-agent-science-v1",
-        "--hypothesis",
-        "sha256:abc",
-        "--command",
-        "echo   hello   world  ",
-    )
-    assert code1 == 0, err1
-    assert out1["deduplicated"] is False
-    assert out1["existing"] is False
-    assert out1["input"]["sandbox"] == "workspace"
-    assert out1["input"]["study_id"] == "methods-cross-agent-science-v1"
-    assert out1["input"]["hypothesis_id"] == "sha256:abc"
-    jid = out1["id"]
-    server.fake.workflow_jobs[("runs", jid)]["forced_status"] = "ACTIVITY_TASK_STATE_STARTED"
-
-    # Second call with cosmetic whitespace differences must attach to the existing in-flight job, not POST again.
-    posts_before = len([q for q in server.fake.requests if q["method"] == "POST" and "/activities" in q["path"]])
-    code2, out2, err2 = cli(
-        "jobs",
-        "submit",
-        "--target",
-        "dgx",
-        "--backend",
-        "CUDA",
-        "--max-compute-seconds",
-        "900",
-        "--sandbox",
-        "workspace",
-        "--study",
-        "methods-cross-agent-science-v1",
-        "--hypothesis",
-        "sha256:abc",
-        "--command",
-        "echo hello world",
-    )
-    assert code2 == 0, err2
-    posts_after = len([q for q in server.fake.requests if q["method"] == "POST" and "/activities" in q["path"]])
-    assert posts_after == posts_before, "duplicate POST must be prevented"
-    assert out2["deduplicated"] is True
-    assert out2["existing"] is True
-    assert out2["dedup_reason"] == "attached_to_inflight_activity"
-    assert out2["id"] == jid
-
-    # Dry-run sees the active duplicate with zero side effects.
-    code3, out3, err3 = cli(
-        "jobs",
-        "submit",
-        "--target",
-        "dgx",
-        "--backend",
-        "CUDA",
-        "--max-compute-seconds",
-        "900",
-        "--sandbox",
-        "workspace",
-        "--study",
-        "methods-cross-agent-science-v1",
-        "--hypothesis",
-        "sha256:abc",
-        "--dry-run",
-        "--command",
-        "echo hello world",
-    )
-    assert code3 == 0, err3
-    assert out3["dry_run"] is True
-    assert out3["would_dispatch"] is False
-    assert out3["deduplicated"] is True
-    assert out3["id"] == jid
-
-    # Once generation 1 completes, a non-keyed rerun advances cleanly to -g2.
-    server.fake.workflow_jobs[("runs", jid)]["forced_status"] = "ACTIVITY_TASK_STATE_COMPLETED"
-    code4, out4, err4 = cli(
-        "jobs",
-        "submit",
-        "--target",
-        "dgx",
-        "--backend",
-        "CUDA",
-        "--max-compute-seconds",
-        "900",
-        "--sandbox",
-        "workspace",
-        "--study",
-        "methods-cross-agent-science-v1",
-        "--hypothesis",
-        "sha256:abc",
-        "--command",
-        "echo hello world",
-    )
-    assert code4 == 0, err4
-    assert out4["deduplicated"] is False
-    assert out4["id"] == f"{jid}-g2"
-
-    # --force-new intentionally bypasses active dedup when requested.
-    server.fake.workflow_jobs[("runs", out4["id"])]["forced_status"] = "ACTIVITY_TASK_STATE_STARTED"
-    code5, out5, err5 = cli(
-        "jobs",
-        "submit",
-        "--target",
-        "dgx",
-        "--backend",
-        "CUDA",
-        "--max-compute-seconds",
-        "900",
-        "--sandbox",
-        "workspace",
-        "--study",
-        "methods-cross-agent-science-v1",
-        "--hypothesis",
-        "sha256:abc",
-        "--force-new",
-        "--command",
-        "echo hello world",
-    )
-    assert code5 == 0, err5
-    assert out5["deduplicated"] is False
-    assert out5["id"] != out4["id"]
-
-
-def test_jobs_submit_explicit_idempotency_key_reuses_completed_and_retries_failed(cli, server):
-    code1, out1, err1 = cli(
-        "jobs",
-        "submit",
-        "--target",
-        "dgx",
-        "--idempotency-key",
-        "hyp-19237-hanzod-unit",
-        "--command",
-        "cargo test -p hanzod --bin hanzod",
-    )
-    assert code1 == 0, err1
-    assert out1["deduplicated"] is False
-    assert out1["id"].startswith("idem-")
-    jid = out1["id"]
-
-    # Mark COMPLETED -> second call with same key must reuse completed result even with --wait.
-    server.fake.workflow_jobs[("runs", jid)]["forced_status"] = "ACTIVITY_TASK_STATE_COMPLETED"
-    posts_before = len([q for q in server.fake.requests if q["method"] == "POST" and "/activities" in q["path"]])
-    code2, out2, err2 = cli(
-        "jobs",
-        "submit",
-        "--target",
-        "dgx",
-        "--idempotency-key",
-        "hyp-19237-hanzod-unit",
-        "--wait",
-        "--command",
-        "cargo test -p hanzod --bin hanzod",
-    )
-    assert code2 == 0, err2
-    posts_after = len([q for q in server.fake.requests if q["method"] == "POST" and "/activities" in q["path"]])
-    assert posts_after == posts_before
-    assert out2["deduplicated"] is True
-    assert out2["dedup_reason"] == "reused_completed_idempotent_result"
-    assert out2["id"] == jid
-
-    # Mark FAILED -> retry with same key advances cleanly to -r2 so a failed run never bricks the key.
-    server.fake.workflow_jobs[("runs", jid)]["forced_status"] = "ACTIVITY_TASK_STATE_FAILED"
-    code3, out3, err3 = cli(
-        "jobs",
-        "submit",
-        "--target",
-        "dgx",
-        "--idempotency-key",
-        "hyp-19237-hanzod-unit",
-        "--command",
-        "cargo test -p hanzod --bin hanzod",
-    )
-    assert code3 == 0, err3
-    assert out3["deduplicated"] is False
-    assert out3["id"] == f"{jid}-r2"
-
-
-def test_schedule_create_is_idempotent_and_jobs_cli_inspects_queue(cli, server):
+def test_schedule_create_is_idempotent(cli, server):
     code1, out1, err1 = cli(
         "schedule",
         "create",
@@ -462,128 +226,6 @@ def test_schedule_create_is_idempotent_and_jobs_cli_inspects_queue(cli, server):
     )
     assert code3 == 1
     assert "already exists" in err3 and "schedule delete" in err3
-
-    # `jobs list --active` and `status ID` work cleanly.
-    c_disp, disp, _ = cli("jobs", "submit", "--target", "dgx", "--command", "echo queued")
-    assert c_disp == 0
-    server.fake.workflow_jobs[("runs", disp["id"])]["forced_status"] = "ACTIVITY_TASK_STATE_SCHEDULED"
-    c_list, jobs_out, err_list = cli("jobs", "list", "--active", "--target", "dgx")
-    assert c_list == 0, err_list
-    assert any(j["id"] == disp["id"] for j in jobs_out["data"])
-    c_get, one_job, err_get = cli("status", disp["id"])
-    assert c_get == 0, err_get
-    assert one_job["kind"] == "job" and one_job["data"]["id"] == disp["id"]
-
-
-def test_a_scheduled_job_says_why_it_waits(cli, server):
-    def machine(name, status, backends, busy=""):
-        row = {"id": name, "hostname": name, "status": status, "backends": backends}
-        return {**row, "busy": True, "busy_reason": busy} if busy else row
-
-    server.fake.fleet_workers[:] = [
-        machine("dgx", "online", ["CUDA"], "storage_admission: i/o pressure 31% over 60s"),
-        machine("evo", "offline", ["ROCM"]),
-        machine("ra", "online", ["METAL"], "gpu_utilization_high"),
-        machine("van", "online", []),
-    ]
-
-    def waits(target, *flags):
-        code, job, err = cli("jobs", "submit", "--target", target, "--command", f"echo {target}{flags}", *flags)
-        assert code == 0, err
-        server.fake.workflow_jobs[("runs", job["id"])]["forced_status"] = "ACTIVITY_TASK_STATE_SCHEDULED"
-        code, got, err = cli("status", job["id"])
-        assert code == 0, err
-        return got["data"].get("waiting_on")
-
-    # A busy machine says what holds it; an offline one says it is offline.
-    assert "dgx is busy: storage_admission" in waits("dgx")
-    assert "evo is offline" in waits("evo")
-    # A GPU gate does not hold a CPU job, and a machine without the backend never will.
-    assert waits("ra", "--backend", "CPU") is None
-    assert "ra is busy: gpu_utilization_high" in waits("ra", "--backend", "METAL")
-    assert "van has no CUDA backend" in waits("van", "--backend", "CUDA")
-    code, _, err = cli("jobs", "submit", "--target", "nope", "--command", "echo unknown")
-    assert code != 0 and "linked device" in err
-    # But a CPU job on the machine whose I/O is under pressure waits like any other.
-    assert "dgx is busy: storage_admission" in waits("dgx", "--backend", "CPU")
-
-    # The list says it for every scheduled job and leaves finished ones alone.
-    code, jobs, err = cli("jobs", "list", "--active")
-    assert code == 0, err
-    assert any("waiting_on" in j for j in jobs["data"])
-    first = jobs["data"][0]["id"]
-    server.fake.workflow_jobs[("runs", first)]["forced_status"] = "ACTIVITY_TASK_STATE_COMPLETED"
-    code, done, err = cli("status", first)
-    assert "waiting_on" not in done["data"]
-
-
-def test_jobs_dupes_finds_and_cancels_newer_copies_and_cancel_resolves_run_id(cli, server):
-    # Two identical jobs that slipped in before dedup existed (forced distinct ids).
-    ids = []
-    for _ in range(2):
-        code, out, err = cli("jobs", "submit", "--target", "dgx", "--force-new", "--command", "make test")
-        assert code == 0, err
-        server.fake.workflow_jobs[("runs", out["id"])]["forced_status"] = "ACTIVITY_TASK_STATE_SCHEDULED"
-        ids.append(out["id"])
-    code, other, err = cli("jobs", "submit", "--target", "dgx", "--command", "make lint")
-    assert code == 0, err
-    server.fake.workflow_jobs[("runs", other["id"])]["forced_status"] = "ACTIVITY_TASK_STATE_SCHEDULED"
-
-    code, report, err = cli("jobs", "dupes", "--target", "dgx")
-    assert code == 0, err
-    assert report["duplicates"] == 1
-    assert report["groups"][0]["keep"] == ids[0]
-    assert report["groups"][0]["duplicates"] == [ids[1]]
-    assert report["canceled"] == []
-
-    code, applied, err = cli("jobs", "dupes", "--target", "dgx", "--apply")
-    assert code == 0, err
-    assert applied["canceled"] == [ids[1]]
-    assert server.fake.workflow_jobs[("runs", ids[1])]["forced_status"] == "ACTIVITY_TASK_STATE_CANCELED"
-    assert server.fake.workflow_jobs[("runs", ids[0])]["forced_status"] == "ACTIVITY_TASK_STATE_SCHEDULED"
-
-    # A schedule-spawned run has a run id distinct from its activity id; cancel resolves it.
-    server.fake.workflow_jobs[("runs", other["id"])]["runId"] = "sched-run-7"
-    code, canceled, err = cli("jobs", "cancel", "--id", other["id"], "--reason", "stale")
-    assert code == 0, err
-    assert canceled["canceled"] is True
-    assert canceled["runId"] == "sched-run-7"
-    assert server.fake.workflow_jobs[("runs", other["id"])]["forced_status"] == "ACTIVITY_TASK_STATE_CANCELED"
-
-
-def test_jobs_list_and_cancel_traverse_beyond_10_pages(cli, server):
-    # Populate 1,105 historical completed jobs so active jobs sit on page 12 (>10 pages of 100).
-    for idx in range(1105):
-        jid = f"hist-{idx:04d}"
-        server.fake.workflow_jobs[("runs", jid)] = {
-            "id": jid,
-            "activityId": jid,
-            "runId": jid,
-            "type": "research.bench",
-            "taskQueue": "gpu:" + device_id("dgx"),
-            "input": {"command": f"echo {idx}"},
-            "polls": 2,
-            "forced_status": "ACTIVITY_TASK_STATE_COMPLETED",
-            "startTime": "2026-11-23T00:00:00Z",
-        }
-    server.fake.workflow_jobs[("runs", "zzz-active-late")] = {
-        "id": "zzz-active-late",
-        "activityId": "zzz-active-late",
-        "runId": "late-sched-run-99",
-        "type": "research.tick",
-        "taskQueue": "gpu:" + device_id("dgx"),
-        "input": {"command": "echo late"},
-        "polls": 0,
-        "forced_status": "ACTIVITY_TASK_STATE_SCHEDULED",
-        "startTime": "2026-12-19T20:00:00Z",
-    }
-    code, active, err = cli("jobs", "list", "--active", "--target", "dgx")
-    assert code == 0, err
-    assert [j["id"] for j in active["data"]] == ["zzz-active-late"]
-    code2, canceled, err2 = cli("jobs", "cancel", "--id", "zzz-active-late", "--reason", "deep page")
-    assert code2 == 0, err2
-    assert canceled["runId"] == "late-sched-run-99"
-    assert server.fake.workflow_jobs[("runs", "zzz-active-late")]["forced_status"] == "ACTIVITY_TASK_STATE_CANCELED"
 
 
 def _ledger_experiment(i: int):
@@ -643,33 +285,6 @@ def test_sync_defaults_to_the_home_ledger_and_ledger_reads_the_cloud(cli, server
     code, out, err = cli("query", "--dir", str(tmp_path / ".hanzo" / "research"), "--limit", "1")
     assert code == 0, err
     assert len(out) == 1
-
-
-def test_bare_jobs_defaults_to_list_and_respects_limit(cli, server):
-    for i in range(3):
-        code, disp, err = cli("jobs", "submit", "--target", "dgx", "--command", f"echo job-{i}")
-        assert code == 0, err
-        server.fake.workflow_jobs[("runs", disp["id"])]["forced_status"] = "ACTIVITY_TASK_STATE_SCHEDULED"
-
-    code, out, err = cli("jobs")
-    assert code == 0, err
-    assert out["namespace"] == "runs" and out["count"] == 3 and len(out["data"]) == 3
-
-    code, out, err = cli("jobs", "--active", "--target", "dgx")
-    assert code == 0, err
-    assert out["count"] == 3
-
-    code, out, err = cli("jobs", "--limit", "2")
-    assert code == 0, err
-    assert out["count"] == 2 and len(out["data"]) == 2
-
-    code, out, err = cli("jobs", "list", "--limit", "1")
-    assert code == 0, err
-    assert out["count"] == 1
-
-    code, out, err = cli("jobs", "--limit", "0")
-    assert code == 0, err
-    assert out == {"namespace": "runs", "count": 0, "data": []}
 
 
 def test_plural_nouns_query_limit_and_status(cli, server, tmp_path):
@@ -753,12 +368,8 @@ def test_plural_nouns_query_limit_and_status(cli, server, tmp_path):
     assert code == 0, err
     assert out["kind"] == "study" and out["id"] == "study-1"
 
-    code, out, err = cli("status", job["id"])
-    assert code == 0, err
-    assert out["kind"] == "job" and out["id"] == job["id"]
-
     code, out, err = cli("status", "missing-id-xyz")
-    assert code == 1 and "no run, study, or job" in err
+    assert code == 1 and "no run or study" in err
 
 
 def test_sync_honors_hanzo_research_dir_env_and_a_negative_limit_is_refused(cli, monkeypatch, tmp_path):
@@ -778,7 +389,7 @@ def test_sync_honors_hanzo_research_dir_env_and_a_negative_limit_is_refused(cli,
     assert code == 2 and "non-negative" in err
 
 
-def test_limit_forwarding_one_spelling_and_status_distinct_run_id(cli, server, tmp_path):
+def test_limit_forwarding_and_one_spelling(cli, server, tmp_path):
     from hanzo_research import Research
 
     plan_doc = {
@@ -827,43 +438,8 @@ def test_limit_forwarding_one_spelling_and_status_distinct_run_id(cli, server, t
         with pytest.raises(SystemExit):
             cli(word)
 
-    server.fake.fleet_workers[:] = [
-        {"id": "dgx", "hostname": "dgx", "status": "online", "backends": ["CUDA"], "busy": True, "busy_reason": "gpu_busy"},
-    ]
-    code, machines, err = cli("machines")
-    assert code == 0, err
-    assert machines["count"] == 1 and [m["id"] for m in machines["data"]] == ["dgx"]
 
-    for i in range(3):
-        c, d, e = cli("jobs", "submit", "--target", "dgx", "--command", f"echo alias-{i}")
-        assert c == 0, e
-        server.fake.workflow_jobs[("runs", d["id"])]["forced_status"] = "ACTIVITY_TASK_STATE_SCHEDULED"
-
-    code, jobs, err = cli("jobs", "--active", "--limit", "2")
-    assert code == 0, err
-    assert jobs["count"] == 2
-
-    # `status` resolves workflow jobs whose `runId` differs from `activityId` and annotates `waiting_on`.
-    server.fake.workflow_jobs[("runs", "sched-act-9")] = {
-        "id": "sched-act-9",
-        "activityId": "sched-act-9",
-        "runId": "sched-run-999",
-        "type": "research.tick",
-        "taskQueue": "gpu:" + device_id("dgx"),
-        "input": {"command": "echo tick"},
-        "polls": 0,
-        "forced_status": "ACTIVITY_TASK_STATE_SCHEDULED",
-        "startTime": "2026-12-20T00:00:00Z",
-    }
-    code, st_sched, err = cli("status", "sched-act-9")
-    assert code == 0, err
-    assert st_sched["kind"] == "job"
-    assert st_sched["id"] == "sched-act-9"
-    assert st_sched["data"]["runId"] == "sched-run-999"
-    assert "dgx is busy" in st_sched["data"].get("waiting_on", "")
-
-
-def test_jobs_controls_missions_and_workspace(cli, server):
+def test_jobs_controls_and_missions(cli, server):
     code, out, err = cli("jobs", "priority", "--id", "job-1", "--tier", "p1", "--reason", "urgent")
     assert code == 0, err
     assert out["action"] == "priority" and out["tier"] == "p1"
@@ -890,8 +466,37 @@ def test_jobs_controls_missions_and_workspace(cli, server):
     assert code == 0, err
     assert out["action"] == "submit" and out["metrics"] == {"tok_s": 120.5}
 
-    code, out, err = cli("jobs", "submit", "--target", "dgx", "--command", '{"command": "ls", "workdir": "/tmp"}')
-    assert code != 0 and "--workspace" in err
-    code, out, err = cli("jobs", "submit", "--target", "dgx", "--workspace", "/tmp/ws", "--command", "ls", "--force-new")
+
+def test_run_queue_status_and_cancel_are_science_runs(cli, server):
+    code, made, err = cli("run", "--kind", "test", "--target", "dgx", "--command", "make test", "--artifact", "out.xml")
     assert code == 0, err
-    assert out["input"]["workspace"] == "/tmp/ws"
+    assert made["dispatched"] is True and made["machine"] == "dgx"
+    asked = server.fake.requests[-1]
+    assert (asked["method"], asked["path"]) == ("POST", "/v1/science/runs")
+    assert asked["body"] == {
+        "dispatch": True,
+        "kind": "test",
+        "command": "make test",
+        "target": "dgx",
+        "artifact_paths": ["out.xml"],
+    }
+
+    code, queue, err = cli("queue", "--kind", "test")
+    assert code == 0, err
+    assert [r["run_id"] for r in queue["data"]] == [made["run_id"]]
+
+    code, one, err = cli("status", made["run_id"])
+    assert code == 0, err
+    assert one["kind"] == "run" and one["data"]["state"] == "queued"
+
+    code, gone, err = cli("cancel", made["run_id"], "--reason", "superseded")
+    assert code == 0, err
+    assert gone["run_id"] == made["run_id"]
+    assert server.fake.queue[made["run_id"]]["state"] == "canceled"
+
+
+def test_run_wait_returns_the_ended_run(cli, server):
+    code, done, err = cli("run", "--kind", "build", "--command", "make", "--wait")
+    assert code == 0, err
+    assert done["state"] == "completed" and done["exit_code"] == 0
+    assert server.fake.sse_streams_opened == 1

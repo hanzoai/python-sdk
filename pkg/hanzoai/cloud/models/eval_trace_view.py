@@ -19,6 +19,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional, Union
+from hanzoai.cloud.models.eval_run_ref import EvalRunRef
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -38,10 +39,11 @@ class EvalTraceView(BaseModel):
     output: Optional[StrictStr] = Field(default=None, description="Output is what it answered.")
     project_id: Optional[StrictStr] = Field(default=None, description="ProjectID is the sub-scope within the org the call was made under.", alias="projectId")
     run_name: Optional[StrictStr] = Field(default=None, description="RunName is the run the call belongs to.", alias="runName")
+    run_ref: Optional[EvalRunRef] = Field(default=None, description="Ref is the shared typed execution reference linking this trace across science planes.", alias="runRef")
     session_id: Optional[StrictStr] = Field(default=None, description="SessionID groups the calls of one run.", alias="sessionId")
     start_time: Optional[StrictStr] = Field(default=None, description="StartTime is when the call began.", alias="startTime")
     timestamp: Optional[StrictStr] = Field(default=None, description="Timestamp is the trace's own clock, equal to StartTime for a timed call.")
-    __properties: ClassVar[List[str]] = ["apiKeyHash", "datasetItemId", "datasetName", "endTime", "id", "input", "latencyMs", "model", "name", "output", "projectId", "runName", "sessionId", "startTime", "timestamp"]
+    __properties: ClassVar[List[str]] = ["apiKeyHash", "datasetItemId", "datasetName", "endTime", "id", "input", "latencyMs", "model", "name", "output", "projectId", "runName", "runRef", "sessionId", "startTime", "timestamp"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -82,6 +84,9 @@ class EvalTraceView(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of run_ref
+        if self.run_ref:
+            _dict['runRef'] = self.run_ref.to_dict()
         # set to None if input (nullable) is None
         # and model_fields_set contains the field
         if self.input is None and "input" in self.model_fields_set:
@@ -111,6 +116,7 @@ class EvalTraceView(BaseModel):
             "output": obj.get("output"),
             "projectId": obj.get("projectId"),
             "runName": obj.get("runName"),
+            "runRef": EvalRunRef.from_dict(obj["runRef"]) if obj.get("runRef") is not None else None,
             "sessionId": obj.get("sessionId"),
             "startTime": obj.get("startTime"),
             "timestamp": obj.get("timestamp")

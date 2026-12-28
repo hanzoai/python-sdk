@@ -34,8 +34,10 @@ class BillingCryptoPair(BaseModel):
     fee_cents: Optional[StrictInt] = Field(default=None, description="FeeCents is deducted from each deposit before crediting.", alias="feeCents")
     min_amount: Optional[StrictStr] = Field(default=None, description="MinAmount is the smallest deposit in raw token base units.", alias="minAmount")
     minimum_cents: Optional[StrictInt] = Field(default=None, description="MinimumCents is the smallest deposit, in USD cents, that credits anything.", alias="minimumCents")
+    spread_bps: Optional[StrictInt] = Field(default=None, description="SpreadBps is the conversion spread in basis points (0 for stablecoins, 100 = 1.0% for non-stablecoins).", alias="spreadBps")
+    stablecoin: Optional[StrictBool] = Field(default=None, description="Stablecoin reports whether this asset is a 1:1 USD-pegged stablecoin.")
     token: Optional[StrictStr] = Field(default=None, description="Token is the asset on that chain, as a deposit names it (\"usdc\").")
-    __properties: ClassVar[List[str]] = ["addressTagRequired", "chain", "confirmations", "contract", "decimals", "feeCents", "minAmount", "minimumCents", "token"]
+    __properties: ClassVar[List[str]] = ["addressTagRequired", "chain", "confirmations", "contract", "decimals", "feeCents", "minAmount", "minimumCents", "spreadBps", "stablecoin", "token"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -96,6 +98,8 @@ class BillingCryptoPair(BaseModel):
             "feeCents": obj.get("feeCents"),
             "minAmount": obj.get("minAmount"),
             "minimumCents": obj.get("minimumCents"),
+            "spreadBps": obj.get("spreadBps"),
+            "stablecoin": obj.get("stablecoin"),
             "token": obj.get("token")
         })
         return _obj

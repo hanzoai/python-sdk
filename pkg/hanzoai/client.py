@@ -45,6 +45,7 @@ from hanzoai.answer import Held, held, value
 from hanzoai.budget import Budget
 from hanzoai.policy import Policy
 from hanzoai.search import Search
+from hanzoai.science import Science
 from hanzoai.plugins import Plugins
 from hanzoai.autopilot import Autopilot
 from hanzoai.cloud.api_client import ApiClient
@@ -143,6 +144,7 @@ class Client(ApiClient):
         self.sync = Sync(self)
         self.autopilot = Autopilot(self)
         self.gpus = Gpus(self)
+        self.science = Science(self)
 
     def as_(self, subject: str) -> "Client":
         """A client that acts as `subject` — a subject id, or an externalId.

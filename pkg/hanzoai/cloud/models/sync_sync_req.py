@@ -29,7 +29,7 @@ class SyncSyncReq(BaseModel):
     """ # noqa: E501
     actor: Optional[StrictStr] = Field(default=None, description="Actor is the identity the sync writes as, used as the loop guard so its own writes do not re-trigger it. Defaults to the deployment's GIT_SYNC_ACTOR.")
     direction: Optional[StrictStr] = Field(default=None, description="Direction is both (the default), pull, push or off.")
-    kind: Optional[StrictStr] = Field(default=None, description="Kind is what is being synced. Only \"git\" today, which is also the default.")
+    kind: Optional[StrictStr] = Field(default=None, description="Kind is what is being synced: \"git\" (default), \"collab\" (issues, PRs/MRs, thread comments, and CI commit statuses), or \"ci\" (CI commit statuses only).")
     run: Optional[StrictBool] = Field(default=None, description="Run reconciles once immediately after the upsert, in the background.")
     source: Optional[SyncEndpointReq] = Field(default=None, description="Source is the upstream end. Required.")
     target: Optional[SyncEndpointReq] = Field(default=None, description="Target is the downstream end. Optional for git: a native repository named after the source is derived when it is omitted.")

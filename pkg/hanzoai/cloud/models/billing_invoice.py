@@ -30,6 +30,7 @@ class BillingInvoice(BaseModel):
     """ # noqa: E501
     amount_due_cents: Optional[StrictInt] = Field(default=None, description="AmountDueCents is what remains collectible.", alias="amountDueCents")
     amount_paid_cents: Optional[StrictInt] = Field(default=None, description="AmountPaidCents is what has been collected so far.", alias="amountPaidCents")
+    client_ref: Optional[StrictStr] = Field(default=None, description="ClientRef is the optional caller-supplied reference stored on the invoice.", alias="clientRef")
     created_at: Optional[StrictStr] = Field(default=None, description="CreatedAt is when the draft was raised, RFC3339.", alias="createdAt")
     currency: Optional[StrictStr] = Field(default=None, description="Currency is the ISO 4217 code.")
     customer_email: Optional[StrictStr] = Field(default=None, description="CustomerEmail is where it is sent.", alias="customerEmail")
@@ -41,7 +42,7 @@ class BillingInvoice(BaseModel):
     status: Optional[StrictStr] = Field(default=None, description="Status is draft, open, paid, void or uncollectible. A draft is not collectible; issuing moves it to open.")
     subtotal_cents: Optional[StrictInt] = Field(default=None, description="SubtotalCents is the sum of the lines.", alias="subtotalCents")
     user_id: Optional[StrictStr] = Field(default=None, description="UserID is the customer billed.", alias="userId")
-    __properties: ClassVar[List[str]] = ["amountDueCents", "amountPaidCents", "createdAt", "currency", "customerEmail", "id", "lines", "number", "paymentRef", "quote", "status", "subtotalCents", "userId"]
+    __properties: ClassVar[List[str]] = ["amountDueCents", "amountPaidCents", "clientRef", "createdAt", "currency", "customerEmail", "id", "lines", "number", "paymentRef", "quote", "status", "subtotalCents", "userId"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -106,6 +107,7 @@ class BillingInvoice(BaseModel):
         _obj = cls.model_validate({
             "amountDueCents": obj.get("amountDueCents"),
             "amountPaidCents": obj.get("amountPaidCents"),
+            "clientRef": obj.get("clientRef"),
             "createdAt": obj.get("createdAt"),
             "currency": obj.get("currency"),
             "customerEmail": obj.get("customerEmail"),

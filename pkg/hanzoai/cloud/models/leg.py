@@ -29,7 +29,8 @@ class Leg(BaseModel):
     account: Optional[StrictStr] = None
     credit: Optional[StrictInt] = None
     debit: Optional[StrictInt] = None
-    __properties: ClassVar[List[str]] = ["account", "credit", "debit"]
+    party: Optional[StrictStr] = None
+    __properties: ClassVar[List[str]] = ["account", "credit", "debit", "party"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -84,7 +85,8 @@ class Leg(BaseModel):
         _obj = cls.model_validate({
             "account": obj.get("account"),
             "credit": obj.get("credit"),
-            "debit": obj.get("debit")
+            "debit": obj.get("debit"),
+            "party": obj.get("party")
         })
         return _obj
 

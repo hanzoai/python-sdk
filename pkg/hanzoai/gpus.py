@@ -1,15 +1,18 @@
-"""Canonical `/v1/gpus` and `/v1/research/dispatch` client with Zoo/Science lineage & progress."""
+"""`/v1/gpus` inventory and queue with Zoo/Science lineage and progress.
+
+Runs are started through `client.science.runs` (:mod:`hanzoai.science`).
+"""
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Dict, List, Union, Mapping, Optional, Sequence
+from typing import TYPE_CHECKING, Any, Dict, List, Mapping, Optional
 from dataclasses import dataclass
 from urllib.parse import quote
 
 if TYPE_CHECKING:
     from hanzoai.client import Client
 
-__all__ = ["GpuProgress", "GpuJob", "ResearchDispatchReceipt", "Gpus"]
+__all__ = ["GpuProgress", "GpuJob", "Gpus"]
 
 
 def _seg(value: str, label: str = "id") -> str:
@@ -105,47 +108,8 @@ class GpuJob:
         )
 
 
-@dataclass(frozen=True)
-class ResearchDispatchReceipt:
-    """Managed Science dispatch response from `POST /v1/research/dispatch`."""
-
-    id: str
-    scheduler_id: str = ""
-    ledger_receipt_id: str = ""
-    ledger_receipt_sha256: str = ""
-    status: str = ""
-    budget_micro_usd: Optional[int] = None
-    timeout_seconds: Optional[int] = None
-    deduplicated: bool = False
-    zoo_family: str = ""
-    species: str = ""
-    lineage_id: str = ""
-    hypothesis_id: str = ""
-    progress: Optional[GpuProgress] = None
-    raw: Optional[Dict[str, Any]] = None
-
-    @classmethod
-    def from_dict(cls, data: Mapping[str, Any]) -> "ResearchDispatchReceipt":
-        return cls(
-            id=str(data.get("id") or ""),
-            scheduler_id=str(data.get("scheduler_id") or ""),
-            ledger_receipt_id=str(data.get("ledger_receipt_id") or ""),
-            ledger_receipt_sha256=str(data.get("ledger_receipt_sha256") or ""),
-            status=str(data.get("status") or ""),
-            budget_micro_usd=int(data["budget_micro_usd"]) if data.get("budget_micro_usd") is not None else None,
-            timeout_seconds=int(data["timeout_seconds"]) if data.get("timeout_seconds") is not None else None,
-            deduplicated=bool(data.get("deduplicated", False)),
-            zoo_family=str(data.get("zoo_family") or data.get("zooFamily") or ""),
-            species=str(data.get("species") or ""),
-            lineage_id=str(data.get("lineage_id") or data.get("lineageId") or ""),
-            hypothesis_id=str(data.get("hypothesis_id") or data.get("hypothesisId") or ""),
-            progress=GpuProgress.from_dict(data.get("progress")),
-            raw=dict(data),
-        )
-
-
 class Gpus:
-    """Client for `/v1/gpus` inventory, queue, execution, and `/v1/research/dispatch`."""
+    """Client for `/v1/gpus` inventory and queue."""
 
     def __init__(self, client: "Client") -> None:
         self._client = client
@@ -210,94 +174,6 @@ class Gpus:
         payload = data.get("data") if isinstance(data, Mapping) and isinstance(data.get("data"), Mapping) else data
         return GpuJob.from_dict(payload if isinstance(payload, Mapping) else {})
 
-    def run(
-        self,
-        command: Union[str, Sequence[str]],
-        *,
-        gpu: Optional[str] = None,
-        device_id: Optional[str] = None,
-        backend: Optional[str] = None,
-        memory_gb: Optional[float] = None,
-        when_idle: bool = False,
-        job_type: Optional[str] = None,
-        zoo_family: Optional[str] = None,
-        species: Optional[str] = None,
-        study_id: Optional[str] = None,
-        experiment_id: Optional[str] = None,
-        hypothesis_id: Optional[str] = None,
-        lineage_id: Optional[str] = None,
-        science_run_id: Optional[str] = None,
-        input: Optional[Mapping[str, Any]] = None,
-        timeout_seconds: Optional[int] = None,
-        attempts: Optional[int] = None,
-    ) -> GpuJob:
-        """Submit a GPU workload (`POST /v1/gpus/run` or `POST /v1/gpus/{id}/run`)."""
-        path = f"/v1/gpus/{_seg(gpu, 'gpu')}/run" if gpu and gpu.strip() else "/v1/gpus/run"
-        body: Dict[str, Any] = {
-            "type": job_type,
-            "gpu": gpu.strip() if gpu and gpu.strip() else None,
-            "device_id": device_id,
-            "command": list(command) if not isinstance(command, str) else command,
-            "backend": backend,
-            "memory_gb": memory_gb,
-            "when_idle_only": True if when_idle else None,
-            "zoo_family": zoo_family.strip().lower() if zoo_family else None,
-            "species": species.strip().lower() if species else None,
-            "study_id": study_id,
-            "experiment_id": experiment_id,
-            "hypothesis_id": hypothesis_id,
-            "lineage_id": lineage_id,
-            "science_run_id": science_run_id,
-            "input": dict(input) if input is not None else None,
-            "timeout_seconds": timeout_seconds,
-            "attempts": attempts,
-        }
-        data = self._client.read("POST", path, body=body)
-        payload = data.get("data") if isinstance(data, Mapping) and isinstance(data.get("data"), Mapping) else data
-        return GpuJob.from_dict(payload if isinstance(payload, Mapping) else {})
-
     def cancel(self, job_id: str) -> Any:
         """Cancel a queued or running GPU job (`DELETE /v1/gpus/queue/{id}`)."""
         return self._client.read("DELETE", f"/v1/gpus/queue/{_seg(job_id, 'job_id')}")
-
-    def dispatch_research(
-        self,
-        kind: str,
-        repo: str,
-        command: str,
-        *,
-        ref: Optional[str] = None,
-        study_id: Optional[str] = None,
-        experiment_id: Optional[str] = None,
-        zoo_family: Optional[str] = None,
-        species: Optional[str] = None,
-        lineage_id: Optional[str] = None,
-        hypothesis_id: Optional[str] = None,
-        budget_micro_usd: Optional[int] = None,
-        timeout_seconds: Optional[int] = None,
-        idempotency_key: Optional[str] = None,
-    ) -> ResearchDispatchReceipt:
-        """Dispatch a managed Science job (`POST /v1/research/dispatch`)."""
-        body: Dict[str, Any] = {
-            "kind": kind,
-            "repo": repo,
-            "ref": ref,
-            "command": command,
-            "study_id": study_id,
-            "experiment_id": experiment_id,
-            "zoo_family": zoo_family.strip().lower() if zoo_family else None,
-            "species": species.strip().lower() if species else None,
-            "lineage_id": lineage_id,
-            "hypothesis_id": hypothesis_id,
-            "budget_micro_usd": budget_micro_usd,
-            "timeout_seconds": timeout_seconds,
-            "idempotency_key": idempotency_key,
-        }
-        data = self._client.read("POST", "/v1/research/dispatch", body=body)
-        payload = data.get("data") if isinstance(data, Mapping) and isinstance(data.get("data"), Mapping) else data
-        return ResearchDispatchReceipt.from_dict(payload if isinstance(payload, Mapping) else {})
-
-    def cancel_research(self, dispatch_id: str, *, reason: Optional[str] = None) -> Any:
-        """Cancel a managed Science dispatch (`POST /v1/research/dispatch/{id}/cancel`)."""
-        body = {"reason": reason} if reason else {}
-        return self._client.read("POST", f"/v1/research/dispatch/{_seg(dispatch_id, 'dispatch_id')}/cancel", body=body)

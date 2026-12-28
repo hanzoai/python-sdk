@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StrictBool
 from typing import Any, ClassVar, Dict, List, Optional
 from hanzoai.cloud.models.leaderboard_bounty_award_view import LeaderboardBountyAwardView
 from hanzoai.cloud.models.leaderboard_bounty_hunter import LeaderboardBountyHunter
@@ -28,10 +28,11 @@ class LeaderboardBountyBoard(BaseModel):
     """
     LeaderboardBountyBoard
     """ # noqa: E501
+    available: Optional[StrictBool] = Field(default=None, description="Available is false when the standing's sources could not be read: Hunters is then empty because nothing could be confirmed, not because nobody has been rewarded.")
     hunters: Optional[List[LeaderboardBountyHunter]] = Field(default=None, description="Hunters are the top-ranked bug hunters and bounty contributors, best first.")
     recent_awards: Optional[List[LeaderboardBountyAwardView]] = Field(default=None, description="RecentAwards are the newest verified bug reports and bounty payouts.", alias="recentAwards")
     var_self: Optional[LeaderboardBountyHunter] = Field(default=None, description="Self is the signed-in caller's own bounty standing when signed in.", alias="self")
-    __properties: ClassVar[List[str]] = ["hunters", "recentAwards", "self"]
+    __properties: ClassVar[List[str]] = ["available", "hunters", "recentAwards", "self"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -101,6 +102,7 @@ class LeaderboardBountyBoard(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
+            "available": obj.get("available"),
             "hunters": [LeaderboardBountyHunter.from_dict(_item) for _item in obj["hunters"]] if obj.get("hunters") is not None else None,
             "recentAwards": [LeaderboardBountyAwardView.from_dict(_item) for _item in obj["recentAwards"]] if obj.get("recentAwards") is not None else None,
             "self": LeaderboardBountyHunter.from_dict(obj["self"]) if obj.get("self") is not None else None

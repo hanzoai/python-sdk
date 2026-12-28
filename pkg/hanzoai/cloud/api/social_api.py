@@ -8179,7 +8179,7 @@ class SocialApi:
     ) -> SocialOrgApps:
         """Seals the apps in the body.
 
-        Seals the apps in the body. A network left out is unchanged.
+        Seals the apps in the body. A network left out is unchanged.  Pass a JSON object with an \"apps\" array of provider credentials. Empty clientId clears the app; omitting clientSecret preserves the sealed secret.
 
         :param social_org_apps_write: (required)
         :type social_org_apps_write: SocialOrgAppsWrite
@@ -8246,7 +8246,7 @@ class SocialApi:
     ) -> ApiResponse[SocialOrgApps]:
         """Seals the apps in the body.
 
-        Seals the apps in the body. A network left out is unchanged.
+        Seals the apps in the body. A network left out is unchanged.  Pass a JSON object with an \"apps\" array of provider credentials. Empty clientId clears the app; omitting clientSecret preserves the sealed secret.
 
         :param social_org_apps_write: (required)
         :type social_org_apps_write: SocialOrgAppsWrite
@@ -8313,7 +8313,7 @@ class SocialApi:
     ) -> RESTResponseType:
         """Seals the apps in the body.
 
-        Seals the apps in the body. A network left out is unchanged.
+        Seals the apps in the body. A network left out is unchanged.  Pass a JSON object with an \"apps\" array of provider credentials. Empty clientId clears the app; omitting clientSecret preserves the sealed secret.
 
         :param social_org_apps_write: (required)
         :type social_org_apps_write: SocialOrgAppsWrite

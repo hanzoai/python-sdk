@@ -41,8 +41,9 @@ class IamRegistration(BaseModel):
     public: Optional[StrictBool] = Field(default=None, description="Public declares a client that CANNOT hold a credential — a browser SPA, a CLI, a desktop app. It proves itself with PKCE instead, and the token endpoint treats \"no stored secret\" as exactly that (token.go: a secret is verified only when one is stored). Without this flag every upsert minted a secret, so a public client could never be registered at all and its browser code->token exchange 401'd `invalid_client` forever.")
     redirect_uris: Optional[List[StrictStr]] = Field(default=None, alias="redirectUris")
     refresh_expire_in_hours: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, alias="refreshExpireInHours")
+    scopes: Optional[List[StrictStr]] = None
     signin_url: Optional[StrictStr] = Field(default=None, description="SigninUrl is where this application's people sign in, when that is not the issuer: the origin of the page IAM sends them to for the approval of a device sign-in, and the hosted login of an authorize request. An absolute https URL, or \"\" to say the issuer. A POINTER so a reconcile that omits it preserves what the application has. IAM prints it only for an origin the operator configured as a sign-in origin of the issuer (oidc verificationOrigin).", alias="signinUrl")
-    __properties: ClassVar[List[str]] = ["cert", "clientId", "clientSecret", "displayName", "enableCodeSignin", "enableSignUp", "enableSigninSession", "expireInHours", "grantTypes", "isShared", "name", "organization", "public", "redirectUris", "refreshExpireInHours", "signinUrl"]
+    __properties: ClassVar[List[str]] = ["cert", "clientId", "clientSecret", "displayName", "enableCodeSignin", "enableSignUp", "enableSigninSession", "expireInHours", "grantTypes", "isShared", "name", "organization", "public", "redirectUris", "refreshExpireInHours", "scopes", "signinUrl"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -110,6 +111,7 @@ class IamRegistration(BaseModel):
             "public": obj.get("public"),
             "redirectUris": obj.get("redirectUris"),
             "refreshExpireInHours": obj.get("refreshExpireInHours"),
+            "scopes": obj.get("scopes"),
             "signinUrl": obj.get("signinUrl")
         })
         return _obj

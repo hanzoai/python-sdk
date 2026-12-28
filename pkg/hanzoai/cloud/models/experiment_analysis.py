@@ -30,10 +30,12 @@ class ExperimentAnalysis(BaseModel):
     alpha: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="the two-tailed threshold significance was judged at")
     experiment: Optional[StrictStr] = Field(default=None, description="the experiment that was analysed")
     exposed_total: Optional[StrictInt] = Field(default=None, description="subjects enrolled across every arm", alias="exposedTotal")
+    legacy_fallback_count: Optional[StrictInt] = Field(default=None, description="subjects lacking an immutable exposure fact that fell back to live flag evaluation", alias="legacyFallbackCount")
     metric: Optional[StrictStr] = Field(default=None, description="the event a conversion is counted from")
+    policy_versions: Optional[List[StrictInt]] = Field(default=None, description="distinct policy versions represented by recorded immutable exposures", alias="policyVersions")
     results: Optional[List[ExperimentOutcome]] = Field(default=None, description="one row per declared arm, control first")
     winner: Optional[StrictStr] = Field(default=None, description="ADVISORY: the significant, control-beating arm with the highest rate, else empty")
-    __properties: ClassVar[List[str]] = ["alpha", "experiment", "exposedTotal", "metric", "results", "winner"]
+    __properties: ClassVar[List[str]] = ["alpha", "experiment", "exposedTotal", "legacyFallbackCount", "metric", "policyVersions", "results", "winner"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -96,7 +98,9 @@ class ExperimentAnalysis(BaseModel):
             "alpha": obj.get("alpha"),
             "experiment": obj.get("experiment"),
             "exposedTotal": obj.get("exposedTotal"),
+            "legacyFallbackCount": obj.get("legacyFallbackCount"),
             "metric": obj.get("metric"),
+            "policyVersions": obj.get("policyVersions"),
             "results": [ExperimentOutcome.from_dict(_item) for _item in obj["results"]] if obj.get("results") is not None else None,
             "winner": obj.get("winner")
         })

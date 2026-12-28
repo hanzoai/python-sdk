@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from typing import Optional, Set
 from typing_extensions import Self
@@ -29,9 +29,10 @@ class ExperimentAssignment(BaseModel):
     experiment: Optional[StrictStr] = Field(default=None, description="Trial is the experiment that was evaluated.")
     on: Optional[StrictBool] = Field(default=None, description="On is false when the flag returned nothing for this subject, which means the subject is not enrolled — not an error.")
     payload: Optional[Any] = None
+    policy_version: Optional[StrictInt] = Field(default=None, description="PolicyVersion is the monotonic experiment policy version active when this assignment was evaluated and recorded as an immutable exposure fact.", alias="policyVersion")
     subject: Optional[StrictStr] = Field(default=None, description="Subject is the unit that was bucketed.")
     variant: Optional[StrictStr] = Field(default=None, description="Arm is the arm the subject falls in, empty when the flag enrolled it in none.")
-    __properties: ClassVar[List[str]] = ["experiment", "on", "payload", "subject", "variant"]
+    __properties: ClassVar[List[str]] = ["experiment", "on", "payload", "policyVersion", "subject", "variant"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -92,6 +93,7 @@ class ExperimentAssignment(BaseModel):
             "experiment": obj.get("experiment"),
             "on": obj.get("on"),
             "payload": obj.get("payload"),
+            "policyVersion": obj.get("policyVersion"),
             "subject": obj.get("subject"),
             "variant": obj.get("variant")
         })

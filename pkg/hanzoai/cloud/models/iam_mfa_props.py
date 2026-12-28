@@ -27,12 +27,14 @@ class IamMfaProps(BaseModel):
     IamMfaProps
     """ # noqa: E501
     country_code: Optional[StrictStr] = Field(default=None, alias="countryCode")
+    destination: Optional[StrictStr] = None
     enabled: Optional[StrictBool] = None
     is_preferred: Optional[StrictBool] = Field(default=None, alias="isPreferred")
     mfa_remember_in_hours: Optional[StrictInt] = Field(default=None, alias="mfaRememberInHours")
     mfa_type: Optional[StrictStr] = Field(default=None, alias="mfaType")
+    sent: Optional[StrictBool] = None
     url: Optional[StrictStr] = None
-    __properties: ClassVar[List[str]] = ["countryCode", "enabled", "isPreferred", "mfaRememberInHours", "mfaType", "url"]
+    __properties: ClassVar[List[str]] = ["countryCode", "destination", "enabled", "isPreferred", "mfaRememberInHours", "mfaType", "sent", "url"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -86,10 +88,12 @@ class IamMfaProps(BaseModel):
 
         _obj = cls.model_validate({
             "countryCode": obj.get("countryCode"),
+            "destination": obj.get("destination"),
             "enabled": obj.get("enabled"),
             "isPreferred": obj.get("isPreferred"),
             "mfaRememberInHours": obj.get("mfaRememberInHours"),
             "mfaType": obj.get("mfaType"),
+            "sent": obj.get("sent"),
             "url": obj.get("url")
         })
         return _obj

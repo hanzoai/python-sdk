@@ -20,9 +20,13 @@ from pydantic import Field, StrictStr
 from typing import Any, Optional
 from typing_extensions import Annotated
 from hanzoai.cloud.models.flow_flow_create import FlowFlowCreate
+from hanzoai.cloud.models.flow_flow_deleted import FlowFlowDeleted
 from hanzoai.cloud.models.flow_flow_run import FlowFlowRun
 from hanzoai.cloud.models.flow_flow_status import FlowFlowStatus
+from hanzoai.cloud.models.flow_flow_trigger_run import FlowFlowTriggerRun
 from hanzoai.cloud.models.flow_flow_update import FlowFlowUpdate
+from hanzoai.cloud.models.flow_flow_workflow import FlowFlowWorkflow
+from hanzoai.cloud.models.flow_flow_workflow_page import FlowFlowWorkflowPage
 
 from hanzoai.cloud.api_client import ApiClient, RequestSerialized
 from hanzoai.cloud.api_response import ApiResponse
@@ -43,9 +47,9 @@ class FlowApi:
 
 
     @validate_call
-    def delete_flow_workflows_by_workflow(
+    def delete_flows_by_flow(
         self,
-        workflow: Annotated[StrictStr, Field(description="Workflow is the workflow's UUID, taken from the path.")],
+        flow: Annotated[StrictStr, Field(description="Flow is the flow's id, taken from the path.")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -58,13 +62,13 @@ class FlowApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> object:
-        """Deletes one of the caller's workflows and its runs.
+    ) -> FlowFlowDeleted:
+        """Deletes one of the caller's flows, disarms any durable schedule, and removes its run records.
 
-        Deletes one of the caller's workflows and its runs. Ownership is verified first; a foreign id answers 404 and deletes nothing.
+        Deletes one of the caller's flows, disarms any durable schedule, and removes its run records. Ownership is verified first; a foreign id answers 404 and deletes nothing.
 
-        :param workflow: Workflow is the workflow's UUID, taken from the path. (required)
-        :type workflow: str
+        :param flow: Flow is the flow's id, taken from the path. (required)
+        :type flow: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -87,8 +91,8 @@ class FlowApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._delete_flow_workflows_by_workflow_serialize(
-            workflow=workflow,
+        _param = self._delete_flows_by_flow_serialize(
+            flow=flow,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -96,7 +100,7 @@ class FlowApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "object",
+            '200': "FlowFlowDeleted",
         }
         response_data = self.api_client.call_api(
             *_param,
@@ -110,9 +114,9 @@ class FlowApi:
 
 
     @validate_call
-    def delete_flow_workflows_by_workflow_with_http_info(
+    def delete_flows_by_flow_with_http_info(
         self,
-        workflow: Annotated[StrictStr, Field(description="Workflow is the workflow's UUID, taken from the path.")],
+        flow: Annotated[StrictStr, Field(description="Flow is the flow's id, taken from the path.")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -125,13 +129,13 @@ class FlowApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[object]:
-        """Deletes one of the caller's workflows and its runs.
+    ) -> ApiResponse[FlowFlowDeleted]:
+        """Deletes one of the caller's flows, disarms any durable schedule, and removes its run records.
 
-        Deletes one of the caller's workflows and its runs. Ownership is verified first; a foreign id answers 404 and deletes nothing.
+        Deletes one of the caller's flows, disarms any durable schedule, and removes its run records. Ownership is verified first; a foreign id answers 404 and deletes nothing.
 
-        :param workflow: Workflow is the workflow's UUID, taken from the path. (required)
-        :type workflow: str
+        :param flow: Flow is the flow's id, taken from the path. (required)
+        :type flow: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -154,8 +158,8 @@ class FlowApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._delete_flow_workflows_by_workflow_serialize(
-            workflow=workflow,
+        _param = self._delete_flows_by_flow_serialize(
+            flow=flow,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -163,7 +167,7 @@ class FlowApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "object",
+            '200': "FlowFlowDeleted",
         }
         response_data = self.api_client.call_api(
             *_param,
@@ -177,9 +181,9 @@ class FlowApi:
 
 
     @validate_call
-    def delete_flow_workflows_by_workflow_without_preload_content(
+    def delete_flows_by_flow_without_preload_content(
         self,
-        workflow: Annotated[StrictStr, Field(description="Workflow is the workflow's UUID, taken from the path.")],
+        flow: Annotated[StrictStr, Field(description="Flow is the flow's id, taken from the path.")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -193,12 +197,12 @@ class FlowApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Deletes one of the caller's workflows and its runs.
+        """Deletes one of the caller's flows, disarms any durable schedule, and removes its run records.
 
-        Deletes one of the caller's workflows and its runs. Ownership is verified first; a foreign id answers 404 and deletes nothing.
+        Deletes one of the caller's flows, disarms any durable schedule, and removes its run records. Ownership is verified first; a foreign id answers 404 and deletes nothing.
 
-        :param workflow: Workflow is the workflow's UUID, taken from the path. (required)
-        :type workflow: str
+        :param flow: Flow is the flow's id, taken from the path. (required)
+        :type flow: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -221,8 +225,8 @@ class FlowApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._delete_flow_workflows_by_workflow_serialize(
-            workflow=workflow,
+        _param = self._delete_flows_by_flow_serialize(
+            flow=flow,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -230,7 +234,7 @@ class FlowApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "object",
+            '200': "FlowFlowDeleted",
         }
         response_data = self.api_client.call_api(
             *_param,
@@ -239,9 +243,9 @@ class FlowApi:
         return response_data.response
 
 
-    def _delete_flow_workflows_by_workflow_serialize(
+    def _delete_flows_by_flow_serialize(
         self,
-        workflow,
+        flow,
         _request_auth,
         _content_type,
         _headers,
@@ -263,8 +267,8 @@ class FlowApi:
         _body_params: Optional[bytes] = None
 
         # process the path parameters
-        if workflow is not None:
-            _path_params['workflow'] = workflow
+        if flow is not None:
+            _path_params['flow'] = flow
         # process the query parameters
         # process the header parameters
         # process the form parameters
@@ -288,7 +292,7 @@ class FlowApi:
 
         return self.api_client.param_serialize(
             method='DELETE',
-            resource_path='/v1/flow/workflows/{workflow}',
+            resource_path='/v1/flows/{flow}',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
@@ -305,9 +309,10 @@ class FlowApi:
 
 
     @validate_call
-    def get_flow_runs(
+    def get_flows(
         self,
-        workflow: Annotated[Optional[StrictStr], Field(description="Workflow is the UUID of the workflow whose run records to read. It rides the query string.")] = None,
+        page: Annotated[Optional[StrictStr], Field(description="Page is the 1-based page of flows to return.")] = None,
+        size: Annotated[Optional[StrictStr], Field(description="Size is how many flows one page holds, at most 100.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -320,526 +325,14 @@ class FlowApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> object:
-        """Reads one workflow's recorded runs: every component build with its result, keyed by component.
+    ) -> FlowFlowWorkflowPage:
+        """Lists the caller's flows, newest first, paged.
 
-        Reads one workflow's recorded runs: every component build with its result, keyed by component. Ownership is verified first — run records never cross the org boundary.
+        Lists the caller's flows, newest first, paged. The store is the org's own — the page can only ever hold the caller's flows.
 
-        :param workflow: Workflow is the UUID of the workflow whose run records to read. It rides the query string.
-        :type workflow: str
-        :param _request_timeout: timeout setting for this request. If one
-                                 number provided, it will be total request
-                                 timeout. It can also be a pair (tuple) of
-                                 (connection, read) timeouts.
-        :type _request_timeout: int, tuple(int, int), optional
-        :param _request_auth: set to override the auth_settings for an a single
-                              request; this effectively ignores the
-                              authentication in the spec for a single request.
-        :type _request_auth: dict, optional
-        :param _content_type: force content-type for the request.
-        :type _content_type: str, Optional
-        :param _headers: set to override the headers for a single
-                         request; this effectively ignores the headers
-                         in the spec for a single request.
-        :type _headers: dict, optional
-        :param _host_index: set to override the host_index for a single
-                            request; this effectively ignores the host_index
-                            in the spec for a single request.
-        :type _host_index: int, optional
-        :return: Returns the result object.
-        """ # noqa: E501
-
-        _param = self._get_flow_runs_serialize(
-            workflow=workflow,
-            _request_auth=_request_auth,
-            _content_type=_content_type,
-            _headers=_headers,
-            _host_index=_host_index
-        )
-
-        _response_types_map: Dict[str, Optional[str]] = {
-            '200': "object",
-        }
-        response_data = self.api_client.call_api(
-            *_param,
-            _request_timeout=_request_timeout
-        )
-        response_data.read()
-        return self.api_client.response_deserialize(
-            response_data=response_data,
-            response_types_map=_response_types_map,
-        ).data
-
-
-    @validate_call
-    def get_flow_runs_with_http_info(
-        self,
-        workflow: Annotated[Optional[StrictStr], Field(description="Workflow is the UUID of the workflow whose run records to read. It rides the query string.")] = None,
-        _request_timeout: Union[
-            None,
-            Annotated[StrictFloat, Field(gt=0)],
-            Tuple[
-                Annotated[StrictFloat, Field(gt=0)],
-                Annotated[StrictFloat, Field(gt=0)]
-            ]
-        ] = None,
-        _request_auth: Optional[Dict[StrictStr, Any]] = None,
-        _content_type: Optional[StrictStr] = None,
-        _headers: Optional[Dict[StrictStr, Any]] = None,
-        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[object]:
-        """Reads one workflow's recorded runs: every component build with its result, keyed by component.
-
-        Reads one workflow's recorded runs: every component build with its result, keyed by component. Ownership is verified first — run records never cross the org boundary.
-
-        :param workflow: Workflow is the UUID of the workflow whose run records to read. It rides the query string.
-        :type workflow: str
-        :param _request_timeout: timeout setting for this request. If one
-                                 number provided, it will be total request
-                                 timeout. It can also be a pair (tuple) of
-                                 (connection, read) timeouts.
-        :type _request_timeout: int, tuple(int, int), optional
-        :param _request_auth: set to override the auth_settings for an a single
-                              request; this effectively ignores the
-                              authentication in the spec for a single request.
-        :type _request_auth: dict, optional
-        :param _content_type: force content-type for the request.
-        :type _content_type: str, Optional
-        :param _headers: set to override the headers for a single
-                         request; this effectively ignores the headers
-                         in the spec for a single request.
-        :type _headers: dict, optional
-        :param _host_index: set to override the host_index for a single
-                            request; this effectively ignores the host_index
-                            in the spec for a single request.
-        :type _host_index: int, optional
-        :return: Returns the result object.
-        """ # noqa: E501
-
-        _param = self._get_flow_runs_serialize(
-            workflow=workflow,
-            _request_auth=_request_auth,
-            _content_type=_content_type,
-            _headers=_headers,
-            _host_index=_host_index
-        )
-
-        _response_types_map: Dict[str, Optional[str]] = {
-            '200': "object",
-        }
-        response_data = self.api_client.call_api(
-            *_param,
-            _request_timeout=_request_timeout
-        )
-        response_data.read()
-        return self.api_client.response_deserialize(
-            response_data=response_data,
-            response_types_map=_response_types_map,
-        )
-
-
-    @validate_call
-    def get_flow_runs_without_preload_content(
-        self,
-        workflow: Annotated[Optional[StrictStr], Field(description="Workflow is the UUID of the workflow whose run records to read. It rides the query string.")] = None,
-        _request_timeout: Union[
-            None,
-            Annotated[StrictFloat, Field(gt=0)],
-            Tuple[
-                Annotated[StrictFloat, Field(gt=0)],
-                Annotated[StrictFloat, Field(gt=0)]
-            ]
-        ] = None,
-        _request_auth: Optional[Dict[StrictStr, Any]] = None,
-        _content_type: Optional[StrictStr] = None,
-        _headers: Optional[Dict[StrictStr, Any]] = None,
-        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> RESTResponseType:
-        """Reads one workflow's recorded runs: every component build with its result, keyed by component.
-
-        Reads one workflow's recorded runs: every component build with its result, keyed by component. Ownership is verified first — run records never cross the org boundary.
-
-        :param workflow: Workflow is the UUID of the workflow whose run records to read. It rides the query string.
-        :type workflow: str
-        :param _request_timeout: timeout setting for this request. If one
-                                 number provided, it will be total request
-                                 timeout. It can also be a pair (tuple) of
-                                 (connection, read) timeouts.
-        :type _request_timeout: int, tuple(int, int), optional
-        :param _request_auth: set to override the auth_settings for an a single
-                              request; this effectively ignores the
-                              authentication in the spec for a single request.
-        :type _request_auth: dict, optional
-        :param _content_type: force content-type for the request.
-        :type _content_type: str, Optional
-        :param _headers: set to override the headers for a single
-                         request; this effectively ignores the headers
-                         in the spec for a single request.
-        :type _headers: dict, optional
-        :param _host_index: set to override the host_index for a single
-                            request; this effectively ignores the host_index
-                            in the spec for a single request.
-        :type _host_index: int, optional
-        :return: Returns the result object.
-        """ # noqa: E501
-
-        _param = self._get_flow_runs_serialize(
-            workflow=workflow,
-            _request_auth=_request_auth,
-            _content_type=_content_type,
-            _headers=_headers,
-            _host_index=_host_index
-        )
-
-        _response_types_map: Dict[str, Optional[str]] = {
-            '200': "object",
-        }
-        response_data = self.api_client.call_api(
-            *_param,
-            _request_timeout=_request_timeout
-        )
-        return response_data.response
-
-
-    def _get_flow_runs_serialize(
-        self,
-        workflow,
-        _request_auth,
-        _content_type,
-        _headers,
-        _host_index,
-    ) -> RequestSerialized:
-
-        _host = None
-
-        _collection_formats: Dict[str, str] = {
-        }
-
-        _path_params: Dict[str, str] = {}
-        _query_params: List[Tuple[str, str]] = []
-        _header_params: Dict[str, Optional[str]] = _headers or {}
-        _form_params: List[Tuple[str, str]] = []
-        _files: Dict[
-            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
-        ] = {}
-        _body_params: Optional[bytes] = None
-
-        # process the path parameters
-        # process the query parameters
-        if workflow is not None:
-            
-            _query_params.append(('workflow', workflow))
-            
-        # process the header parameters
-        # process the form parameters
-        # process the body parameter
-
-
-        # set the HTTP header `Accept`
-        if 'Accept' not in _header_params:
-            _header_params['Accept'] = self.api_client.select_header_accept(
-                [
-                    'application/json', 
-                    'application/problem+json'
-                ]
-            )
-
-
-        # authentication setting
-        _auth_settings: List[str] = [
-            'bearer'
-        ]
-
-        return self.api_client.param_serialize(
-            method='GET',
-            resource_path='/v1/flow/runs',
-            path_params=_path_params,
-            query_params=_query_params,
-            header_params=_header_params,
-            body=_body_params,
-            post_params=_form_params,
-            files=_files,
-            auth_settings=_auth_settings,
-            collection_formats=_collection_formats,
-            _host=_host,
-            _request_auth=_request_auth
-        )
-
-
-
-
-    @validate_call
-    def get_flow_status(
-        self,
-        _request_timeout: Union[
-            None,
-            Annotated[StrictFloat, Field(gt=0)],
-            Tuple[
-                Annotated[StrictFloat, Field(gt=0)],
-                Annotated[StrictFloat, Field(gt=0)]
-            ]
-        ] = None,
-        _request_auth: Optional[Dict[StrictStr, Any]] = None,
-        _content_type: Optional[StrictStr] = None,
-        _headers: Optional[Dict[StrictStr, Any]] = None,
-        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> FlowFlowStatus:
-        """Reports whether the flow service is reachable and which version it runs.
-
-        Reports whether the flow service is reachable and which version it runs. It is the product's own /health and /v1/version composed — an honest lens for \"is the workflow plane up\", never a fabricated ok.
-
-        :param _request_timeout: timeout setting for this request. If one
-                                 number provided, it will be total request
-                                 timeout. It can also be a pair (tuple) of
-                                 (connection, read) timeouts.
-        :type _request_timeout: int, tuple(int, int), optional
-        :param _request_auth: set to override the auth_settings for an a single
-                              request; this effectively ignores the
-                              authentication in the spec for a single request.
-        :type _request_auth: dict, optional
-        :param _content_type: force content-type for the request.
-        :type _content_type: str, Optional
-        :param _headers: set to override the headers for a single
-                         request; this effectively ignores the headers
-                         in the spec for a single request.
-        :type _headers: dict, optional
-        :param _host_index: set to override the host_index for a single
-                            request; this effectively ignores the host_index
-                            in the spec for a single request.
-        :type _host_index: int, optional
-        :return: Returns the result object.
-        """ # noqa: E501
-
-        _param = self._get_flow_status_serialize(
-            _request_auth=_request_auth,
-            _content_type=_content_type,
-            _headers=_headers,
-            _host_index=_host_index
-        )
-
-        _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FlowFlowStatus",
-        }
-        response_data = self.api_client.call_api(
-            *_param,
-            _request_timeout=_request_timeout
-        )
-        response_data.read()
-        return self.api_client.response_deserialize(
-            response_data=response_data,
-            response_types_map=_response_types_map,
-        ).data
-
-
-    @validate_call
-    def get_flow_status_with_http_info(
-        self,
-        _request_timeout: Union[
-            None,
-            Annotated[StrictFloat, Field(gt=0)],
-            Tuple[
-                Annotated[StrictFloat, Field(gt=0)],
-                Annotated[StrictFloat, Field(gt=0)]
-            ]
-        ] = None,
-        _request_auth: Optional[Dict[StrictStr, Any]] = None,
-        _content_type: Optional[StrictStr] = None,
-        _headers: Optional[Dict[StrictStr, Any]] = None,
-        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[FlowFlowStatus]:
-        """Reports whether the flow service is reachable and which version it runs.
-
-        Reports whether the flow service is reachable and which version it runs. It is the product's own /health and /v1/version composed — an honest lens for \"is the workflow plane up\", never a fabricated ok.
-
-        :param _request_timeout: timeout setting for this request. If one
-                                 number provided, it will be total request
-                                 timeout. It can also be a pair (tuple) of
-                                 (connection, read) timeouts.
-        :type _request_timeout: int, tuple(int, int), optional
-        :param _request_auth: set to override the auth_settings for an a single
-                              request; this effectively ignores the
-                              authentication in the spec for a single request.
-        :type _request_auth: dict, optional
-        :param _content_type: force content-type for the request.
-        :type _content_type: str, Optional
-        :param _headers: set to override the headers for a single
-                         request; this effectively ignores the headers
-                         in the spec for a single request.
-        :type _headers: dict, optional
-        :param _host_index: set to override the host_index for a single
-                            request; this effectively ignores the host_index
-                            in the spec for a single request.
-        :type _host_index: int, optional
-        :return: Returns the result object.
-        """ # noqa: E501
-
-        _param = self._get_flow_status_serialize(
-            _request_auth=_request_auth,
-            _content_type=_content_type,
-            _headers=_headers,
-            _host_index=_host_index
-        )
-
-        _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FlowFlowStatus",
-        }
-        response_data = self.api_client.call_api(
-            *_param,
-            _request_timeout=_request_timeout
-        )
-        response_data.read()
-        return self.api_client.response_deserialize(
-            response_data=response_data,
-            response_types_map=_response_types_map,
-        )
-
-
-    @validate_call
-    def get_flow_status_without_preload_content(
-        self,
-        _request_timeout: Union[
-            None,
-            Annotated[StrictFloat, Field(gt=0)],
-            Tuple[
-                Annotated[StrictFloat, Field(gt=0)],
-                Annotated[StrictFloat, Field(gt=0)]
-            ]
-        ] = None,
-        _request_auth: Optional[Dict[StrictStr, Any]] = None,
-        _content_type: Optional[StrictStr] = None,
-        _headers: Optional[Dict[StrictStr, Any]] = None,
-        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> RESTResponseType:
-        """Reports whether the flow service is reachable and which version it runs.
-
-        Reports whether the flow service is reachable and which version it runs. It is the product's own /health and /v1/version composed — an honest lens for \"is the workflow plane up\", never a fabricated ok.
-
-        :param _request_timeout: timeout setting for this request. If one
-                                 number provided, it will be total request
-                                 timeout. It can also be a pair (tuple) of
-                                 (connection, read) timeouts.
-        :type _request_timeout: int, tuple(int, int), optional
-        :param _request_auth: set to override the auth_settings for an a single
-                              request; this effectively ignores the
-                              authentication in the spec for a single request.
-        :type _request_auth: dict, optional
-        :param _content_type: force content-type for the request.
-        :type _content_type: str, Optional
-        :param _headers: set to override the headers for a single
-                         request; this effectively ignores the headers
-                         in the spec for a single request.
-        :type _headers: dict, optional
-        :param _host_index: set to override the host_index for a single
-                            request; this effectively ignores the host_index
-                            in the spec for a single request.
-        :type _host_index: int, optional
-        :return: Returns the result object.
-        """ # noqa: E501
-
-        _param = self._get_flow_status_serialize(
-            _request_auth=_request_auth,
-            _content_type=_content_type,
-            _headers=_headers,
-            _host_index=_host_index
-        )
-
-        _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FlowFlowStatus",
-        }
-        response_data = self.api_client.call_api(
-            *_param,
-            _request_timeout=_request_timeout
-        )
-        return response_data.response
-
-
-    def _get_flow_status_serialize(
-        self,
-        _request_auth,
-        _content_type,
-        _headers,
-        _host_index,
-    ) -> RequestSerialized:
-
-        _host = None
-
-        _collection_formats: Dict[str, str] = {
-        }
-
-        _path_params: Dict[str, str] = {}
-        _query_params: List[Tuple[str, str]] = []
-        _header_params: Dict[str, Optional[str]] = _headers or {}
-        _form_params: List[Tuple[str, str]] = []
-        _files: Dict[
-            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
-        ] = {}
-        _body_params: Optional[bytes] = None
-
-        # process the path parameters
-        # process the query parameters
-        # process the header parameters
-        # process the form parameters
-        # process the body parameter
-
-
-        # set the HTTP header `Accept`
-        if 'Accept' not in _header_params:
-            _header_params['Accept'] = self.api_client.select_header_accept(
-                [
-                    'application/json', 
-                    'application/problem+json'
-                ]
-            )
-
-
-        # authentication setting
-        _auth_settings: List[str] = [
-            'bearer'
-        ]
-
-        return self.api_client.param_serialize(
-            method='GET',
-            resource_path='/v1/flow/status',
-            path_params=_path_params,
-            query_params=_query_params,
-            header_params=_header_params,
-            body=_body_params,
-            post_params=_form_params,
-            files=_files,
-            auth_settings=_auth_settings,
-            collection_formats=_collection_formats,
-            _host=_host,
-            _request_auth=_request_auth
-        )
-
-
-
-
-    @validate_call
-    def get_flow_workflows(
-        self,
-        page: Annotated[Optional[StrictStr], Field(description="Page is the 1-based page of workflows to return.")] = None,
-        size: Annotated[Optional[StrictStr], Field(description="Size is how many workflows one page holds (the product caps it at 100).")] = None,
-        _request_timeout: Union[
-            None,
-            Annotated[StrictFloat, Field(gt=0)],
-            Tuple[
-                Annotated[StrictFloat, Field(gt=0)],
-                Annotated[StrictFloat, Field(gt=0)]
-            ]
-        ] = None,
-        _request_auth: Optional[Dict[StrictStr, Any]] = None,
-        _content_type: Optional[StrictStr] = None,
-        _headers: Optional[Dict[StrictStr, Any]] = None,
-        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> object:
-        """Lists the caller's workflows, paged.
-
-        Lists the caller's workflows, paged. The list is scoped server-side to the org's project — the page can only ever hold the caller's own workflows.
-
-        :param page: Page is the 1-based page of workflows to return.
+        :param page: Page is the 1-based page of flows to return.
         :type page: str
-        :param size: Size is how many workflows one page holds (the product caps it at 100).
+        :param size: Size is how many flows one page holds, at most 100.
         :type size: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -863,7 +356,7 @@ class FlowApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._get_flow_workflows_serialize(
+        _param = self._get_flows_serialize(
             page=page,
             size=size,
             _request_auth=_request_auth,
@@ -873,7 +366,7 @@ class FlowApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "object",
+            '200': "FlowFlowWorkflowPage",
         }
         response_data = self.api_client.call_api(
             *_param,
@@ -887,10 +380,10 @@ class FlowApi:
 
 
     @validate_call
-    def get_flow_workflows_with_http_info(
+    def get_flows_with_http_info(
         self,
-        page: Annotated[Optional[StrictStr], Field(description="Page is the 1-based page of workflows to return.")] = None,
-        size: Annotated[Optional[StrictStr], Field(description="Size is how many workflows one page holds (the product caps it at 100).")] = None,
+        page: Annotated[Optional[StrictStr], Field(description="Page is the 1-based page of flows to return.")] = None,
+        size: Annotated[Optional[StrictStr], Field(description="Size is how many flows one page holds, at most 100.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -903,14 +396,14 @@ class FlowApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[object]:
-        """Lists the caller's workflows, paged.
+    ) -> ApiResponse[FlowFlowWorkflowPage]:
+        """Lists the caller's flows, newest first, paged.
 
-        Lists the caller's workflows, paged. The list is scoped server-side to the org's project — the page can only ever hold the caller's own workflows.
+        Lists the caller's flows, newest first, paged. The store is the org's own — the page can only ever hold the caller's flows.
 
-        :param page: Page is the 1-based page of workflows to return.
+        :param page: Page is the 1-based page of flows to return.
         :type page: str
-        :param size: Size is how many workflows one page holds (the product caps it at 100).
+        :param size: Size is how many flows one page holds, at most 100.
         :type size: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -934,7 +427,7 @@ class FlowApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._get_flow_workflows_serialize(
+        _param = self._get_flows_serialize(
             page=page,
             size=size,
             _request_auth=_request_auth,
@@ -944,7 +437,7 @@ class FlowApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "object",
+            '200': "FlowFlowWorkflowPage",
         }
         response_data = self.api_client.call_api(
             *_param,
@@ -958,10 +451,10 @@ class FlowApi:
 
 
     @validate_call
-    def get_flow_workflows_without_preload_content(
+    def get_flows_without_preload_content(
         self,
-        page: Annotated[Optional[StrictStr], Field(description="Page is the 1-based page of workflows to return.")] = None,
-        size: Annotated[Optional[StrictStr], Field(description="Size is how many workflows one page holds (the product caps it at 100).")] = None,
+        page: Annotated[Optional[StrictStr], Field(description="Page is the 1-based page of flows to return.")] = None,
+        size: Annotated[Optional[StrictStr], Field(description="Size is how many flows one page holds, at most 100.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -975,13 +468,13 @@ class FlowApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Lists the caller's workflows, paged.
+        """Lists the caller's flows, newest first, paged.
 
-        Lists the caller's workflows, paged. The list is scoped server-side to the org's project — the page can only ever hold the caller's own workflows.
+        Lists the caller's flows, newest first, paged. The store is the org's own — the page can only ever hold the caller's flows.
 
-        :param page: Page is the 1-based page of workflows to return.
+        :param page: Page is the 1-based page of flows to return.
         :type page: str
-        :param size: Size is how many workflows one page holds (the product caps it at 100).
+        :param size: Size is how many flows one page holds, at most 100.
         :type size: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -1005,7 +498,7 @@ class FlowApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._get_flow_workflows_serialize(
+        _param = self._get_flows_serialize(
             page=page,
             size=size,
             _request_auth=_request_auth,
@@ -1015,7 +508,7 @@ class FlowApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "object",
+            '200': "FlowFlowWorkflowPage",
         }
         response_data = self.api_client.call_api(
             *_param,
@@ -1024,7 +517,7 @@ class FlowApi:
         return response_data.response
 
 
-    def _get_flow_workflows_serialize(
+    def _get_flows_serialize(
         self,
         page,
         size,
@@ -1080,7 +573,7 @@ class FlowApi:
 
         return self.api_client.param_serialize(
             method='GET',
-            resource_path='/v1/flow/workflows',
+            resource_path='/v1/flows',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
@@ -1097,9 +590,9 @@ class FlowApi:
 
 
     @validate_call
-    def get_flow_workflows_by_workflow(
+    def get_flows_by_flow(
         self,
-        workflow: Annotated[StrictStr, Field(description="Workflow is the workflow's UUID, taken from the path.")],
+        flow: Annotated[StrictStr, Field(description="Flow is the flow's id, taken from the path.")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1112,13 +605,13 @@ class FlowApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> object:
-        """Reads one of the caller's workflows — the full record, graph included.
+    ) -> FlowFlowWorkflow:
+        """Reads one of the caller's flows — the full record, graph included.
 
-        Reads one of the caller's workflows — the full record, graph included. A workflow outside the caller's org answers 404, indistinguishable from one that does not exist.
+        Reads one of the caller's flows — the full record, graph included. A flow outside the caller's org answers 404, indistinguishable from one that does not exist.
 
-        :param workflow: Workflow is the workflow's UUID, taken from the path. (required)
-        :type workflow: str
+        :param flow: Flow is the flow's id, taken from the path. (required)
+        :type flow: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -1141,8 +634,8 @@ class FlowApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._get_flow_workflows_by_workflow_serialize(
-            workflow=workflow,
+        _param = self._get_flows_by_flow_serialize(
+            flow=flow,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -1150,7 +643,7 @@ class FlowApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "object",
+            '200': "FlowFlowWorkflow",
         }
         response_data = self.api_client.call_api(
             *_param,
@@ -1164,9 +657,9 @@ class FlowApi:
 
 
     @validate_call
-    def get_flow_workflows_by_workflow_with_http_info(
+    def get_flows_by_flow_with_http_info(
         self,
-        workflow: Annotated[StrictStr, Field(description="Workflow is the workflow's UUID, taken from the path.")],
+        flow: Annotated[StrictStr, Field(description="Flow is the flow's id, taken from the path.")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1179,13 +672,13 @@ class FlowApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[object]:
-        """Reads one of the caller's workflows — the full record, graph included.
+    ) -> ApiResponse[FlowFlowWorkflow]:
+        """Reads one of the caller's flows — the full record, graph included.
 
-        Reads one of the caller's workflows — the full record, graph included. A workflow outside the caller's org answers 404, indistinguishable from one that does not exist.
+        Reads one of the caller's flows — the full record, graph included. A flow outside the caller's org answers 404, indistinguishable from one that does not exist.
 
-        :param workflow: Workflow is the workflow's UUID, taken from the path. (required)
-        :type workflow: str
+        :param flow: Flow is the flow's id, taken from the path. (required)
+        :type flow: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -1208,8 +701,8 @@ class FlowApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._get_flow_workflows_by_workflow_serialize(
-            workflow=workflow,
+        _param = self._get_flows_by_flow_serialize(
+            flow=flow,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -1217,7 +710,7 @@ class FlowApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "object",
+            '200': "FlowFlowWorkflow",
         }
         response_data = self.api_client.call_api(
             *_param,
@@ -1231,9 +724,9 @@ class FlowApi:
 
 
     @validate_call
-    def get_flow_workflows_by_workflow_without_preload_content(
+    def get_flows_by_flow_without_preload_content(
         self,
-        workflow: Annotated[StrictStr, Field(description="Workflow is the workflow's UUID, taken from the path.")],
+        flow: Annotated[StrictStr, Field(description="Flow is the flow's id, taken from the path.")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1247,12 +740,12 @@ class FlowApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Reads one of the caller's workflows — the full record, graph included.
+        """Reads one of the caller's flows — the full record, graph included.
 
-        Reads one of the caller's workflows — the full record, graph included. A workflow outside the caller's org answers 404, indistinguishable from one that does not exist.
+        Reads one of the caller's flows — the full record, graph included. A flow outside the caller's org answers 404, indistinguishable from one that does not exist.
 
-        :param workflow: Workflow is the workflow's UUID, taken from the path. (required)
-        :type workflow: str
+        :param flow: Flow is the flow's id, taken from the path. (required)
+        :type flow: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -1275,8 +768,8 @@ class FlowApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._get_flow_workflows_by_workflow_serialize(
-            workflow=workflow,
+        _param = self._get_flows_by_flow_serialize(
+            flow=flow,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -1284,7 +777,7 @@ class FlowApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "object",
+            '200': "FlowFlowWorkflow",
         }
         response_data = self.api_client.call_api(
             *_param,
@@ -1293,9 +786,9 @@ class FlowApi:
         return response_data.response
 
 
-    def _get_flow_workflows_by_workflow_serialize(
+    def _get_flows_by_flow_serialize(
         self,
-        workflow,
+        flow,
         _request_auth,
         _content_type,
         _headers,
@@ -1317,8 +810,8 @@ class FlowApi:
         _body_params: Optional[bytes] = None
 
         # process the path parameters
-        if workflow is not None:
-            _path_params['workflow'] = workflow
+        if flow is not None:
+            _path_params['flow'] = flow
         # process the query parameters
         # process the header parameters
         # process the form parameters
@@ -1342,7 +835,7 @@ class FlowApi:
 
         return self.api_client.param_serialize(
             method='GET',
-            resource_path='/v1/flow/workflows/{workflow}',
+            resource_path='/v1/flows/{flow}',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
@@ -1359,10 +852,13 @@ class FlowApi:
 
 
     @validate_call
-    def patch_flow_workflows_by_workflow(
+    def get_flows_runs(
         self,
-        workflow: Annotated[StrictStr, Field(description="Workflow is the workflow's UUID, taken from the path.")],
-        flow_flow_update: FlowFlowUpdate,
+        flow: Annotated[Optional[StrictStr], Field(description="Flow is the id of the flow whose run records to read. It rides the query string.")] = None,
+        workflow: Annotated[Optional[StrictStr], Field(description="Workflow is an alias for Flow on the query string.")] = None,
+        opportunity_id: Annotated[Optional[StrictStr], Field(description="OpportunityID optionally filters durable runs to one opportunity (exact match).")] = None,
+        idempotency_key: Annotated[Optional[StrictStr], Field(description="IdempotencyKey optionally filters durable runs to one exact idempotency key.")] = None,
+        stage: Annotated[Optional[StrictStr], Field(description="Stage optionally filters durable runs to one exact stage name.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1376,14 +872,20 @@ class FlowApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> object:
-        """Patches one of the caller's workflows: name, description, graph, or the locked flag — only the stated fields move.
+        """Reads one flow's recorded runs: the durable stage, scheduled, and idempotent runs from the org's store, then the recent traces held in memory.
 
-        Patches one of the caller's workflows: name, description, graph, or the locked flag — only the stated fields move. Ownership is verified before the patch reaches the product.
+        Reads one flow's recorded runs: the durable stage, scheduled, and idempotent runs from the org's store, then the recent traces held in memory. Ownership is verified first — run records never cross the org boundary.
 
-        :param workflow: Workflow is the workflow's UUID, taken from the path. (required)
+        :param flow: Flow is the id of the flow whose run records to read. It rides the query string.
+        :type flow: str
+        :param workflow: Workflow is an alias for Flow on the query string.
         :type workflow: str
-        :param flow_flow_update: (required)
-        :type flow_flow_update: FlowFlowUpdate
+        :param opportunity_id: OpportunityID optionally filters durable runs to one opportunity (exact match).
+        :type opportunity_id: str
+        :param idempotency_key: IdempotencyKey optionally filters durable runs to one exact idempotency key.
+        :type idempotency_key: str
+        :param stage: Stage optionally filters durable runs to one exact stage name.
+        :type stage: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -1406,9 +908,12 @@ class FlowApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._patch_flow_workflows_by_workflow_serialize(
+        _param = self._get_flows_runs_serialize(
+            flow=flow,
             workflow=workflow,
-            flow_flow_update=flow_flow_update,
+            opportunity_id=opportunity_id,
+            idempotency_key=idempotency_key,
+            stage=stage,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -1430,10 +935,13 @@ class FlowApi:
 
 
     @validate_call
-    def patch_flow_workflows_by_workflow_with_http_info(
+    def get_flows_runs_with_http_info(
         self,
-        workflow: Annotated[StrictStr, Field(description="Workflow is the workflow's UUID, taken from the path.")],
-        flow_flow_update: FlowFlowUpdate,
+        flow: Annotated[Optional[StrictStr], Field(description="Flow is the id of the flow whose run records to read. It rides the query string.")] = None,
+        workflow: Annotated[Optional[StrictStr], Field(description="Workflow is an alias for Flow on the query string.")] = None,
+        opportunity_id: Annotated[Optional[StrictStr], Field(description="OpportunityID optionally filters durable runs to one opportunity (exact match).")] = None,
+        idempotency_key: Annotated[Optional[StrictStr], Field(description="IdempotencyKey optionally filters durable runs to one exact idempotency key.")] = None,
+        stage: Annotated[Optional[StrictStr], Field(description="Stage optionally filters durable runs to one exact stage name.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1447,14 +955,20 @@ class FlowApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[object]:
-        """Patches one of the caller's workflows: name, description, graph, or the locked flag — only the stated fields move.
+        """Reads one flow's recorded runs: the durable stage, scheduled, and idempotent runs from the org's store, then the recent traces held in memory.
 
-        Patches one of the caller's workflows: name, description, graph, or the locked flag — only the stated fields move. Ownership is verified before the patch reaches the product.
+        Reads one flow's recorded runs: the durable stage, scheduled, and idempotent runs from the org's store, then the recent traces held in memory. Ownership is verified first — run records never cross the org boundary.
 
-        :param workflow: Workflow is the workflow's UUID, taken from the path. (required)
+        :param flow: Flow is the id of the flow whose run records to read. It rides the query string.
+        :type flow: str
+        :param workflow: Workflow is an alias for Flow on the query string.
         :type workflow: str
-        :param flow_flow_update: (required)
-        :type flow_flow_update: FlowFlowUpdate
+        :param opportunity_id: OpportunityID optionally filters durable runs to one opportunity (exact match).
+        :type opportunity_id: str
+        :param idempotency_key: IdempotencyKey optionally filters durable runs to one exact idempotency key.
+        :type idempotency_key: str
+        :param stage: Stage optionally filters durable runs to one exact stage name.
+        :type stage: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -1477,9 +991,12 @@ class FlowApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._patch_flow_workflows_by_workflow_serialize(
+        _param = self._get_flows_runs_serialize(
+            flow=flow,
             workflow=workflow,
-            flow_flow_update=flow_flow_update,
+            opportunity_id=opportunity_id,
+            idempotency_key=idempotency_key,
+            stage=stage,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -1501,10 +1018,13 @@ class FlowApi:
 
 
     @validate_call
-    def patch_flow_workflows_by_workflow_without_preload_content(
+    def get_flows_runs_without_preload_content(
         self,
-        workflow: Annotated[StrictStr, Field(description="Workflow is the workflow's UUID, taken from the path.")],
-        flow_flow_update: FlowFlowUpdate,
+        flow: Annotated[Optional[StrictStr], Field(description="Flow is the id of the flow whose run records to read. It rides the query string.")] = None,
+        workflow: Annotated[Optional[StrictStr], Field(description="Workflow is an alias for Flow on the query string.")] = None,
+        opportunity_id: Annotated[Optional[StrictStr], Field(description="OpportunityID optionally filters durable runs to one opportunity (exact match).")] = None,
+        idempotency_key: Annotated[Optional[StrictStr], Field(description="IdempotencyKey optionally filters durable runs to one exact idempotency key.")] = None,
+        stage: Annotated[Optional[StrictStr], Field(description="Stage optionally filters durable runs to one exact stage name.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1518,12 +1038,422 @@ class FlowApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Patches one of the caller's workflows: name, description, graph, or the locked flag — only the stated fields move.
+        """Reads one flow's recorded runs: the durable stage, scheduled, and idempotent runs from the org's store, then the recent traces held in memory.
 
-        Patches one of the caller's workflows: name, description, graph, or the locked flag — only the stated fields move. Ownership is verified before the patch reaches the product.
+        Reads one flow's recorded runs: the durable stage, scheduled, and idempotent runs from the org's store, then the recent traces held in memory. Ownership is verified first — run records never cross the org boundary.
 
-        :param workflow: Workflow is the workflow's UUID, taken from the path. (required)
+        :param flow: Flow is the id of the flow whose run records to read. It rides the query string.
+        :type flow: str
+        :param workflow: Workflow is an alias for Flow on the query string.
         :type workflow: str
+        :param opportunity_id: OpportunityID optionally filters durable runs to one opportunity (exact match).
+        :type opportunity_id: str
+        :param idempotency_key: IdempotencyKey optionally filters durable runs to one exact idempotency key.
+        :type idempotency_key: str
+        :param stage: Stage optionally filters durable runs to one exact stage name.
+        :type stage: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_flows_runs_serialize(
+            flow=flow,
+            workflow=workflow,
+            opportunity_id=opportunity_id,
+            idempotency_key=idempotency_key,
+            stage=stage,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "object",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_flows_runs_serialize(
+        self,
+        flow,
+        workflow,
+        opportunity_id,
+        idempotency_key,
+        stage,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        if flow is not None:
+            
+            _query_params.append(('flow', flow))
+            
+        if workflow is not None:
+            
+            _query_params.append(('workflow', workflow))
+            
+        if opportunity_id is not None:
+            
+            _query_params.append(('opportunity_id', opportunity_id))
+            
+        if idempotency_key is not None:
+            
+            _query_params.append(('idempotency_key', idempotency_key))
+            
+        if stage is not None:
+            
+            _query_params.append(('stage', stage))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/flows/runs',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_flows_status(
+        self,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> FlowFlowStatus:
+        """Names the engine and reports whether the caller's org store and shared durable scheduler are open.
+
+        Names the engine and reports whether the caller's org store and shared durable scheduler are open. Durable is measured by opening the store, never assumed.
+
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_flows_status_serialize(
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FlowFlowStatus",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_flows_status_with_http_info(
+        self,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[FlowFlowStatus]:
+        """Names the engine and reports whether the caller's org store and shared durable scheduler are open.
+
+        Names the engine and reports whether the caller's org store and shared durable scheduler are open. Durable is measured by opening the store, never assumed.
+
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_flows_status_serialize(
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FlowFlowStatus",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_flows_status_without_preload_content(
+        self,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Names the engine and reports whether the caller's org store and shared durable scheduler are open.
+
+        Names the engine and reports whether the caller's org store and shared durable scheduler are open. Durable is measured by opening the store, never assumed.
+
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_flows_status_serialize(
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FlowFlowStatus",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_flows_status_serialize(
+        self,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/flows/status',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def patch_flows_by_flow(
+        self,
+        flow: Annotated[StrictStr, Field(description="Flow is the flow's id, taken from the path.")],
+        flow_flow_update: FlowFlowUpdate,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> FlowFlowWorkflow:
+        """Patches one of the caller's flows: name, description, graph, locked, enabled, or schedule — only the stated fields move.
+
+        Patches one of the caller's flows: name, description, graph, locked, enabled, or schedule — only the stated fields move. A locked flow refuses every edit but unlocking. Any change moves updated_at, so an approval granted on the previous version no longer binds. Updating enabled, schedule, or a trigger node synchronizes the durable hanzoai/tasks schedule.
+
+        :param flow: Flow is the flow's id, taken from the path. (required)
+        :type flow: str
         :param flow_flow_update: (required)
         :type flow_flow_update: FlowFlowUpdate
         :param _request_timeout: timeout setting for this request. If one
@@ -1548,8 +1478,8 @@ class FlowApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._patch_flow_workflows_by_workflow_serialize(
-            workflow=workflow,
+        _param = self._patch_flows_by_flow_serialize(
+            flow=flow,
             flow_flow_update=flow_flow_update,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -1558,7 +1488,149 @@ class FlowApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "object",
+            '200': "FlowFlowWorkflow",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def patch_flows_by_flow_with_http_info(
+        self,
+        flow: Annotated[StrictStr, Field(description="Flow is the flow's id, taken from the path.")],
+        flow_flow_update: FlowFlowUpdate,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[FlowFlowWorkflow]:
+        """Patches one of the caller's flows: name, description, graph, locked, enabled, or schedule — only the stated fields move.
+
+        Patches one of the caller's flows: name, description, graph, locked, enabled, or schedule — only the stated fields move. A locked flow refuses every edit but unlocking. Any change moves updated_at, so an approval granted on the previous version no longer binds. Updating enabled, schedule, or a trigger node synchronizes the durable hanzoai/tasks schedule.
+
+        :param flow: Flow is the flow's id, taken from the path. (required)
+        :type flow: str
+        :param flow_flow_update: (required)
+        :type flow_flow_update: FlowFlowUpdate
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._patch_flows_by_flow_serialize(
+            flow=flow,
+            flow_flow_update=flow_flow_update,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FlowFlowWorkflow",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def patch_flows_by_flow_without_preload_content(
+        self,
+        flow: Annotated[StrictStr, Field(description="Flow is the flow's id, taken from the path.")],
+        flow_flow_update: FlowFlowUpdate,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Patches one of the caller's flows: name, description, graph, locked, enabled, or schedule — only the stated fields move.
+
+        Patches one of the caller's flows: name, description, graph, locked, enabled, or schedule — only the stated fields move. A locked flow refuses every edit but unlocking. Any change moves updated_at, so an approval granted on the previous version no longer binds. Updating enabled, schedule, or a trigger node synchronizes the durable hanzoai/tasks schedule.
+
+        :param flow: Flow is the flow's id, taken from the path. (required)
+        :type flow: str
+        :param flow_flow_update: (required)
+        :type flow_flow_update: FlowFlowUpdate
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._patch_flows_by_flow_serialize(
+            flow=flow,
+            flow_flow_update=flow_flow_update,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FlowFlowWorkflow",
         }
         response_data = self.api_client.call_api(
             *_param,
@@ -1567,9 +1639,9 @@ class FlowApi:
         return response_data.response
 
 
-    def _patch_flow_workflows_by_workflow_serialize(
+    def _patch_flows_by_flow_serialize(
         self,
-        workflow,
+        flow,
         flow_flow_update,
         _request_auth,
         _content_type,
@@ -1592,8 +1664,8 @@ class FlowApi:
         _body_params: Optional[bytes] = None
 
         # process the path parameters
-        if workflow is not None:
-            _path_params['workflow'] = workflow
+        if flow is not None:
+            _path_params['flow'] = flow
         # process the query parameters
         # process the header parameters
         # process the form parameters
@@ -1632,7 +1704,7 @@ class FlowApi:
 
         return self.api_client.param_serialize(
             method='PATCH',
-            resource_path='/v1/flow/workflows/{workflow}',
+            resource_path='/v1/flows/{flow}',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
@@ -1649,282 +1721,7 @@ class FlowApi:
 
 
     @validate_call
-    def post_flow_runs(
-        self,
-        flow_flow_run: FlowFlowRun,
-        _request_timeout: Union[
-            None,
-            Annotated[StrictFloat, Field(gt=0)],
-            Tuple[
-                Annotated[StrictFloat, Field(gt=0)],
-                Annotated[StrictFloat, Field(gt=0)]
-            ]
-        ] = None,
-        _request_auth: Optional[Dict[StrictStr, Any]] = None,
-        _content_type: Optional[StrictStr] = None,
-        _headers: Optional[Dict[StrictStr, Any]] = None,
-        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> object:
-        """Executes one of the caller's workflows synchronously: the graph runs in the flow service and the response carries the run's session and outputs.
-
-        Executes one of the caller's workflows synchronously: the graph runs in the flow service and the response carries the run's session and outputs. A graph whose components fail reports the product's own error. Runs are bounded by the product's five-minute sync ceiling.
-
-        :param flow_flow_run: (required)
-        :type flow_flow_run: FlowFlowRun
-        :param _request_timeout: timeout setting for this request. If one
-                                 number provided, it will be total request
-                                 timeout. It can also be a pair (tuple) of
-                                 (connection, read) timeouts.
-        :type _request_timeout: int, tuple(int, int), optional
-        :param _request_auth: set to override the auth_settings for an a single
-                              request; this effectively ignores the
-                              authentication in the spec for a single request.
-        :type _request_auth: dict, optional
-        :param _content_type: force content-type for the request.
-        :type _content_type: str, Optional
-        :param _headers: set to override the headers for a single
-                         request; this effectively ignores the headers
-                         in the spec for a single request.
-        :type _headers: dict, optional
-        :param _host_index: set to override the host_index for a single
-                            request; this effectively ignores the host_index
-                            in the spec for a single request.
-        :type _host_index: int, optional
-        :return: Returns the result object.
-        """ # noqa: E501
-
-        _param = self._post_flow_runs_serialize(
-            flow_flow_run=flow_flow_run,
-            _request_auth=_request_auth,
-            _content_type=_content_type,
-            _headers=_headers,
-            _host_index=_host_index
-        )
-
-        _response_types_map: Dict[str, Optional[str]] = {
-            '200': "object",
-        }
-        response_data = self.api_client.call_api(
-            *_param,
-            _request_timeout=_request_timeout
-        )
-        response_data.read()
-        return self.api_client.response_deserialize(
-            response_data=response_data,
-            response_types_map=_response_types_map,
-        ).data
-
-
-    @validate_call
-    def post_flow_runs_with_http_info(
-        self,
-        flow_flow_run: FlowFlowRun,
-        _request_timeout: Union[
-            None,
-            Annotated[StrictFloat, Field(gt=0)],
-            Tuple[
-                Annotated[StrictFloat, Field(gt=0)],
-                Annotated[StrictFloat, Field(gt=0)]
-            ]
-        ] = None,
-        _request_auth: Optional[Dict[StrictStr, Any]] = None,
-        _content_type: Optional[StrictStr] = None,
-        _headers: Optional[Dict[StrictStr, Any]] = None,
-        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[object]:
-        """Executes one of the caller's workflows synchronously: the graph runs in the flow service and the response carries the run's session and outputs.
-
-        Executes one of the caller's workflows synchronously: the graph runs in the flow service and the response carries the run's session and outputs. A graph whose components fail reports the product's own error. Runs are bounded by the product's five-minute sync ceiling.
-
-        :param flow_flow_run: (required)
-        :type flow_flow_run: FlowFlowRun
-        :param _request_timeout: timeout setting for this request. If one
-                                 number provided, it will be total request
-                                 timeout. It can also be a pair (tuple) of
-                                 (connection, read) timeouts.
-        :type _request_timeout: int, tuple(int, int), optional
-        :param _request_auth: set to override the auth_settings for an a single
-                              request; this effectively ignores the
-                              authentication in the spec for a single request.
-        :type _request_auth: dict, optional
-        :param _content_type: force content-type for the request.
-        :type _content_type: str, Optional
-        :param _headers: set to override the headers for a single
-                         request; this effectively ignores the headers
-                         in the spec for a single request.
-        :type _headers: dict, optional
-        :param _host_index: set to override the host_index for a single
-                            request; this effectively ignores the host_index
-                            in the spec for a single request.
-        :type _host_index: int, optional
-        :return: Returns the result object.
-        """ # noqa: E501
-
-        _param = self._post_flow_runs_serialize(
-            flow_flow_run=flow_flow_run,
-            _request_auth=_request_auth,
-            _content_type=_content_type,
-            _headers=_headers,
-            _host_index=_host_index
-        )
-
-        _response_types_map: Dict[str, Optional[str]] = {
-            '200': "object",
-        }
-        response_data = self.api_client.call_api(
-            *_param,
-            _request_timeout=_request_timeout
-        )
-        response_data.read()
-        return self.api_client.response_deserialize(
-            response_data=response_data,
-            response_types_map=_response_types_map,
-        )
-
-
-    @validate_call
-    def post_flow_runs_without_preload_content(
-        self,
-        flow_flow_run: FlowFlowRun,
-        _request_timeout: Union[
-            None,
-            Annotated[StrictFloat, Field(gt=0)],
-            Tuple[
-                Annotated[StrictFloat, Field(gt=0)],
-                Annotated[StrictFloat, Field(gt=0)]
-            ]
-        ] = None,
-        _request_auth: Optional[Dict[StrictStr, Any]] = None,
-        _content_type: Optional[StrictStr] = None,
-        _headers: Optional[Dict[StrictStr, Any]] = None,
-        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> RESTResponseType:
-        """Executes one of the caller's workflows synchronously: the graph runs in the flow service and the response carries the run's session and outputs.
-
-        Executes one of the caller's workflows synchronously: the graph runs in the flow service and the response carries the run's session and outputs. A graph whose components fail reports the product's own error. Runs are bounded by the product's five-minute sync ceiling.
-
-        :param flow_flow_run: (required)
-        :type flow_flow_run: FlowFlowRun
-        :param _request_timeout: timeout setting for this request. If one
-                                 number provided, it will be total request
-                                 timeout. It can also be a pair (tuple) of
-                                 (connection, read) timeouts.
-        :type _request_timeout: int, tuple(int, int), optional
-        :param _request_auth: set to override the auth_settings for an a single
-                              request; this effectively ignores the
-                              authentication in the spec for a single request.
-        :type _request_auth: dict, optional
-        :param _content_type: force content-type for the request.
-        :type _content_type: str, Optional
-        :param _headers: set to override the headers for a single
-                         request; this effectively ignores the headers
-                         in the spec for a single request.
-        :type _headers: dict, optional
-        :param _host_index: set to override the host_index for a single
-                            request; this effectively ignores the host_index
-                            in the spec for a single request.
-        :type _host_index: int, optional
-        :return: Returns the result object.
-        """ # noqa: E501
-
-        _param = self._post_flow_runs_serialize(
-            flow_flow_run=flow_flow_run,
-            _request_auth=_request_auth,
-            _content_type=_content_type,
-            _headers=_headers,
-            _host_index=_host_index
-        )
-
-        _response_types_map: Dict[str, Optional[str]] = {
-            '200': "object",
-        }
-        response_data = self.api_client.call_api(
-            *_param,
-            _request_timeout=_request_timeout
-        )
-        return response_data.response
-
-
-    def _post_flow_runs_serialize(
-        self,
-        flow_flow_run,
-        _request_auth,
-        _content_type,
-        _headers,
-        _host_index,
-    ) -> RequestSerialized:
-
-        _host = None
-
-        _collection_formats: Dict[str, str] = {
-        }
-
-        _path_params: Dict[str, str] = {}
-        _query_params: List[Tuple[str, str]] = []
-        _header_params: Dict[str, Optional[str]] = _headers or {}
-        _form_params: List[Tuple[str, str]] = []
-        _files: Dict[
-            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
-        ] = {}
-        _body_params: Optional[bytes] = None
-
-        # process the path parameters
-        # process the query parameters
-        # process the header parameters
-        # process the form parameters
-        # process the body parameter
-        if flow_flow_run is not None:
-            _body_params = flow_flow_run
-
-
-        # set the HTTP header `Accept`
-        if 'Accept' not in _header_params:
-            _header_params['Accept'] = self.api_client.select_header_accept(
-                [
-                    'application/json', 
-                    'application/problem+json'
-                ]
-            )
-
-        # set the HTTP header `Content-Type`
-        if _content_type:
-            _header_params['Content-Type'] = _content_type
-        else:
-            _default_content_type = (
-                self.api_client.select_header_content_type(
-                    [
-                        'application/json'
-                    ]
-                )
-            )
-            if _default_content_type is not None:
-                _header_params['Content-Type'] = _default_content_type
-
-        # authentication setting
-        _auth_settings: List[str] = [
-            'bearer'
-        ]
-
-        return self.api_client.param_serialize(
-            method='POST',
-            resource_path='/v1/flow/runs',
-            path_params=_path_params,
-            query_params=_query_params,
-            header_params=_header_params,
-            body=_body_params,
-            post_params=_form_params,
-            files=_files,
-            auth_settings=_auth_settings,
-            collection_formats=_collection_formats,
-            _host=_host,
-            _request_auth=_request_auth
-        )
-
-
-
-
-    @validate_call
-    def post_flow_workflows(
+    def post_flows(
         self,
         flow_flow_create: FlowFlowCreate,
         _request_timeout: Union[
@@ -1939,10 +1736,10 @@ class FlowApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> object:
-        """Creates a workflow in the caller's org.
+    ) -> FlowFlowWorkflow:
+        """Creates a flow in the caller's org.
 
-        Creates a workflow in the caller's org. The org's project id is pinned server-side from the validated principal — there is no field by which a caller could place a workflow in another org.
+        Creates a flow in the caller's org. The org comes from the validated principal — there is no field by which a caller could place a flow in another org. A graph, when given, must be a hanzo.flow/v1 document. If enabled (or carrying an enabled cron/schedule trigger node), its durable hanzoai/tasks schedule is armed immediately.
 
         :param flow_flow_create: (required)
         :type flow_flow_create: FlowFlowCreate
@@ -1968,7 +1765,7 @@ class FlowApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._post_flow_workflows_serialize(
+        _param = self._post_flows_serialize(
             flow_flow_create=flow_flow_create,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -1977,7 +1774,7 @@ class FlowApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "object",
+            '200': "FlowFlowWorkflow",
         }
         response_data = self.api_client.call_api(
             *_param,
@@ -1991,7 +1788,7 @@ class FlowApi:
 
 
     @validate_call
-    def post_flow_workflows_with_http_info(
+    def post_flows_with_http_info(
         self,
         flow_flow_create: FlowFlowCreate,
         _request_timeout: Union[
@@ -2006,10 +1803,10 @@ class FlowApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[object]:
-        """Creates a workflow in the caller's org.
+    ) -> ApiResponse[FlowFlowWorkflow]:
+        """Creates a flow in the caller's org.
 
-        Creates a workflow in the caller's org. The org's project id is pinned server-side from the validated principal — there is no field by which a caller could place a workflow in another org.
+        Creates a flow in the caller's org. The org comes from the validated principal — there is no field by which a caller could place a flow in another org. A graph, when given, must be a hanzo.flow/v1 document. If enabled (or carrying an enabled cron/schedule trigger node), its durable hanzoai/tasks schedule is armed immediately.
 
         :param flow_flow_create: (required)
         :type flow_flow_create: FlowFlowCreate
@@ -2035,7 +1832,7 @@ class FlowApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._post_flow_workflows_serialize(
+        _param = self._post_flows_serialize(
             flow_flow_create=flow_flow_create,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -2044,7 +1841,7 @@ class FlowApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "object",
+            '200': "FlowFlowWorkflow",
         }
         response_data = self.api_client.call_api(
             *_param,
@@ -2058,7 +1855,7 @@ class FlowApi:
 
 
     @validate_call
-    def post_flow_workflows_without_preload_content(
+    def post_flows_without_preload_content(
         self,
         flow_flow_create: FlowFlowCreate,
         _request_timeout: Union[
@@ -2074,9 +1871,9 @@ class FlowApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Creates a workflow in the caller's org.
+        """Creates a flow in the caller's org.
 
-        Creates a workflow in the caller's org. The org's project id is pinned server-side from the validated principal — there is no field by which a caller could place a workflow in another org.
+        Creates a flow in the caller's org. The org comes from the validated principal — there is no field by which a caller could place a flow in another org. A graph, when given, must be a hanzo.flow/v1 document. If enabled (or carrying an enabled cron/schedule trigger node), its durable hanzoai/tasks schedule is armed immediately.
 
         :param flow_flow_create: (required)
         :type flow_flow_create: FlowFlowCreate
@@ -2102,7 +1899,7 @@ class FlowApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._post_flow_workflows_serialize(
+        _param = self._post_flows_serialize(
             flow_flow_create=flow_flow_create,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -2111,7 +1908,7 @@ class FlowApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "object",
+            '200': "FlowFlowWorkflow",
         }
         response_data = self.api_client.call_api(
             *_param,
@@ -2120,7 +1917,7 @@ class FlowApi:
         return response_data.response
 
 
-    def _post_flow_workflows_serialize(
+    def _post_flows_serialize(
         self,
         flow_flow_create,
         _request_auth,
@@ -2182,7 +1979,1096 @@ class FlowApi:
 
         return self.api_client.param_serialize(
             method='POST',
-            resource_path='/v1/flow/workflows',
+            resource_path='/v1/flows',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def post_flows_by_flow_disable(
+        self,
+        flow: Annotated[StrictStr, Field(description="Flow is the flow's id, taken from the path.")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> FlowFlowWorkflow:
+        """Disables one of the caller's flows and disarms any durable hanzoai/tasks schedule registered for it.
+
+        Disables one of the caller's flows and disarms any durable hanzoai/tasks schedule registered for it.
+
+        :param flow: Flow is the flow's id, taken from the path. (required)
+        :type flow: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_flows_by_flow_disable_serialize(
+            flow=flow,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FlowFlowWorkflow",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_flows_by_flow_disable_with_http_info(
+        self,
+        flow: Annotated[StrictStr, Field(description="Flow is the flow's id, taken from the path.")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[FlowFlowWorkflow]:
+        """Disables one of the caller's flows and disarms any durable hanzoai/tasks schedule registered for it.
+
+        Disables one of the caller's flows and disarms any durable hanzoai/tasks schedule registered for it.
+
+        :param flow: Flow is the flow's id, taken from the path. (required)
+        :type flow: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_flows_by_flow_disable_serialize(
+            flow=flow,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FlowFlowWorkflow",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_flows_by_flow_disable_without_preload_content(
+        self,
+        flow: Annotated[StrictStr, Field(description="Flow is the flow's id, taken from the path.")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Disables one of the caller's flows and disarms any durable hanzoai/tasks schedule registered for it.
+
+        Disables one of the caller's flows and disarms any durable hanzoai/tasks schedule registered for it.
+
+        :param flow: Flow is the flow's id, taken from the path. (required)
+        :type flow: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_flows_by_flow_disable_serialize(
+            flow=flow,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FlowFlowWorkflow",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_flows_by_flow_disable_serialize(
+        self,
+        flow,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if flow is not None:
+            _path_params['flow'] = flow
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/flows/{flow}/disable',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def post_flows_by_flow_enable(
+        self,
+        flow: Annotated[StrictStr, Field(description="Flow is the flow's id, taken from the path.")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> FlowFlowWorkflow:
+        """Enables one of the caller's flows and arms a durable hanzoai/tasks schedule inside the caller's org shard whenever the flow carries a cron or schedule trigger.
+
+        Enables one of the caller's flows and arms a durable hanzoai/tasks schedule inside the caller's org shard whenever the flow carries a cron or schedule trigger.
+
+        :param flow: Flow is the flow's id, taken from the path. (required)
+        :type flow: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_flows_by_flow_enable_serialize(
+            flow=flow,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FlowFlowWorkflow",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_flows_by_flow_enable_with_http_info(
+        self,
+        flow: Annotated[StrictStr, Field(description="Flow is the flow's id, taken from the path.")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[FlowFlowWorkflow]:
+        """Enables one of the caller's flows and arms a durable hanzoai/tasks schedule inside the caller's org shard whenever the flow carries a cron or schedule trigger.
+
+        Enables one of the caller's flows and arms a durable hanzoai/tasks schedule inside the caller's org shard whenever the flow carries a cron or schedule trigger.
+
+        :param flow: Flow is the flow's id, taken from the path. (required)
+        :type flow: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_flows_by_flow_enable_serialize(
+            flow=flow,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FlowFlowWorkflow",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_flows_by_flow_enable_without_preload_content(
+        self,
+        flow: Annotated[StrictStr, Field(description="Flow is the flow's id, taken from the path.")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Enables one of the caller's flows and arms a durable hanzoai/tasks schedule inside the caller's org shard whenever the flow carries a cron or schedule trigger.
+
+        Enables one of the caller's flows and arms a durable hanzoai/tasks schedule inside the caller's org shard whenever the flow carries a cron or schedule trigger.
+
+        :param flow: Flow is the flow's id, taken from the path. (required)
+        :type flow: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_flows_by_flow_enable_serialize(
+            flow=flow,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FlowFlowWorkflow",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_flows_by_flow_enable_serialize(
+        self,
+        flow,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if flow is not None:
+            _path_params['flow'] = flow
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/flows/{flow}/enable',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def post_flows_by_flow_run(
+        self,
+        flow: Annotated[StrictStr, Field(description="Flow is the flow's id, taken from the path.")],
+        flow_flow_trigger_run: FlowFlowTriggerRun,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> object:
+        """Executes the flow addressed by the URL path synchronously and returns its trace.
+
+        Executes the flow addressed by the URL path synchronously and returns its trace. Supports the same durable idempotency, stage uniqueness, and approval gates as POST /v1/flows/runs.
+
+        :param flow: Flow is the flow's id, taken from the path. (required)
+        :type flow: str
+        :param flow_flow_trigger_run: (required)
+        :type flow_flow_trigger_run: FlowFlowTriggerRun
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_flows_by_flow_run_serialize(
+            flow=flow,
+            flow_flow_trigger_run=flow_flow_trigger_run,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "object",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_flows_by_flow_run_with_http_info(
+        self,
+        flow: Annotated[StrictStr, Field(description="Flow is the flow's id, taken from the path.")],
+        flow_flow_trigger_run: FlowFlowTriggerRun,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[object]:
+        """Executes the flow addressed by the URL path synchronously and returns its trace.
+
+        Executes the flow addressed by the URL path synchronously and returns its trace. Supports the same durable idempotency, stage uniqueness, and approval gates as POST /v1/flows/runs.
+
+        :param flow: Flow is the flow's id, taken from the path. (required)
+        :type flow: str
+        :param flow_flow_trigger_run: (required)
+        :type flow_flow_trigger_run: FlowFlowTriggerRun
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_flows_by_flow_run_serialize(
+            flow=flow,
+            flow_flow_trigger_run=flow_flow_trigger_run,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "object",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_flows_by_flow_run_without_preload_content(
+        self,
+        flow: Annotated[StrictStr, Field(description="Flow is the flow's id, taken from the path.")],
+        flow_flow_trigger_run: FlowFlowTriggerRun,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Executes the flow addressed by the URL path synchronously and returns its trace.
+
+        Executes the flow addressed by the URL path synchronously and returns its trace. Supports the same durable idempotency, stage uniqueness, and approval gates as POST /v1/flows/runs.
+
+        :param flow: Flow is the flow's id, taken from the path. (required)
+        :type flow: str
+        :param flow_flow_trigger_run: (required)
+        :type flow_flow_trigger_run: FlowFlowTriggerRun
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_flows_by_flow_run_serialize(
+            flow=flow,
+            flow_flow_trigger_run=flow_flow_trigger_run,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "object",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_flows_by_flow_run_serialize(
+        self,
+        flow,
+        flow_flow_trigger_run,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if flow is not None:
+            _path_params['flow'] = flow
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if flow_flow_trigger_run is not None:
+            _body_params = flow_flow_trigger_run
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/flows/{flow}/run',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def post_flows_runs(
+        self,
+        flow_flow_run: FlowFlowRun,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> object:
+        """Executes one of the caller's flows synchronously: the graph runs here, in Go, and the response carries the run's session, every step's status and the outputs.
+
+        Executes one of the caller's flows synchronously: the graph runs here, in Go, and the response carries the run's session, every step's status and the outputs. A step that fails reports its own error. Runs are bounded by a five-minute ceiling.
+
+        :param flow_flow_run: (required)
+        :type flow_flow_run: FlowFlowRun
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_flows_runs_serialize(
+            flow_flow_run=flow_flow_run,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "object",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_flows_runs_with_http_info(
+        self,
+        flow_flow_run: FlowFlowRun,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[object]:
+        """Executes one of the caller's flows synchronously: the graph runs here, in Go, and the response carries the run's session, every step's status and the outputs.
+
+        Executes one of the caller's flows synchronously: the graph runs here, in Go, and the response carries the run's session, every step's status and the outputs. A step that fails reports its own error. Runs are bounded by a five-minute ceiling.
+
+        :param flow_flow_run: (required)
+        :type flow_flow_run: FlowFlowRun
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_flows_runs_serialize(
+            flow_flow_run=flow_flow_run,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "object",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_flows_runs_without_preload_content(
+        self,
+        flow_flow_run: FlowFlowRun,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Executes one of the caller's flows synchronously: the graph runs here, in Go, and the response carries the run's session, every step's status and the outputs.
+
+        Executes one of the caller's flows synchronously: the graph runs here, in Go, and the response carries the run's session, every step's status and the outputs. A step that fails reports its own error. Runs are bounded by a five-minute ceiling.
+
+        :param flow_flow_run: (required)
+        :type flow_flow_run: FlowFlowRun
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_flows_runs_serialize(
+            flow_flow_run=flow_flow_run,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "object",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_flows_runs_serialize(
+        self,
+        flow_flow_run,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if flow_flow_run is not None:
+            _body_params = flow_flow_run
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/flows/runs',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,

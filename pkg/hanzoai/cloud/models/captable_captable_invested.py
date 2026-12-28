@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from typing import Optional, Set
 from typing_extensions import Self
@@ -29,8 +29,9 @@ class CaptableCaptableInvested(BaseModel):
     id: Optional[StrictStr] = Field(default=None, description="ID is the investment record's id.")
     message: Optional[StrictStr] = Field(default=None, description="Message is the human sentence the cap table wrote.")
     new_share_id: Optional[StrictStr] = Field(default=None, description="NewShareID names the certificate the investment issued, when the round carries a price per share. Null when the round prices later, which is a recorded investment and not a failure.", alias="newShareId")
+    shares_issued: Optional[StrictInt] = Field(default=None, description="SharesIssued is the whole share count issued by a priced round investment (0 for a non-priced round).", alias="sharesIssued")
     success: Optional[StrictBool] = Field(default=None, description="Success is true when the investment was recorded.")
-    __properties: ClassVar[List[str]] = ["id", "message", "newShareId", "success"]
+    __properties: ClassVar[List[str]] = ["id", "message", "newShareId", "sharesIssued", "success"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -86,6 +87,7 @@ class CaptableCaptableInvested(BaseModel):
             "id": obj.get("id"),
             "message": obj.get("message"),
             "newShareId": obj.get("newShareId"),
+            "sharesIssued": obj.get("sharesIssued"),
             "success": obj.get("success")
         })
         return _obj

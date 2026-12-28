@@ -19,6 +19,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional, Union
+from hanzoai.cloud.models.library_library_provenance import LibraryLibraryProvenance
 from hanzoai.cloud.models.library_library_upload import LibraryLibraryUpload
 from typing import Optional, Set
 from typing_extensions import Self
@@ -43,6 +44,7 @@ class LibraryLibraryItem(BaseModel):
     pages: Optional[StrictInt] = None
     preview: Optional[StrictStr] = None
     project: Optional[StrictStr] = None
+    provenance: Optional[LibraryLibraryProvenance] = Field(default=None, description="Provenance is what made it and that it is synthetic; absent for a file nothing stated it for.")
     ref: Optional[StrictStr] = None
     seconds: Optional[Union[StrictFloat, StrictInt]] = None
     shared: Optional[StrictBool] = None
@@ -51,7 +53,7 @@ class LibraryLibraryItem(BaseModel):
     upload: Optional[LibraryLibraryUpload] = Field(default=None, description="Upload is where a reserved item's bytes go, on the reservation response before it is committed.")
     url: Optional[StrictStr] = None
     width: Optional[StrictInt] = None
-    __properties: ClassVar[List[str]] = ["by", "bytes", "created", "download", "expires", "height", "id", "kind", "mime", "mine", "name", "origin", "owner", "pages", "preview", "project", "ref", "seconds", "shared", "source", "updated", "upload", "url", "width"]
+    __properties: ClassVar[List[str]] = ["by", "bytes", "created", "download", "expires", "height", "id", "kind", "mime", "mine", "name", "origin", "owner", "pages", "preview", "project", "provenance", "ref", "seconds", "shared", "source", "updated", "upload", "url", "width"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -92,6 +94,9 @@ class LibraryLibraryItem(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of provenance
+        if self.provenance:
+            _dict['provenance'] = self.provenance.to_dict()
         # override the default output from pydantic by calling `to_dict()` of upload
         if self.upload:
             _dict['upload'] = self.upload.to_dict()
@@ -123,6 +128,7 @@ class LibraryLibraryItem(BaseModel):
             "pages": obj.get("pages"),
             "preview": obj.get("preview"),
             "project": obj.get("project"),
+            "provenance": LibraryLibraryProvenance.from_dict(obj["provenance"]) if obj.get("provenance") is not None else None,
             "ref": obj.get("ref"),
             "seconds": obj.get("seconds"),
             "shared": obj.get("shared"),

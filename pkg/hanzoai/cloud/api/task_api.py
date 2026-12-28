@@ -307,6 +307,8 @@ class TaskApi:
         label: Annotated[Optional[StrictStr], Field(description="Label keeps only issues carrying that label, compared case-insensitively.  This is how a board narrows to something SMALLER than a repository — the one mechanism for it. An estate whose apps are directories inside one repository (hanzoai/cloud carries ~140 of them) has no repository per app to address, so the app is a label: `label=app/meet` is the meet board. Nothing is provisioned to make one exist; a board is the query.")] = None,
         source: Annotated[Optional[StrictStr], Field(description="Source keeps only issues opened from that surface: team, git, crm, helpdesk, cms or agent. An unknown value is refused with 400.")] = None,
         scheduled: Annotated[Optional[StrictBool], Field(description="Scheduled keeps only issues that carry a date — a start, a due date or both. This is the timeline's slice of the board: pass scheduled=true to get exactly the rows a gantt has somewhere to draw, instead of fetching every issue and discarding the undated ones client-side.")] = None,
+        workflow_id: Annotated[Optional[StrictStr], Field(description="WorkflowID optionally filters durable stage checkpoints to one exact workflow id.")] = None,
+        opportunity_id: Annotated[Optional[StrictStr], Field(description="OpportunityID optionally filters durable stage checkpoints to one exact opportunity id.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -338,6 +340,10 @@ class TaskApi:
         :type source: str
         :param scheduled: Scheduled keeps only issues that carry a date — a start, a due date or both. This is the timeline's slice of the board: pass scheduled=true to get exactly the rows a gantt has somewhere to draw, instead of fetching every issue and discarding the undated ones client-side.
         :type scheduled: bool
+        :param workflow_id: WorkflowID optionally filters durable stage checkpoints to one exact workflow id.
+        :type workflow_id: str
+        :param opportunity_id: OpportunityID optionally filters durable stage checkpoints to one exact opportunity id.
+        :type opportunity_id: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -368,6 +374,8 @@ class TaskApi:
             label=label,
             source=source,
             scheduled=scheduled,
+            workflow_id=workflow_id,
+            opportunity_id=opportunity_id,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -398,6 +406,8 @@ class TaskApi:
         label: Annotated[Optional[StrictStr], Field(description="Label keeps only issues carrying that label, compared case-insensitively.  This is how a board narrows to something SMALLER than a repository — the one mechanism for it. An estate whose apps are directories inside one repository (hanzoai/cloud carries ~140 of them) has no repository per app to address, so the app is a label: `label=app/meet` is the meet board. Nothing is provisioned to make one exist; a board is the query.")] = None,
         source: Annotated[Optional[StrictStr], Field(description="Source keeps only issues opened from that surface: team, git, crm, helpdesk, cms or agent. An unknown value is refused with 400.")] = None,
         scheduled: Annotated[Optional[StrictBool], Field(description="Scheduled keeps only issues that carry a date — a start, a due date or both. This is the timeline's slice of the board: pass scheduled=true to get exactly the rows a gantt has somewhere to draw, instead of fetching every issue and discarding the undated ones client-side.")] = None,
+        workflow_id: Annotated[Optional[StrictStr], Field(description="WorkflowID optionally filters durable stage checkpoints to one exact workflow id.")] = None,
+        opportunity_id: Annotated[Optional[StrictStr], Field(description="OpportunityID optionally filters durable stage checkpoints to one exact opportunity id.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -429,6 +439,10 @@ class TaskApi:
         :type source: str
         :param scheduled: Scheduled keeps only issues that carry a date — a start, a due date or both. This is the timeline's slice of the board: pass scheduled=true to get exactly the rows a gantt has somewhere to draw, instead of fetching every issue and discarding the undated ones client-side.
         :type scheduled: bool
+        :param workflow_id: WorkflowID optionally filters durable stage checkpoints to one exact workflow id.
+        :type workflow_id: str
+        :param opportunity_id: OpportunityID optionally filters durable stage checkpoints to one exact opportunity id.
+        :type opportunity_id: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -459,6 +473,8 @@ class TaskApi:
             label=label,
             source=source,
             scheduled=scheduled,
+            workflow_id=workflow_id,
+            opportunity_id=opportunity_id,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -489,6 +505,8 @@ class TaskApi:
         label: Annotated[Optional[StrictStr], Field(description="Label keeps only issues carrying that label, compared case-insensitively.  This is how a board narrows to something SMALLER than a repository — the one mechanism for it. An estate whose apps are directories inside one repository (hanzoai/cloud carries ~140 of them) has no repository per app to address, so the app is a label: `label=app/meet` is the meet board. Nothing is provisioned to make one exist; a board is the query.")] = None,
         source: Annotated[Optional[StrictStr], Field(description="Source keeps only issues opened from that surface: team, git, crm, helpdesk, cms or agent. An unknown value is refused with 400.")] = None,
         scheduled: Annotated[Optional[StrictBool], Field(description="Scheduled keeps only issues that carry a date — a start, a due date or both. This is the timeline's slice of the board: pass scheduled=true to get exactly the rows a gantt has somewhere to draw, instead of fetching every issue and discarding the undated ones client-side.")] = None,
+        workflow_id: Annotated[Optional[StrictStr], Field(description="WorkflowID optionally filters durable stage checkpoints to one exact workflow id.")] = None,
+        opportunity_id: Annotated[Optional[StrictStr], Field(description="OpportunityID optionally filters durable stage checkpoints to one exact opportunity id.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -520,6 +538,10 @@ class TaskApi:
         :type source: str
         :param scheduled: Scheduled keeps only issues that carry a date — a start, a due date or both. This is the timeline's slice of the board: pass scheduled=true to get exactly the rows a gantt has somewhere to draw, instead of fetching every issue and discarding the undated ones client-side.
         :type scheduled: bool
+        :param workflow_id: WorkflowID optionally filters durable stage checkpoints to one exact workflow id.
+        :type workflow_id: str
+        :param opportunity_id: OpportunityID optionally filters durable stage checkpoints to one exact opportunity id.
+        :type opportunity_id: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -550,6 +572,8 @@ class TaskApi:
             label=label,
             source=source,
             scheduled=scheduled,
+            workflow_id=workflow_id,
+            opportunity_id=opportunity_id,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -575,6 +599,8 @@ class TaskApi:
         label,
         source,
         scheduled,
+        workflow_id,
+        opportunity_id,
         _request_auth,
         _content_type,
         _headers,
@@ -624,6 +650,14 @@ class TaskApi:
         if scheduled is not None:
             
             _query_params.append(('scheduled', scheduled))
+            
+        if workflow_id is not None:
+            
+            _query_params.append(('workflow_id', workflow_id))
+            
+        if opportunity_id is not None:
+            
+            _query_params.append(('opportunity_id', opportunity_id))
             
         # process the header parameters
         # process the form parameters
@@ -1844,6 +1878,8 @@ class TaskApi:
         label: Annotated[Optional[StrictStr], Field(description="Label keeps only issues carrying that label, compared case-insensitively.  This is how a board narrows to something SMALLER than a repository — the one mechanism for it. An estate whose apps are directories inside one repository (hanzoai/cloud carries ~140 of them) has no repository per app to address, so the app is a label: `label=app/meet` is the meet board. Nothing is provisioned to make one exist; a board is the query.")] = None,
         source: Annotated[Optional[StrictStr], Field(description="Source keeps only issues opened from that surface: team, git, crm, helpdesk, cms or agent. An unknown value is refused with 400.")] = None,
         scheduled: Annotated[Optional[StrictBool], Field(description="Scheduled keeps only issues that carry a date — a start, a due date or both. This is the timeline's slice of the board: pass scheduled=true to get exactly the rows a gantt has somewhere to draw, instead of fetching every issue and discarding the undated ones client-side.")] = None,
+        workflow_id: Annotated[Optional[StrictStr], Field(description="WorkflowID optionally filters durable stage checkpoints to one exact workflow id.")] = None,
+        opportunity_id: Annotated[Optional[StrictStr], Field(description="OpportunityID optionally filters durable stage checkpoints to one exact opportunity id.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1875,6 +1911,10 @@ class TaskApi:
         :type source: str
         :param scheduled: Scheduled keeps only issues that carry a date — a start, a due date or both. This is the timeline's slice of the board: pass scheduled=true to get exactly the rows a gantt has somewhere to draw, instead of fetching every issue and discarding the undated ones client-side.
         :type scheduled: bool
+        :param workflow_id: WorkflowID optionally filters durable stage checkpoints to one exact workflow id.
+        :type workflow_id: str
+        :param opportunity_id: OpportunityID optionally filters durable stage checkpoints to one exact opportunity id.
+        :type opportunity_id: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -1905,6 +1945,8 @@ class TaskApi:
             label=label,
             source=source,
             scheduled=scheduled,
+            workflow_id=workflow_id,
+            opportunity_id=opportunity_id,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -1935,6 +1977,8 @@ class TaskApi:
         label: Annotated[Optional[StrictStr], Field(description="Label keeps only issues carrying that label, compared case-insensitively.  This is how a board narrows to something SMALLER than a repository — the one mechanism for it. An estate whose apps are directories inside one repository (hanzoai/cloud carries ~140 of them) has no repository per app to address, so the app is a label: `label=app/meet` is the meet board. Nothing is provisioned to make one exist; a board is the query.")] = None,
         source: Annotated[Optional[StrictStr], Field(description="Source keeps only issues opened from that surface: team, git, crm, helpdesk, cms or agent. An unknown value is refused with 400.")] = None,
         scheduled: Annotated[Optional[StrictBool], Field(description="Scheduled keeps only issues that carry a date — a start, a due date or both. This is the timeline's slice of the board: pass scheduled=true to get exactly the rows a gantt has somewhere to draw, instead of fetching every issue and discarding the undated ones client-side.")] = None,
+        workflow_id: Annotated[Optional[StrictStr], Field(description="WorkflowID optionally filters durable stage checkpoints to one exact workflow id.")] = None,
+        opportunity_id: Annotated[Optional[StrictStr], Field(description="OpportunityID optionally filters durable stage checkpoints to one exact opportunity id.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1966,6 +2010,10 @@ class TaskApi:
         :type source: str
         :param scheduled: Scheduled keeps only issues that carry a date — a start, a due date or both. This is the timeline's slice of the board: pass scheduled=true to get exactly the rows a gantt has somewhere to draw, instead of fetching every issue and discarding the undated ones client-side.
         :type scheduled: bool
+        :param workflow_id: WorkflowID optionally filters durable stage checkpoints to one exact workflow id.
+        :type workflow_id: str
+        :param opportunity_id: OpportunityID optionally filters durable stage checkpoints to one exact opportunity id.
+        :type opportunity_id: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -1996,6 +2044,8 @@ class TaskApi:
             label=label,
             source=source,
             scheduled=scheduled,
+            workflow_id=workflow_id,
+            opportunity_id=opportunity_id,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -2026,6 +2076,8 @@ class TaskApi:
         label: Annotated[Optional[StrictStr], Field(description="Label keeps only issues carrying that label, compared case-insensitively.  This is how a board narrows to something SMALLER than a repository — the one mechanism for it. An estate whose apps are directories inside one repository (hanzoai/cloud carries ~140 of them) has no repository per app to address, so the app is a label: `label=app/meet` is the meet board. Nothing is provisioned to make one exist; a board is the query.")] = None,
         source: Annotated[Optional[StrictStr], Field(description="Source keeps only issues opened from that surface: team, git, crm, helpdesk, cms or agent. An unknown value is refused with 400.")] = None,
         scheduled: Annotated[Optional[StrictBool], Field(description="Scheduled keeps only issues that carry a date — a start, a due date or both. This is the timeline's slice of the board: pass scheduled=true to get exactly the rows a gantt has somewhere to draw, instead of fetching every issue and discarding the undated ones client-side.")] = None,
+        workflow_id: Annotated[Optional[StrictStr], Field(description="WorkflowID optionally filters durable stage checkpoints to one exact workflow id.")] = None,
+        opportunity_id: Annotated[Optional[StrictStr], Field(description="OpportunityID optionally filters durable stage checkpoints to one exact opportunity id.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -2057,6 +2109,10 @@ class TaskApi:
         :type source: str
         :param scheduled: Scheduled keeps only issues that carry a date — a start, a due date or both. This is the timeline's slice of the board: pass scheduled=true to get exactly the rows a gantt has somewhere to draw, instead of fetching every issue and discarding the undated ones client-side.
         :type scheduled: bool
+        :param workflow_id: WorkflowID optionally filters durable stage checkpoints to one exact workflow id.
+        :type workflow_id: str
+        :param opportunity_id: OpportunityID optionally filters durable stage checkpoints to one exact opportunity id.
+        :type opportunity_id: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -2087,6 +2143,8 @@ class TaskApi:
             label=label,
             source=source,
             scheduled=scheduled,
+            workflow_id=workflow_id,
+            opportunity_id=opportunity_id,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -2112,6 +2170,8 @@ class TaskApi:
         label,
         source,
         scheduled,
+        workflow_id,
+        opportunity_id,
         _request_auth,
         _content_type,
         _headers,
@@ -2159,6 +2219,14 @@ class TaskApi:
         if scheduled is not None:
             
             _query_params.append(('scheduled', scheduled))
+            
+        if workflow_id is not None:
+            
+            _query_params.append(('workflow_id', workflow_id))
+            
+        if opportunity_id is not None:
+            
+            _query_params.append(('opportunity_id', opportunity_id))
             
         # process the header parameters
         # process the form parameters
@@ -3549,6 +3617,7 @@ class TaskApi:
         self,
         key: Annotated[StrictStr, Field(description="Key is the board — the repository name, from the path. `owner/name`, or `github.com/owner/name`, names a repository on GitHub that no board on the forge stands for.")],
         task_new_issue: TaskNewIssue,
+        idempotency_key: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -3570,6 +3639,8 @@ class TaskApi:
         :type key: str
         :param task_new_issue: (required)
         :type task_new_issue: TaskNewIssue
+        :param idempotency_key:
+        :type idempotency_key: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -3595,6 +3666,7 @@ class TaskApi:
         _param = self._post_task_projects_by_key_issues_serialize(
             key=key,
             task_new_issue=task_new_issue,
+            idempotency_key=idempotency_key,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -3620,6 +3692,7 @@ class TaskApi:
         self,
         key: Annotated[StrictStr, Field(description="Key is the board — the repository name, from the path. `owner/name`, or `github.com/owner/name`, names a repository on GitHub that no board on the forge stands for.")],
         task_new_issue: TaskNewIssue,
+        idempotency_key: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -3641,6 +3714,8 @@ class TaskApi:
         :type key: str
         :param task_new_issue: (required)
         :type task_new_issue: TaskNewIssue
+        :param idempotency_key:
+        :type idempotency_key: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -3666,6 +3741,7 @@ class TaskApi:
         _param = self._post_task_projects_by_key_issues_serialize(
             key=key,
             task_new_issue=task_new_issue,
+            idempotency_key=idempotency_key,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -3691,6 +3767,7 @@ class TaskApi:
         self,
         key: Annotated[StrictStr, Field(description="Key is the board — the repository name, from the path. `owner/name`, or `github.com/owner/name`, names a repository on GitHub that no board on the forge stands for.")],
         task_new_issue: TaskNewIssue,
+        idempotency_key: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -3712,6 +3789,8 @@ class TaskApi:
         :type key: str
         :param task_new_issue: (required)
         :type task_new_issue: TaskNewIssue
+        :param idempotency_key:
+        :type idempotency_key: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -3737,6 +3816,7 @@ class TaskApi:
         _param = self._post_task_projects_by_key_issues_serialize(
             key=key,
             task_new_issue=task_new_issue,
+            idempotency_key=idempotency_key,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -3757,6 +3837,7 @@ class TaskApi:
         self,
         key,
         task_new_issue,
+        idempotency_key,
         _request_auth,
         _content_type,
         _headers,
@@ -3782,6 +3863,8 @@ class TaskApi:
             _path_params['key'] = key
         # process the query parameters
         # process the header parameters
+        if idempotency_key is not None:
+            _header_params['Idempotency-Key'] = idempotency_key
         # process the form parameters
         # process the body parameter
         if task_new_issue is not None:

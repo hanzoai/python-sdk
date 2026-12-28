@@ -17,7 +17,7 @@ from typing import Any, Dict, List, Optional, Tuple, Union
 from typing_extensions import Annotated
 
 from pydantic import Field, StrictStr
-from typing import Any
+from typing import Any, Optional
 from typing_extensions import Annotated
 from hanzoai.cloud.models.notify_notify_credential import NotifyNotifyCredential
 from hanzoai.cloud.models.notify_notify_health import NotifyNotifyHealth
@@ -569,6 +569,7 @@ class NotifyApi:
     def post_notify_send(
         self,
         notify_notify_send: NotifyNotifySend,
+        idempotency_key: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -584,10 +585,12 @@ class NotifyApi:
     ) -> object:
         """Delivers one transactional message by email or SMS through the caller org's own provider credential.
 
-        Delivers one transactional message by email or SMS through the caller org's own provider credential.  The channel comes from the body — sms or email — and the provider credential is read from KMS at orgs/<org>/notify/<service>/<key>, never from the environment. The org is the validated principal's, never a client-supplied value, so a caller can only ever send as their own tenant; an unauthenticated caller gets 401. Naming no provider picks the one whose credentials are actually configured (Twilio, then Plivo for SMS; Twilio Email, then SMTP for email) and fails closed when none is. Delivery is synchronous and per recipient: one recipient answers the bare {message_id,status} outcome, several answer the {items:[…]} envelope. A terminal provider failure is a 200 whose status is failed with the reason in error, never a transport error. sync=true is REQUIRED — an async dispatch answers 503, because the queue plane that would run it is owned elsewhere. The message body wins verbatim when present; otherwise template_id (or the event name) selects a built-in template rendered against template_vars.
+        Delivers one transactional message by email or SMS through the caller org's own provider credential.  The channel comes from the body — sms or email — and the provider credential is read from KMS at orgs/<org>/notify/<service>/<key>, never from the environment. The org is the validated principal's, never a client-supplied value, so a caller can only ever send as their own tenant; an unauthenticated caller gets 401. Naming no provider picks the one whose credentials are actually configured (Twilio, then Plivo for SMS; Twilio Email, then SMTP for email) and fails closed when none is. Delivery is synchronous and per recipient: one recipient answers the bare {message_id,status} outcome, several answer the {items:[…]} envelope. A terminal provider failure is a 200 whose status is failed with the reason in error, never a transport error. sync=true is REQUIRED — an async dispatch answers 503, because the queue plane that would run it is owned elsewhere. The message body wins verbatim when present; otherwise template_id (or the event name) selects a built-in template rendered against template_vars.  An Idempotency-Key header makes a retry safe. The same key with the same message, in this org, answers what the first send answered and sends nothing; the same key with another message is 409, and so is a send under a key another send is still using. A key under which every recipient failed is given back, so it can send again. A key whose first send stopped before it finished answers 409 with code idempotency_key_stuck: find out whether the message arrived before sending it again under a new key. A key is at most 128 characters.
 
         :param notify_notify_send: (required)
         :type notify_notify_send: NotifyNotifySend
+        :param idempotency_key:
+        :type idempotency_key: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -612,6 +615,7 @@ class NotifyApi:
 
         _param = self._post_notify_send_serialize(
             notify_notify_send=notify_notify_send,
+            idempotency_key=idempotency_key,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -636,6 +640,7 @@ class NotifyApi:
     def post_notify_send_with_http_info(
         self,
         notify_notify_send: NotifyNotifySend,
+        idempotency_key: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -651,10 +656,12 @@ class NotifyApi:
     ) -> ApiResponse[object]:
         """Delivers one transactional message by email or SMS through the caller org's own provider credential.
 
-        Delivers one transactional message by email or SMS through the caller org's own provider credential.  The channel comes from the body — sms or email — and the provider credential is read from KMS at orgs/<org>/notify/<service>/<key>, never from the environment. The org is the validated principal's, never a client-supplied value, so a caller can only ever send as their own tenant; an unauthenticated caller gets 401. Naming no provider picks the one whose credentials are actually configured (Twilio, then Plivo for SMS; Twilio Email, then SMTP for email) and fails closed when none is. Delivery is synchronous and per recipient: one recipient answers the bare {message_id,status} outcome, several answer the {items:[…]} envelope. A terminal provider failure is a 200 whose status is failed with the reason in error, never a transport error. sync=true is REQUIRED — an async dispatch answers 503, because the queue plane that would run it is owned elsewhere. The message body wins verbatim when present; otherwise template_id (or the event name) selects a built-in template rendered against template_vars.
+        Delivers one transactional message by email or SMS through the caller org's own provider credential.  The channel comes from the body — sms or email — and the provider credential is read from KMS at orgs/<org>/notify/<service>/<key>, never from the environment. The org is the validated principal's, never a client-supplied value, so a caller can only ever send as their own tenant; an unauthenticated caller gets 401. Naming no provider picks the one whose credentials are actually configured (Twilio, then Plivo for SMS; Twilio Email, then SMTP for email) and fails closed when none is. Delivery is synchronous and per recipient: one recipient answers the bare {message_id,status} outcome, several answer the {items:[…]} envelope. A terminal provider failure is a 200 whose status is failed with the reason in error, never a transport error. sync=true is REQUIRED — an async dispatch answers 503, because the queue plane that would run it is owned elsewhere. The message body wins verbatim when present; otherwise template_id (or the event name) selects a built-in template rendered against template_vars.  An Idempotency-Key header makes a retry safe. The same key with the same message, in this org, answers what the first send answered and sends nothing; the same key with another message is 409, and so is a send under a key another send is still using. A key under which every recipient failed is given back, so it can send again. A key whose first send stopped before it finished answers 409 with code idempotency_key_stuck: find out whether the message arrived before sending it again under a new key. A key is at most 128 characters.
 
         :param notify_notify_send: (required)
         :type notify_notify_send: NotifyNotifySend
+        :param idempotency_key:
+        :type idempotency_key: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -679,6 +686,7 @@ class NotifyApi:
 
         _param = self._post_notify_send_serialize(
             notify_notify_send=notify_notify_send,
+            idempotency_key=idempotency_key,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -703,6 +711,7 @@ class NotifyApi:
     def post_notify_send_without_preload_content(
         self,
         notify_notify_send: NotifyNotifySend,
+        idempotency_key: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -718,10 +727,12 @@ class NotifyApi:
     ) -> RESTResponseType:
         """Delivers one transactional message by email or SMS through the caller org's own provider credential.
 
-        Delivers one transactional message by email or SMS through the caller org's own provider credential.  The channel comes from the body — sms or email — and the provider credential is read from KMS at orgs/<org>/notify/<service>/<key>, never from the environment. The org is the validated principal's, never a client-supplied value, so a caller can only ever send as their own tenant; an unauthenticated caller gets 401. Naming no provider picks the one whose credentials are actually configured (Twilio, then Plivo for SMS; Twilio Email, then SMTP for email) and fails closed when none is. Delivery is synchronous and per recipient: one recipient answers the bare {message_id,status} outcome, several answer the {items:[…]} envelope. A terminal provider failure is a 200 whose status is failed with the reason in error, never a transport error. sync=true is REQUIRED — an async dispatch answers 503, because the queue plane that would run it is owned elsewhere. The message body wins verbatim when present; otherwise template_id (or the event name) selects a built-in template rendered against template_vars.
+        Delivers one transactional message by email or SMS through the caller org's own provider credential.  The channel comes from the body — sms or email — and the provider credential is read from KMS at orgs/<org>/notify/<service>/<key>, never from the environment. The org is the validated principal's, never a client-supplied value, so a caller can only ever send as their own tenant; an unauthenticated caller gets 401. Naming no provider picks the one whose credentials are actually configured (Twilio, then Plivo for SMS; Twilio Email, then SMTP for email) and fails closed when none is. Delivery is synchronous and per recipient: one recipient answers the bare {message_id,status} outcome, several answer the {items:[…]} envelope. A terminal provider failure is a 200 whose status is failed with the reason in error, never a transport error. sync=true is REQUIRED — an async dispatch answers 503, because the queue plane that would run it is owned elsewhere. The message body wins verbatim when present; otherwise template_id (or the event name) selects a built-in template rendered against template_vars.  An Idempotency-Key header makes a retry safe. The same key with the same message, in this org, answers what the first send answered and sends nothing; the same key with another message is 409, and so is a send under a key another send is still using. A key under which every recipient failed is given back, so it can send again. A key whose first send stopped before it finished answers 409 with code idempotency_key_stuck: find out whether the message arrived before sending it again under a new key. A key is at most 128 characters.
 
         :param notify_notify_send: (required)
         :type notify_notify_send: NotifyNotifySend
+        :param idempotency_key:
+        :type idempotency_key: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -746,6 +757,7 @@ class NotifyApi:
 
         _param = self._post_notify_send_serialize(
             notify_notify_send=notify_notify_send,
+            idempotency_key=idempotency_key,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -765,6 +777,7 @@ class NotifyApi:
     def _post_notify_send_serialize(
         self,
         notify_notify_send,
+        idempotency_key,
         _request_auth,
         _content_type,
         _headers,
@@ -788,6 +801,8 @@ class NotifyApi:
         # process the path parameters
         # process the query parameters
         # process the header parameters
+        if idempotency_key is not None:
+            _header_params['Idempotency-Key'] = idempotency_key
         # process the form parameters
         # process the body parameter
         if notify_notify_send is not None:
@@ -844,6 +859,7 @@ class NotifyApi:
     def post_notify_send_email(
         self,
         notify_notify_send: NotifyNotifySend,
+        idempotency_key: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -859,10 +875,12 @@ class NotifyApi:
     ) -> object:
         """Delivers one transactional email through the caller org's own provider credential.
 
-        Delivers one transactional email through the caller org's own provider credential.  It is the channel-pinned form of the generic send: identical in every respect except that the channel is fixed to email, OVERRIDING whatever the body names — so a body that says sms still goes out as mail. The provider is the org's own email credential from KMS (Twilio Email, then SMTP), resolved for the validated principal's org; an unauthenticated caller gets 401. Subject is carried on the email channel only.
+        Delivers one transactional email through the caller org's own provider credential.  It is the channel-pinned form of the generic send: identical in every respect except that the channel is fixed to email, OVERRIDING whatever the body names — so a body that says sms still goes out as mail. The provider is the org's own email credential from KMS (Twilio Email, then SMTP), resolved for the validated principal's org; an unauthenticated caller gets 401. Subject is carried on the email channel only.  An Idempotency-Key header makes a retry safe, as on the generic send: a repeat with the same key and message answers the first send and sends nothing.
 
         :param notify_notify_send: (required)
         :type notify_notify_send: NotifyNotifySend
+        :param idempotency_key:
+        :type idempotency_key: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -887,6 +905,7 @@ class NotifyApi:
 
         _param = self._post_notify_send_email_serialize(
             notify_notify_send=notify_notify_send,
+            idempotency_key=idempotency_key,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -911,6 +930,7 @@ class NotifyApi:
     def post_notify_send_email_with_http_info(
         self,
         notify_notify_send: NotifyNotifySend,
+        idempotency_key: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -926,10 +946,12 @@ class NotifyApi:
     ) -> ApiResponse[object]:
         """Delivers one transactional email through the caller org's own provider credential.
 
-        Delivers one transactional email through the caller org's own provider credential.  It is the channel-pinned form of the generic send: identical in every respect except that the channel is fixed to email, OVERRIDING whatever the body names — so a body that says sms still goes out as mail. The provider is the org's own email credential from KMS (Twilio Email, then SMTP), resolved for the validated principal's org; an unauthenticated caller gets 401. Subject is carried on the email channel only.
+        Delivers one transactional email through the caller org's own provider credential.  It is the channel-pinned form of the generic send: identical in every respect except that the channel is fixed to email, OVERRIDING whatever the body names — so a body that says sms still goes out as mail. The provider is the org's own email credential from KMS (Twilio Email, then SMTP), resolved for the validated principal's org; an unauthenticated caller gets 401. Subject is carried on the email channel only.  An Idempotency-Key header makes a retry safe, as on the generic send: a repeat with the same key and message answers the first send and sends nothing.
 
         :param notify_notify_send: (required)
         :type notify_notify_send: NotifyNotifySend
+        :param idempotency_key:
+        :type idempotency_key: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -954,6 +976,7 @@ class NotifyApi:
 
         _param = self._post_notify_send_email_serialize(
             notify_notify_send=notify_notify_send,
+            idempotency_key=idempotency_key,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -978,6 +1001,7 @@ class NotifyApi:
     def post_notify_send_email_without_preload_content(
         self,
         notify_notify_send: NotifyNotifySend,
+        idempotency_key: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -993,10 +1017,12 @@ class NotifyApi:
     ) -> RESTResponseType:
         """Delivers one transactional email through the caller org's own provider credential.
 
-        Delivers one transactional email through the caller org's own provider credential.  It is the channel-pinned form of the generic send: identical in every respect except that the channel is fixed to email, OVERRIDING whatever the body names — so a body that says sms still goes out as mail. The provider is the org's own email credential from KMS (Twilio Email, then SMTP), resolved for the validated principal's org; an unauthenticated caller gets 401. Subject is carried on the email channel only.
+        Delivers one transactional email through the caller org's own provider credential.  It is the channel-pinned form of the generic send: identical in every respect except that the channel is fixed to email, OVERRIDING whatever the body names — so a body that says sms still goes out as mail. The provider is the org's own email credential from KMS (Twilio Email, then SMTP), resolved for the validated principal's org; an unauthenticated caller gets 401. Subject is carried on the email channel only.  An Idempotency-Key header makes a retry safe, as on the generic send: a repeat with the same key and message answers the first send and sends nothing.
 
         :param notify_notify_send: (required)
         :type notify_notify_send: NotifyNotifySend
+        :param idempotency_key:
+        :type idempotency_key: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -1021,6 +1047,7 @@ class NotifyApi:
 
         _param = self._post_notify_send_email_serialize(
             notify_notify_send=notify_notify_send,
+            idempotency_key=idempotency_key,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -1040,6 +1067,7 @@ class NotifyApi:
     def _post_notify_send_email_serialize(
         self,
         notify_notify_send,
+        idempotency_key,
         _request_auth,
         _content_type,
         _headers,
@@ -1063,6 +1091,8 @@ class NotifyApi:
         # process the path parameters
         # process the query parameters
         # process the header parameters
+        if idempotency_key is not None:
+            _header_params['Idempotency-Key'] = idempotency_key
         # process the form parameters
         # process the body parameter
         if notify_notify_send is not None:
@@ -1119,6 +1149,7 @@ class NotifyApi:
     def post_notify_send_sms(
         self,
         notify_notify_send: NotifyNotifySend,
+        idempotency_key: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1134,10 +1165,12 @@ class NotifyApi:
     ) -> object:
         """Delivers one transactional SMS through the caller org's own provider credential.
 
-        Delivers one transactional SMS through the caller org's own provider credential.  It is the channel-pinned form of the generic send: identical in every respect except that the channel is fixed to sms, OVERRIDING whatever the body names — so a body that says email still goes out as a text message. The provider is the org's own SMS credential from KMS (Twilio, then Plivo), resolved for the validated principal's org; an unauthenticated caller gets 401.
+        Delivers one transactional SMS through the caller org's own provider credential.  It is the channel-pinned form of the generic send: identical in every respect except that the channel is fixed to sms, OVERRIDING whatever the body names — so a body that says email still goes out as a text message. The provider is the org's own SMS credential from KMS (Twilio, then Plivo), resolved for the validated principal's org; an unauthenticated caller gets 401.  An Idempotency-Key header makes a retry safe, as on the generic send: a repeat with the same key and message answers the first send and sends nothing.
 
         :param notify_notify_send: (required)
         :type notify_notify_send: NotifyNotifySend
+        :param idempotency_key:
+        :type idempotency_key: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -1162,6 +1195,7 @@ class NotifyApi:
 
         _param = self._post_notify_send_sms_serialize(
             notify_notify_send=notify_notify_send,
+            idempotency_key=idempotency_key,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -1186,6 +1220,7 @@ class NotifyApi:
     def post_notify_send_sms_with_http_info(
         self,
         notify_notify_send: NotifyNotifySend,
+        idempotency_key: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1201,10 +1236,12 @@ class NotifyApi:
     ) -> ApiResponse[object]:
         """Delivers one transactional SMS through the caller org's own provider credential.
 
-        Delivers one transactional SMS through the caller org's own provider credential.  It is the channel-pinned form of the generic send: identical in every respect except that the channel is fixed to sms, OVERRIDING whatever the body names — so a body that says email still goes out as a text message. The provider is the org's own SMS credential from KMS (Twilio, then Plivo), resolved for the validated principal's org; an unauthenticated caller gets 401.
+        Delivers one transactional SMS through the caller org's own provider credential.  It is the channel-pinned form of the generic send: identical in every respect except that the channel is fixed to sms, OVERRIDING whatever the body names — so a body that says email still goes out as a text message. The provider is the org's own SMS credential from KMS (Twilio, then Plivo), resolved for the validated principal's org; an unauthenticated caller gets 401.  An Idempotency-Key header makes a retry safe, as on the generic send: a repeat with the same key and message answers the first send and sends nothing.
 
         :param notify_notify_send: (required)
         :type notify_notify_send: NotifyNotifySend
+        :param idempotency_key:
+        :type idempotency_key: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -1229,6 +1266,7 @@ class NotifyApi:
 
         _param = self._post_notify_send_sms_serialize(
             notify_notify_send=notify_notify_send,
+            idempotency_key=idempotency_key,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -1253,6 +1291,7 @@ class NotifyApi:
     def post_notify_send_sms_without_preload_content(
         self,
         notify_notify_send: NotifyNotifySend,
+        idempotency_key: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1268,10 +1307,12 @@ class NotifyApi:
     ) -> RESTResponseType:
         """Delivers one transactional SMS through the caller org's own provider credential.
 
-        Delivers one transactional SMS through the caller org's own provider credential.  It is the channel-pinned form of the generic send: identical in every respect except that the channel is fixed to sms, OVERRIDING whatever the body names — so a body that says email still goes out as a text message. The provider is the org's own SMS credential from KMS (Twilio, then Plivo), resolved for the validated principal's org; an unauthenticated caller gets 401.
+        Delivers one transactional SMS through the caller org's own provider credential.  It is the channel-pinned form of the generic send: identical in every respect except that the channel is fixed to sms, OVERRIDING whatever the body names — so a body that says email still goes out as a text message. The provider is the org's own SMS credential from KMS (Twilio, then Plivo), resolved for the validated principal's org; an unauthenticated caller gets 401.  An Idempotency-Key header makes a retry safe, as on the generic send: a repeat with the same key and message answers the first send and sends nothing.
 
         :param notify_notify_send: (required)
         :type notify_notify_send: NotifyNotifySend
+        :param idempotency_key:
+        :type idempotency_key: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -1296,6 +1337,7 @@ class NotifyApi:
 
         _param = self._post_notify_send_sms_serialize(
             notify_notify_send=notify_notify_send,
+            idempotency_key=idempotency_key,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -1315,6 +1357,7 @@ class NotifyApi:
     def _post_notify_send_sms_serialize(
         self,
         notify_notify_send,
+        idempotency_key,
         _request_auth,
         _content_type,
         _headers,
@@ -1338,6 +1381,8 @@ class NotifyApi:
         # process the path parameters
         # process the query parameters
         # process the header parameters
+        if idempotency_key is not None:
+            _header_params['Idempotency-Key'] = idempotency_key
         # process the form parameters
         # process the body parameter
         if notify_notify_send is not None:

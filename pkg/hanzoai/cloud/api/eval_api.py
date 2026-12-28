@@ -2220,6 +2220,10 @@ class EvalApi:
         name: Annotated[Optional[StrictStr], Field(description="Name narrows to one score name.")] = None,
         run_name: Annotated[Optional[StrictStr], Field(description="RunName narrows to the scores of one run.")] = None,
         trace_id: Annotated[Optional[StrictStr], Field(description="TraceID narrows to the scores on one model call.")] = None,
+        run_id: Annotated[Optional[StrictStr], Field(description="RunID narrows to scores linked to one shared execution run id.")] = None,
+        study_id: Annotated[Optional[StrictStr], Field(description="StudyID narrows to scores linked to one study id.")] = None,
+        benchmark_id: Annotated[Optional[StrictStr], Field(description="BenchmarkID narrows to scores linked to one benchmark id.")] = None,
+        candidate_id: Annotated[Optional[StrictStr], Field(description="CandidateID narrows to scores linked to one evolution candidate id.")] = None,
         limit: Annotated[Optional[StrictInt], Field(description="Limit caps the rows returned. It defaults to 100 and is capped at 500; a non-positive or unparseable value falls back to the default rather than failing, because a typo about paging is not a reason to refuse a read.")] = None,
         _request_timeout: Union[
             None,
@@ -2244,6 +2248,14 @@ class EvalApi:
         :type run_name: str
         :param trace_id: TraceID narrows to the scores on one model call.
         :type trace_id: str
+        :param run_id: RunID narrows to scores linked to one shared execution run id.
+        :type run_id: str
+        :param study_id: StudyID narrows to scores linked to one study id.
+        :type study_id: str
+        :param benchmark_id: BenchmarkID narrows to scores linked to one benchmark id.
+        :type benchmark_id: str
+        :param candidate_id: CandidateID narrows to scores linked to one evolution candidate id.
+        :type candidate_id: str
         :param limit: Limit caps the rows returned. It defaults to 100 and is capped at 500; a non-positive or unparseable value falls back to the default rather than failing, because a typo about paging is not a reason to refuse a read.
         :type limit: int
         :param _request_timeout: timeout setting for this request. If one
@@ -2272,6 +2284,10 @@ class EvalApi:
             name=name,
             run_name=run_name,
             trace_id=trace_id,
+            run_id=run_id,
+            study_id=study_id,
+            benchmark_id=benchmark_id,
+            candidate_id=candidate_id,
             limit=limit,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -2299,6 +2315,10 @@ class EvalApi:
         name: Annotated[Optional[StrictStr], Field(description="Name narrows to one score name.")] = None,
         run_name: Annotated[Optional[StrictStr], Field(description="RunName narrows to the scores of one run.")] = None,
         trace_id: Annotated[Optional[StrictStr], Field(description="TraceID narrows to the scores on one model call.")] = None,
+        run_id: Annotated[Optional[StrictStr], Field(description="RunID narrows to scores linked to one shared execution run id.")] = None,
+        study_id: Annotated[Optional[StrictStr], Field(description="StudyID narrows to scores linked to one study id.")] = None,
+        benchmark_id: Annotated[Optional[StrictStr], Field(description="BenchmarkID narrows to scores linked to one benchmark id.")] = None,
+        candidate_id: Annotated[Optional[StrictStr], Field(description="CandidateID narrows to scores linked to one evolution candidate id.")] = None,
         limit: Annotated[Optional[StrictInt], Field(description="Limit caps the rows returned. It defaults to 100 and is capped at 500; a non-positive or unparseable value falls back to the default rather than failing, because a typo about paging is not a reason to refuse a read.")] = None,
         _request_timeout: Union[
             None,
@@ -2323,6 +2343,14 @@ class EvalApi:
         :type run_name: str
         :param trace_id: TraceID narrows to the scores on one model call.
         :type trace_id: str
+        :param run_id: RunID narrows to scores linked to one shared execution run id.
+        :type run_id: str
+        :param study_id: StudyID narrows to scores linked to one study id.
+        :type study_id: str
+        :param benchmark_id: BenchmarkID narrows to scores linked to one benchmark id.
+        :type benchmark_id: str
+        :param candidate_id: CandidateID narrows to scores linked to one evolution candidate id.
+        :type candidate_id: str
         :param limit: Limit caps the rows returned. It defaults to 100 and is capped at 500; a non-positive or unparseable value falls back to the default rather than failing, because a typo about paging is not a reason to refuse a read.
         :type limit: int
         :param _request_timeout: timeout setting for this request. If one
@@ -2351,6 +2379,10 @@ class EvalApi:
             name=name,
             run_name=run_name,
             trace_id=trace_id,
+            run_id=run_id,
+            study_id=study_id,
+            benchmark_id=benchmark_id,
+            candidate_id=candidate_id,
             limit=limit,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -2378,6 +2410,10 @@ class EvalApi:
         name: Annotated[Optional[StrictStr], Field(description="Name narrows to one score name.")] = None,
         run_name: Annotated[Optional[StrictStr], Field(description="RunName narrows to the scores of one run.")] = None,
         trace_id: Annotated[Optional[StrictStr], Field(description="TraceID narrows to the scores on one model call.")] = None,
+        run_id: Annotated[Optional[StrictStr], Field(description="RunID narrows to scores linked to one shared execution run id.")] = None,
+        study_id: Annotated[Optional[StrictStr], Field(description="StudyID narrows to scores linked to one study id.")] = None,
+        benchmark_id: Annotated[Optional[StrictStr], Field(description="BenchmarkID narrows to scores linked to one benchmark id.")] = None,
+        candidate_id: Annotated[Optional[StrictStr], Field(description="CandidateID narrows to scores linked to one evolution candidate id.")] = None,
         limit: Annotated[Optional[StrictInt], Field(description="Limit caps the rows returned. It defaults to 100 and is capped at 500; a non-positive or unparseable value falls back to the default rather than failing, because a typo about paging is not a reason to refuse a read.")] = None,
         _request_timeout: Union[
             None,
@@ -2402,6 +2438,14 @@ class EvalApi:
         :type run_name: str
         :param trace_id: TraceID narrows to the scores on one model call.
         :type trace_id: str
+        :param run_id: RunID narrows to scores linked to one shared execution run id.
+        :type run_id: str
+        :param study_id: StudyID narrows to scores linked to one study id.
+        :type study_id: str
+        :param benchmark_id: BenchmarkID narrows to scores linked to one benchmark id.
+        :type benchmark_id: str
+        :param candidate_id: CandidateID narrows to scores linked to one evolution candidate id.
+        :type candidate_id: str
         :param limit: Limit caps the rows returned. It defaults to 100 and is capped at 500; a non-positive or unparseable value falls back to the default rather than failing, because a typo about paging is not a reason to refuse a read.
         :type limit: int
         :param _request_timeout: timeout setting for this request. If one
@@ -2430,6 +2474,10 @@ class EvalApi:
             name=name,
             run_name=run_name,
             trace_id=trace_id,
+            run_id=run_id,
+            study_id=study_id,
+            benchmark_id=benchmark_id,
+            candidate_id=candidate_id,
             limit=limit,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -2452,6 +2500,10 @@ class EvalApi:
         name,
         run_name,
         trace_id,
+        run_id,
+        study_id,
+        benchmark_id,
+        candidate_id,
         limit,
         _request_auth,
         _content_type,
@@ -2486,6 +2538,22 @@ class EvalApi:
         if trace_id is not None:
             
             _query_params.append(('traceId', trace_id))
+            
+        if run_id is not None:
+            
+            _query_params.append(('runId', run_id))
+            
+        if study_id is not None:
+            
+            _query_params.append(('studyId', study_id))
+            
+        if benchmark_id is not None:
+            
+            _query_params.append(('benchmarkId', benchmark_id))
+            
+        if candidate_id is not None:
+            
+            _query_params.append(('candidateId', candidate_id))
             
         if limit is not None:
             
@@ -2535,6 +2603,10 @@ class EvalApi:
         session_id: Annotated[Optional[StrictStr], Field(description="SessionID narrows to one session, which for an evaluation is one run.")] = None,
         run_name: Annotated[Optional[StrictStr], Field(description="RunName narrows to the calls one run made.")] = None,
         dataset_name: Annotated[Optional[StrictStr], Field(description="Dataset narrows to the calls made against one dataset.")] = None,
+        run_id: Annotated[Optional[StrictStr], Field(description="RunID narrows to traces linked to one shared execution run id.")] = None,
+        study_id: Annotated[Optional[StrictStr], Field(description="StudyID narrows to traces linked to one study id.")] = None,
+        benchmark_id: Annotated[Optional[StrictStr], Field(description="BenchmarkID narrows to traces linked to one benchmark id.")] = None,
+        candidate_id: Annotated[Optional[StrictStr], Field(description="CandidateID narrows to traces linked to one evolution candidate id.")] = None,
         limit: Annotated[Optional[StrictInt], Field(description="Limit caps the rows returned. It defaults to 100 and is capped at 500; a non-positive or unparseable value falls back to the default rather than failing, because a typo about paging is not a reason to refuse a read.")] = None,
         _request_timeout: Union[
             None,
@@ -2559,6 +2631,14 @@ class EvalApi:
         :type run_name: str
         :param dataset_name: Dataset narrows to the calls made against one dataset.
         :type dataset_name: str
+        :param run_id: RunID narrows to traces linked to one shared execution run id.
+        :type run_id: str
+        :param study_id: StudyID narrows to traces linked to one study id.
+        :type study_id: str
+        :param benchmark_id: BenchmarkID narrows to traces linked to one benchmark id.
+        :type benchmark_id: str
+        :param candidate_id: CandidateID narrows to traces linked to one evolution candidate id.
+        :type candidate_id: str
         :param limit: Limit caps the rows returned. It defaults to 100 and is capped at 500; a non-positive or unparseable value falls back to the default rather than failing, because a typo about paging is not a reason to refuse a read.
         :type limit: int
         :param _request_timeout: timeout setting for this request. If one
@@ -2587,6 +2667,10 @@ class EvalApi:
             session_id=session_id,
             run_name=run_name,
             dataset_name=dataset_name,
+            run_id=run_id,
+            study_id=study_id,
+            benchmark_id=benchmark_id,
+            candidate_id=candidate_id,
             limit=limit,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -2614,6 +2698,10 @@ class EvalApi:
         session_id: Annotated[Optional[StrictStr], Field(description="SessionID narrows to one session, which for an evaluation is one run.")] = None,
         run_name: Annotated[Optional[StrictStr], Field(description="RunName narrows to the calls one run made.")] = None,
         dataset_name: Annotated[Optional[StrictStr], Field(description="Dataset narrows to the calls made against one dataset.")] = None,
+        run_id: Annotated[Optional[StrictStr], Field(description="RunID narrows to traces linked to one shared execution run id.")] = None,
+        study_id: Annotated[Optional[StrictStr], Field(description="StudyID narrows to traces linked to one study id.")] = None,
+        benchmark_id: Annotated[Optional[StrictStr], Field(description="BenchmarkID narrows to traces linked to one benchmark id.")] = None,
+        candidate_id: Annotated[Optional[StrictStr], Field(description="CandidateID narrows to traces linked to one evolution candidate id.")] = None,
         limit: Annotated[Optional[StrictInt], Field(description="Limit caps the rows returned. It defaults to 100 and is capped at 500; a non-positive or unparseable value falls back to the default rather than failing, because a typo about paging is not a reason to refuse a read.")] = None,
         _request_timeout: Union[
             None,
@@ -2638,6 +2726,14 @@ class EvalApi:
         :type run_name: str
         :param dataset_name: Dataset narrows to the calls made against one dataset.
         :type dataset_name: str
+        :param run_id: RunID narrows to traces linked to one shared execution run id.
+        :type run_id: str
+        :param study_id: StudyID narrows to traces linked to one study id.
+        :type study_id: str
+        :param benchmark_id: BenchmarkID narrows to traces linked to one benchmark id.
+        :type benchmark_id: str
+        :param candidate_id: CandidateID narrows to traces linked to one evolution candidate id.
+        :type candidate_id: str
         :param limit: Limit caps the rows returned. It defaults to 100 and is capped at 500; a non-positive or unparseable value falls back to the default rather than failing, because a typo about paging is not a reason to refuse a read.
         :type limit: int
         :param _request_timeout: timeout setting for this request. If one
@@ -2666,6 +2762,10 @@ class EvalApi:
             session_id=session_id,
             run_name=run_name,
             dataset_name=dataset_name,
+            run_id=run_id,
+            study_id=study_id,
+            benchmark_id=benchmark_id,
+            candidate_id=candidate_id,
             limit=limit,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -2693,6 +2793,10 @@ class EvalApi:
         session_id: Annotated[Optional[StrictStr], Field(description="SessionID narrows to one session, which for an evaluation is one run.")] = None,
         run_name: Annotated[Optional[StrictStr], Field(description="RunName narrows to the calls one run made.")] = None,
         dataset_name: Annotated[Optional[StrictStr], Field(description="Dataset narrows to the calls made against one dataset.")] = None,
+        run_id: Annotated[Optional[StrictStr], Field(description="RunID narrows to traces linked to one shared execution run id.")] = None,
+        study_id: Annotated[Optional[StrictStr], Field(description="StudyID narrows to traces linked to one study id.")] = None,
+        benchmark_id: Annotated[Optional[StrictStr], Field(description="BenchmarkID narrows to traces linked to one benchmark id.")] = None,
+        candidate_id: Annotated[Optional[StrictStr], Field(description="CandidateID narrows to traces linked to one evolution candidate id.")] = None,
         limit: Annotated[Optional[StrictInt], Field(description="Limit caps the rows returned. It defaults to 100 and is capped at 500; a non-positive or unparseable value falls back to the default rather than failing, because a typo about paging is not a reason to refuse a read.")] = None,
         _request_timeout: Union[
             None,
@@ -2717,6 +2821,14 @@ class EvalApi:
         :type run_name: str
         :param dataset_name: Dataset narrows to the calls made against one dataset.
         :type dataset_name: str
+        :param run_id: RunID narrows to traces linked to one shared execution run id.
+        :type run_id: str
+        :param study_id: StudyID narrows to traces linked to one study id.
+        :type study_id: str
+        :param benchmark_id: BenchmarkID narrows to traces linked to one benchmark id.
+        :type benchmark_id: str
+        :param candidate_id: CandidateID narrows to traces linked to one evolution candidate id.
+        :type candidate_id: str
         :param limit: Limit caps the rows returned. It defaults to 100 and is capped at 500; a non-positive or unparseable value falls back to the default rather than failing, because a typo about paging is not a reason to refuse a read.
         :type limit: int
         :param _request_timeout: timeout setting for this request. If one
@@ -2745,6 +2857,10 @@ class EvalApi:
             session_id=session_id,
             run_name=run_name,
             dataset_name=dataset_name,
+            run_id=run_id,
+            study_id=study_id,
+            benchmark_id=benchmark_id,
+            candidate_id=candidate_id,
             limit=limit,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -2767,6 +2883,10 @@ class EvalApi:
         session_id,
         run_name,
         dataset_name,
+        run_id,
+        study_id,
+        benchmark_id,
+        candidate_id,
         limit,
         _request_auth,
         _content_type,
@@ -2801,6 +2921,22 @@ class EvalApi:
         if dataset_name is not None:
             
             _query_params.append(('datasetName', dataset_name))
+            
+        if run_id is not None:
+            
+            _query_params.append(('runId', run_id))
+            
+        if study_id is not None:
+            
+            _query_params.append(('studyId', study_id))
+            
+        if benchmark_id is not None:
+            
+            _query_params.append(('benchmarkId', benchmark_id))
+            
+        if candidate_id is not None:
+            
+            _query_params.append(('candidateId', candidate_id))
             
         if limit is not None:
             

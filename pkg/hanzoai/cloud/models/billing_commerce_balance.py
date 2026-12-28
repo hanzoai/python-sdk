@@ -29,14 +29,18 @@ class BillingCommerceBalance(BaseModel):
     account: Optional[StrictStr] = Field(default=None, description="Account echoes the server-resolved billing subject within the org's ledger.")
     available: Optional[StrictInt] = Field(default=None, description="Available is the spendable balance in whole USD cents (Cash + Line + Credit).")
     balance: Optional[StrictInt] = Field(default=None, description="Balance is the wallet's settled balance in whole USD cents, floored.")
+    balance_usd: Optional[StrictStr] = Field(default=None, description="BalanceUsd is the wallet's exact spendable balance in decimal USD (unrounded, 18-dp).", alias="balanceUsd")
     cash: Optional[StrictInt] = Field(default=None, description="Cash is whole USD cents the customer paid via card or wire.")
+    cash_usd: Optional[StrictStr] = Field(default=None, description="CashUsd is exact paid cash in decimal USD (unrounded, 18-dp).", alias="cashUsd")
     credit: Optional[StrictInt] = Field(default=None, description="Credit is whole USD cents Hanzo minted (signup, promotional, and admin grants).")
     credit_limit: Optional[StrictInt] = Field(default=None, description="CreditLimit is the org's postpaid credit line in whole USD cents, absent when none is configured.", alias="creditLimit")
+    credit_usd: Optional[StrictStr] = Field(default=None, description="CreditUsd is exact granted credit in decimal USD (unrounded, 18-dp).", alias="creditUsd")
     due: Optional[StrictInt] = Field(default=None, description="Due is whole USD cents owed against the credit line, rounded up, absent when no line is configured.")
     holds: Optional[StrictInt] = Field(default=None, description="Holds is the reserved amount in whole USD cents (0 on the co-resident ledger, where in-flight reservations live in the AI gate pod).")
     line: Optional[StrictInt] = Field(default=None, description="Line is whole USD cents remaining to draw on the credit line, absent when no line is configured.")
     prepaid: Optional[StrictInt] = Field(default=None, description="Prepaid is Cash plus Line in whole USD cents — what pays for third-party model makers.")
-    __properties: ClassVar[List[str]] = ["account", "available", "balance", "cash", "credit", "creditLimit", "due", "holds", "line", "prepaid"]
+    prepaid_usd: Optional[StrictStr] = Field(default=None, description="PrepaidUsd is exact prepaid (Cash + Line) in decimal USD (unrounded, 18-dp).", alias="prepaidUsd")
+    __properties: ClassVar[List[str]] = ["account", "available", "balance", "balanceUsd", "cash", "cashUsd", "credit", "creditLimit", "creditUsd", "due", "holds", "line", "prepaid", "prepaidUsd"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -92,13 +96,17 @@ class BillingCommerceBalance(BaseModel):
             "account": obj.get("account"),
             "available": obj.get("available"),
             "balance": obj.get("balance"),
+            "balanceUsd": obj.get("balanceUsd"),
             "cash": obj.get("cash"),
+            "cashUsd": obj.get("cashUsd"),
             "credit": obj.get("credit"),
             "creditLimit": obj.get("creditLimit"),
+            "creditUsd": obj.get("creditUsd"),
             "due": obj.get("due"),
             "holds": obj.get("holds"),
             "line": obj.get("line"),
-            "prepaid": obj.get("prepaid")
+            "prepaid": obj.get("prepaid"),
+            "prepaidUsd": obj.get("prepaidUsd")
         })
         return _obj
 

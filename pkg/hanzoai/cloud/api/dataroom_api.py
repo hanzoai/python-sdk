@@ -16,12 +16,19 @@ from pydantic import validate_call, Field, StrictFloat, StrictStr, StrictInt
 from typing import Any, Dict, List, Optional, Tuple, Union
 from typing_extensions import Annotated
 
-from pydantic import Field, StrictStr
+from pydantic import Field, StrictInt, StrictStr
+from typing import Optional
 from typing_extensions import Annotated
 from hanzoai.cloud.models.dataroom_dataroom_add_document import DataroomDataroomAddDocument
+from hanzoai.cloud.models.dataroom_dataroom_audit_page import DataroomDataroomAuditPage
 from hanzoai.cloud.models.dataroom_dataroom_create import DataroomDataroomCreate
 from hanzoai.cloud.models.dataroom_dataroom_document_one import DataroomDataroomDocumentOne
 from hanzoai.cloud.models.dataroom_dataroom_documents import DataroomDataroomDocuments
+from hanzoai.cloud.models.dataroom_dataroom_drive_link_in import DataroomDataroomDriveLinkIn
+from hanzoai.cloud.models.dataroom_dataroom_drive_link_out import DataroomDataroomDriveLinkOut
+from hanzoai.cloud.models.dataroom_dataroom_drive_status_out import DataroomDataroomDriveStatusOut
+from hanzoai.cloud.models.dataroom_dataroom_drive_sync_in import DataroomDataroomDriveSyncIn
+from hanzoai.cloud.models.dataroom_dataroom_drive_sync_out import DataroomDataroomDriveSyncOut
 from hanzoai.cloud.models.dataroom_dataroom_link_create import DataroomDataroomLinkCreate
 from hanzoai.cloud.models.dataroom_dataroom_link_one import DataroomDataroomLinkOne
 from hanzoai.cloud.models.dataroom_dataroom_link_stats import DataroomDataroomLinkStats
@@ -587,6 +594,304 @@ class DataroomApi:
 
 
     @validate_call
+    def get_dataroom_audit(
+        self,
+        cursor: Annotated[Optional[StrictStr], Field(description="Cursor is the `next` of the previous page; omit it for the newest events.")] = None,
+        limit: Annotated[Optional[StrictInt], Field(description="Limit is the page size: 50 by default, 200 at most. A negative number is refused 400.")] = None,
+        link: Annotated[Optional[StrictStr], Field(description="Link narrows the trail to the events that went through one share link.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> DataroomDataroomAuditPage:
+        """Reads the caller org's audit trail, newest first: every action the owner took (rooms, documents, share links, Drive links and syncs, trust-centre decisions) and everything done through a share link — each session opened, each page read, each document opened or downloaded, and each refusal on the way, with the reason: an archived or expired link, an address the lists turned away, a wrong password, a document asked for through a link that does not reach it.
+
+        Reads the caller org's audit trail, newest first: every action the owner took (rooms, documents, share links, Drive links and syncs, trust-centre decisions) and everything done through a share link — each session opened, each page read, each document opened or downloaded, and each refusal on the way, with the reason: an archived or expired link, an address the lists turned away, a wrong password, a document asked for through a link that does not reach it.  Each event carries who did it and when. An owner's actor is the validated user; a visitor's is the address they stated, which is unverified. A password that was tried is never recorded, only that it was wrong.  Read it a page at a time: `next` is the cursor of the following, older page and is empty on the last. `link` narrows it to one share link, which is how to see everyone who tried one. Events are only ever added: no route changes or removes one, and a retired link's events stay. The trail begins when the org's store first served this version — earlier sessions are counted by the analytics but were not logged here.  The trail is read in the caller's own tenant store only, so another org's events are unreachable. Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
+
+        :param cursor: Cursor is the `next` of the previous page; omit it for the newest events.
+        :type cursor: str
+        :param limit: Limit is the page size: 50 by default, 200 at most. A negative number is refused 400.
+        :type limit: int
+        :param link: Link narrows the trail to the events that went through one share link.
+        :type link: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_dataroom_audit_serialize(
+            cursor=cursor,
+            limit=limit,
+            link=link,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "DataroomDataroomAuditPage",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_dataroom_audit_with_http_info(
+        self,
+        cursor: Annotated[Optional[StrictStr], Field(description="Cursor is the `next` of the previous page; omit it for the newest events.")] = None,
+        limit: Annotated[Optional[StrictInt], Field(description="Limit is the page size: 50 by default, 200 at most. A negative number is refused 400.")] = None,
+        link: Annotated[Optional[StrictStr], Field(description="Link narrows the trail to the events that went through one share link.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[DataroomDataroomAuditPage]:
+        """Reads the caller org's audit trail, newest first: every action the owner took (rooms, documents, share links, Drive links and syncs, trust-centre decisions) and everything done through a share link — each session opened, each page read, each document opened or downloaded, and each refusal on the way, with the reason: an archived or expired link, an address the lists turned away, a wrong password, a document asked for through a link that does not reach it.
+
+        Reads the caller org's audit trail, newest first: every action the owner took (rooms, documents, share links, Drive links and syncs, trust-centre decisions) and everything done through a share link — each session opened, each page read, each document opened or downloaded, and each refusal on the way, with the reason: an archived or expired link, an address the lists turned away, a wrong password, a document asked for through a link that does not reach it.  Each event carries who did it and when. An owner's actor is the validated user; a visitor's is the address they stated, which is unverified. A password that was tried is never recorded, only that it was wrong.  Read it a page at a time: `next` is the cursor of the following, older page and is empty on the last. `link` narrows it to one share link, which is how to see everyone who tried one. Events are only ever added: no route changes or removes one, and a retired link's events stay. The trail begins when the org's store first served this version — earlier sessions are counted by the analytics but were not logged here.  The trail is read in the caller's own tenant store only, so another org's events are unreachable. Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
+
+        :param cursor: Cursor is the `next` of the previous page; omit it for the newest events.
+        :type cursor: str
+        :param limit: Limit is the page size: 50 by default, 200 at most. A negative number is refused 400.
+        :type limit: int
+        :param link: Link narrows the trail to the events that went through one share link.
+        :type link: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_dataroom_audit_serialize(
+            cursor=cursor,
+            limit=limit,
+            link=link,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "DataroomDataroomAuditPage",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_dataroom_audit_without_preload_content(
+        self,
+        cursor: Annotated[Optional[StrictStr], Field(description="Cursor is the `next` of the previous page; omit it for the newest events.")] = None,
+        limit: Annotated[Optional[StrictInt], Field(description="Limit is the page size: 50 by default, 200 at most. A negative number is refused 400.")] = None,
+        link: Annotated[Optional[StrictStr], Field(description="Link narrows the trail to the events that went through one share link.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Reads the caller org's audit trail, newest first: every action the owner took (rooms, documents, share links, Drive links and syncs, trust-centre decisions) and everything done through a share link — each session opened, each page read, each document opened or downloaded, and each refusal on the way, with the reason: an archived or expired link, an address the lists turned away, a wrong password, a document asked for through a link that does not reach it.
+
+        Reads the caller org's audit trail, newest first: every action the owner took (rooms, documents, share links, Drive links and syncs, trust-centre decisions) and everything done through a share link — each session opened, each page read, each document opened or downloaded, and each refusal on the way, with the reason: an archived or expired link, an address the lists turned away, a wrong password, a document asked for through a link that does not reach it.  Each event carries who did it and when. An owner's actor is the validated user; a visitor's is the address they stated, which is unverified. A password that was tried is never recorded, only that it was wrong.  Read it a page at a time: `next` is the cursor of the following, older page and is empty on the last. `link` narrows it to one share link, which is how to see everyone who tried one. Events are only ever added: no route changes or removes one, and a retired link's events stay. The trail begins when the org's store first served this version — earlier sessions are counted by the analytics but were not logged here.  The trail is read in the caller's own tenant store only, so another org's events are unreachable. Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
+
+        :param cursor: Cursor is the `next` of the previous page; omit it for the newest events.
+        :type cursor: str
+        :param limit: Limit is the page size: 50 by default, 200 at most. A negative number is refused 400.
+        :type limit: int
+        :param link: Link narrows the trail to the events that went through one share link.
+        :type link: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_dataroom_audit_serialize(
+            cursor=cursor,
+            limit=limit,
+            link=link,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "DataroomDataroomAuditPage",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_dataroom_audit_serialize(
+        self,
+        cursor,
+        limit,
+        link,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        if cursor is not None:
+            
+            _query_params.append(('cursor', cursor))
+            
+        if limit is not None:
+            
+            _query_params.append(('limit', limit))
+            
+        if link is not None:
+            
+            _query_params.append(('link', link))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/dataroom/audit',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
     def get_dataroom_datarooms(
         self,
         _request_timeout: Union[
@@ -1080,6 +1385,268 @@ class DataroomApi:
         return self.api_client.param_serialize(
             method='GET',
             resource_path='/v1/dataroom/datarooms/{id}',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_dataroom_datarooms_by_id_drive(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the room to read. It is the path segment: the URL is the addressing authority, and the org it is resolved in comes from the caller's principal, so an id from another tenant is simply not found.")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> DataroomDataroomDriveStatusOut:
+        """Returns the Google Drive link metadata, Shared Drive URL, and sync status for one data room.
+
+        Returns the Google Drive link metadata, Shared Drive URL, and sync status for one data room.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
+
+        :param id: ID is the room to read. It is the path segment: the URL is the addressing authority, and the org it is resolved in comes from the caller's principal, so an id from another tenant is simply not found. (required)
+        :type id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_dataroom_datarooms_by_id_drive_serialize(
+            id=id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "DataroomDataroomDriveStatusOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_dataroom_datarooms_by_id_drive_with_http_info(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the room to read. It is the path segment: the URL is the addressing authority, and the org it is resolved in comes from the caller's principal, so an id from another tenant is simply not found.")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[DataroomDataroomDriveStatusOut]:
+        """Returns the Google Drive link metadata, Shared Drive URL, and sync status for one data room.
+
+        Returns the Google Drive link metadata, Shared Drive URL, and sync status for one data room.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
+
+        :param id: ID is the room to read. It is the path segment: the URL is the addressing authority, and the org it is resolved in comes from the caller's principal, so an id from another tenant is simply not found. (required)
+        :type id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_dataroom_datarooms_by_id_drive_serialize(
+            id=id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "DataroomDataroomDriveStatusOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_dataroom_datarooms_by_id_drive_without_preload_content(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the room to read. It is the path segment: the URL is the addressing authority, and the org it is resolved in comes from the caller's principal, so an id from another tenant is simply not found.")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Returns the Google Drive link metadata, Shared Drive URL, and sync status for one data room.
+
+        Returns the Google Drive link metadata, Shared Drive URL, and sync status for one data room.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
+
+        :param id: ID is the room to read. It is the path segment: the URL is the addressing authority, and the org it is resolved in comes from the caller's principal, so an id from another tenant is simply not found. (required)
+        :type id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_dataroom_datarooms_by_id_drive_serialize(
+            id=id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "DataroomDataroomDriveStatusOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_dataroom_datarooms_by_id_drive_serialize(
+        self,
+        id,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if id is not None:
+            _path_params['id'] = id
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/dataroom/datarooms/{id}/drive',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
@@ -1623,7 +2190,7 @@ class DataroomApi:
     ) -> None:
         """Download a document's bytes as its owner
 
-        Streams the stored file back under the type read from its BYTES — a raster image or a PDF renders in place, and anything else is served as application/octet-stream with an attachment disposition, so a stored file never executes as markup in this origin. Every response carries nosniff, which keeps the declared type binding.  Requires a validated principal that is a SuperAdmin or an admin of the org; 401 without one, 403 for a member who is neither, and the document is resolved in the caller's own tenant store, so another org's id is a 404. This is the OWNER's path and applies no link gate at all — the per-link password, email and download controls live on the viewer surface, not here. Bytes that cannot be fetched from object storage are 502, never a truncated or empty file.
+        Streams the stored file back under the type read from its BYTES — a raster image or a PDF renders in place, and anything else is served as application/octet-stream with an attachment disposition, so a stored file never executes as markup in this origin. Every response carries nosniff, which keeps the declared type binding.  Requires a validated principal that is a SuperAdmin or an admin of the org; 401 without one, 403 for a member who is neither, and the document is resolved in the caller's own tenant store, so another org's id is a 404. This is the OWNER's path and applies no link gate at all — the per-link password, email and download controls live on the viewer surface, not here. Bytes that cannot be fetched from object storage are 502, never a truncated or empty file.  A single `Range: bytes=…` is honoured (206 with Content-Range; 416 past the end) and every answer says `Accept-Ranges: bytes`. `?download=1` serves the file as an attachment named for the document.
 
         :param id: (required)
         :type id: str
@@ -1689,7 +2256,7 @@ class DataroomApi:
     ) -> ApiResponse[None]:
         """Download a document's bytes as its owner
 
-        Streams the stored file back under the type read from its BYTES — a raster image or a PDF renders in place, and anything else is served as application/octet-stream with an attachment disposition, so a stored file never executes as markup in this origin. Every response carries nosniff, which keeps the declared type binding.  Requires a validated principal that is a SuperAdmin or an admin of the org; 401 without one, 403 for a member who is neither, and the document is resolved in the caller's own tenant store, so another org's id is a 404. This is the OWNER's path and applies no link gate at all — the per-link password, email and download controls live on the viewer surface, not here. Bytes that cannot be fetched from object storage are 502, never a truncated or empty file.
+        Streams the stored file back under the type read from its BYTES — a raster image or a PDF renders in place, and anything else is served as application/octet-stream with an attachment disposition, so a stored file never executes as markup in this origin. Every response carries nosniff, which keeps the declared type binding.  Requires a validated principal that is a SuperAdmin or an admin of the org; 401 without one, 403 for a member who is neither, and the document is resolved in the caller's own tenant store, so another org's id is a 404. This is the OWNER's path and applies no link gate at all — the per-link password, email and download controls live on the viewer surface, not here. Bytes that cannot be fetched from object storage are 502, never a truncated or empty file.  A single `Range: bytes=…` is honoured (206 with Content-Range; 416 past the end) and every answer says `Accept-Ranges: bytes`. `?download=1` serves the file as an attachment named for the document.
 
         :param id: (required)
         :type id: str
@@ -1755,7 +2322,7 @@ class DataroomApi:
     ) -> RESTResponseType:
         """Download a document's bytes as its owner
 
-        Streams the stored file back under the type read from its BYTES — a raster image or a PDF renders in place, and anything else is served as application/octet-stream with an attachment disposition, so a stored file never executes as markup in this origin. Every response carries nosniff, which keeps the declared type binding.  Requires a validated principal that is a SuperAdmin or an admin of the org; 401 without one, 403 for a member who is neither, and the document is resolved in the caller's own tenant store, so another org's id is a 404. This is the OWNER's path and applies no link gate at all — the per-link password, email and download controls live on the viewer surface, not here. Bytes that cannot be fetched from object storage are 502, never a truncated or empty file.
+        Streams the stored file back under the type read from its BYTES — a raster image or a PDF renders in place, and anything else is served as application/octet-stream with an attachment disposition, so a stored file never executes as markup in this origin. Every response carries nosniff, which keeps the declared type binding.  Requires a validated principal that is a SuperAdmin or an admin of the org; 401 without one, 403 for a member who is neither, and the document is resolved in the caller's own tenant store, so another org's id is a 404. This is the OWNER's path and applies no link gate at all — the per-link password, email and download controls live on the viewer surface, not here. Bytes that cannot be fetched from object storage are 502, never a truncated or empty file.  A single `Range: bytes=…` is honoured (206 with Content-Range; 416 past the end) and every answer says `Accept-Ranges: bytes`. `?download=1` serves the file as an attachment named for the document.
 
         :param id: (required)
         :type id: str
@@ -1873,7 +2440,7 @@ class DataroomApi:
     ) -> DataroomDataroomLiveness:
         """Reports that the data room subsystem is up.
 
-        Reports that the data room subsystem is up.  It answers before the bundle loads, holds no state and touches no store, so it stays true in exactly the situation an operator is probing for. It says nothing about whether a room can be OPENED — that is what the room operations answer — because a liveness probe that fails on a dependency takes a working process out of rotation.
+        Reports that the data room subsystem is up.  It answers before the store opens, holds no state and touches no store, so it stays true in exactly the situation an operator is probing for. It says nothing about whether a room can be OPENED — that is what the room operations answer — because a liveness probe that fails on a dependency takes a working process out of rotation.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -1936,7 +2503,7 @@ class DataroomApi:
     ) -> ApiResponse[DataroomDataroomLiveness]:
         """Reports that the data room subsystem is up.
 
-        Reports that the data room subsystem is up.  It answers before the bundle loads, holds no state and touches no store, so it stays true in exactly the situation an operator is probing for. It says nothing about whether a room can be OPENED — that is what the room operations answer — because a liveness probe that fails on a dependency takes a working process out of rotation.
+        Reports that the data room subsystem is up.  It answers before the store opens, holds no state and touches no store, so it stays true in exactly the situation an operator is probing for. It says nothing about whether a room can be OPENED — that is what the room operations answer — because a liveness probe that fails on a dependency takes a working process out of rotation.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -1999,7 +2566,7 @@ class DataroomApi:
     ) -> RESTResponseType:
         """Reports that the data room subsystem is up.
 
-        Reports that the data room subsystem is up.  It answers before the bundle loads, holds no state and touches no store, so it stays true in exactly the situation an operator is probing for. It says nothing about whether a room can be OPENED — that is what the room operations answer — because a liveness probe that fails on a dependency takes a working process out of rotation.
+        Reports that the data room subsystem is up.  It answers before the store opens, holds no state and touches no store, so it stays true in exactly the situation an operator is probing for. It says nothing about whether a room can be OPENED — that is what the room operations answer — because a liveness probe that fails on a dependency takes a working process out of rotation.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -2878,7 +3445,7 @@ class DataroomApi:
     ) -> None:
         """Read a public trust-centre item's bytes
 
-        Streams the file behind an item a trust centre publishes openly — a policy, a filled questionnaire, a knowledge-base attachment — under the type read from its bytes: a picture or a PDF renders in place, anything else downloads inert.  No principal and no link: these are the things an org states about itself, so they are served to anyone who asks. The narrowing is in the lookup rather than in a check: the item must be public, must not be retired, and must belong to a centre its owner has published, so an item released only on request is NOT FOUND here rather than refused — the same answer an id that never existed gets, which is what stops this reporting what the released-on-request tier holds.  Bytes that cannot be fetched from object storage are 502, never a truncated file.
+        Streams the file behind an item a trust centre publishes openly — a policy, a filled questionnaire, a knowledge-base attachment — under the type read from its bytes: a picture or a PDF renders in place, anything else downloads inert.  No principal and no link: these are the things an org states about itself, so they are served to anyone who asks. The narrowing is in the lookup rather than in a check: the item must be public, must not be retired, and must belong to a centre its owner has published, so an item released only on request is NOT FOUND here rather than refused — the same answer an id that never existed gets, which is what stops this reporting what the released-on-request tier holds.  Bytes that cannot be fetched from object storage are 502, never a truncated file. A single `Range: bytes=…` is honoured, as on the owner's download.
 
         :param slug: (required)
         :type slug: str
@@ -2948,7 +3515,7 @@ class DataroomApi:
     ) -> ApiResponse[None]:
         """Read a public trust-centre item's bytes
 
-        Streams the file behind an item a trust centre publishes openly — a policy, a filled questionnaire, a knowledge-base attachment — under the type read from its bytes: a picture or a PDF renders in place, anything else downloads inert.  No principal and no link: these are the things an org states about itself, so they are served to anyone who asks. The narrowing is in the lookup rather than in a check: the item must be public, must not be retired, and must belong to a centre its owner has published, so an item released only on request is NOT FOUND here rather than refused — the same answer an id that never existed gets, which is what stops this reporting what the released-on-request tier holds.  Bytes that cannot be fetched from object storage are 502, never a truncated file.
+        Streams the file behind an item a trust centre publishes openly — a policy, a filled questionnaire, a knowledge-base attachment — under the type read from its bytes: a picture or a PDF renders in place, anything else downloads inert.  No principal and no link: these are the things an org states about itself, so they are served to anyone who asks. The narrowing is in the lookup rather than in a check: the item must be public, must not be retired, and must belong to a centre its owner has published, so an item released only on request is NOT FOUND here rather than refused — the same answer an id that never existed gets, which is what stops this reporting what the released-on-request tier holds.  Bytes that cannot be fetched from object storage are 502, never a truncated file. A single `Range: bytes=…` is honoured, as on the owner's download.
 
         :param slug: (required)
         :type slug: str
@@ -3018,7 +3585,7 @@ class DataroomApi:
     ) -> RESTResponseType:
         """Read a public trust-centre item's bytes
 
-        Streams the file behind an item a trust centre publishes openly — a policy, a filled questionnaire, a knowledge-base attachment — under the type read from its bytes: a picture or a PDF renders in place, anything else downloads inert.  No principal and no link: these are the things an org states about itself, so they are served to anyone who asks. The narrowing is in the lookup rather than in a check: the item must be public, must not be retired, and must belong to a centre its owner has published, so an item released only on request is NOT FOUND here rather than refused — the same answer an id that never existed gets, which is what stops this reporting what the released-on-request tier holds.  Bytes that cannot be fetched from object storage are 502, never a truncated file.
+        Streams the file behind an item a trust centre publishes openly — a policy, a filled questionnaire, a knowledge-base attachment — under the type read from its bytes: a picture or a PDF renders in place, anything else downloads inert.  No principal and no link: these are the things an org states about itself, so they are served to anyone who asks. The narrowing is in the lookup rather than in a check: the item must be public, must not be retired, and must belong to a centre its owner has published, so an item released only on request is NOT FOUND here rather than refused — the same answer an id that never existed gets, which is what stops this reporting what the released-on-request tier holds.  Bytes that cannot be fetched from object storage are 502, never a truncated file. A single `Range: bytes=…` is honoured, as on the owner's download.
 
         :param slug: (required)
         :type slug: str
@@ -3143,7 +3710,7 @@ class DataroomApi:
     ) -> None:
         """What a share link's visitor sees before authenticating
 
-        Answers the pre-auth face of a link to anyone holding its id: name and type, which gates apply (whether an address is required, whether a password is set), whether download is permitted, whether it has expired, and the name and description of the room behind it — or, for a single-document link, that document's name and page count.  No principal is involved: the owning org is resolved from the link id through dataroom's one cross-tenant routing table, and an unknown or archived link is a 404.  It is metadata only — a room's document list and every file stay behind the authenticate step. An expired link is REPORTED as expired here rather than refused, so a visitor learns why the next step will fail; nothing about the password beyond its existence is disclosed.
+        Answers the pre-auth face of a link to anyone holding its id: what a page needs to draw its gate and nothing behind it. That is the link's id, name and type, whether an address is required (`emailProtected` — true for any link that names an address in its allow or deny list), whether a password is set (`hasPassword`), whether it has expired, whether download and the viewer watermark are on, and the name and description of the room behind it — or, for a single-document link, that document's name and page count. It never carries the password or its hash, an address list, a storage key or a timestamp.  No principal is involved: the owning org is resolved from the link id through dataroom's one cross-tenant routing table, and an unknown or archived link is a 404.  A link with no gate at all — no address, no password, not expired — is open to anyone who holds it, and for that link only the face also lists the room's documents and folder tree, which is exactly what authenticating would answer. Every other link keeps them behind the authenticate step. An expired link is REPORTED as expired here rather than refused, so a visitor learns why the next step will fail; nothing about the password beyond its existence is disclosed.
 
         :param link_id: (required)
         :type link_id: str
@@ -3209,7 +3776,7 @@ class DataroomApi:
     ) -> ApiResponse[None]:
         """What a share link's visitor sees before authenticating
 
-        Answers the pre-auth face of a link to anyone holding its id: name and type, which gates apply (whether an address is required, whether a password is set), whether download is permitted, whether it has expired, and the name and description of the room behind it — or, for a single-document link, that document's name and page count.  No principal is involved: the owning org is resolved from the link id through dataroom's one cross-tenant routing table, and an unknown or archived link is a 404.  It is metadata only — a room's document list and every file stay behind the authenticate step. An expired link is REPORTED as expired here rather than refused, so a visitor learns why the next step will fail; nothing about the password beyond its existence is disclosed.
+        Answers the pre-auth face of a link to anyone holding its id: what a page needs to draw its gate and nothing behind it. That is the link's id, name and type, whether an address is required (`emailProtected` — true for any link that names an address in its allow or deny list), whether a password is set (`hasPassword`), whether it has expired, whether download and the viewer watermark are on, and the name and description of the room behind it — or, for a single-document link, that document's name and page count. It never carries the password or its hash, an address list, a storage key or a timestamp.  No principal is involved: the owning org is resolved from the link id through dataroom's one cross-tenant routing table, and an unknown or archived link is a 404.  A link with no gate at all — no address, no password, not expired — is open to anyone who holds it, and for that link only the face also lists the room's documents and folder tree, which is exactly what authenticating would answer. Every other link keeps them behind the authenticate step. An expired link is REPORTED as expired here rather than refused, so a visitor learns why the next step will fail; nothing about the password beyond its existence is disclosed.
 
         :param link_id: (required)
         :type link_id: str
@@ -3275,7 +3842,7 @@ class DataroomApi:
     ) -> RESTResponseType:
         """What a share link's visitor sees before authenticating
 
-        Answers the pre-auth face of a link to anyone holding its id: name and type, which gates apply (whether an address is required, whether a password is set), whether download is permitted, whether it has expired, and the name and description of the room behind it — or, for a single-document link, that document's name and page count.  No principal is involved: the owning org is resolved from the link id through dataroom's one cross-tenant routing table, and an unknown or archived link is a 404.  It is metadata only — a room's document list and every file stay behind the authenticate step. An expired link is REPORTED as expired here rather than refused, so a visitor learns why the next step will fail; nothing about the password beyond its existence is disclosed.
+        Answers the pre-auth face of a link to anyone holding its id: what a page needs to draw its gate and nothing behind it. That is the link's id, name and type, whether an address is required (`emailProtected` — true for any link that names an address in its allow or deny list), whether a password is set (`hasPassword`), whether it has expired, whether download and the viewer watermark are on, and the name and description of the room behind it — or, for a single-document link, that document's name and page count. It never carries the password or its hash, an address list, a storage key or a timestamp.  No principal is involved: the owning org is resolved from the link id through dataroom's one cross-tenant routing table, and an unknown or archived link is a 404.  A link with no gate at all — no address, no password, not expired — is open to anyone who holds it, and for that link only the face also lists the room's documents and folder tree, which is exactly what authenticating would answer. Every other link keeps them behind the authenticate step. An expired link is REPORTED as expired here rather than refused, so a visitor learns why the next step will fail; nothing about the password beyond its existence is disclosed.
 
         :param link_id: (required)
         :type link_id: str
@@ -3395,7 +3962,7 @@ class DataroomApi:
     ) -> None:
         """Read a document's bytes as an authorised link visitor
 
-        Streams a document's bytes to a visitor holding an open viewing session, under the type read from those bytes: a picture or a PDF renders in place, anything else downloads inert.  No principal: `?viewId=` from the authenticate step is the authorisation and must belong to this link, or the call is 403 — holding the link id alone gets no bytes. The document must be reachable THROUGH this link (a member of the room the link opens, or the single document the link names), so a visitor cannot walk to an unrelated document by guessing an id; anything else is a 404, as is an unknown or archived link. Bytes that cannot be fetched from object storage are 502.  `?download=1` additionally requires the link's `allowDownload` and is 403 when the owner did not permit it. Read that flag precisely: it gates the DOWNLOAD intent, not access to the bytes — without the parameter an authorised visitor is served the file for in-place viewing whether or not downloads are allowed.
+        Streams a document's bytes to a visitor holding an open viewing session, under the type read from those bytes: a picture or a PDF renders in place, anything else downloads inert. That served `Content-Type` is the authority on what the file is; the `contentType` in the document list is what the uploader recorded.  No principal: `?viewId=` from the authenticate step is the authorisation and must belong to this link, or the call is 403 — holding the link id alone gets no bytes — and it stops working the moment the link is archived (404) or expires (403). The document must be reachable THROUGH this link (a member of the room the link opens, or the single document the link names), so a visitor cannot walk to an unrelated document by guessing an id; anything else is a 404, as is an unknown or archived link. Bytes that cannot be fetched from object storage are 502.  `?download=1` additionally requires the link's `allowDownload` and is 403 when the owner did not permit it, and when it is allowed the file comes as an attachment named for the document. Without the parameter an authorised visitor is served the file for in-place viewing, and the link's terms decide which bytes: where downloads are not allowed a file that can only be downloaded (anything but a PDF or a picture) is 403, and where the watermark is on a PDF is served stamped with the reader's address, the date and the link, for every read and every range of it — the stored bytes never leave — and a file that cannot carry a stamp is 403.  The stream is range-safe, which is what a PDF viewer needs: every answer says `Accept-Ranges: bytes`, a single `Range: bytes=…` is answered 206 with its `Content-Range`, a range that starts past the end is 416, and a malformed or multi-part range is ignored and the whole file is sent. Reading a file is written to the audit trail once per session, when its first byte is served whatever range asked for it; the ranges fetched after it are the same read.
 
         :param link_id: (required)
         :type link_id: str
@@ -3465,7 +4032,7 @@ class DataroomApi:
     ) -> ApiResponse[None]:
         """Read a document's bytes as an authorised link visitor
 
-        Streams a document's bytes to a visitor holding an open viewing session, under the type read from those bytes: a picture or a PDF renders in place, anything else downloads inert.  No principal: `?viewId=` from the authenticate step is the authorisation and must belong to this link, or the call is 403 — holding the link id alone gets no bytes. The document must be reachable THROUGH this link (a member of the room the link opens, or the single document the link names), so a visitor cannot walk to an unrelated document by guessing an id; anything else is a 404, as is an unknown or archived link. Bytes that cannot be fetched from object storage are 502.  `?download=1` additionally requires the link's `allowDownload` and is 403 when the owner did not permit it. Read that flag precisely: it gates the DOWNLOAD intent, not access to the bytes — without the parameter an authorised visitor is served the file for in-place viewing whether or not downloads are allowed.
+        Streams a document's bytes to a visitor holding an open viewing session, under the type read from those bytes: a picture or a PDF renders in place, anything else downloads inert. That served `Content-Type` is the authority on what the file is; the `contentType` in the document list is what the uploader recorded.  No principal: `?viewId=` from the authenticate step is the authorisation and must belong to this link, or the call is 403 — holding the link id alone gets no bytes — and it stops working the moment the link is archived (404) or expires (403). The document must be reachable THROUGH this link (a member of the room the link opens, or the single document the link names), so a visitor cannot walk to an unrelated document by guessing an id; anything else is a 404, as is an unknown or archived link. Bytes that cannot be fetched from object storage are 502.  `?download=1` additionally requires the link's `allowDownload` and is 403 when the owner did not permit it, and when it is allowed the file comes as an attachment named for the document. Without the parameter an authorised visitor is served the file for in-place viewing, and the link's terms decide which bytes: where downloads are not allowed a file that can only be downloaded (anything but a PDF or a picture) is 403, and where the watermark is on a PDF is served stamped with the reader's address, the date and the link, for every read and every range of it — the stored bytes never leave — and a file that cannot carry a stamp is 403.  The stream is range-safe, which is what a PDF viewer needs: every answer says `Accept-Ranges: bytes`, a single `Range: bytes=…` is answered 206 with its `Content-Range`, a range that starts past the end is 416, and a malformed or multi-part range is ignored and the whole file is sent. Reading a file is written to the audit trail once per session, when its first byte is served whatever range asked for it; the ranges fetched after it are the same read.
 
         :param link_id: (required)
         :type link_id: str
@@ -3535,7 +4102,7 @@ class DataroomApi:
     ) -> RESTResponseType:
         """Read a document's bytes as an authorised link visitor
 
-        Streams a document's bytes to a visitor holding an open viewing session, under the type read from those bytes: a picture or a PDF renders in place, anything else downloads inert.  No principal: `?viewId=` from the authenticate step is the authorisation and must belong to this link, or the call is 403 — holding the link id alone gets no bytes. The document must be reachable THROUGH this link (a member of the room the link opens, or the single document the link names), so a visitor cannot walk to an unrelated document by guessing an id; anything else is a 404, as is an unknown or archived link. Bytes that cannot be fetched from object storage are 502.  `?download=1` additionally requires the link's `allowDownload` and is 403 when the owner did not permit it. Read that flag precisely: it gates the DOWNLOAD intent, not access to the bytes — without the parameter an authorised visitor is served the file for in-place viewing whether or not downloads are allowed.
+        Streams a document's bytes to a visitor holding an open viewing session, under the type read from those bytes: a picture or a PDF renders in place, anything else downloads inert. That served `Content-Type` is the authority on what the file is; the `contentType` in the document list is what the uploader recorded.  No principal: `?viewId=` from the authenticate step is the authorisation and must belong to this link, or the call is 403 — holding the link id alone gets no bytes — and it stops working the moment the link is archived (404) or expires (403). The document must be reachable THROUGH this link (a member of the room the link opens, or the single document the link names), so a visitor cannot walk to an unrelated document by guessing an id; anything else is a 404, as is an unknown or archived link. Bytes that cannot be fetched from object storage are 502.  `?download=1` additionally requires the link's `allowDownload` and is 403 when the owner did not permit it, and when it is allowed the file comes as an attachment named for the document. Without the parameter an authorised visitor is served the file for in-place viewing, and the link's terms decide which bytes: where downloads are not allowed a file that can only be downloaded (anything but a PDF or a picture) is 403, and where the watermark is on a PDF is served stamped with the reader's address, the date and the link, for every read and every range of it — the stored bytes never leave — and a file that cannot carry a stamp is 403.  The stream is range-safe, which is what a PDF viewer needs: every answer says `Accept-Ranges: bytes`, a single `Range: bytes=…` is answered 206 with its `Content-Range`, a range that starts past the end is 416, and a malformed or multi-part range is ignored and the whole file is sent. Reading a file is written to the audit trail once per session, when its first byte is served whatever range asked for it; the ranges fetched after it are the same read.
 
         :param link_id: (required)
         :type link_id: str
@@ -4497,6 +5064,586 @@ class DataroomApi:
 
 
     @validate_call
+    def post_dataroom_datarooms_by_id_drive_link(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the data room ID from the URL path.")],
+        dataroom_dataroom_drive_link_in: DataroomDataroomDriveLinkIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> DataroomDataroomDriveLinkOut:
+        """Provisions a dedicated Google Shared Drive for the data room (falling back cleanly to a named Drive folder if the account cannot create Shared Drives) or links an existing Drive folder/Shared Drive, mirrors any existing dataroom folders and files up to Drive, and returns the Drive link metadata.
+
+        Provisions a dedicated Google Shared Drive for the data room (falling back cleanly to a named Drive folder if the account cannot create Shared Drives) or links an existing Drive folder/Shared Drive, mirrors any existing dataroom folders and files up to Drive, and returns the Drive link metadata.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
+
+        :param id: ID is the data room ID from the URL path. (required)
+        :type id: str
+        :param dataroom_dataroom_drive_link_in: (required)
+        :type dataroom_dataroom_drive_link_in: DataroomDataroomDriveLinkIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_dataroom_datarooms_by_id_drive_link_serialize(
+            id=id,
+            dataroom_dataroom_drive_link_in=dataroom_dataroom_drive_link_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "DataroomDataroomDriveLinkOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_dataroom_datarooms_by_id_drive_link_with_http_info(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the data room ID from the URL path.")],
+        dataroom_dataroom_drive_link_in: DataroomDataroomDriveLinkIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[DataroomDataroomDriveLinkOut]:
+        """Provisions a dedicated Google Shared Drive for the data room (falling back cleanly to a named Drive folder if the account cannot create Shared Drives) or links an existing Drive folder/Shared Drive, mirrors any existing dataroom folders and files up to Drive, and returns the Drive link metadata.
+
+        Provisions a dedicated Google Shared Drive for the data room (falling back cleanly to a named Drive folder if the account cannot create Shared Drives) or links an existing Drive folder/Shared Drive, mirrors any existing dataroom folders and files up to Drive, and returns the Drive link metadata.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
+
+        :param id: ID is the data room ID from the URL path. (required)
+        :type id: str
+        :param dataroom_dataroom_drive_link_in: (required)
+        :type dataroom_dataroom_drive_link_in: DataroomDataroomDriveLinkIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_dataroom_datarooms_by_id_drive_link_serialize(
+            id=id,
+            dataroom_dataroom_drive_link_in=dataroom_dataroom_drive_link_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "DataroomDataroomDriveLinkOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_dataroom_datarooms_by_id_drive_link_without_preload_content(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the data room ID from the URL path.")],
+        dataroom_dataroom_drive_link_in: DataroomDataroomDriveLinkIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Provisions a dedicated Google Shared Drive for the data room (falling back cleanly to a named Drive folder if the account cannot create Shared Drives) or links an existing Drive folder/Shared Drive, mirrors any existing dataroom folders and files up to Drive, and returns the Drive link metadata.
+
+        Provisions a dedicated Google Shared Drive for the data room (falling back cleanly to a named Drive folder if the account cannot create Shared Drives) or links an existing Drive folder/Shared Drive, mirrors any existing dataroom folders and files up to Drive, and returns the Drive link metadata.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
+
+        :param id: ID is the data room ID from the URL path. (required)
+        :type id: str
+        :param dataroom_dataroom_drive_link_in: (required)
+        :type dataroom_dataroom_drive_link_in: DataroomDataroomDriveLinkIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_dataroom_datarooms_by_id_drive_link_serialize(
+            id=id,
+            dataroom_dataroom_drive_link_in=dataroom_dataroom_drive_link_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "DataroomDataroomDriveLinkOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_dataroom_datarooms_by_id_drive_link_serialize(
+        self,
+        id,
+        dataroom_dataroom_drive_link_in,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if id is not None:
+            _path_params['id'] = id
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if dataroom_dataroom_drive_link_in is not None:
+            _body_params = dataroom_dataroom_drive_link_in
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/dataroom/datarooms/{id}/drive/link',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def post_dataroom_datarooms_by_id_drive_sync(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the data room ID from the URL path.")],
+        dataroom_dataroom_drive_sync_in: DataroomDataroomDriveSyncIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> DataroomDataroomDriveSyncOut:
+        """Runs bidirectional folder-preserving sync between a data room and its linked Google Shared Drive or folder.
+
+        Runs bidirectional folder-preserving sync between a data room and its linked Google Shared Drive or folder.  Pulling lists the full remote Drive folder tree, auto-exports Google Docs, Slides, and Sheets to PDF, stores bytes in object storage, and records dataroom memberships with preserved folder paths (skipping unchanged files idempotently). Pushing uploads local-only dataroom files up to Drive inside their matching subfolders.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
+
+        :param id: ID is the data room ID from the URL path. (required)
+        :type id: str
+        :param dataroom_dataroom_drive_sync_in: (required)
+        :type dataroom_dataroom_drive_sync_in: DataroomDataroomDriveSyncIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_dataroom_datarooms_by_id_drive_sync_serialize(
+            id=id,
+            dataroom_dataroom_drive_sync_in=dataroom_dataroom_drive_sync_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "DataroomDataroomDriveSyncOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_dataroom_datarooms_by_id_drive_sync_with_http_info(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the data room ID from the URL path.")],
+        dataroom_dataroom_drive_sync_in: DataroomDataroomDriveSyncIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[DataroomDataroomDriveSyncOut]:
+        """Runs bidirectional folder-preserving sync between a data room and its linked Google Shared Drive or folder.
+
+        Runs bidirectional folder-preserving sync between a data room and its linked Google Shared Drive or folder.  Pulling lists the full remote Drive folder tree, auto-exports Google Docs, Slides, and Sheets to PDF, stores bytes in object storage, and records dataroom memberships with preserved folder paths (skipping unchanged files idempotently). Pushing uploads local-only dataroom files up to Drive inside their matching subfolders.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
+
+        :param id: ID is the data room ID from the URL path. (required)
+        :type id: str
+        :param dataroom_dataroom_drive_sync_in: (required)
+        :type dataroom_dataroom_drive_sync_in: DataroomDataroomDriveSyncIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_dataroom_datarooms_by_id_drive_sync_serialize(
+            id=id,
+            dataroom_dataroom_drive_sync_in=dataroom_dataroom_drive_sync_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "DataroomDataroomDriveSyncOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_dataroom_datarooms_by_id_drive_sync_without_preload_content(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the data room ID from the URL path.")],
+        dataroom_dataroom_drive_sync_in: DataroomDataroomDriveSyncIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Runs bidirectional folder-preserving sync between a data room and its linked Google Shared Drive or folder.
+
+        Runs bidirectional folder-preserving sync between a data room and its linked Google Shared Drive or folder.  Pulling lists the full remote Drive folder tree, auto-exports Google Docs, Slides, and Sheets to PDF, stores bytes in object storage, and records dataroom memberships with preserved folder paths (skipping unchanged files idempotently). Pushing uploads local-only dataroom files up to Drive inside their matching subfolders.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
+
+        :param id: ID is the data room ID from the URL path. (required)
+        :type id: str
+        :param dataroom_dataroom_drive_sync_in: (required)
+        :type dataroom_dataroom_drive_sync_in: DataroomDataroomDriveSyncIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_dataroom_datarooms_by_id_drive_sync_serialize(
+            id=id,
+            dataroom_dataroom_drive_sync_in=dataroom_dataroom_drive_sync_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "DataroomDataroomDriveSyncOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_dataroom_datarooms_by_id_drive_sync_serialize(
+        self,
+        id,
+        dataroom_dataroom_drive_sync_in,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if id is not None:
+            _path_params['id'] = id
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if dataroom_dataroom_drive_sync_in is not None:
+            _body_params = dataroom_dataroom_drive_sync_in
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/dataroom/datarooms/{id}/drive/sync',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
     def post_dataroom_documents(
         self,
         _request_timeout: Union[
@@ -4514,7 +5661,7 @@ class DataroomApi:
     ) -> None:
         """Upload a document's bytes and record it
 
-        Takes the file ITSELF as the raw request body — not a JSON envelope, not multipart — stores it on the object-storage client, and records the metadata row, answering with the new document. `?name=` names it (default \"document\"), the request's Content-Type is recorded as the document's mime type, and `?numPages=` is optional. That recorded type is metadata the owner sees; what the file is later SERVED as is read from the bytes.  Requires a validated principal that is a SuperAdmin or an admin of the org; 401 without one, 403 for a member who is neither. An empty body is 400 and anything over 64 MiB is 413 — a data room holds decks and PDFs, not a media library.  The storage key is 128 random bits under the tenant's own key prefix, minted before the bytes are written: if the system's randomness is unavailable the upload fails 500 rather than fall back to a predictable key that could overwrite another document's bytes. A storage write that fails is 502 and no metadata row is recorded, so a document never exists without its file.
+        Takes the file ITSELF as the raw request body — not a JSON envelope, not multipart — stores it on the object-storage client, and records the metadata row, answering with the new document. `?name=` names it (default \"document\"), the request's Content-Type is recorded as the document's mime type, and `?numPages=` is optional. That recorded type is metadata the owner sees; what the file is later SERVED as is read from the bytes.  Requires a validated principal that is a SuperAdmin or an admin of the org; 401 without one, 403 for a member who is neither. An empty body is 400 and anything over 64 MiB is 413 — a data room holds decks and PDFs, not a media library. A deployment's edge refuses a body over its own limit (16 MiB unless the operator raises it) before this route runs, so that is the ceiling a client meets first. A name or type the store cannot hold (a NUL byte, bytes that are not UTF-8) is 400, answered before anything is stored.  The storage key is 128 random bits under the tenant's own key prefix, minted before the bytes are written: if the system's randomness is unavailable the upload fails 500 rather than fall back to a predictable key that could overwrite another document's bytes. A storage write that fails is 502 and no metadata row is recorded, so a document never exists without its file; and if the row cannot be recorded the stored bytes are removed again. The document row holds the key and the byte count and nothing of the file.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -4576,7 +5723,7 @@ class DataroomApi:
     ) -> ApiResponse[None]:
         """Upload a document's bytes and record it
 
-        Takes the file ITSELF as the raw request body — not a JSON envelope, not multipart — stores it on the object-storage client, and records the metadata row, answering with the new document. `?name=` names it (default \"document\"), the request's Content-Type is recorded as the document's mime type, and `?numPages=` is optional. That recorded type is metadata the owner sees; what the file is later SERVED as is read from the bytes.  Requires a validated principal that is a SuperAdmin or an admin of the org; 401 without one, 403 for a member who is neither. An empty body is 400 and anything over 64 MiB is 413 — a data room holds decks and PDFs, not a media library.  The storage key is 128 random bits under the tenant's own key prefix, minted before the bytes are written: if the system's randomness is unavailable the upload fails 500 rather than fall back to a predictable key that could overwrite another document's bytes. A storage write that fails is 502 and no metadata row is recorded, so a document never exists without its file.
+        Takes the file ITSELF as the raw request body — not a JSON envelope, not multipart — stores it on the object-storage client, and records the metadata row, answering with the new document. `?name=` names it (default \"document\"), the request's Content-Type is recorded as the document's mime type, and `?numPages=` is optional. That recorded type is metadata the owner sees; what the file is later SERVED as is read from the bytes.  Requires a validated principal that is a SuperAdmin or an admin of the org; 401 without one, 403 for a member who is neither. An empty body is 400 and anything over 64 MiB is 413 — a data room holds decks and PDFs, not a media library. A deployment's edge refuses a body over its own limit (16 MiB unless the operator raises it) before this route runs, so that is the ceiling a client meets first. A name or type the store cannot hold (a NUL byte, bytes that are not UTF-8) is 400, answered before anything is stored.  The storage key is 128 random bits under the tenant's own key prefix, minted before the bytes are written: if the system's randomness is unavailable the upload fails 500 rather than fall back to a predictable key that could overwrite another document's bytes. A storage write that fails is 502 and no metadata row is recorded, so a document never exists without its file; and if the row cannot be recorded the stored bytes are removed again. The document row holds the key and the byte count and nothing of the file.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -4638,7 +5785,7 @@ class DataroomApi:
     ) -> RESTResponseType:
         """Upload a document's bytes and record it
 
-        Takes the file ITSELF as the raw request body — not a JSON envelope, not multipart — stores it on the object-storage client, and records the metadata row, answering with the new document. `?name=` names it (default \"document\"), the request's Content-Type is recorded as the document's mime type, and `?numPages=` is optional. That recorded type is metadata the owner sees; what the file is later SERVED as is read from the bytes.  Requires a validated principal that is a SuperAdmin or an admin of the org; 401 without one, 403 for a member who is neither. An empty body is 400 and anything over 64 MiB is 413 — a data room holds decks and PDFs, not a media library.  The storage key is 128 random bits under the tenant's own key prefix, minted before the bytes are written: if the system's randomness is unavailable the upload fails 500 rather than fall back to a predictable key that could overwrite another document's bytes. A storage write that fails is 502 and no metadata row is recorded, so a document never exists without its file.
+        Takes the file ITSELF as the raw request body — not a JSON envelope, not multipart — stores it on the object-storage client, and records the metadata row, answering with the new document. `?name=` names it (default \"document\"), the request's Content-Type is recorded as the document's mime type, and `?numPages=` is optional. That recorded type is metadata the owner sees; what the file is later SERVED as is read from the bytes.  Requires a validated principal that is a SuperAdmin or an admin of the org; 401 without one, 403 for a member who is neither. An empty body is 400 and anything over 64 MiB is 413 — a data room holds decks and PDFs, not a media library. A deployment's edge refuses a body over its own limit (16 MiB unless the operator raises it) before this route runs, so that is the ceiling a client meets first. A name or type the store cannot hold (a NUL byte, bytes that are not UTF-8) is 400, answered before anything is stored.  The storage key is 128 random bits under the tenant's own key prefix, minted before the bytes are written: if the system's randomness is unavailable the upload fails 500 rather than fall back to a predictable key that could overwrite another document's bytes. A storage write that fails is 502 and no metadata row is recorded, so a document never exists without its file; and if the row cannot be recorded the stored bytes are removed again. The document row holds the key and the byte count and nothing of the file.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -4751,7 +5898,7 @@ class DataroomApi:
     ) -> DataroomDataroomLinkOne:
         """Grants access: it mints a public share link over one data room (`dataroomId`) or one document (`documentId`) — one of the two is required — and answers with the link, whose `id` is the token a visitor opens it with.
 
-        Grants access: it mints a public share link over one data room (`dataroomId`) or one document (`documentId`) — one of the two is required — and answers with the link, whose `id` is the token a visitor opens it with.  This is how a party is let in. The controls are declared HERE and enforced on the viewer surface: `password` is hashed with bcrypt before storage and is never readable back, `emailProtected` (on by default) makes a visitor state an address, `allowList`/`denyList` narrow which addresses pass, `allowDownload` (off by default) governs downloads, and `expiresAt` closes the link. The target room or document must exist in the caller's own store or it is not found.  Creating a link also writes dataroom's ONE cross-tenant row: the link id to owning org mapping an anonymous visitor is routed through. That write is part of the operation — if it fails the call is 500 — so a link that no visitor could open is never handed back as usable.  The address a visitor later states is recorded UNVERIFIED, so a link gated only by email is openable by anyone the link reaches. Use a password for a link that must not travel.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
+        Grants access: it mints a public share link over one data room (`dataroomId`) or one document (`documentId`) — one of the two is required — and answers with the link, whose `id` is the token a visitor opens it with.  This is how a party is let in. The controls are declared HERE and enforced on the viewer surface: `password` is hashed with bcrypt before storage and is never readable back, `emailProtected` (on by default) makes a visitor state an address, `allowList`/`denyList` narrow which addresses pass, `allowDownload` (off by default) governs downloads, and `expiresAt` closes the link. The target room or document must exist in the caller's own store or it is not found.  Creating a link also writes dataroom's ONE cross-tenant row: the link id to owning org mapping an anonymous visitor is routed through. That write is part of the operation — if it fails the call is 500 — so a link that no visitor could open is never handed back as usable.  The address a visitor later states is recorded UNVERIFIED, so a link gated only by email is openable by anyone the link reaches. Use a password for a link that must not travel.  A list that is not an array of strings is refused 400 and no link is made: a list that was silently dropped would admit everyone. A link that names an address in either list asks for an address whatever `emailProtected` says.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
 
         :param dataroom_dataroom_link_create: (required)
         :type dataroom_dataroom_link_create: DataroomDataroomLinkCreate
@@ -4818,7 +5965,7 @@ class DataroomApi:
     ) -> ApiResponse[DataroomDataroomLinkOne]:
         """Grants access: it mints a public share link over one data room (`dataroomId`) or one document (`documentId`) — one of the two is required — and answers with the link, whose `id` is the token a visitor opens it with.
 
-        Grants access: it mints a public share link over one data room (`dataroomId`) or one document (`documentId`) — one of the two is required — and answers with the link, whose `id` is the token a visitor opens it with.  This is how a party is let in. The controls are declared HERE and enforced on the viewer surface: `password` is hashed with bcrypt before storage and is never readable back, `emailProtected` (on by default) makes a visitor state an address, `allowList`/`denyList` narrow which addresses pass, `allowDownload` (off by default) governs downloads, and `expiresAt` closes the link. The target room or document must exist in the caller's own store or it is not found.  Creating a link also writes dataroom's ONE cross-tenant row: the link id to owning org mapping an anonymous visitor is routed through. That write is part of the operation — if it fails the call is 500 — so a link that no visitor could open is never handed back as usable.  The address a visitor later states is recorded UNVERIFIED, so a link gated only by email is openable by anyone the link reaches. Use a password for a link that must not travel.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
+        Grants access: it mints a public share link over one data room (`dataroomId`) or one document (`documentId`) — one of the two is required — and answers with the link, whose `id` is the token a visitor opens it with.  This is how a party is let in. The controls are declared HERE and enforced on the viewer surface: `password` is hashed with bcrypt before storage and is never readable back, `emailProtected` (on by default) makes a visitor state an address, `allowList`/`denyList` narrow which addresses pass, `allowDownload` (off by default) governs downloads, and `expiresAt` closes the link. The target room or document must exist in the caller's own store or it is not found.  Creating a link also writes dataroom's ONE cross-tenant row: the link id to owning org mapping an anonymous visitor is routed through. That write is part of the operation — if it fails the call is 500 — so a link that no visitor could open is never handed back as usable.  The address a visitor later states is recorded UNVERIFIED, so a link gated only by email is openable by anyone the link reaches. Use a password for a link that must not travel.  A list that is not an array of strings is refused 400 and no link is made: a list that was silently dropped would admit everyone. A link that names an address in either list asks for an address whatever `emailProtected` says.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
 
         :param dataroom_dataroom_link_create: (required)
         :type dataroom_dataroom_link_create: DataroomDataroomLinkCreate
@@ -4885,7 +6032,7 @@ class DataroomApi:
     ) -> RESTResponseType:
         """Grants access: it mints a public share link over one data room (`dataroomId`) or one document (`documentId`) — one of the two is required — and answers with the link, whose `id` is the token a visitor opens it with.
 
-        Grants access: it mints a public share link over one data room (`dataroomId`) or one document (`documentId`) — one of the two is required — and answers with the link, whose `id` is the token a visitor opens it with.  This is how a party is let in. The controls are declared HERE and enforced on the viewer surface: `password` is hashed with bcrypt before storage and is never readable back, `emailProtected` (on by default) makes a visitor state an address, `allowList`/`denyList` narrow which addresses pass, `allowDownload` (off by default) governs downloads, and `expiresAt` closes the link. The target room or document must exist in the caller's own store or it is not found.  Creating a link also writes dataroom's ONE cross-tenant row: the link id to owning org mapping an anonymous visitor is routed through. That write is part of the operation — if it fails the call is 500 — so a link that no visitor could open is never handed back as usable.  The address a visitor later states is recorded UNVERIFIED, so a link gated only by email is openable by anyone the link reaches. Use a password for a link that must not travel.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
+        Grants access: it mints a public share link over one data room (`dataroomId`) or one document (`documentId`) — one of the two is required — and answers with the link, whose `id` is the token a visitor opens it with.  This is how a party is let in. The controls are declared HERE and enforced on the viewer surface: `password` is hashed with bcrypt before storage and is never readable back, `emailProtected` (on by default) makes a visitor state an address, `allowList`/`denyList` narrow which addresses pass, `allowDownload` (off by default) governs downloads, and `expiresAt` closes the link. The target room or document must exist in the caller's own store or it is not found.  Creating a link also writes dataroom's ONE cross-tenant row: the link id to owning org mapping an anonymous visitor is routed through. That write is part of the operation — if it fails the call is 500 — so a link that no visitor could open is never handed back as usable.  The address a visitor later states is recorded UNVERIFIED, so a link gated only by email is openable by anyone the link reaches. Use a password for a link that must not travel.  A list that is not an array of strings is refused 400 and no link is made: a list that was silently dropped would admit everyone. A link that names an address in either list asks for an address whatever `emailProtected` says.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
 
         :param dataroom_dataroom_link_create: (required)
         :type dataroom_dataroom_link_create: DataroomDataroomLinkCreate
@@ -4992,6 +6139,268 @@ class DataroomApi:
         return self.api_client.param_serialize(
             method='POST',
             resource_path='/v1/dataroom/links',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def post_dataroom_links_by_linkid_archive(
+        self,
+        link_id: Annotated[StrictStr, Field(description="LinkID is the link to report on. It is the path segment, resolved in the caller's own tenant store.")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> DataroomDataroomLinkOne:
+        """Retires a share link: it stops opening at once, for a visitor who has not yet entered and for one who is already inside, and it leaves the list of live links.
+
+        Retires a share link: it stops opening at once, for a visitor who has not yet entered and for one who is already inside, and it leaves the list of live links.  The link is kept, not deleted. The views it collected still count in the analytics and the trail that names it still reads, so retiring a link never rewrites who was let in through it. Archiving a link that is already archived answers the same and records nothing a second time. A link id outside the caller's own tenant store is not found.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
+
+        :param link_id: LinkID is the link to report on. It is the path segment, resolved in the caller's own tenant store. (required)
+        :type link_id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_dataroom_links_by_linkid_archive_serialize(
+            link_id=link_id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "DataroomDataroomLinkOne",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_dataroom_links_by_linkid_archive_with_http_info(
+        self,
+        link_id: Annotated[StrictStr, Field(description="LinkID is the link to report on. It is the path segment, resolved in the caller's own tenant store.")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[DataroomDataroomLinkOne]:
+        """Retires a share link: it stops opening at once, for a visitor who has not yet entered and for one who is already inside, and it leaves the list of live links.
+
+        Retires a share link: it stops opening at once, for a visitor who has not yet entered and for one who is already inside, and it leaves the list of live links.  The link is kept, not deleted. The views it collected still count in the analytics and the trail that names it still reads, so retiring a link never rewrites who was let in through it. Archiving a link that is already archived answers the same and records nothing a second time. A link id outside the caller's own tenant store is not found.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
+
+        :param link_id: LinkID is the link to report on. It is the path segment, resolved in the caller's own tenant store. (required)
+        :type link_id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_dataroom_links_by_linkid_archive_serialize(
+            link_id=link_id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "DataroomDataroomLinkOne",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_dataroom_links_by_linkid_archive_without_preload_content(
+        self,
+        link_id: Annotated[StrictStr, Field(description="LinkID is the link to report on. It is the path segment, resolved in the caller's own tenant store.")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Retires a share link: it stops opening at once, for a visitor who has not yet entered and for one who is already inside, and it leaves the list of live links.
+
+        Retires a share link: it stops opening at once, for a visitor who has not yet entered and for one who is already inside, and it leaves the list of live links.  The link is kept, not deleted. The views it collected still count in the analytics and the trail that names it still reads, so retiring a link never rewrites who was let in through it. Archiving a link that is already archived answers the same and records nothing a second time. A link id outside the caller's own tenant store is not found.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
+
+        :param link_id: LinkID is the link to report on. It is the path segment, resolved in the caller's own tenant store. (required)
+        :type link_id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_dataroom_links_by_linkid_archive_serialize(
+            link_id=link_id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "DataroomDataroomLinkOne",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_dataroom_links_by_linkid_archive_serialize(
+        self,
+        link_id,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if link_id is not None:
+            _path_params['linkId'] = link_id
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/dataroom/links/{linkId}/archive',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
@@ -5592,7 +7001,7 @@ class DataroomApi:
     ) -> DataroomTrustGranted:
         """Answers a request by opening access: it mints a share link over what was asked for, addressed to the address that asked and closing at expiry, records the decision, and mails the asker.
 
-        Answers a request by opening access: it mints a share link over what was asked for, addressed to the address that asked and closing at expiry, records the decision, and mails the asker.  The link is NEVER a public URL. It carries the asker's address on its allow list, so forwarding it to somebody else does not open it, and it expires. What the party then does with it — which document, which page, for how long — is recorded by the data room's own view tracking, which is where the access record for this release lives; there is no second log.  A request that was already answered is refused rather than answered twice, so a second click cannot mint a second link. Only an admin of the org may call it, and the request is resolved in that org's own store, so another org's request id is not found — which is also what stops one org deciding another's queue.  Mail is best effort and the grant does not depend on it: a deployment that sends no mail still records the grant and says so in `delivery`, so the approver knows to pass the address on themselves.
+        Answers a request by opening access: it mints a share link over what was asked for, addressed to the address that asked and closing at expiry, records the decision, and mails the asker.  The link is NEVER a public URL. It carries the asker's address on its allow list, so forwarding it to somebody else does not open it, and it expires. What the party then does with it — which document, which page, for how long — is recorded by the data room's own view tracking and audit trail, which is where the access record for this release lives; the trust centre keeps no log of its own.  A request that was already answered is refused rather than answered twice, so a second click cannot mint a second link. Only an admin of the org may call it, and the request is resolved in that org's own store, so another org's request id is not found — which is also what stops one org deciding another's queue.  Mail is best effort and the grant does not depend on it: a deployment that sends no mail still records the grant and says so in `delivery`, so the approver knows to pass the address on themselves.
 
         :param id: ID is the request to answer, taken from the path. (required)
         :type id: str
@@ -5663,7 +7072,7 @@ class DataroomApi:
     ) -> ApiResponse[DataroomTrustGranted]:
         """Answers a request by opening access: it mints a share link over what was asked for, addressed to the address that asked and closing at expiry, records the decision, and mails the asker.
 
-        Answers a request by opening access: it mints a share link over what was asked for, addressed to the address that asked and closing at expiry, records the decision, and mails the asker.  The link is NEVER a public URL. It carries the asker's address on its allow list, so forwarding it to somebody else does not open it, and it expires. What the party then does with it — which document, which page, for how long — is recorded by the data room's own view tracking, which is where the access record for this release lives; there is no second log.  A request that was already answered is refused rather than answered twice, so a second click cannot mint a second link. Only an admin of the org may call it, and the request is resolved in that org's own store, so another org's request id is not found — which is also what stops one org deciding another's queue.  Mail is best effort and the grant does not depend on it: a deployment that sends no mail still records the grant and says so in `delivery`, so the approver knows to pass the address on themselves.
+        Answers a request by opening access: it mints a share link over what was asked for, addressed to the address that asked and closing at expiry, records the decision, and mails the asker.  The link is NEVER a public URL. It carries the asker's address on its allow list, so forwarding it to somebody else does not open it, and it expires. What the party then does with it — which document, which page, for how long — is recorded by the data room's own view tracking and audit trail, which is where the access record for this release lives; the trust centre keeps no log of its own.  A request that was already answered is refused rather than answered twice, so a second click cannot mint a second link. Only an admin of the org may call it, and the request is resolved in that org's own store, so another org's request id is not found — which is also what stops one org deciding another's queue.  Mail is best effort and the grant does not depend on it: a deployment that sends no mail still records the grant and says so in `delivery`, so the approver knows to pass the address on themselves.
 
         :param id: ID is the request to answer, taken from the path. (required)
         :type id: str
@@ -5734,7 +7143,7 @@ class DataroomApi:
     ) -> RESTResponseType:
         """Answers a request by opening access: it mints a share link over what was asked for, addressed to the address that asked and closing at expiry, records the decision, and mails the asker.
 
-        Answers a request by opening access: it mints a share link over what was asked for, addressed to the address that asked and closing at expiry, records the decision, and mails the asker.  The link is NEVER a public URL. It carries the asker's address on its allow list, so forwarding it to somebody else does not open it, and it expires. What the party then does with it — which document, which page, for how long — is recorded by the data room's own view tracking, which is where the access record for this release lives; there is no second log.  A request that was already answered is refused rather than answered twice, so a second click cannot mint a second link. Only an admin of the org may call it, and the request is resolved in that org's own store, so another org's request id is not found — which is also what stops one org deciding another's queue.  Mail is best effort and the grant does not depend on it: a deployment that sends no mail still records the grant and says so in `delivery`, so the approver knows to pass the address on themselves.
+        Answers a request by opening access: it mints a share link over what was asked for, addressed to the address that asked and closing at expiry, records the decision, and mails the asker.  The link is NEVER a public URL. It carries the asker's address on its allow list, so forwarding it to somebody else does not open it, and it expires. What the party then does with it — which document, which page, for how long — is recorded by the data room's own view tracking and audit trail, which is where the access record for this release lives; the trust centre keeps no log of its own.  A request that was already answered is refused rather than answered twice, so a second click cannot mint a second link. Only an admin of the org may call it, and the request is resolved in that org's own store, so another org's request id is not found — which is also what stops one org deciding another's queue.  Mail is best effort and the grant does not depend on it: a deployment that sends no mail still records the grant and says so in `delivery`, so the approver knows to pass the address on themselves.
 
         :param id: ID is the request to answer, taken from the path. (required)
         :type id: str
@@ -6171,7 +7580,7 @@ class DataroomApi:
     ) -> None:
         """Pass a share link's gates and open a viewing session
 
-        Clears the link's access controls and answers with the viewing session — a `viewId`, whether download is permitted, and the documents behind the link — which every later viewer call is authorised by.  No principal: the visitor is whoever holds the link id, and the org is resolved from it. The gates run in a fixed order and each is a flat refusal, never a hint. An archived or unknown link is 404 and an expired one 403. A missing address on an email-protected link is 401. An address on the deny list is 403, checked BEFORE the allow list so deny always wins. An address the allow list does not admit is 403 — an EMPTY allow list admits everyone, so a link with no list enforces the email gate alone. A wrong or absent password is 401, decided against the stored bcrypt hash.  The address is taken as stated and recorded UNVERIFIED: it names a viewer for analytics and repeat visits from it reuse one viewer record, but it proves nothing about who is on the other end. A link gated only by email is openable by anyone the link reaches.
+        Clears the link's access controls and answers with the viewing session — a `viewId`, whether download is permitted, and the documents behind the link — which every later viewer call is authorised by.  No principal: the visitor is whoever holds the link id, and the org is resolved from it. The gates run in a fixed order and each is a flat refusal, never a hint. An archived or unknown link is 404 and an expired one 403. An address that is given but is not an address is 400. A missing address on a link that asks for one — `emailProtected`, or any link that names an address in a list — is 401. An address on the deny list is 403, checked BEFORE the allow list so deny always wins. An address the allow list does not admit is 403 — an EMPTY allow list admits everyone, so a link with no list enforces the email gate alone. A wrong or absent password is 401, decided against the stored bcrypt hash, and last: an address the lists turn away is refused before the password is looked at.  The address is taken as stated and recorded UNVERIFIED: it names a viewer for analytics and repeat visits from it reuse one viewer record, but it proves nothing about who is on the other end. A link gated only by email is openable by anyone the link reaches.  Every attempt is written to the org's audit trail (GET /v1/dataroom/audit) with the address as stated and, for a refusal, the reason — never the password tried.
 
         :param link_id: (required)
         :type link_id: str
@@ -6237,7 +7646,7 @@ class DataroomApi:
     ) -> ApiResponse[None]:
         """Pass a share link's gates and open a viewing session
 
-        Clears the link's access controls and answers with the viewing session — a `viewId`, whether download is permitted, and the documents behind the link — which every later viewer call is authorised by.  No principal: the visitor is whoever holds the link id, and the org is resolved from it. The gates run in a fixed order and each is a flat refusal, never a hint. An archived or unknown link is 404 and an expired one 403. A missing address on an email-protected link is 401. An address on the deny list is 403, checked BEFORE the allow list so deny always wins. An address the allow list does not admit is 403 — an EMPTY allow list admits everyone, so a link with no list enforces the email gate alone. A wrong or absent password is 401, decided against the stored bcrypt hash.  The address is taken as stated and recorded UNVERIFIED: it names a viewer for analytics and repeat visits from it reuse one viewer record, but it proves nothing about who is on the other end. A link gated only by email is openable by anyone the link reaches.
+        Clears the link's access controls and answers with the viewing session — a `viewId`, whether download is permitted, and the documents behind the link — which every later viewer call is authorised by.  No principal: the visitor is whoever holds the link id, and the org is resolved from it. The gates run in a fixed order and each is a flat refusal, never a hint. An archived or unknown link is 404 and an expired one 403. An address that is given but is not an address is 400. A missing address on a link that asks for one — `emailProtected`, or any link that names an address in a list — is 401. An address on the deny list is 403, checked BEFORE the allow list so deny always wins. An address the allow list does not admit is 403 — an EMPTY allow list admits everyone, so a link with no list enforces the email gate alone. A wrong or absent password is 401, decided against the stored bcrypt hash, and last: an address the lists turn away is refused before the password is looked at.  The address is taken as stated and recorded UNVERIFIED: it names a viewer for analytics and repeat visits from it reuse one viewer record, but it proves nothing about who is on the other end. A link gated only by email is openable by anyone the link reaches.  Every attempt is written to the org's audit trail (GET /v1/dataroom/audit) with the address as stated and, for a refusal, the reason — never the password tried.
 
         :param link_id: (required)
         :type link_id: str
@@ -6303,7 +7712,7 @@ class DataroomApi:
     ) -> RESTResponseType:
         """Pass a share link's gates and open a viewing session
 
-        Clears the link's access controls and answers with the viewing session — a `viewId`, whether download is permitted, and the documents behind the link — which every later viewer call is authorised by.  No principal: the visitor is whoever holds the link id, and the org is resolved from it. The gates run in a fixed order and each is a flat refusal, never a hint. An archived or unknown link is 404 and an expired one 403. A missing address on an email-protected link is 401. An address on the deny list is 403, checked BEFORE the allow list so deny always wins. An address the allow list does not admit is 403 — an EMPTY allow list admits everyone, so a link with no list enforces the email gate alone. A wrong or absent password is 401, decided against the stored bcrypt hash.  The address is taken as stated and recorded UNVERIFIED: it names a viewer for analytics and repeat visits from it reuse one viewer record, but it proves nothing about who is on the other end. A link gated only by email is openable by anyone the link reaches.
+        Clears the link's access controls and answers with the viewing session — a `viewId`, whether download is permitted, and the documents behind the link — which every later viewer call is authorised by.  No principal: the visitor is whoever holds the link id, and the org is resolved from it. The gates run in a fixed order and each is a flat refusal, never a hint. An archived or unknown link is 404 and an expired one 403. An address that is given but is not an address is 400. A missing address on a link that asks for one — `emailProtected`, or any link that names an address in a list — is 401. An address on the deny list is 403, checked BEFORE the allow list so deny always wins. An address the allow list does not admit is 403 — an EMPTY allow list admits everyone, so a link with no list enforces the email gate alone. A wrong or absent password is 401, decided against the stored bcrypt hash, and last: an address the lists turn away is refused before the password is looked at.  The address is taken as stated and recorded UNVERIFIED: it names a viewer for analytics and repeat visits from it reuse one viewer record, but it proves nothing about who is on the other end. A link gated only by email is openable by anyone the link reaches.  Every attempt is written to the org's audit trail (GET /v1/dataroom/audit) with the address as stated and, for a refusal, the reason — never the password tried.
 
         :param link_id: (required)
         :type link_id: str
@@ -6422,7 +7831,7 @@ class DataroomApi:
     ) -> None:
         """Record one page-view against an open viewing session
 
-        Appends a single per-page analytics event — {viewId, pageNumber, documentId, versionNumber, duration} — and answers with its id. These events are what the owner's analytics count.  No principal: the `viewId` from the authenticate step IS the authorisation, and it must belong to THIS link or the call is 404, so a session opened on one link cannot write events onto another. `pageNumber` is required (400 without it); `documentId` falls back to the document the session was opened on, and `duration` is the caller's own dwell measure, summed per page by analytics.  Events are additive: the same page reported twice is two views, which is the metric's whole point.
+        Appends a single per-page analytics event — {viewId, pageNumber, documentId, versionNumber, duration} — and answers with its id. These events are what the owner's analytics count.  No principal: the `viewId` from the authenticate step IS the authorisation, and it must belong to THIS link or the call is 404, so a session opened on one link cannot write events onto another. A session is only as live as its link: once the link is archived (404) or has expired (403) it reports nothing. `pageNumber` is required and counts from 1 (400 otherwise); `documentId` falls back to the document the link names, and `duration` is the caller's own dwell measure, summed per page by analytics.  Events are additive: the same page reported twice is two views, which is the metric's whole point.
 
         :param link_id: (required)
         :type link_id: str
@@ -6488,7 +7897,7 @@ class DataroomApi:
     ) -> ApiResponse[None]:
         """Record one page-view against an open viewing session
 
-        Appends a single per-page analytics event — {viewId, pageNumber, documentId, versionNumber, duration} — and answers with its id. These events are what the owner's analytics count.  No principal: the `viewId` from the authenticate step IS the authorisation, and it must belong to THIS link or the call is 404, so a session opened on one link cannot write events onto another. `pageNumber` is required (400 without it); `documentId` falls back to the document the session was opened on, and `duration` is the caller's own dwell measure, summed per page by analytics.  Events are additive: the same page reported twice is two views, which is the metric's whole point.
+        Appends a single per-page analytics event — {viewId, pageNumber, documentId, versionNumber, duration} — and answers with its id. These events are what the owner's analytics count.  No principal: the `viewId` from the authenticate step IS the authorisation, and it must belong to THIS link or the call is 404, so a session opened on one link cannot write events onto another. A session is only as live as its link: once the link is archived (404) or has expired (403) it reports nothing. `pageNumber` is required and counts from 1 (400 otherwise); `documentId` falls back to the document the link names, and `duration` is the caller's own dwell measure, summed per page by analytics.  Events are additive: the same page reported twice is two views, which is the metric's whole point.
 
         :param link_id: (required)
         :type link_id: str
@@ -6554,7 +7963,7 @@ class DataroomApi:
     ) -> RESTResponseType:
         """Record one page-view against an open viewing session
 
-        Appends a single per-page analytics event — {viewId, pageNumber, documentId, versionNumber, duration} — and answers with its id. These events are what the owner's analytics count.  No principal: the `viewId` from the authenticate step IS the authorisation, and it must belong to THIS link or the call is 404, so a session opened on one link cannot write events onto another. `pageNumber` is required (400 without it); `documentId` falls back to the document the session was opened on, and `duration` is the caller's own dwell measure, summed per page by analytics.  Events are additive: the same page reported twice is two views, which is the metric's whole point.
+        Appends a single per-page analytics event — {viewId, pageNumber, documentId, versionNumber, duration} — and answers with its id. These events are what the owner's analytics count.  No principal: the `viewId` from the authenticate step IS the authorisation, and it must belong to THIS link or the call is 404, so a session opened on one link cannot write events onto another. A session is only as live as its link: once the link is archived (404) or has expired (403) it reports nothing. `pageNumber` is required and counts from 1 (400 otherwise); `documentId` falls back to the document the link names, and `duration` is the caller's own dwell measure, summed per page by analytics.  Events are additive: the same page reported twice is two views, which is the metric's whole point.
 
         :param link_id: (required)
         :type link_id: str

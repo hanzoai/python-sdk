@@ -37,15 +37,15 @@ class GuideVentureRecord(BaseModel):
     initial_budget_micro_usd: Optional[StrictInt] = Field(default=None, description="InitialBudgetMicroUSD is the initial venture budget in integer micro-USD, allocated at creation.", alias="initialBudgetMicroUSD")
     latest_evidence: Optional[StrictStr] = Field(default=None, description="LatestEvidence is the most recently recorded evidence citation or URI for this venture.", alias="latestEvidence")
     members: Optional[List[StrictStr]] = Field(default=None, description="Members lists the teammate subjects explicitly assigned access to this venture.")
-    owner: Optional[StrictStr] = Field(default=None, description="Owner is the venture lead (person or lead agent handle) accountable for executing the playbook.")
+    owner: Optional[StrictStr] = Field(default=None, description="Owner is the subject of the venture lead accountable for executing the playbook; it holds a seat and manages seats.")
     pending_decisions: Optional[StrictInt] = Field(default=None, description="PendingDecisions is how many research decisions, role proposals, or external actions await human approval.", alias="pendingDecisions")
     playbook_version: Optional[StrictStr] = Field(default=None, description="PlaybookVersion is the version string of the Guide curriculum enrolled for this venture.", alias="playbookVersion")
-    progress: Optional[GuideProgressView] = Field(default=None, description="Progress is the venture's live checklist completion read from its isolated organization store.")
+    progress: Optional[GuideProgressView] = Field(default=None, description="Progress is the venture's live checklist completion read from its own store.")
     resumed: Optional[StrictBool] = Field(default=None, description="Resumed is true when a repeated or interrupted create call resumed an existing venture without duplicating budget or team.")
     setup: Optional[GuideVentureSetupState] = Field(default=None, description="Setup holds the idempotent setup operation checkpoints for this venture.")
     slug: Optional[StrictStr] = Field(default=None, description="Slug is the venture's unique handle inside the studio portfolio.")
     spend_micro_usd: Optional[StrictInt] = Field(default=None, description="SpendMicroUSD is the cumulative spend recorded against this venture in integer micro-USD.", alias="spendMicroUSD")
-    sponsor: Optional[StrictStr] = Field(default=None, description="Sponsor is the studio partner or executive sponsoring the venture.")
+    sponsor: Optional[StrictStr] = Field(default=None, description="Sponsor is the subject of the studio partner sponsoring the venture; it holds a seat and manages seats.")
     stage: Optional[StrictStr] = Field(default=None, description="Stage is the venture's position in the studio funnel: intake, discovery, validation, formation, or scaling.")
     status: Optional[StrictStr] = Field(default=None, description="Status is the venture's operating state: active, paused, forming, formed, or offboarded.")
     studio_org: Optional[StrictStr] = Field(default=None, description="StudioOrg is the parent studio organization operating the portfolio.", alias="studioOrg")
@@ -53,8 +53,7 @@ class GuideVentureRecord(BaseModel):
     thesis: Optional[StrictStr] = Field(default=None, description="Thesis is the falsifiable venture hypothesis being tested before entity formation.")
     title: Optional[StrictStr] = Field(default=None, description="Title is the human-readable name of the venture.")
     updated_at: Optional[StrictInt] = Field(default=None, description="UpdatedAt is when the venture record was last updated, as Unix seconds.", alias="updatedAt")
-    venture_org: Optional[StrictStr] = Field(default=None, description="VentureOrg is the isolated organization namespace holding this venture's private progress, documents, runs, and secrets.", alias="ventureOrg")
-    __properties: ClassVar[List[str]] = ["createdAt", "evidence", "failedRuns", "formationId", "imported", "initialBudgetMicroUSD", "latestEvidence", "members", "owner", "pendingDecisions", "playbookVersion", "progress", "resumed", "setup", "slug", "spendMicroUSD", "sponsor", "stage", "status", "studioOrg", "templates", "thesis", "title", "updatedAt", "ventureOrg"]
+    __properties: ClassVar[List[str]] = ["createdAt", "evidence", "failedRuns", "formationId", "imported", "initialBudgetMicroUSD", "latestEvidence", "members", "owner", "pendingDecisions", "playbookVersion", "progress", "resumed", "setup", "slug", "spendMicroUSD", "sponsor", "stage", "status", "studioOrg", "templates", "thesis", "title", "updatedAt"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -143,8 +142,7 @@ class GuideVentureRecord(BaseModel):
             "templates": [GuidePage.from_dict(_item) for _item in obj["templates"]] if obj.get("templates") is not None else None,
             "thesis": obj.get("thesis"),
             "title": obj.get("title"),
-            "updatedAt": obj.get("updatedAt"),
-            "ventureOrg": obj.get("ventureOrg")
+            "updatedAt": obj.get("updatedAt")
         })
         return _obj
 

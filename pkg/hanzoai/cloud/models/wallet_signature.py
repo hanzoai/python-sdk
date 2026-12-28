@@ -28,9 +28,11 @@ class WalletSignature(BaseModel):
     """ # noqa: E501
     address: Optional[StrictStr] = Field(default=None, description="Address is the wallet's on-chain address, the one this signature recovers to.")
     digest: Optional[StrictStr] = Field(default=None, description="Digest is the 32-byte digest that was signed, hex with an 0x prefix.")
-    signature: Optional[StrictStr] = Field(default=None, description="Signature is the 65-byte secp256k1 signature, hex with an 0x prefix.")
+    pq_signature: Optional[StrictStr] = Field(default=None, description="PQSignature is the hex-encoded ML-DSA-65 post-quantum signature (0x-prefixed) produced for \"pulsar\" and \"hybrid\" wallets. Omitted for classical-only wallets.")
+    scheme: Optional[StrictStr] = Field(default=None, description="Scheme identifies the cryptographic scheme that produced this signature (\"pulsar\", \"hybrid\", \"frost\", or \"secp256k1\"). Omitted when unspecified.")
+    signature: Optional[StrictStr] = Field(default=None, description="Signature is the primary signature (65-byte secp256k1 for EVM/hybrid, ML-DSA-65 for pulsar, or 64-byte Ed25519 for frost), hex with an 0x prefix.")
     wallet_id: Optional[StrictStr] = Field(default=None, description="WalletID is the wallet that signed.", alias="walletId")
-    __properties: ClassVar[List[str]] = ["address", "digest", "signature", "walletId"]
+    __properties: ClassVar[List[str]] = ["address", "digest", "pq_signature", "scheme", "signature", "walletId"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -85,6 +87,8 @@ class WalletSignature(BaseModel):
         _obj = cls.model_validate({
             "address": obj.get("address"),
             "digest": obj.get("digest"),
+            "pq_signature": obj.get("pq_signature"),
+            "scheme": obj.get("scheme"),
             "signature": obj.get("signature"),
             "walletId": obj.get("walletId")
         })

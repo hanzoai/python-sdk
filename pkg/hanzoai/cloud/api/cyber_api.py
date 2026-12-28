@@ -23,6 +23,8 @@ from hanzoai.cloud.models.cyber_add_graph_node_req import CyberAddGraphNodeReq
 from hanzoai.cloud.models.cyber_approval_list import CyberApprovalList
 from hanzoai.cloud.models.cyber_approval_view import CyberApprovalView
 from hanzoai.cloud.models.cyber_attack_matrix_view import CyberAttackMatrixView
+from hanzoai.cloud.models.cyber_chat_engagement_req import CyberChatEngagementReq
+from hanzoai.cloud.models.cyber_chat_engagement_res import CyberChatEngagementRes
 from hanzoai.cloud.models.cyber_coa_view import CyberCoaView
 from hanzoai.cloud.models.cyber_create_engagement_req import CyberCreateEngagementReq
 from hanzoai.cloud.models.cyber_create_finding_req import CyberCreateFindingReq
@@ -38,10 +40,12 @@ from hanzoai.cloud.models.cyber_finding_view import CyberFindingView
 from hanzoai.cloud.models.cyber_graph_node_view import CyberGraphNodeView
 from hanzoai.cloud.models.cyber_hardening_view import CyberHardeningView
 from hanzoai.cloud.models.cyber_health_view import CyberHealthView
+from hanzoai.cloud.models.cyber_message_list import CyberMessageList
+from hanzoai.cloud.models.cyber_provision_sandbox_req import CyberProvisionSandboxReq
 from hanzoai.cloud.models.cyber_record_traffic_req import CyberRecordTrafficReq
 from hanzoai.cloud.models.cyber_rule_list import CyberRuleList
 from hanzoai.cloud.models.cyber_rule_view import CyberRuleView
-from hanzoai.cloud.models.cyber_seed_demo_res import CyberSeedDemoRes
+from hanzoai.cloud.models.cyber_sandbox_view import CyberSandboxView
 from hanzoai.cloud.models.cyber_submit_approval_req import CyberSubmitApprovalReq
 from hanzoai.cloud.models.cyber_task_graph_view import CyberTaskGraphView
 from hanzoai.cloud.models.cyber_task_list import CyberTaskList
@@ -349,9 +353,9 @@ class CyberApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> CyberApprovalList:
-        """Returns Kai risk-scored action approvals for the caller's org.
+        """Returns risk-scored action approvals for the caller's org.
 
-        Returns Kai risk-scored action approvals for the caller's org.
+        Returns risk-scored action approvals for the caller's org.
 
         :param engagement_id: EngagementID narrows approvals to one engagement.
         :type engagement_id: str
@@ -420,9 +424,9 @@ class CyberApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[CyberApprovalList]:
-        """Returns Kai risk-scored action approvals for the caller's org.
+        """Returns risk-scored action approvals for the caller's org.
 
-        Returns Kai risk-scored action approvals for the caller's org.
+        Returns risk-scored action approvals for the caller's org.
 
         :param engagement_id: EngagementID narrows approvals to one engagement.
         :type engagement_id: str
@@ -491,9 +495,9 @@ class CyberApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Returns Kai risk-scored action approvals for the caller's org.
+        """Returns risk-scored action approvals for the caller's org.
 
-        Returns Kai risk-scored action approvals for the caller's org.
+        Returns risk-scored action approvals for the caller's org.
 
         :param engagement_id: EngagementID narrows approvals to one engagement.
         :type engagement_id: str
@@ -893,9 +897,9 @@ class CyberApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> CyberCoaView:
-        """Computes prioritized remediation Courses of Action from active findings.
+        """Computes prioritized Courses of Action ranked by severity and risk reduction.
 
-        Computes prioritized remediation Courses of Action from active findings.
+        Computes prioritized Courses of Action ranked by severity and risk reduction.
 
         :param engagement_id: EngagementID narrows results to one engagement when non-empty.
         :type engagement_id: str
@@ -960,9 +964,9 @@ class CyberApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[CyberCoaView]:
-        """Computes prioritized remediation Courses of Action from active findings.
+        """Computes prioritized Courses of Action ranked by severity and risk reduction.
 
-        Computes prioritized remediation Courses of Action from active findings.
+        Computes prioritized Courses of Action ranked by severity and risk reduction.
 
         :param engagement_id: EngagementID narrows results to one engagement when non-empty.
         :type engagement_id: str
@@ -1027,9 +1031,9 @@ class CyberApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Computes prioritized remediation Courses of Action from active findings.
+        """Computes prioritized Courses of Action ranked by severity and risk reduction.
 
-        Computes prioritized remediation Courses of Action from active findings.
+        Computes prioritized Courses of Action ranked by severity and risk reduction.
 
         :param engagement_id: EngagementID narrows results to one engagement when non-empty.
         :type engagement_id: str
@@ -1157,9 +1161,9 @@ class CyberApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> CyberDashboardView:
-        """Aggregates engagements, findings, verbatim proof coverage, Kai approvals, and traffic counts for the authenticated org.
+        """Aggregates engagements, findings, verbatim proof coverage, risk-gate approvals, and traffic counts for the authenticated org.
 
-        Aggregates engagements, findings, verbatim proof coverage, Kai approvals, and traffic counts for the authenticated org.
+        Aggregates engagements, findings, verbatim proof coverage, risk-gate approvals, and traffic counts for the authenticated org.
 
         :param engagement_id: EngagementID narrows results to one engagement when non-empty.
         :type engagement_id: str
@@ -1224,9 +1228,9 @@ class CyberApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[CyberDashboardView]:
-        """Aggregates engagements, findings, verbatim proof coverage, Kai approvals, and traffic counts for the authenticated org.
+        """Aggregates engagements, findings, verbatim proof coverage, risk-gate approvals, and traffic counts for the authenticated org.
 
-        Aggregates engagements, findings, verbatim proof coverage, Kai approvals, and traffic counts for the authenticated org.
+        Aggregates engagements, findings, verbatim proof coverage, risk-gate approvals, and traffic counts for the authenticated org.
 
         :param engagement_id: EngagementID narrows results to one engagement when non-empty.
         :type engagement_id: str
@@ -1291,9 +1295,9 @@ class CyberApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Aggregates engagements, findings, verbatim proof coverage, Kai approvals, and traffic counts for the authenticated org.
+        """Aggregates engagements, findings, verbatim proof coverage, risk-gate approvals, and traffic counts for the authenticated org.
 
-        Aggregates engagements, findings, verbatim proof coverage, Kai approvals, and traffic counts for the authenticated org.
+        Aggregates engagements, findings, verbatim proof coverage, risk-gate approvals, and traffic counts for the authenticated org.
 
         :param engagement_id: EngagementID narrows results to one engagement when non-empty.
         :type engagement_id: str
@@ -1636,6 +1640,268 @@ class CyberApi:
         return self.api_client.param_serialize(
             method='GET',
             resource_path='/v1/cyber/engagements',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_cyber_engagements_by_id_messages(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the engagement identifier from the URL path.")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> CyberMessageList:
+        """Returns the chronological operator and assistant message transcript for an org-scoped engagement.
+
+        Returns the chronological operator and assistant message transcript for an org-scoped engagement.
+
+        :param id: ID is the engagement identifier from the URL path. (required)
+        :type id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_cyber_engagements_by_id_messages_serialize(
+            id=id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CyberMessageList",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_cyber_engagements_by_id_messages_with_http_info(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the engagement identifier from the URL path.")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[CyberMessageList]:
+        """Returns the chronological operator and assistant message transcript for an org-scoped engagement.
+
+        Returns the chronological operator and assistant message transcript for an org-scoped engagement.
+
+        :param id: ID is the engagement identifier from the URL path. (required)
+        :type id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_cyber_engagements_by_id_messages_serialize(
+            id=id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CyberMessageList",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_cyber_engagements_by_id_messages_without_preload_content(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the engagement identifier from the URL path.")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Returns the chronological operator and assistant message transcript for an org-scoped engagement.
+
+        Returns the chronological operator and assistant message transcript for an org-scoped engagement.
+
+        :param id: ID is the engagement identifier from the URL path. (required)
+        :type id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_cyber_engagements_by_id_messages_serialize(
+            id=id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CyberMessageList",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_cyber_engagements_by_id_messages_serialize(
+        self,
+        id,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if id is not None:
+            _path_params['id'] = id
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/cyber/engagements/{id}/messages',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
@@ -3838,9 +4104,9 @@ class CyberApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> CyberApprovalView:
-        """Evaluates a proposed cyber action with Kai deterministic risk scoring and queues it for human approval.
+        """Evaluates a proposed cyber action with deterministic risk scoring and queues it for human approval.
 
-        Evaluates a proposed cyber action with Kai deterministic risk scoring and queues it for human approval.
+        Evaluates a proposed cyber action with deterministic risk scoring and queues it for human approval.
 
         :param cyber_submit_approval_req: (required)
         :type cyber_submit_approval_req: CyberSubmitApprovalReq
@@ -3905,9 +4171,9 @@ class CyberApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[CyberApprovalView]:
-        """Evaluates a proposed cyber action with Kai deterministic risk scoring and queues it for human approval.
+        """Evaluates a proposed cyber action with deterministic risk scoring and queues it for human approval.
 
-        Evaluates a proposed cyber action with Kai deterministic risk scoring and queues it for human approval.
+        Evaluates a proposed cyber action with deterministic risk scoring and queues it for human approval.
 
         :param cyber_submit_approval_req: (required)
         :type cyber_submit_approval_req: CyberSubmitApprovalReq
@@ -3972,9 +4238,9 @@ class CyberApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Evaluates a proposed cyber action with Kai deterministic risk scoring and queues it for human approval.
+        """Evaluates a proposed cyber action with deterministic risk scoring and queues it for human approval.
 
-        Evaluates a proposed cyber action with Kai deterministic risk scoring and queues it for human approval.
+        Evaluates a proposed cyber action with deterministic risk scoring and queues it for human approval.
 
         :param cyber_submit_approval_req: (required)
         :type cyber_submit_approval_req: CyberSubmitApprovalReq
@@ -4114,9 +4380,9 @@ class CyberApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> CyberApprovalView:
-        """Records a human Approve, Deny, or Always-Allow decision on a queued Kai approval.
+        """Records a human Approve, Deny, or Always-Allow decision on a queued risk-gate approval.
 
-        Records a human Approve, Deny, or Always-Allow decision on a queued Kai approval.
+        Records a human Approve, Deny, or Always-Allow decision on a queued risk-gate approval.
 
         :param id: ID is the approval identifier from the URL path. (required)
         :type id: str
@@ -4185,9 +4451,9 @@ class CyberApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[CyberApprovalView]:
-        """Records a human Approve, Deny, or Always-Allow decision on a queued Kai approval.
+        """Records a human Approve, Deny, or Always-Allow decision on a queued risk-gate approval.
 
-        Records a human Approve, Deny, or Always-Allow decision on a queued Kai approval.
+        Records a human Approve, Deny, or Always-Allow decision on a queued risk-gate approval.
 
         :param id: ID is the approval identifier from the URL path. (required)
         :type id: str
@@ -4256,9 +4522,9 @@ class CyberApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Records a human Approve, Deny, or Always-Allow decision on a queued Kai approval.
+        """Records a human Approve, Deny, or Always-Allow decision on a queued risk-gate approval.
 
-        Records a human Approve, Deny, or Always-Allow decision on a queued Kai approval.
+        Records a human Approve, Deny, or Always-Allow decision on a queued risk-gate approval.
 
         :param id: ID is the approval identifier from the URL path. (required)
         :type id: str
@@ -4662,8 +4928,10 @@ class CyberApi:
 
 
     @validate_call
-    def post_cyber_engagements_seed_demo(
+    def post_cyber_engagements_by_id_chat(
         self,
+        id: Annotated[StrictStr, Field(description="ID is the engagement identifier from the URL path.")],
+        cyber_chat_engagement_req: CyberChatEngagementReq,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -4676,11 +4944,15 @@ class CyberApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> CyberSeedDemoRes:
-        """Idempotently seeds a synthetic MDTF Tactical Enclave (Lab) engagement for internal testing and defense demos.
+    ) -> CyberChatEngagementRes:
+        """Processes an operator prompt or sandbox command with scope enforcement, risk-gate approvals, and isolated sandbox execution.
 
-        Idempotently seeds a synthetic MDTF Tactical Enclave (Lab) engagement for internal testing and defense demos.
+        Processes an operator prompt or sandbox command with scope enforcement, risk-gate approvals, and isolated sandbox execution.
 
+        :param id: ID is the engagement identifier from the URL path. (required)
+        :type id: str
+        :param cyber_chat_engagement_req: (required)
+        :type cyber_chat_engagement_req: CyberChatEngagementReq
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -4703,7 +4975,9 @@ class CyberApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._post_cyber_engagements_seed_demo_serialize(
+        _param = self._post_cyber_engagements_by_id_chat_serialize(
+            id=id,
+            cyber_chat_engagement_req=cyber_chat_engagement_req,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -4711,7 +4985,7 @@ class CyberApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '201': "CyberSeedDemoRes",
+            '200': "CyberChatEngagementRes",
         }
         response_data = self.api_client.call_api(
             *_param,
@@ -4725,8 +4999,10 @@ class CyberApi:
 
 
     @validate_call
-    def post_cyber_engagements_seed_demo_with_http_info(
+    def post_cyber_engagements_by_id_chat_with_http_info(
         self,
+        id: Annotated[StrictStr, Field(description="ID is the engagement identifier from the URL path.")],
+        cyber_chat_engagement_req: CyberChatEngagementReq,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -4739,11 +5015,15 @@ class CyberApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[CyberSeedDemoRes]:
-        """Idempotently seeds a synthetic MDTF Tactical Enclave (Lab) engagement for internal testing and defense demos.
+    ) -> ApiResponse[CyberChatEngagementRes]:
+        """Processes an operator prompt or sandbox command with scope enforcement, risk-gate approvals, and isolated sandbox execution.
 
-        Idempotently seeds a synthetic MDTF Tactical Enclave (Lab) engagement for internal testing and defense demos.
+        Processes an operator prompt or sandbox command with scope enforcement, risk-gate approvals, and isolated sandbox execution.
 
+        :param id: ID is the engagement identifier from the URL path. (required)
+        :type id: str
+        :param cyber_chat_engagement_req: (required)
+        :type cyber_chat_engagement_req: CyberChatEngagementReq
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -4766,7 +5046,9 @@ class CyberApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._post_cyber_engagements_seed_demo_serialize(
+        _param = self._post_cyber_engagements_by_id_chat_serialize(
+            id=id,
+            cyber_chat_engagement_req=cyber_chat_engagement_req,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -4774,7 +5056,7 @@ class CyberApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '201': "CyberSeedDemoRes",
+            '200': "CyberChatEngagementRes",
         }
         response_data = self.api_client.call_api(
             *_param,
@@ -4788,8 +5070,10 @@ class CyberApi:
 
 
     @validate_call
-    def post_cyber_engagements_seed_demo_without_preload_content(
+    def post_cyber_engagements_by_id_chat_without_preload_content(
         self,
+        id: Annotated[StrictStr, Field(description="ID is the engagement identifier from the URL path.")],
+        cyber_chat_engagement_req: CyberChatEngagementReq,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -4803,10 +5087,14 @@ class CyberApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Idempotently seeds a synthetic MDTF Tactical Enclave (Lab) engagement for internal testing and defense demos.
+        """Processes an operator prompt or sandbox command with scope enforcement, risk-gate approvals, and isolated sandbox execution.
 
-        Idempotently seeds a synthetic MDTF Tactical Enclave (Lab) engagement for internal testing and defense demos.
+        Processes an operator prompt or sandbox command with scope enforcement, risk-gate approvals, and isolated sandbox execution.
 
+        :param id: ID is the engagement identifier from the URL path. (required)
+        :type id: str
+        :param cyber_chat_engagement_req: (required)
+        :type cyber_chat_engagement_req: CyberChatEngagementReq
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -4829,7 +5117,9 @@ class CyberApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._post_cyber_engagements_seed_demo_serialize(
+        _param = self._post_cyber_engagements_by_id_chat_serialize(
+            id=id,
+            cyber_chat_engagement_req=cyber_chat_engagement_req,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -4837,7 +5127,7 @@ class CyberApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '201': "CyberSeedDemoRes",
+            '200': "CyberChatEngagementRes",
         }
         response_data = self.api_client.call_api(
             *_param,
@@ -4846,8 +5136,10 @@ class CyberApi:
         return response_data.response
 
 
-    def _post_cyber_engagements_seed_demo_serialize(
+    def _post_cyber_engagements_by_id_chat_serialize(
         self,
+        id,
+        cyber_chat_engagement_req,
         _request_auth,
         _content_type,
         _headers,
@@ -4869,10 +5161,14 @@ class CyberApi:
         _body_params: Optional[bytes] = None
 
         # process the path parameters
+        if id is not None:
+            _path_params['id'] = id
         # process the query parameters
         # process the header parameters
         # process the form parameters
         # process the body parameter
+        if cyber_chat_engagement_req is not None:
+            _body_params = cyber_chat_engagement_req
 
 
         # set the HTTP header `Accept`
@@ -4884,6 +5180,19 @@ class CyberApi:
                 ]
             )
 
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
 
         # authentication setting
         _auth_settings: List[str] = [
@@ -4892,7 +5201,297 @@ class CyberApi:
 
         return self.api_client.param_serialize(
             method='POST',
-            resource_path='/v1/cyber/engagements/seed-demo',
+            resource_path='/v1/cyber/engagements/{id}/chat',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def post_cyber_engagements_by_id_sandbox(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the engagement identifier from the URL path.")],
+        cyber_provision_sandbox_req: CyberProvisionSandboxReq,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> CyberSandboxView:
+        """Provisions or resumes an isolated org-scoped sandbox for an engagement via the sandbox plane.
+
+        Provisions or resumes an isolated org-scoped sandbox for an engagement via the sandbox plane.
+
+        :param id: ID is the engagement identifier from the URL path. (required)
+        :type id: str
+        :param cyber_provision_sandbox_req: (required)
+        :type cyber_provision_sandbox_req: CyberProvisionSandboxReq
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_cyber_engagements_by_id_sandbox_serialize(
+            id=id,
+            cyber_provision_sandbox_req=cyber_provision_sandbox_req,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CyberSandboxView",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_cyber_engagements_by_id_sandbox_with_http_info(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the engagement identifier from the URL path.")],
+        cyber_provision_sandbox_req: CyberProvisionSandboxReq,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[CyberSandboxView]:
+        """Provisions or resumes an isolated org-scoped sandbox for an engagement via the sandbox plane.
+
+        Provisions or resumes an isolated org-scoped sandbox for an engagement via the sandbox plane.
+
+        :param id: ID is the engagement identifier from the URL path. (required)
+        :type id: str
+        :param cyber_provision_sandbox_req: (required)
+        :type cyber_provision_sandbox_req: CyberProvisionSandboxReq
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_cyber_engagements_by_id_sandbox_serialize(
+            id=id,
+            cyber_provision_sandbox_req=cyber_provision_sandbox_req,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CyberSandboxView",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_cyber_engagements_by_id_sandbox_without_preload_content(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the engagement identifier from the URL path.")],
+        cyber_provision_sandbox_req: CyberProvisionSandboxReq,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Provisions or resumes an isolated org-scoped sandbox for an engagement via the sandbox plane.
+
+        Provisions or resumes an isolated org-scoped sandbox for an engagement via the sandbox plane.
+
+        :param id: ID is the engagement identifier from the URL path. (required)
+        :type id: str
+        :param cyber_provision_sandbox_req: (required)
+        :type cyber_provision_sandbox_req: CyberProvisionSandboxReq
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_cyber_engagements_by_id_sandbox_serialize(
+            id=id,
+            cyber_provision_sandbox_req=cyber_provision_sandbox_req,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CyberSandboxView",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_cyber_engagements_by_id_sandbox_serialize(
+        self,
+        id,
+        cyber_provision_sandbox_req,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if id is not None:
+            _path_params['id'] = id
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if cyber_provision_sandbox_req is not None:
+            _body_params = cyber_provision_sandbox_req
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/cyber/engagements/{id}/sandbox',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,

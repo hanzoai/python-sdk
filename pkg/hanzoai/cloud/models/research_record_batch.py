@@ -29,7 +29,8 @@ class ResearchRecordBatch(BaseModel):
     canonical: Optional[StrictInt] = Field(default=None, description="Canonical is how many distinct records of this kind the store now holds — the deduped view, retractions withdrawn.")
     project: Optional[StrictStr] = Field(default=None, description="Project is the project the batch was filed under — the SERVER's value, never the body's.")
     recorded: Optional[StrictInt] = Field(default=None, description="Recorded is how many NEW versions this call appended. Zero on a byte-identical re-send, which is what makes a backfill replayable.")
-    __properties: ClassVar[List[str]] = ["canonical", "project", "recorded"]
+    resolved_ids: Optional[Dict[str, StrictStr]] = Field(default=None, description="ResolvedIDs maps any requested run id that was deterministically disambiguated because another agent_model/agent_harness already owned that stable id in this project.")
+    __properties: ClassVar[List[str]] = ["canonical", "project", "recorded", "resolved_ids"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -84,7 +85,8 @@ class ResearchRecordBatch(BaseModel):
         _obj = cls.model_validate({
             "canonical": obj.get("canonical"),
             "project": obj.get("project"),
-            "recorded": obj.get("recorded")
+            "recorded": obj.get("recorded"),
+            "resolved_ids": obj.get("resolved_ids")
         })
         return _obj
 

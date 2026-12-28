@@ -20,6 +20,7 @@ import math
 import os
 from pathlib import Path
 import platform
+import shlex
 import shutil
 import subprocess
 import sys
@@ -702,7 +703,6 @@ class AutonomousController:
         lease_ttl_sec: int = 600,
         via_tasks: bool = False,
         remote_target: str | None = None,
-        poll_interval_sec: float = 1.0,
     ) -> dict[str, Any]:
         """Run one full autonomous research cycle: pull -> lease -> progressive A/B -> WAL -> transfer -> sync."""
         use_tasks = bool(via_tasks or (remote_target and remote_target.strip()))
@@ -760,19 +760,11 @@ class AutonomousController:
             if not impacted_ids:
                 return {"status": "skipped_unimpacted", "impacted_tasks": []}
 
-        # Step 4: Select highest-priority eligible work (matching remote linked machines when via_tasks is set).
-        eligible_backends: set[str] | None = None
-        if use_tasks and active_client is not None:
-            try:
-                machines = active_client.list_machines(only_online=True)
-                if resolved_target and resolved_target.lower() != "any":
-                    machines = [
-                        m for m in machines if m.id == resolved_target or m.hostname == resolved_target
-                    ]
-                discovered = {b for m in machines for b in m.backends}
-                eligible_backends = discovered or {"CUDA", "ROCM", "METAL", "VULKAN", "CPU"}
-            except Exception:
-                eligible_backends = {"CUDA", "ROCM", "METAL", "VULKAN", "CPU"}
+        # Step 4: Select highest-priority eligible work.
+        # Cloud places a queued run, so every backend is eligible for one.
+        eligible_backends: set[str] | None = (
+            {"CUDA", "ROCM", "METAL", "VULKAN", "CPU"} if use_tasks and active_client is not None else None
+        )
 
         work = self.select_next_work(impacted_ids=impacted_ids, host_backends=eligible_backends)
         if work is None:
@@ -913,33 +905,36 @@ class AutonomousController:
                         "fencing_token": active_lease.fencing_token,
                     }
                     if use_tasks and active_client is not None:
-                        dispatched = active_client.dispatch_task(
-                            dict(req, executor=str(executor), phase="stage"),
-                            target=resolved_target,
-                            activity_type="research.bench",
-                            when_idle_only=True,
+                        # The command carries the stage request to the machine, runs the executor
+                        # as `execute_subprocess` does, and ends with its result on one line.
+                        argv = ["python3", str(executor)] if str(executor).endswith(".py") else [str(executor)]
+                        request = shlex.quote(json.dumps(dict(req, phase="stage"), sort_keys=True))
+                        command = (
+                            f'd=$(mktemp -d) && printf %s {request} > "$d/request.json" && '
+                            f'{shlex.join(argv)} stage --request "$d/request.json" --output "$d/result.json" && '
+                            "printf '\\n' && tr -d '\\n' < \"$d/result.json\""
+                        )
+                        made = active_client.science.runs.create(
+                            dispatch=True,
+                            kind="bench",
+                            study_id=obj.study or obj.id,
+                            benchmark_id=obj.id,
+                            command=command,
+                            target=resolved_target if resolved_target != "any" else None,
                             required_backend=backend,
-                            job_id=f"trial-{trial_id}-s{stage_idx}-{stage.name}",
+                            idempotency_key=f"trial-{trial_id}-s{stage_idx}-{stage.name}",
                         )
-                        completed = active_client.wait_gpu_job(
-                            str(dispatched["id"]),
-                            run_id=str(dispatched.get("runId") or dispatched["id"]),
-                            timeout_sec=max(1, int(timeout_minutes)) * 60.0,
-                            poll_interval_sec=poll_interval_sec,
+                        done = active_client.science.runs.wait(
+                            made["run_id"], timeout=max(1, int(timeout_minutes)) * 60.0
                         )
-                        c_state = str(completed.get("status") or completed.get("state") or "")
-                        raw_out = completed.get("result") or completed.get("output") or {}
-                        if c_state == "ACTIVITY_TASK_STATE_COMPLETED" and isinstance(raw_out, Mapping):
-                            res = dict(raw_out)
+                        lines = str(done.get("output_tail") or "").strip().splitlines()
+                        if done["state"] == "completed" and lines:
+                            res = json.loads(lines[-1])
                             res.setdefault("status", "complete")
                         else:
                             res = {
                                 "status": "failed",
-                                "reason": str(
-                                    completed.get("failureCause")
-                                    or (raw_out.get("reason") if isinstance(raw_out, Mapping) else "")
-                                    or f"remote task ended with {c_state}"
-                                ),
+                                "reason": done.get("error") or f"run ended {done['state']}",
                             }
                     else:
                         res = execute_subprocess(
@@ -1129,7 +1124,6 @@ class AutonomousController:
         client: Research | None = None,
         via_tasks: bool = False,
         remote_target: str | None = None,
-        poll_interval_sec: float = 1.0,
     ) -> dict[str, Any]:
         """Run autonomous `tick` cycles continuously until budget, tick cap, or queue exhaustion."""
         deadline = time.monotonic() + max(0.1, float(budget_minutes)) * 60.0
@@ -1154,7 +1148,6 @@ class AutonomousController:
                 client=client,
                 via_tasks=via_tasks,
                 remote_target=remote_target,
-                poll_interval_sec=poll_interval_sec,
             )
             ticks_run += 1
             outcomes.append(res)

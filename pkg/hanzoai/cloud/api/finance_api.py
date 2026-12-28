@@ -28,18 +28,40 @@ from hanzoai.cloud.models.finance_bank_tally import FinanceBankTally
 from hanzoai.cloud.models.finance_bank_txn_row import FinanceBankTxnRow
 from hanzoai.cloud.models.finance_book_request import FinanceBookRequest
 from hanzoai.cloud.models.finance_book_response import FinanceBookResponse
+from hanzoai.cloud.models.finance_close_period_request import FinanceClosePeriodRequest
+from hanzoai.cloud.models.finance_close_period_response import FinanceClosePeriodResponse
+from hanzoai.cloud.models.finance_close_readiness import FinanceCloseReadiness
+from hanzoai.cloud.models.finance_consolidated_report import FinanceConsolidatedReport
+from hanzoai.cloud.models.finance_contribution import FinanceContribution
+from hanzoai.cloud.models.finance_create_schedule_request import FinanceCreateScheduleRequest
+from hanzoai.cloud.models.finance_diligence_package import FinanceDiligencePackage
+from hanzoai.cloud.models.finance_entities_response import FinanceEntitiesResponse
+from hanzoai.cloud.models.finance_entity import FinanceEntity
 from hanzoai.cloud.models.finance_financial_package import FinanceFinancialPackage
 from hanzoai.cloud.models.finance_gl_row import FinanceGLRow
+from hanzoai.cloud.models.finance_google_drive_import_request import FinanceGoogleDriveImportRequest
+from hanzoai.cloud.models.finance_google_drive_import_response import FinanceGoogleDriveImportResponse
 from hanzoai.cloud.models.finance_inbox_out import FinanceInboxOut
+from hanzoai.cloud.models.finance_manual_entry_request import FinanceManualEntryRequest
+from hanzoai.cloud.models.finance_manual_entry_response import FinanceManualEntryResponse
 from hanzoai.cloud.models.finance_metrics_response import FinanceMetricsResponse
 from hanzoai.cloud.models.finance_pn_l import FinancePnL
 from hanzoai.cloud.models.finance_questions_response import FinanceQuestionsResponse
+from hanzoai.cloud.models.finance_quick_books_import_request import FinanceQuickBooksImportRequest
+from hanzoai.cloud.models.finance_quick_books_import_response import FinanceQuickBooksImportResponse
 from hanzoai.cloud.models.finance_rule import FinanceRule
 from hanzoai.cloud.models.finance_rules_out import FinanceRulesOut
+from hanzoai.cloud.models.finance_run_schedules_request import FinanceRunSchedulesRequest
+from hanzoai.cloud.models.finance_run_schedules_response import FinanceRunSchedulesResponse
+from hanzoai.cloud.models.finance_schedule import FinanceSchedule
+from hanzoai.cloud.models.finance_schedule_list_response import FinanceScheduleListResponse
+from hanzoai.cloud.models.finance_sync_quick_books_request import FinanceSyncQuickBooksRequest
+from hanzoai.cloud.models.finance_sync_quick_books_response import FinanceSyncQuickBooksResponse
 from hanzoai.cloud.models.finance_sync_tally import FinanceSyncTally
 from hanzoai.cloud.models.finance_transactions_out import FinanceTransactionsOut
 from hanzoai.cloud.models.finance_trial_balance import FinanceTrialBalance
 from hanzoai.cloud.models.finance_unreconciled_out import FinanceUnreconciledOut
+from hanzoai.cloud.models.finance_upsert_entity_request import FinanceUpsertEntityRequest
 from hanzoai.cloud.models.finance_vendor_row import FinanceVendorRow
 from hanzoai.cloud.models.finance_vendors_out import FinanceVendorsOut
 from hanzoai.cloud.models.inbox_item import InboxItem
@@ -67,6 +89,7 @@ class FinanceApi:
     def get_finance_accounts(
         self,
         sandbox: Annotated[Optional[StrictStr], Field(description="Sandbox reads the org's SANDBOX ledger when it is exactly \"true\"; anything else reads the live one.")] = None,
+        entity: Annotated[Optional[StrictStr], Field(description="Entity optionally selects an isolated legal entity ledger under the org (e.g. \"hanzo-industries\" or \"hanzo-ai\"). Empty reads the org's default ledger.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -86,6 +109,8 @@ class FinanceApi:
 
         :param sandbox: Sandbox reads the org's SANDBOX ledger when it is exactly \"true\"; anything else reads the live one.
         :type sandbox: str
+        :param entity: Entity optionally selects an isolated legal entity ledger under the org (e.g. \"hanzo-industries\" or \"hanzo-ai\"). Empty reads the org's default ledger.
+        :type entity: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -110,6 +135,7 @@ class FinanceApi:
 
         _param = self._get_finance_accounts_serialize(
             sandbox=sandbox,
+            entity=entity,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -134,6 +160,7 @@ class FinanceApi:
     def get_finance_accounts_with_http_info(
         self,
         sandbox: Annotated[Optional[StrictStr], Field(description="Sandbox reads the org's SANDBOX ledger when it is exactly \"true\"; anything else reads the live one.")] = None,
+        entity: Annotated[Optional[StrictStr], Field(description="Entity optionally selects an isolated legal entity ledger under the org (e.g. \"hanzo-industries\" or \"hanzo-ai\"). Empty reads the org's default ledger.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -153,6 +180,8 @@ class FinanceApi:
 
         :param sandbox: Sandbox reads the org's SANDBOX ledger when it is exactly \"true\"; anything else reads the live one.
         :type sandbox: str
+        :param entity: Entity optionally selects an isolated legal entity ledger under the org (e.g. \"hanzo-industries\" or \"hanzo-ai\"). Empty reads the org's default ledger.
+        :type entity: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -177,6 +206,7 @@ class FinanceApi:
 
         _param = self._get_finance_accounts_serialize(
             sandbox=sandbox,
+            entity=entity,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -201,6 +231,7 @@ class FinanceApi:
     def get_finance_accounts_without_preload_content(
         self,
         sandbox: Annotated[Optional[StrictStr], Field(description="Sandbox reads the org's SANDBOX ledger when it is exactly \"true\"; anything else reads the live one.")] = None,
+        entity: Annotated[Optional[StrictStr], Field(description="Entity optionally selects an isolated legal entity ledger under the org (e.g. \"hanzo-industries\" or \"hanzo-ai\"). Empty reads the org's default ledger.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -220,6 +251,8 @@ class FinanceApi:
 
         :param sandbox: Sandbox reads the org's SANDBOX ledger when it is exactly \"true\"; anything else reads the live one.
         :type sandbox: str
+        :param entity: Entity optionally selects an isolated legal entity ledger under the org (e.g. \"hanzo-industries\" or \"hanzo-ai\"). Empty reads the org's default ledger.
+        :type entity: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -244,6 +277,7 @@ class FinanceApi:
 
         _param = self._get_finance_accounts_serialize(
             sandbox=sandbox,
+            entity=entity,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -263,6 +297,7 @@ class FinanceApi:
     def _get_finance_accounts_serialize(
         self,
         sandbox,
+        entity,
         _request_auth,
         _content_type,
         _headers,
@@ -288,6 +323,10 @@ class FinanceApi:
         if sandbox is not None:
             
             _query_params.append(('sandbox', sandbox))
+            
+        if entity is not None:
+            
+            _query_params.append(('entity', entity))
             
         # process the header parameters
         # process the form parameters
@@ -612,6 +651,7 @@ class FinanceApi:
     def get_finance_bank_unreconciled(
         self,
         sandbox: Annotated[Optional[StrictStr], Field(description="Sandbox reads the org's SANDBOX ledger when it is exactly \"true\"; anything else reads the live one.")] = None,
+        entity: Annotated[Optional[StrictStr], Field(description="Entity optionally selects an isolated legal entity ledger under the org (e.g. \"hanzo-industries\" or \"hanzo-ai\"). Empty reads the org's default ledger.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -631,6 +671,8 @@ class FinanceApi:
 
         :param sandbox: Sandbox reads the org's SANDBOX ledger when it is exactly \"true\"; anything else reads the live one.
         :type sandbox: str
+        :param entity: Entity optionally selects an isolated legal entity ledger under the org (e.g. \"hanzo-industries\" or \"hanzo-ai\"). Empty reads the org's default ledger.
+        :type entity: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -655,6 +697,7 @@ class FinanceApi:
 
         _param = self._get_finance_bank_unreconciled_serialize(
             sandbox=sandbox,
+            entity=entity,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -679,6 +722,7 @@ class FinanceApi:
     def get_finance_bank_unreconciled_with_http_info(
         self,
         sandbox: Annotated[Optional[StrictStr], Field(description="Sandbox reads the org's SANDBOX ledger when it is exactly \"true\"; anything else reads the live one.")] = None,
+        entity: Annotated[Optional[StrictStr], Field(description="Entity optionally selects an isolated legal entity ledger under the org (e.g. \"hanzo-industries\" or \"hanzo-ai\"). Empty reads the org's default ledger.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -698,6 +742,8 @@ class FinanceApi:
 
         :param sandbox: Sandbox reads the org's SANDBOX ledger when it is exactly \"true\"; anything else reads the live one.
         :type sandbox: str
+        :param entity: Entity optionally selects an isolated legal entity ledger under the org (e.g. \"hanzo-industries\" or \"hanzo-ai\"). Empty reads the org's default ledger.
+        :type entity: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -722,6 +768,7 @@ class FinanceApi:
 
         _param = self._get_finance_bank_unreconciled_serialize(
             sandbox=sandbox,
+            entity=entity,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -746,6 +793,7 @@ class FinanceApi:
     def get_finance_bank_unreconciled_without_preload_content(
         self,
         sandbox: Annotated[Optional[StrictStr], Field(description="Sandbox reads the org's SANDBOX ledger when it is exactly \"true\"; anything else reads the live one.")] = None,
+        entity: Annotated[Optional[StrictStr], Field(description="Entity optionally selects an isolated legal entity ledger under the org (e.g. \"hanzo-industries\" or \"hanzo-ai\"). Empty reads the org's default ledger.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -765,6 +813,8 @@ class FinanceApi:
 
         :param sandbox: Sandbox reads the org's SANDBOX ledger when it is exactly \"true\"; anything else reads the live one.
         :type sandbox: str
+        :param entity: Entity optionally selects an isolated legal entity ledger under the org (e.g. \"hanzo-industries\" or \"hanzo-ai\"). Empty reads the org's default ledger.
+        :type entity: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -789,6 +839,7 @@ class FinanceApi:
 
         _param = self._get_finance_bank_unreconciled_serialize(
             sandbox=sandbox,
+            entity=entity,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -806,6 +857,1450 @@ class FinanceApi:
 
 
     def _get_finance_bank_unreconciled_serialize(
+        self,
+        sandbox,
+        entity,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        if sandbox is not None:
+            
+            _query_params.append(('sandbox', sandbox))
+            
+        if entity is not None:
+            
+            _query_params.append(('entity', entity))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/finance/bank/unreconciled',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_finance_close(
+        self,
+        sandbox: Annotated[Optional[StrictStr], Field(description="Sandbox reads the org's SANDBOX ledger when it is exactly \"true\".")] = None,
+        period: Annotated[Optional[StrictStr], Field(description="Period is the YYYY-MM accounting month to inspect. Defaults to the current UTC month.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> FinanceCloseReadiness:
+        """Computes the live Agentic Month-End Close Readiness Checklist for a YYYY-MM period: Trial Balance proof, Balance Sheet equation proof, 5900 Uncategorized balance and count, unreconciled bank transactions, open inbox documents, ledger anomalies, due active schedules, and current period-lock status.
+
+        Computes the live Agentic Month-End Close Readiness Checklist for a YYYY-MM period: Trial Balance proof, Balance Sheet equation proof, 5900 Uncategorized balance and count, unreconciled bank transactions, open inbox documents, ledger anomalies, due active schedules, and current period-lock status.
+
+        :param sandbox: Sandbox reads the org's SANDBOX ledger when it is exactly \"true\".
+        :type sandbox: str
+        :param period: Period is the YYYY-MM accounting month to inspect. Defaults to the current UTC month.
+        :type period: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_finance_close_serialize(
+            sandbox=sandbox,
+            period=period,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinanceCloseReadiness",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_finance_close_with_http_info(
+        self,
+        sandbox: Annotated[Optional[StrictStr], Field(description="Sandbox reads the org's SANDBOX ledger when it is exactly \"true\".")] = None,
+        period: Annotated[Optional[StrictStr], Field(description="Period is the YYYY-MM accounting month to inspect. Defaults to the current UTC month.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[FinanceCloseReadiness]:
+        """Computes the live Agentic Month-End Close Readiness Checklist for a YYYY-MM period: Trial Balance proof, Balance Sheet equation proof, 5900 Uncategorized balance and count, unreconciled bank transactions, open inbox documents, ledger anomalies, due active schedules, and current period-lock status.
+
+        Computes the live Agentic Month-End Close Readiness Checklist for a YYYY-MM period: Trial Balance proof, Balance Sheet equation proof, 5900 Uncategorized balance and count, unreconciled bank transactions, open inbox documents, ledger anomalies, due active schedules, and current period-lock status.
+
+        :param sandbox: Sandbox reads the org's SANDBOX ledger when it is exactly \"true\".
+        :type sandbox: str
+        :param period: Period is the YYYY-MM accounting month to inspect. Defaults to the current UTC month.
+        :type period: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_finance_close_serialize(
+            sandbox=sandbox,
+            period=period,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinanceCloseReadiness",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_finance_close_without_preload_content(
+        self,
+        sandbox: Annotated[Optional[StrictStr], Field(description="Sandbox reads the org's SANDBOX ledger when it is exactly \"true\".")] = None,
+        period: Annotated[Optional[StrictStr], Field(description="Period is the YYYY-MM accounting month to inspect. Defaults to the current UTC month.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Computes the live Agentic Month-End Close Readiness Checklist for a YYYY-MM period: Trial Balance proof, Balance Sheet equation proof, 5900 Uncategorized balance and count, unreconciled bank transactions, open inbox documents, ledger anomalies, due active schedules, and current period-lock status.
+
+        Computes the live Agentic Month-End Close Readiness Checklist for a YYYY-MM period: Trial Balance proof, Balance Sheet equation proof, 5900 Uncategorized balance and count, unreconciled bank transactions, open inbox documents, ledger anomalies, due active schedules, and current period-lock status.
+
+        :param sandbox: Sandbox reads the org's SANDBOX ledger when it is exactly \"true\".
+        :type sandbox: str
+        :param period: Period is the YYYY-MM accounting month to inspect. Defaults to the current UTC month.
+        :type period: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_finance_close_serialize(
+            sandbox=sandbox,
+            period=period,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinanceCloseReadiness",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_finance_close_serialize(
+        self,
+        sandbox,
+        period,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        if sandbox is not None:
+            
+            _query_params.append(('sandbox', sandbox))
+            
+        if period is not None:
+            
+            _query_params.append(('period', period))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/finance/close',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_finance_consolidated(
+        self,
+        sandbox: Annotated[Optional[StrictStr], Field(description="Sandbox reads the org's SANDBOX entity registry and entity ledgers when it is exactly \"true\".")] = None,
+        var_from: Annotated[Optional[StrictStr], Field(description="From is the optional RFC3339 exclusive start of the P&L and Trial Balance window. Empty means from the beginning of each entity's ledger.")] = None,
+        to: Annotated[Optional[StrictStr], Field(description="To is the optional RFC3339 inclusive end of the reporting window and Balance Sheet snapshot date. Empty means up to now.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> FinanceConsolidatedReport:
+        """Executes full ASC 810 multi-entity holding-company consolidation for the caller's org over an optional (from, to] window: reads standalone P&L and Balance Sheet for the parent and every >= 51%-owned subsidiary (explicitly excluding < 51% minority affiliates into excludedEntities), automatically eliminates matching intercompany receivables/payables and revenue/expense tagged with party prefix \"intercompany:\" or \"ic:\", attributes Noncontrolling Interest (NCI) for every < 100% controlled subsidiary, proves Assets == Liabilities + Equity and TotalDebit == TotalCredit, and emits a deterministic SHA-256 packageHash.
+
+        Executes full ASC 810 multi-entity holding-company consolidation for the caller's org over an optional (from, to] window: reads standalone P&L and Balance Sheet for the parent and every >= 51%-owned subsidiary (explicitly excluding < 51% minority affiliates into excludedEntities), automatically eliminates matching intercompany receivables/payables and revenue/expense tagged with party prefix \"intercompany:\" or \"ic:\", attributes Noncontrolling Interest (NCI) for every < 100% controlled subsidiary, proves Assets == Liabilities + Equity and TotalDebit == TotalCredit, and emits a deterministic SHA-256 packageHash.
+
+        :param sandbox: Sandbox reads the org's SANDBOX entity registry and entity ledgers when it is exactly \"true\".
+        :type sandbox: str
+        :param var_from: From is the optional RFC3339 exclusive start of the P&L and Trial Balance window. Empty means from the beginning of each entity's ledger.
+        :type var_from: str
+        :param to: To is the optional RFC3339 inclusive end of the reporting window and Balance Sheet snapshot date. Empty means up to now.
+        :type to: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_finance_consolidated_serialize(
+            sandbox=sandbox,
+            var_from=var_from,
+            to=to,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinanceConsolidatedReport",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_finance_consolidated_with_http_info(
+        self,
+        sandbox: Annotated[Optional[StrictStr], Field(description="Sandbox reads the org's SANDBOX entity registry and entity ledgers when it is exactly \"true\".")] = None,
+        var_from: Annotated[Optional[StrictStr], Field(description="From is the optional RFC3339 exclusive start of the P&L and Trial Balance window. Empty means from the beginning of each entity's ledger.")] = None,
+        to: Annotated[Optional[StrictStr], Field(description="To is the optional RFC3339 inclusive end of the reporting window and Balance Sheet snapshot date. Empty means up to now.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[FinanceConsolidatedReport]:
+        """Executes full ASC 810 multi-entity holding-company consolidation for the caller's org over an optional (from, to] window: reads standalone P&L and Balance Sheet for the parent and every >= 51%-owned subsidiary (explicitly excluding < 51% minority affiliates into excludedEntities), automatically eliminates matching intercompany receivables/payables and revenue/expense tagged with party prefix \"intercompany:\" or \"ic:\", attributes Noncontrolling Interest (NCI) for every < 100% controlled subsidiary, proves Assets == Liabilities + Equity and TotalDebit == TotalCredit, and emits a deterministic SHA-256 packageHash.
+
+        Executes full ASC 810 multi-entity holding-company consolidation for the caller's org over an optional (from, to] window: reads standalone P&L and Balance Sheet for the parent and every >= 51%-owned subsidiary (explicitly excluding < 51% minority affiliates into excludedEntities), automatically eliminates matching intercompany receivables/payables and revenue/expense tagged with party prefix \"intercompany:\" or \"ic:\", attributes Noncontrolling Interest (NCI) for every < 100% controlled subsidiary, proves Assets == Liabilities + Equity and TotalDebit == TotalCredit, and emits a deterministic SHA-256 packageHash.
+
+        :param sandbox: Sandbox reads the org's SANDBOX entity registry and entity ledgers when it is exactly \"true\".
+        :type sandbox: str
+        :param var_from: From is the optional RFC3339 exclusive start of the P&L and Trial Balance window. Empty means from the beginning of each entity's ledger.
+        :type var_from: str
+        :param to: To is the optional RFC3339 inclusive end of the reporting window and Balance Sheet snapshot date. Empty means up to now.
+        :type to: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_finance_consolidated_serialize(
+            sandbox=sandbox,
+            var_from=var_from,
+            to=to,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinanceConsolidatedReport",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_finance_consolidated_without_preload_content(
+        self,
+        sandbox: Annotated[Optional[StrictStr], Field(description="Sandbox reads the org's SANDBOX entity registry and entity ledgers when it is exactly \"true\".")] = None,
+        var_from: Annotated[Optional[StrictStr], Field(description="From is the optional RFC3339 exclusive start of the P&L and Trial Balance window. Empty means from the beginning of each entity's ledger.")] = None,
+        to: Annotated[Optional[StrictStr], Field(description="To is the optional RFC3339 inclusive end of the reporting window and Balance Sheet snapshot date. Empty means up to now.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Executes full ASC 810 multi-entity holding-company consolidation for the caller's org over an optional (from, to] window: reads standalone P&L and Balance Sheet for the parent and every >= 51%-owned subsidiary (explicitly excluding < 51% minority affiliates into excludedEntities), automatically eliminates matching intercompany receivables/payables and revenue/expense tagged with party prefix \"intercompany:\" or \"ic:\", attributes Noncontrolling Interest (NCI) for every < 100% controlled subsidiary, proves Assets == Liabilities + Equity and TotalDebit == TotalCredit, and emits a deterministic SHA-256 packageHash.
+
+        Executes full ASC 810 multi-entity holding-company consolidation for the caller's org over an optional (from, to] window: reads standalone P&L and Balance Sheet for the parent and every >= 51%-owned subsidiary (explicitly excluding < 51% minority affiliates into excludedEntities), automatically eliminates matching intercompany receivables/payables and revenue/expense tagged with party prefix \"intercompany:\" or \"ic:\", attributes Noncontrolling Interest (NCI) for every < 100% controlled subsidiary, proves Assets == Liabilities + Equity and TotalDebit == TotalCredit, and emits a deterministic SHA-256 packageHash.
+
+        :param sandbox: Sandbox reads the org's SANDBOX entity registry and entity ledgers when it is exactly \"true\".
+        :type sandbox: str
+        :param var_from: From is the optional RFC3339 exclusive start of the P&L and Trial Balance window. Empty means from the beginning of each entity's ledger.
+        :type var_from: str
+        :param to: To is the optional RFC3339 inclusive end of the reporting window and Balance Sheet snapshot date. Empty means up to now.
+        :type to: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_finance_consolidated_serialize(
+            sandbox=sandbox,
+            var_from=var_from,
+            to=to,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinanceConsolidatedReport",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_finance_consolidated_serialize(
+        self,
+        sandbox,
+        var_from,
+        to,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        if sandbox is not None:
+            
+            _query_params.append(('sandbox', sandbox))
+            
+        if var_from is not None:
+            
+            _query_params.append(('from', var_from))
+            
+        if to is not None:
+            
+            _query_params.append(('to', to))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/finance/consolidated',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_finance_contribution(
+        self,
+        sandbox: Annotated[Optional[StrictStr], Field(description="Sandbox reads the org's SANDBOX ledger when it is exactly \"true\".")] = None,
+        ref: Annotated[Optional[StrictStr], Field(description="Ref is the reference of the act: the commerce ledger entry's ref, as commerce states it (never an entry id). A refund, return or reversal spelling of it reads the same act, and a payment's retry suffix (#n) is read as its attempt.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> FinanceContribution:
+        """Returns what one reference earned and cost in the caller's own books: revenue, refunds, cloud cost and any other cost actually posted under it, summed in whole cents from the vouchers already in the ledger, each component naming the vouchers it came from.
+
+        Returns what one reference earned and cost in the caller's own books: revenue, refunds, cloud cost and any other cost actually posted under it, summed in whole cents from the vouchers already in the ledger, each component naming the vouchers it came from. It posts nothing. Shipping, payment fees, supplier cost and ad spend are not in it because the commerce ledger carries none; attribution is \"unknown\" because no consented attribution input exists. An unknown reference is 404. It gives NO figure (409) when the ledger holds commerce vouchers that carry no reference (posted before references were kept; `incomplete_references`) and when the reference names more than one act, such as a usage row and a payment row (`ambiguous_ref`).
+
+        :param sandbox: Sandbox reads the org's SANDBOX ledger when it is exactly \"true\".
+        :type sandbox: str
+        :param ref: Ref is the reference of the act: the commerce ledger entry's ref, as commerce states it (never an entry id). A refund, return or reversal spelling of it reads the same act, and a payment's retry suffix (#n) is read as its attempt.
+        :type ref: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_finance_contribution_serialize(
+            sandbox=sandbox,
+            ref=ref,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinanceContribution",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_finance_contribution_with_http_info(
+        self,
+        sandbox: Annotated[Optional[StrictStr], Field(description="Sandbox reads the org's SANDBOX ledger when it is exactly \"true\".")] = None,
+        ref: Annotated[Optional[StrictStr], Field(description="Ref is the reference of the act: the commerce ledger entry's ref, as commerce states it (never an entry id). A refund, return or reversal spelling of it reads the same act, and a payment's retry suffix (#n) is read as its attempt.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[FinanceContribution]:
+        """Returns what one reference earned and cost in the caller's own books: revenue, refunds, cloud cost and any other cost actually posted under it, summed in whole cents from the vouchers already in the ledger, each component naming the vouchers it came from.
+
+        Returns what one reference earned and cost in the caller's own books: revenue, refunds, cloud cost and any other cost actually posted under it, summed in whole cents from the vouchers already in the ledger, each component naming the vouchers it came from. It posts nothing. Shipping, payment fees, supplier cost and ad spend are not in it because the commerce ledger carries none; attribution is \"unknown\" because no consented attribution input exists. An unknown reference is 404. It gives NO figure (409) when the ledger holds commerce vouchers that carry no reference (posted before references were kept; `incomplete_references`) and when the reference names more than one act, such as a usage row and a payment row (`ambiguous_ref`).
+
+        :param sandbox: Sandbox reads the org's SANDBOX ledger when it is exactly \"true\".
+        :type sandbox: str
+        :param ref: Ref is the reference of the act: the commerce ledger entry's ref, as commerce states it (never an entry id). A refund, return or reversal spelling of it reads the same act, and a payment's retry suffix (#n) is read as its attempt.
+        :type ref: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_finance_contribution_serialize(
+            sandbox=sandbox,
+            ref=ref,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinanceContribution",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_finance_contribution_without_preload_content(
+        self,
+        sandbox: Annotated[Optional[StrictStr], Field(description="Sandbox reads the org's SANDBOX ledger when it is exactly \"true\".")] = None,
+        ref: Annotated[Optional[StrictStr], Field(description="Ref is the reference of the act: the commerce ledger entry's ref, as commerce states it (never an entry id). A refund, return or reversal spelling of it reads the same act, and a payment's retry suffix (#n) is read as its attempt.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Returns what one reference earned and cost in the caller's own books: revenue, refunds, cloud cost and any other cost actually posted under it, summed in whole cents from the vouchers already in the ledger, each component naming the vouchers it came from.
+
+        Returns what one reference earned and cost in the caller's own books: revenue, refunds, cloud cost and any other cost actually posted under it, summed in whole cents from the vouchers already in the ledger, each component naming the vouchers it came from. It posts nothing. Shipping, payment fees, supplier cost and ad spend are not in it because the commerce ledger carries none; attribution is \"unknown\" because no consented attribution input exists. An unknown reference is 404. It gives NO figure (409) when the ledger holds commerce vouchers that carry no reference (posted before references were kept; `incomplete_references`) and when the reference names more than one act, such as a usage row and a payment row (`ambiguous_ref`).
+
+        :param sandbox: Sandbox reads the org's SANDBOX ledger when it is exactly \"true\".
+        :type sandbox: str
+        :param ref: Ref is the reference of the act: the commerce ledger entry's ref, as commerce states it (never an entry id). A refund, return or reversal spelling of it reads the same act, and a payment's retry suffix (#n) is read as its attempt.
+        :type ref: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_finance_contribution_serialize(
+            sandbox=sandbox,
+            ref=ref,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinanceContribution",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_finance_contribution_serialize(
+        self,
+        sandbox,
+        ref,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        if sandbox is not None:
+            
+            _query_params.append(('sandbox', sandbox))
+            
+        if ref is not None:
+            
+            _query_params.append(('ref', ref))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/finance/contribution',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_finance_diligence(
+        self,
+        sandbox: Annotated[Optional[StrictStr], Field(description="Sandbox reads the org's SANDBOX ledger when it is exactly \"true\".")] = None,
+        var_from: Annotated[Optional[StrictStr], Field(description="From is the optional RFC3339 exclusive start of the reporting window.")] = None,
+        to: Annotated[Optional[StrictStr], Field(description="To is the optional RFC3339 inclusive end of the reporting window and balance sheet date.")] = None,
+        period: Annotated[Optional[StrictStr], Field(description="Period is the optional YYYY-MM month to compute close readiness for (inferred from To, latest closed period, or current UTC month when absent).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> FinanceDiligencePackage:
+        """Assembles a single atomic Republic Reg CF financial diligence bundle over the caller's own ledger: Trial Balance, accrual P&L, Balance Sheet, deterministic SaaS metrics, Asset/Liability/Equity registers, Month-End Close status & certificate, full GL audit-trail count and SHA-256 digest, a deterministic packageHash, and structured cross-checks tying ledger balances to /v1/captable, /v1/dataroom, and /v1/esign.
+
+        Assembles a single atomic Republic Reg CF financial diligence bundle over the caller's own ledger: Trial Balance, accrual P&L, Balance Sheet, deterministic SaaS metrics, Asset/Liability/Equity registers, Month-End Close status & certificate, full GL audit-trail count and SHA-256 digest, a deterministic packageHash, and structured cross-checks tying ledger balances to /v1/captable, /v1/dataroom, and /v1/esign.
+
+        :param sandbox: Sandbox reads the org's SANDBOX ledger when it is exactly \"true\".
+        :type sandbox: str
+        :param var_from: From is the optional RFC3339 exclusive start of the reporting window.
+        :type var_from: str
+        :param to: To is the optional RFC3339 inclusive end of the reporting window and balance sheet date.
+        :type to: str
+        :param period: Period is the optional YYYY-MM month to compute close readiness for (inferred from To, latest closed period, or current UTC month when absent).
+        :type period: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_finance_diligence_serialize(
+            sandbox=sandbox,
+            var_from=var_from,
+            to=to,
+            period=period,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinanceDiligencePackage",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_finance_diligence_with_http_info(
+        self,
+        sandbox: Annotated[Optional[StrictStr], Field(description="Sandbox reads the org's SANDBOX ledger when it is exactly \"true\".")] = None,
+        var_from: Annotated[Optional[StrictStr], Field(description="From is the optional RFC3339 exclusive start of the reporting window.")] = None,
+        to: Annotated[Optional[StrictStr], Field(description="To is the optional RFC3339 inclusive end of the reporting window and balance sheet date.")] = None,
+        period: Annotated[Optional[StrictStr], Field(description="Period is the optional YYYY-MM month to compute close readiness for (inferred from To, latest closed period, or current UTC month when absent).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[FinanceDiligencePackage]:
+        """Assembles a single atomic Republic Reg CF financial diligence bundle over the caller's own ledger: Trial Balance, accrual P&L, Balance Sheet, deterministic SaaS metrics, Asset/Liability/Equity registers, Month-End Close status & certificate, full GL audit-trail count and SHA-256 digest, a deterministic packageHash, and structured cross-checks tying ledger balances to /v1/captable, /v1/dataroom, and /v1/esign.
+
+        Assembles a single atomic Republic Reg CF financial diligence bundle over the caller's own ledger: Trial Balance, accrual P&L, Balance Sheet, deterministic SaaS metrics, Asset/Liability/Equity registers, Month-End Close status & certificate, full GL audit-trail count and SHA-256 digest, a deterministic packageHash, and structured cross-checks tying ledger balances to /v1/captable, /v1/dataroom, and /v1/esign.
+
+        :param sandbox: Sandbox reads the org's SANDBOX ledger when it is exactly \"true\".
+        :type sandbox: str
+        :param var_from: From is the optional RFC3339 exclusive start of the reporting window.
+        :type var_from: str
+        :param to: To is the optional RFC3339 inclusive end of the reporting window and balance sheet date.
+        :type to: str
+        :param period: Period is the optional YYYY-MM month to compute close readiness for (inferred from To, latest closed period, or current UTC month when absent).
+        :type period: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_finance_diligence_serialize(
+            sandbox=sandbox,
+            var_from=var_from,
+            to=to,
+            period=period,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinanceDiligencePackage",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_finance_diligence_without_preload_content(
+        self,
+        sandbox: Annotated[Optional[StrictStr], Field(description="Sandbox reads the org's SANDBOX ledger when it is exactly \"true\".")] = None,
+        var_from: Annotated[Optional[StrictStr], Field(description="From is the optional RFC3339 exclusive start of the reporting window.")] = None,
+        to: Annotated[Optional[StrictStr], Field(description="To is the optional RFC3339 inclusive end of the reporting window and balance sheet date.")] = None,
+        period: Annotated[Optional[StrictStr], Field(description="Period is the optional YYYY-MM month to compute close readiness for (inferred from To, latest closed period, or current UTC month when absent).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Assembles a single atomic Republic Reg CF financial diligence bundle over the caller's own ledger: Trial Balance, accrual P&L, Balance Sheet, deterministic SaaS metrics, Asset/Liability/Equity registers, Month-End Close status & certificate, full GL audit-trail count and SHA-256 digest, a deterministic packageHash, and structured cross-checks tying ledger balances to /v1/captable, /v1/dataroom, and /v1/esign.
+
+        Assembles a single atomic Republic Reg CF financial diligence bundle over the caller's own ledger: Trial Balance, accrual P&L, Balance Sheet, deterministic SaaS metrics, Asset/Liability/Equity registers, Month-End Close status & certificate, full GL audit-trail count and SHA-256 digest, a deterministic packageHash, and structured cross-checks tying ledger balances to /v1/captable, /v1/dataroom, and /v1/esign.
+
+        :param sandbox: Sandbox reads the org's SANDBOX ledger when it is exactly \"true\".
+        :type sandbox: str
+        :param var_from: From is the optional RFC3339 exclusive start of the reporting window.
+        :type var_from: str
+        :param to: To is the optional RFC3339 inclusive end of the reporting window and balance sheet date.
+        :type to: str
+        :param period: Period is the optional YYYY-MM month to compute close readiness for (inferred from To, latest closed period, or current UTC month when absent).
+        :type period: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_finance_diligence_serialize(
+            sandbox=sandbox,
+            var_from=var_from,
+            to=to,
+            period=period,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinanceDiligencePackage",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_finance_diligence_serialize(
+        self,
+        sandbox,
+        var_from,
+        to,
+        period,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        if sandbox is not None:
+            
+            _query_params.append(('sandbox', sandbox))
+            
+        if var_from is not None:
+            
+            _query_params.append(('from', var_from))
+            
+        if to is not None:
+            
+            _query_params.append(('to', to))
+            
+        if period is not None:
+            
+            _query_params.append(('period', period))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/finance/diligence',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_finance_entities(
+        self,
+        sandbox: Annotated[Optional[StrictStr], Field(description="Sandbox reads the org's SANDBOX entity registry when it is exactly \"true\".")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> FinanceEntitiesResponse:
+        """Returns every legal entity registered in the caller's holding-company hierarchy, including ownership percentage in basis points, ASC 810 consolidation eligibility (parent or >= 51% ownership), and accounting source tags.
+
+        Returns every legal entity registered in the caller's holding-company hierarchy, including ownership percentage in basis points, ASC 810 consolidation eligibility (parent or >= 51% ownership), and accounting source tags.
+
+        :param sandbox: Sandbox reads the org's SANDBOX entity registry when it is exactly \"true\".
+        :type sandbox: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_finance_entities_serialize(
+            sandbox=sandbox,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinanceEntitiesResponse",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_finance_entities_with_http_info(
+        self,
+        sandbox: Annotated[Optional[StrictStr], Field(description="Sandbox reads the org's SANDBOX entity registry when it is exactly \"true\".")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[FinanceEntitiesResponse]:
+        """Returns every legal entity registered in the caller's holding-company hierarchy, including ownership percentage in basis points, ASC 810 consolidation eligibility (parent or >= 51% ownership), and accounting source tags.
+
+        Returns every legal entity registered in the caller's holding-company hierarchy, including ownership percentage in basis points, ASC 810 consolidation eligibility (parent or >= 51% ownership), and accounting source tags.
+
+        :param sandbox: Sandbox reads the org's SANDBOX entity registry when it is exactly \"true\".
+        :type sandbox: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_finance_entities_serialize(
+            sandbox=sandbox,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinanceEntitiesResponse",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_finance_entities_without_preload_content(
+        self,
+        sandbox: Annotated[Optional[StrictStr], Field(description="Sandbox reads the org's SANDBOX entity registry when it is exactly \"true\".")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Returns every legal entity registered in the caller's holding-company hierarchy, including ownership percentage in basis points, ASC 810 consolidation eligibility (parent or >= 51% ownership), and accounting source tags.
+
+        Returns every legal entity registered in the caller's holding-company hierarchy, including ownership percentage in basis points, ASC 810 consolidation eligibility (parent or >= 51% ownership), and accounting source tags.
+
+        :param sandbox: Sandbox reads the org's SANDBOX entity registry when it is exactly \"true\".
+        :type sandbox: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_finance_entities_serialize(
+            sandbox=sandbox,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinanceEntitiesResponse",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_finance_entities_serialize(
         self,
         sandbox,
         _request_auth,
@@ -856,7 +2351,7 @@ class FinanceApi:
 
         return self.api_client.param_serialize(
             method='GET',
-            resource_path='/v1/finance/bank/unreconciled',
+            resource_path='/v1/finance/entities',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
@@ -1209,6 +2704,7 @@ class FinanceApi:
         self,
         sandbox: Annotated[Optional[StrictStr], Field(description="Sandbox reads the org's SANDBOX ledger when it is exactly \"true\".")] = None,
         limit: Annotated[Optional[StrictInt], Field(description="Limit caps how many rows come back; 500 when absent or not positive.")] = None,
+        entity: Annotated[Optional[StrictStr], Field(description="Entity optionally selects an isolated legal entity ledger under the org (e.g. \"hanzo-ai\"). Empty reads the org's default ledger.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1230,6 +2726,8 @@ class FinanceApi:
         :type sandbox: str
         :param limit: Limit caps how many rows come back; 500 when absent or not positive.
         :type limit: int
+        :param entity: Entity optionally selects an isolated legal entity ledger under the org (e.g. \"hanzo-ai\"). Empty reads the org's default ledger.
+        :type entity: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -1255,6 +2753,7 @@ class FinanceApi:
         _param = self._get_finance_gl_serialize(
             sandbox=sandbox,
             limit=limit,
+            entity=entity,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -1280,6 +2779,7 @@ class FinanceApi:
         self,
         sandbox: Annotated[Optional[StrictStr], Field(description="Sandbox reads the org's SANDBOX ledger when it is exactly \"true\".")] = None,
         limit: Annotated[Optional[StrictInt], Field(description="Limit caps how many rows come back; 500 when absent or not positive.")] = None,
+        entity: Annotated[Optional[StrictStr], Field(description="Entity optionally selects an isolated legal entity ledger under the org (e.g. \"hanzo-ai\"). Empty reads the org's default ledger.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1301,6 +2801,8 @@ class FinanceApi:
         :type sandbox: str
         :param limit: Limit caps how many rows come back; 500 when absent or not positive.
         :type limit: int
+        :param entity: Entity optionally selects an isolated legal entity ledger under the org (e.g. \"hanzo-ai\"). Empty reads the org's default ledger.
+        :type entity: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -1326,6 +2828,7 @@ class FinanceApi:
         _param = self._get_finance_gl_serialize(
             sandbox=sandbox,
             limit=limit,
+            entity=entity,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -1351,6 +2854,7 @@ class FinanceApi:
         self,
         sandbox: Annotated[Optional[StrictStr], Field(description="Sandbox reads the org's SANDBOX ledger when it is exactly \"true\".")] = None,
         limit: Annotated[Optional[StrictInt], Field(description="Limit caps how many rows come back; 500 when absent or not positive.")] = None,
+        entity: Annotated[Optional[StrictStr], Field(description="Entity optionally selects an isolated legal entity ledger under the org (e.g. \"hanzo-ai\"). Empty reads the org's default ledger.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1372,6 +2876,8 @@ class FinanceApi:
         :type sandbox: str
         :param limit: Limit caps how many rows come back; 500 when absent or not positive.
         :type limit: int
+        :param entity: Entity optionally selects an isolated legal entity ledger under the org (e.g. \"hanzo-ai\"). Empty reads the org's default ledger.
+        :type entity: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -1397,6 +2903,7 @@ class FinanceApi:
         _param = self._get_finance_gl_serialize(
             sandbox=sandbox,
             limit=limit,
+            entity=entity,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -1417,6 +2924,7 @@ class FinanceApi:
         self,
         sandbox,
         limit,
+        entity,
         _request_auth,
         _content_type,
         _headers,
@@ -1446,6 +2954,10 @@ class FinanceApi:
         if limit is not None:
             
             _query_params.append(('limit', limit))
+            
+        if entity is not None:
+            
+            _query_params.append(('entity', entity))
             
         # process the header parameters
         # process the form parameters
@@ -1489,6 +3001,7 @@ class FinanceApi:
     def get_finance_inbox(
         self,
         sandbox: Annotated[Optional[StrictStr], Field(description="Sandbox reads the org's SANDBOX ledger when it is exactly \"true\"; anything else reads the live one.")] = None,
+        entity: Annotated[Optional[StrictStr], Field(description="Entity optionally selects an isolated legal entity ledger under the org (e.g. \"hanzo-industries\" or \"hanzo-ai\"). Empty reads the org's default ledger.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1508,6 +3021,8 @@ class FinanceApi:
 
         :param sandbox: Sandbox reads the org's SANDBOX ledger when it is exactly \"true\"; anything else reads the live one.
         :type sandbox: str
+        :param entity: Entity optionally selects an isolated legal entity ledger under the org (e.g. \"hanzo-industries\" or \"hanzo-ai\"). Empty reads the org's default ledger.
+        :type entity: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -1532,6 +3047,7 @@ class FinanceApi:
 
         _param = self._get_finance_inbox_serialize(
             sandbox=sandbox,
+            entity=entity,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -1556,6 +3072,7 @@ class FinanceApi:
     def get_finance_inbox_with_http_info(
         self,
         sandbox: Annotated[Optional[StrictStr], Field(description="Sandbox reads the org's SANDBOX ledger when it is exactly \"true\"; anything else reads the live one.")] = None,
+        entity: Annotated[Optional[StrictStr], Field(description="Entity optionally selects an isolated legal entity ledger under the org (e.g. \"hanzo-industries\" or \"hanzo-ai\"). Empty reads the org's default ledger.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1575,6 +3092,8 @@ class FinanceApi:
 
         :param sandbox: Sandbox reads the org's SANDBOX ledger when it is exactly \"true\"; anything else reads the live one.
         :type sandbox: str
+        :param entity: Entity optionally selects an isolated legal entity ledger under the org (e.g. \"hanzo-industries\" or \"hanzo-ai\"). Empty reads the org's default ledger.
+        :type entity: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -1599,6 +3118,7 @@ class FinanceApi:
 
         _param = self._get_finance_inbox_serialize(
             sandbox=sandbox,
+            entity=entity,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -1623,6 +3143,7 @@ class FinanceApi:
     def get_finance_inbox_without_preload_content(
         self,
         sandbox: Annotated[Optional[StrictStr], Field(description="Sandbox reads the org's SANDBOX ledger when it is exactly \"true\"; anything else reads the live one.")] = None,
+        entity: Annotated[Optional[StrictStr], Field(description="Entity optionally selects an isolated legal entity ledger under the org (e.g. \"hanzo-industries\" or \"hanzo-ai\"). Empty reads the org's default ledger.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1642,6 +3163,8 @@ class FinanceApi:
 
         :param sandbox: Sandbox reads the org's SANDBOX ledger when it is exactly \"true\"; anything else reads the live one.
         :type sandbox: str
+        :param entity: Entity optionally selects an isolated legal entity ledger under the org (e.g. \"hanzo-industries\" or \"hanzo-ai\"). Empty reads the org's default ledger.
+        :type entity: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -1666,6 +3189,7 @@ class FinanceApi:
 
         _param = self._get_finance_inbox_serialize(
             sandbox=sandbox,
+            entity=entity,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -1685,6 +3209,7 @@ class FinanceApi:
     def _get_finance_inbox_serialize(
         self,
         sandbox,
+        entity,
         _request_auth,
         _content_type,
         _headers,
@@ -1710,6 +3235,10 @@ class FinanceApi:
         if sandbox is not None:
             
             _query_params.append(('sandbox', sandbox))
+            
+        if entity is not None:
+            
+            _query_params.append(('entity', entity))
             
         # process the header parameters
         # process the form parameters
@@ -1755,6 +3284,7 @@ class FinanceApi:
         sandbox: Annotated[Optional[StrictStr], Field(description="Sandbox reads the org's SANDBOX ledger when it is exactly \"true\".")] = None,
         var_from: Annotated[Optional[StrictStr], Field(description="From is the RFC3339 start of the window, exclusive. Empty means all time.")] = None,
         to: Annotated[Optional[StrictStr], Field(description="To is the RFC3339 end of the window, inclusive. Empty means up to now.")] = None,
+        entity: Annotated[Optional[StrictStr], Field(description="Entity optionally selects an isolated legal entity ledger under the org for standalone entity statements (e.g. \"hanzo-ai\"). Empty reads the org's default ledger.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1778,6 +3308,8 @@ class FinanceApi:
         :type var_from: str
         :param to: To is the RFC3339 end of the window, inclusive. Empty means up to now.
         :type to: str
+        :param entity: Entity optionally selects an isolated legal entity ledger under the org for standalone entity statements (e.g. \"hanzo-ai\"). Empty reads the org's default ledger.
+        :type entity: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -1804,6 +3336,7 @@ class FinanceApi:
             sandbox=sandbox,
             var_from=var_from,
             to=to,
+            entity=entity,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -1830,6 +3363,7 @@ class FinanceApi:
         sandbox: Annotated[Optional[StrictStr], Field(description="Sandbox reads the org's SANDBOX ledger when it is exactly \"true\".")] = None,
         var_from: Annotated[Optional[StrictStr], Field(description="From is the RFC3339 start of the window, exclusive. Empty means all time.")] = None,
         to: Annotated[Optional[StrictStr], Field(description="To is the RFC3339 end of the window, inclusive. Empty means up to now.")] = None,
+        entity: Annotated[Optional[StrictStr], Field(description="Entity optionally selects an isolated legal entity ledger under the org for standalone entity statements (e.g. \"hanzo-ai\"). Empty reads the org's default ledger.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1853,6 +3387,8 @@ class FinanceApi:
         :type var_from: str
         :param to: To is the RFC3339 end of the window, inclusive. Empty means up to now.
         :type to: str
+        :param entity: Entity optionally selects an isolated legal entity ledger under the org for standalone entity statements (e.g. \"hanzo-ai\"). Empty reads the org's default ledger.
+        :type entity: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -1879,6 +3415,7 @@ class FinanceApi:
             sandbox=sandbox,
             var_from=var_from,
             to=to,
+            entity=entity,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -1905,6 +3442,7 @@ class FinanceApi:
         sandbox: Annotated[Optional[StrictStr], Field(description="Sandbox reads the org's SANDBOX ledger when it is exactly \"true\".")] = None,
         var_from: Annotated[Optional[StrictStr], Field(description="From is the RFC3339 start of the window, exclusive. Empty means all time.")] = None,
         to: Annotated[Optional[StrictStr], Field(description="To is the RFC3339 end of the window, inclusive. Empty means up to now.")] = None,
+        entity: Annotated[Optional[StrictStr], Field(description="Entity optionally selects an isolated legal entity ledger under the org for standalone entity statements (e.g. \"hanzo-ai\"). Empty reads the org's default ledger.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1928,6 +3466,8 @@ class FinanceApi:
         :type var_from: str
         :param to: To is the RFC3339 end of the window, inclusive. Empty means up to now.
         :type to: str
+        :param entity: Entity optionally selects an isolated legal entity ledger under the org for standalone entity statements (e.g. \"hanzo-ai\"). Empty reads the org's default ledger.
+        :type entity: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -1954,6 +3494,7 @@ class FinanceApi:
             sandbox=sandbox,
             var_from=var_from,
             to=to,
+            entity=entity,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -1975,6 +3516,7 @@ class FinanceApi:
         sandbox,
         var_from,
         to,
+        entity,
         _request_auth,
         _content_type,
         _headers,
@@ -2008,6 +3550,10 @@ class FinanceApi:
         if to is not None:
             
             _query_params.append(('to', to))
+            
+        if entity is not None:
+            
+            _query_params.append(('entity', entity))
             
         # process the header parameters
         # process the form parameters
@@ -2053,6 +3599,7 @@ class FinanceApi:
         sandbox: Annotated[Optional[StrictStr], Field(description="Sandbox reads the org's SANDBOX ledger when it is exactly \"true\".")] = None,
         var_from: Annotated[Optional[StrictStr], Field(description="From is the RFC3339 start of the window, exclusive. Empty means all time.")] = None,
         to: Annotated[Optional[StrictStr], Field(description="To is the RFC3339 end of the window, inclusive. Empty means up to now.")] = None,
+        entity: Annotated[Optional[StrictStr], Field(description="Entity optionally selects an isolated legal entity ledger under the org for standalone entity statements (e.g. \"hanzo-ai\"). Empty reads the org's default ledger.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -2076,6 +3623,8 @@ class FinanceApi:
         :type var_from: str
         :param to: To is the RFC3339 end of the window, inclusive. Empty means up to now.
         :type to: str
+        :param entity: Entity optionally selects an isolated legal entity ledger under the org for standalone entity statements (e.g. \"hanzo-ai\"). Empty reads the org's default ledger.
+        :type entity: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -2102,6 +3651,7 @@ class FinanceApi:
             sandbox=sandbox,
             var_from=var_from,
             to=to,
+            entity=entity,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -2128,6 +3678,7 @@ class FinanceApi:
         sandbox: Annotated[Optional[StrictStr], Field(description="Sandbox reads the org's SANDBOX ledger when it is exactly \"true\".")] = None,
         var_from: Annotated[Optional[StrictStr], Field(description="From is the RFC3339 start of the window, exclusive. Empty means all time.")] = None,
         to: Annotated[Optional[StrictStr], Field(description="To is the RFC3339 end of the window, inclusive. Empty means up to now.")] = None,
+        entity: Annotated[Optional[StrictStr], Field(description="Entity optionally selects an isolated legal entity ledger under the org for standalone entity statements (e.g. \"hanzo-ai\"). Empty reads the org's default ledger.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -2151,6 +3702,8 @@ class FinanceApi:
         :type var_from: str
         :param to: To is the RFC3339 end of the window, inclusive. Empty means up to now.
         :type to: str
+        :param entity: Entity optionally selects an isolated legal entity ledger under the org for standalone entity statements (e.g. \"hanzo-ai\"). Empty reads the org's default ledger.
+        :type entity: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -2177,6 +3730,7 @@ class FinanceApi:
             sandbox=sandbox,
             var_from=var_from,
             to=to,
+            entity=entity,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -2203,6 +3757,7 @@ class FinanceApi:
         sandbox: Annotated[Optional[StrictStr], Field(description="Sandbox reads the org's SANDBOX ledger when it is exactly \"true\".")] = None,
         var_from: Annotated[Optional[StrictStr], Field(description="From is the RFC3339 start of the window, exclusive. Empty means all time.")] = None,
         to: Annotated[Optional[StrictStr], Field(description="To is the RFC3339 end of the window, inclusive. Empty means up to now.")] = None,
+        entity: Annotated[Optional[StrictStr], Field(description="Entity optionally selects an isolated legal entity ledger under the org for standalone entity statements (e.g. \"hanzo-ai\"). Empty reads the org's default ledger.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -2226,6 +3781,8 @@ class FinanceApi:
         :type var_from: str
         :param to: To is the RFC3339 end of the window, inclusive. Empty means up to now.
         :type to: str
+        :param entity: Entity optionally selects an isolated legal entity ledger under the org for standalone entity statements (e.g. \"hanzo-ai\"). Empty reads the org's default ledger.
+        :type entity: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -2252,6 +3809,7 @@ class FinanceApi:
             sandbox=sandbox,
             var_from=var_from,
             to=to,
+            entity=entity,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -2273,6 +3831,7 @@ class FinanceApi:
         sandbox,
         var_from,
         to,
+        entity,
         _request_auth,
         _content_type,
         _headers,
@@ -2306,6 +3865,10 @@ class FinanceApi:
         if to is not None:
             
             _query_params.append(('to', to))
+            
+        if entity is not None:
+            
+            _query_params.append(('entity', entity))
             
         # process the header parameters
         # process the form parameters
@@ -2350,6 +3913,7 @@ class FinanceApi:
         self,
         sandbox: Annotated[Optional[StrictStr], Field(description="Sandbox reads the org's SANDBOX ledger when it is exactly \"true\".")] = None,
         to: Annotated[Optional[StrictStr], Field(description="To is the RFC3339 instant the statement is struck as of. Empty means all time.")] = None,
+        entity: Annotated[Optional[StrictStr], Field(description="Entity optionally selects an isolated legal entity ledger under the org for a standalone entity balance sheet (e.g. \"hanzo-ai\"). Empty reads the org's default ledger.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -2371,6 +3935,8 @@ class FinanceApi:
         :type sandbox: str
         :param to: To is the RFC3339 instant the statement is struck as of. Empty means all time.
         :type to: str
+        :param entity: Entity optionally selects an isolated legal entity ledger under the org for a standalone entity balance sheet (e.g. \"hanzo-ai\"). Empty reads the org's default ledger.
+        :type entity: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -2396,6 +3962,7 @@ class FinanceApi:
         _param = self._get_finance_position_serialize(
             sandbox=sandbox,
             to=to,
+            entity=entity,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -2421,6 +3988,7 @@ class FinanceApi:
         self,
         sandbox: Annotated[Optional[StrictStr], Field(description="Sandbox reads the org's SANDBOX ledger when it is exactly \"true\".")] = None,
         to: Annotated[Optional[StrictStr], Field(description="To is the RFC3339 instant the statement is struck as of. Empty means all time.")] = None,
+        entity: Annotated[Optional[StrictStr], Field(description="Entity optionally selects an isolated legal entity ledger under the org for a standalone entity balance sheet (e.g. \"hanzo-ai\"). Empty reads the org's default ledger.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -2442,6 +4010,8 @@ class FinanceApi:
         :type sandbox: str
         :param to: To is the RFC3339 instant the statement is struck as of. Empty means all time.
         :type to: str
+        :param entity: Entity optionally selects an isolated legal entity ledger under the org for a standalone entity balance sheet (e.g. \"hanzo-ai\"). Empty reads the org's default ledger.
+        :type entity: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -2467,6 +4037,7 @@ class FinanceApi:
         _param = self._get_finance_position_serialize(
             sandbox=sandbox,
             to=to,
+            entity=entity,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -2492,6 +4063,7 @@ class FinanceApi:
         self,
         sandbox: Annotated[Optional[StrictStr], Field(description="Sandbox reads the org's SANDBOX ledger when it is exactly \"true\".")] = None,
         to: Annotated[Optional[StrictStr], Field(description="To is the RFC3339 instant the statement is struck as of. Empty means all time.")] = None,
+        entity: Annotated[Optional[StrictStr], Field(description="Entity optionally selects an isolated legal entity ledger under the org for a standalone entity balance sheet (e.g. \"hanzo-ai\"). Empty reads the org's default ledger.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -2513,6 +4085,8 @@ class FinanceApi:
         :type sandbox: str
         :param to: To is the RFC3339 instant the statement is struck as of. Empty means all time.
         :type to: str
+        :param entity: Entity optionally selects an isolated legal entity ledger under the org for a standalone entity balance sheet (e.g. \"hanzo-ai\"). Empty reads the org's default ledger.
+        :type entity: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -2538,6 +4112,7 @@ class FinanceApi:
         _param = self._get_finance_position_serialize(
             sandbox=sandbox,
             to=to,
+            entity=entity,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -2558,6 +4133,7 @@ class FinanceApi:
         self,
         sandbox,
         to,
+        entity,
         _request_auth,
         _content_type,
         _headers,
@@ -2587,6 +4163,10 @@ class FinanceApi:
         if to is not None:
             
             _query_params.append(('to', to))
+            
+        if entity is not None:
+            
+            _query_params.append(('entity', entity))
             
         # process the header parameters
         # process the form parameters
@@ -2630,6 +4210,7 @@ class FinanceApi:
     def get_finance_questions(
         self,
         sandbox: Annotated[Optional[StrictStr], Field(description="Sandbox reads the org's SANDBOX ledger when it is exactly \"true\"; anything else reads the live one.")] = None,
+        entity: Annotated[Optional[StrictStr], Field(description="Entity optionally selects an isolated legal entity ledger under the org (e.g. \"hanzo-industries\" or \"hanzo-ai\"). Empty reads the org's default ledger.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -2649,6 +4230,8 @@ class FinanceApi:
 
         :param sandbox: Sandbox reads the org's SANDBOX ledger when it is exactly \"true\"; anything else reads the live one.
         :type sandbox: str
+        :param entity: Entity optionally selects an isolated legal entity ledger under the org (e.g. \"hanzo-industries\" or \"hanzo-ai\"). Empty reads the org's default ledger.
+        :type entity: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -2673,6 +4256,7 @@ class FinanceApi:
 
         _param = self._get_finance_questions_serialize(
             sandbox=sandbox,
+            entity=entity,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -2697,6 +4281,7 @@ class FinanceApi:
     def get_finance_questions_with_http_info(
         self,
         sandbox: Annotated[Optional[StrictStr], Field(description="Sandbox reads the org's SANDBOX ledger when it is exactly \"true\"; anything else reads the live one.")] = None,
+        entity: Annotated[Optional[StrictStr], Field(description="Entity optionally selects an isolated legal entity ledger under the org (e.g. \"hanzo-industries\" or \"hanzo-ai\"). Empty reads the org's default ledger.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -2716,6 +4301,8 @@ class FinanceApi:
 
         :param sandbox: Sandbox reads the org's SANDBOX ledger when it is exactly \"true\"; anything else reads the live one.
         :type sandbox: str
+        :param entity: Entity optionally selects an isolated legal entity ledger under the org (e.g. \"hanzo-industries\" or \"hanzo-ai\"). Empty reads the org's default ledger.
+        :type entity: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -2740,6 +4327,7 @@ class FinanceApi:
 
         _param = self._get_finance_questions_serialize(
             sandbox=sandbox,
+            entity=entity,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -2764,6 +4352,7 @@ class FinanceApi:
     def get_finance_questions_without_preload_content(
         self,
         sandbox: Annotated[Optional[StrictStr], Field(description="Sandbox reads the org's SANDBOX ledger when it is exactly \"true\"; anything else reads the live one.")] = None,
+        entity: Annotated[Optional[StrictStr], Field(description="Entity optionally selects an isolated legal entity ledger under the org (e.g. \"hanzo-industries\" or \"hanzo-ai\"). Empty reads the org's default ledger.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -2783,6 +4372,8 @@ class FinanceApi:
 
         :param sandbox: Sandbox reads the org's SANDBOX ledger when it is exactly \"true\"; anything else reads the live one.
         :type sandbox: str
+        :param entity: Entity optionally selects an isolated legal entity ledger under the org (e.g. \"hanzo-industries\" or \"hanzo-ai\"). Empty reads the org's default ledger.
+        :type entity: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -2807,6 +4398,7 @@ class FinanceApi:
 
         _param = self._get_finance_questions_serialize(
             sandbox=sandbox,
+            entity=entity,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -2826,6 +4418,7 @@ class FinanceApi:
     def _get_finance_questions_serialize(
         self,
         sandbox,
+        entity,
         _request_auth,
         _content_type,
         _headers,
@@ -2851,6 +4444,10 @@ class FinanceApi:
         if sandbox is not None:
             
             _query_params.append(('sandbox', sandbox))
+            
+        if entity is not None:
+            
+            _query_params.append(('entity', entity))
             
         # process the header parameters
         # process the form parameters
@@ -2894,6 +4491,7 @@ class FinanceApi:
     def get_finance_rules(
         self,
         sandbox: Annotated[Optional[StrictStr], Field(description="Sandbox reads the org's SANDBOX ledger when it is exactly \"true\"; anything else reads the live one.")] = None,
+        entity: Annotated[Optional[StrictStr], Field(description="Entity optionally selects an isolated legal entity ledger under the org (e.g. \"hanzo-industries\" or \"hanzo-ai\"). Empty reads the org's default ledger.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -2913,6 +4511,8 @@ class FinanceApi:
 
         :param sandbox: Sandbox reads the org's SANDBOX ledger when it is exactly \"true\"; anything else reads the live one.
         :type sandbox: str
+        :param entity: Entity optionally selects an isolated legal entity ledger under the org (e.g. \"hanzo-industries\" or \"hanzo-ai\"). Empty reads the org's default ledger.
+        :type entity: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -2937,6 +4537,7 @@ class FinanceApi:
 
         _param = self._get_finance_rules_serialize(
             sandbox=sandbox,
+            entity=entity,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -2961,6 +4562,7 @@ class FinanceApi:
     def get_finance_rules_with_http_info(
         self,
         sandbox: Annotated[Optional[StrictStr], Field(description="Sandbox reads the org's SANDBOX ledger when it is exactly \"true\"; anything else reads the live one.")] = None,
+        entity: Annotated[Optional[StrictStr], Field(description="Entity optionally selects an isolated legal entity ledger under the org (e.g. \"hanzo-industries\" or \"hanzo-ai\"). Empty reads the org's default ledger.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -2980,6 +4582,8 @@ class FinanceApi:
 
         :param sandbox: Sandbox reads the org's SANDBOX ledger when it is exactly \"true\"; anything else reads the live one.
         :type sandbox: str
+        :param entity: Entity optionally selects an isolated legal entity ledger under the org (e.g. \"hanzo-industries\" or \"hanzo-ai\"). Empty reads the org's default ledger.
+        :type entity: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -3004,6 +4608,7 @@ class FinanceApi:
 
         _param = self._get_finance_rules_serialize(
             sandbox=sandbox,
+            entity=entity,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -3028,6 +4633,7 @@ class FinanceApi:
     def get_finance_rules_without_preload_content(
         self,
         sandbox: Annotated[Optional[StrictStr], Field(description="Sandbox reads the org's SANDBOX ledger when it is exactly \"true\"; anything else reads the live one.")] = None,
+        entity: Annotated[Optional[StrictStr], Field(description="Entity optionally selects an isolated legal entity ledger under the org (e.g. \"hanzo-industries\" or \"hanzo-ai\"). Empty reads the org's default ledger.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -3047,6 +4653,8 @@ class FinanceApi:
 
         :param sandbox: Sandbox reads the org's SANDBOX ledger when it is exactly \"true\"; anything else reads the live one.
         :type sandbox: str
+        :param entity: Entity optionally selects an isolated legal entity ledger under the org (e.g. \"hanzo-industries\" or \"hanzo-ai\"). Empty reads the org's default ledger.
+        :type entity: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -3071,6 +4679,7 @@ class FinanceApi:
 
         _param = self._get_finance_rules_serialize(
             sandbox=sandbox,
+            entity=entity,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -3090,6 +4699,7 @@ class FinanceApi:
     def _get_finance_rules_serialize(
         self,
         sandbox,
+        entity,
         _request_auth,
         _content_type,
         _headers,
@@ -3116,6 +4726,10 @@ class FinanceApi:
             
             _query_params.append(('sandbox', sandbox))
             
+        if entity is not None:
+            
+            _query_params.append(('entity', entity))
+            
         # process the header parameters
         # process the form parameters
         # process the body parameter
@@ -3139,6 +4753,287 @@ class FinanceApi:
         return self.api_client.param_serialize(
             method='GET',
             resource_path='/v1/finance/rules',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_finance_schedules(
+        self,
+        sandbox: Annotated[Optional[StrictStr], Field(description="Sandbox reads the org's SANDBOX ledger when it is exactly \"true\"; anything else reads the live one.")] = None,
+        entity: Annotated[Optional[StrictStr], Field(description="Entity optionally selects an isolated legal entity ledger under the org (e.g. \"hanzo-industries\" or \"hanzo-ai\"). Empty reads the org's default ledger.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> FinanceScheduleListResponse:
+        """Returns all automated accrual, prepaid amortization, depreciation, and deferred-revenue schedules persisted for the caller's org.
+
+        Returns all automated accrual, prepaid amortization, depreciation, and deferred-revenue schedules persisted for the caller's org.
+
+        :param sandbox: Sandbox reads the org's SANDBOX ledger when it is exactly \"true\"; anything else reads the live one.
+        :type sandbox: str
+        :param entity: Entity optionally selects an isolated legal entity ledger under the org (e.g. \"hanzo-industries\" or \"hanzo-ai\"). Empty reads the org's default ledger.
+        :type entity: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_finance_schedules_serialize(
+            sandbox=sandbox,
+            entity=entity,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinanceScheduleListResponse",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_finance_schedules_with_http_info(
+        self,
+        sandbox: Annotated[Optional[StrictStr], Field(description="Sandbox reads the org's SANDBOX ledger when it is exactly \"true\"; anything else reads the live one.")] = None,
+        entity: Annotated[Optional[StrictStr], Field(description="Entity optionally selects an isolated legal entity ledger under the org (e.g. \"hanzo-industries\" or \"hanzo-ai\"). Empty reads the org's default ledger.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[FinanceScheduleListResponse]:
+        """Returns all automated accrual, prepaid amortization, depreciation, and deferred-revenue schedules persisted for the caller's org.
+
+        Returns all automated accrual, prepaid amortization, depreciation, and deferred-revenue schedules persisted for the caller's org.
+
+        :param sandbox: Sandbox reads the org's SANDBOX ledger when it is exactly \"true\"; anything else reads the live one.
+        :type sandbox: str
+        :param entity: Entity optionally selects an isolated legal entity ledger under the org (e.g. \"hanzo-industries\" or \"hanzo-ai\"). Empty reads the org's default ledger.
+        :type entity: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_finance_schedules_serialize(
+            sandbox=sandbox,
+            entity=entity,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinanceScheduleListResponse",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_finance_schedules_without_preload_content(
+        self,
+        sandbox: Annotated[Optional[StrictStr], Field(description="Sandbox reads the org's SANDBOX ledger when it is exactly \"true\"; anything else reads the live one.")] = None,
+        entity: Annotated[Optional[StrictStr], Field(description="Entity optionally selects an isolated legal entity ledger under the org (e.g. \"hanzo-industries\" or \"hanzo-ai\"). Empty reads the org's default ledger.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Returns all automated accrual, prepaid amortization, depreciation, and deferred-revenue schedules persisted for the caller's org.
+
+        Returns all automated accrual, prepaid amortization, depreciation, and deferred-revenue schedules persisted for the caller's org.
+
+        :param sandbox: Sandbox reads the org's SANDBOX ledger when it is exactly \"true\"; anything else reads the live one.
+        :type sandbox: str
+        :param entity: Entity optionally selects an isolated legal entity ledger under the org (e.g. \"hanzo-industries\" or \"hanzo-ai\"). Empty reads the org's default ledger.
+        :type entity: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_finance_schedules_serialize(
+            sandbox=sandbox,
+            entity=entity,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinanceScheduleListResponse",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_finance_schedules_serialize(
+        self,
+        sandbox,
+        entity,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        if sandbox is not None:
+            
+            _query_params.append(('sandbox', sandbox))
+            
+        if entity is not None:
+            
+            _query_params.append(('entity', entity))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/finance/schedules',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
@@ -3509,6 +5404,7 @@ class FinanceApi:
         sandbox: Annotated[Optional[StrictStr], Field(description="Sandbox reads the org's SANDBOX ledger when it is exactly \"true\".")] = None,
         var_from: Annotated[Optional[StrictStr], Field(description="From is the RFC3339 start of the window, exclusive. Empty means all time.")] = None,
         to: Annotated[Optional[StrictStr], Field(description="To is the RFC3339 end of the window, inclusive. Empty means up to now.")] = None,
+        entity: Annotated[Optional[StrictStr], Field(description="Entity optionally selects an isolated legal entity ledger under the org for standalone entity statements (e.g. \"hanzo-ai\"). Empty reads the org's default ledger.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -3532,6 +5428,8 @@ class FinanceApi:
         :type var_from: str
         :param to: To is the RFC3339 end of the window, inclusive. Empty means up to now.
         :type to: str
+        :param entity: Entity optionally selects an isolated legal entity ledger under the org for standalone entity statements (e.g. \"hanzo-ai\"). Empty reads the org's default ledger.
+        :type entity: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -3558,6 +5456,7 @@ class FinanceApi:
             sandbox=sandbox,
             var_from=var_from,
             to=to,
+            entity=entity,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -3584,6 +5483,7 @@ class FinanceApi:
         sandbox: Annotated[Optional[StrictStr], Field(description="Sandbox reads the org's SANDBOX ledger when it is exactly \"true\".")] = None,
         var_from: Annotated[Optional[StrictStr], Field(description="From is the RFC3339 start of the window, exclusive. Empty means all time.")] = None,
         to: Annotated[Optional[StrictStr], Field(description="To is the RFC3339 end of the window, inclusive. Empty means up to now.")] = None,
+        entity: Annotated[Optional[StrictStr], Field(description="Entity optionally selects an isolated legal entity ledger under the org for standalone entity statements (e.g. \"hanzo-ai\"). Empty reads the org's default ledger.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -3607,6 +5507,8 @@ class FinanceApi:
         :type var_from: str
         :param to: To is the RFC3339 end of the window, inclusive. Empty means up to now.
         :type to: str
+        :param entity: Entity optionally selects an isolated legal entity ledger under the org for standalone entity statements (e.g. \"hanzo-ai\"). Empty reads the org's default ledger.
+        :type entity: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -3633,6 +5535,7 @@ class FinanceApi:
             sandbox=sandbox,
             var_from=var_from,
             to=to,
+            entity=entity,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -3659,6 +5562,7 @@ class FinanceApi:
         sandbox: Annotated[Optional[StrictStr], Field(description="Sandbox reads the org's SANDBOX ledger when it is exactly \"true\".")] = None,
         var_from: Annotated[Optional[StrictStr], Field(description="From is the RFC3339 start of the window, exclusive. Empty means all time.")] = None,
         to: Annotated[Optional[StrictStr], Field(description="To is the RFC3339 end of the window, inclusive. Empty means up to now.")] = None,
+        entity: Annotated[Optional[StrictStr], Field(description="Entity optionally selects an isolated legal entity ledger under the org for standalone entity statements (e.g. \"hanzo-ai\"). Empty reads the org's default ledger.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -3682,6 +5586,8 @@ class FinanceApi:
         :type var_from: str
         :param to: To is the RFC3339 end of the window, inclusive. Empty means up to now.
         :type to: str
+        :param entity: Entity optionally selects an isolated legal entity ledger under the org for standalone entity statements (e.g. \"hanzo-ai\"). Empty reads the org's default ledger.
+        :type entity: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -3708,6 +5614,7 @@ class FinanceApi:
             sandbox=sandbox,
             var_from=var_from,
             to=to,
+            entity=entity,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -3729,6 +5636,7 @@ class FinanceApi:
         sandbox,
         var_from,
         to,
+        entity,
         _request_auth,
         _content_type,
         _headers,
@@ -3762,6 +5670,10 @@ class FinanceApi:
         if to is not None:
             
             _query_params.append(('to', to))
+            
+        if entity is not None:
+            
+            _query_params.append(('entity', entity))
             
         # process the header parameters
         # process the form parameters
@@ -3805,6 +5717,7 @@ class FinanceApi:
     def get_finance_vendors(
         self,
         sandbox: Annotated[Optional[StrictStr], Field(description="Sandbox reads the org's SANDBOX ledger when it is exactly \"true\"; anything else reads the live one.")] = None,
+        entity: Annotated[Optional[StrictStr], Field(description="Entity optionally selects an isolated legal entity ledger under the org (e.g. \"hanzo-industries\" or \"hanzo-ai\"). Empty reads the org's default ledger.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -3824,6 +5737,8 @@ class FinanceApi:
 
         :param sandbox: Sandbox reads the org's SANDBOX ledger when it is exactly \"true\"; anything else reads the live one.
         :type sandbox: str
+        :param entity: Entity optionally selects an isolated legal entity ledger under the org (e.g. \"hanzo-industries\" or \"hanzo-ai\"). Empty reads the org's default ledger.
+        :type entity: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -3848,6 +5763,7 @@ class FinanceApi:
 
         _param = self._get_finance_vendors_serialize(
             sandbox=sandbox,
+            entity=entity,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -3872,6 +5788,7 @@ class FinanceApi:
     def get_finance_vendors_with_http_info(
         self,
         sandbox: Annotated[Optional[StrictStr], Field(description="Sandbox reads the org's SANDBOX ledger when it is exactly \"true\"; anything else reads the live one.")] = None,
+        entity: Annotated[Optional[StrictStr], Field(description="Entity optionally selects an isolated legal entity ledger under the org (e.g. \"hanzo-industries\" or \"hanzo-ai\"). Empty reads the org's default ledger.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -3891,6 +5808,8 @@ class FinanceApi:
 
         :param sandbox: Sandbox reads the org's SANDBOX ledger when it is exactly \"true\"; anything else reads the live one.
         :type sandbox: str
+        :param entity: Entity optionally selects an isolated legal entity ledger under the org (e.g. \"hanzo-industries\" or \"hanzo-ai\"). Empty reads the org's default ledger.
+        :type entity: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -3915,6 +5834,7 @@ class FinanceApi:
 
         _param = self._get_finance_vendors_serialize(
             sandbox=sandbox,
+            entity=entity,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -3939,6 +5859,7 @@ class FinanceApi:
     def get_finance_vendors_without_preload_content(
         self,
         sandbox: Annotated[Optional[StrictStr], Field(description="Sandbox reads the org's SANDBOX ledger when it is exactly \"true\"; anything else reads the live one.")] = None,
+        entity: Annotated[Optional[StrictStr], Field(description="Entity optionally selects an isolated legal entity ledger under the org (e.g. \"hanzo-industries\" or \"hanzo-ai\"). Empty reads the org's default ledger.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -3958,6 +5879,8 @@ class FinanceApi:
 
         :param sandbox: Sandbox reads the org's SANDBOX ledger when it is exactly \"true\"; anything else reads the live one.
         :type sandbox: str
+        :param entity: Entity optionally selects an isolated legal entity ledger under the org (e.g. \"hanzo-industries\" or \"hanzo-ai\"). Empty reads the org's default ledger.
+        :type entity: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -3982,6 +5905,7 @@ class FinanceApi:
 
         _param = self._get_finance_vendors_serialize(
             sandbox=sandbox,
+            entity=entity,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -4001,6 +5925,7 @@ class FinanceApi:
     def _get_finance_vendors_serialize(
         self,
         sandbox,
+        entity,
         _request_auth,
         _content_type,
         _headers,
@@ -4026,6 +5951,10 @@ class FinanceApi:
         if sandbox is not None:
             
             _query_params.append(('sandbox', sandbox))
+            
+        if entity is not None:
+            
+            _query_params.append(('entity', entity))
             
         # process the header parameters
         # process the form parameters
@@ -4854,6 +6783,1381 @@ class FinanceApi:
         return self.api_client.param_serialize(
             method='POST',
             resource_path='/v1/finance/bank/sync',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def post_finance_close(
+        self,
+        finance_close_period_request: FinanceClosePeriodRequest,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> FinanceClosePeriodResponse:
+        """Executes the Agentic Month-End Close for a YYYY-MM period: optionally runs all due active schedules (`runSchedules: true`), verifies the Trial Balance and Balance Sheet accounting equation (always failing closed 409 if unbalanced, or 409 `close_blocked` when `strict: true` and open blockers remain), locks the period in closed_period, ships the ledger, and returns the deterministic SHA-256 Close Certificate.
+
+        Executes the Agentic Month-End Close for a YYYY-MM period: optionally runs all due active schedules (`runSchedules: true`), verifies the Trial Balance and Balance Sheet accounting equation (always failing closed 409 if unbalanced, or 409 `close_blocked` when `strict: true` and open blockers remain), locks the period in closed_period, ships the ledger, and returns the deterministic SHA-256 Close Certificate.
+
+        :param finance_close_period_request: (required)
+        :type finance_close_period_request: FinanceClosePeriodRequest
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_finance_close_serialize(
+            finance_close_period_request=finance_close_period_request,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinanceClosePeriodResponse",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_finance_close_with_http_info(
+        self,
+        finance_close_period_request: FinanceClosePeriodRequest,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[FinanceClosePeriodResponse]:
+        """Executes the Agentic Month-End Close for a YYYY-MM period: optionally runs all due active schedules (`runSchedules: true`), verifies the Trial Balance and Balance Sheet accounting equation (always failing closed 409 if unbalanced, or 409 `close_blocked` when `strict: true` and open blockers remain), locks the period in closed_period, ships the ledger, and returns the deterministic SHA-256 Close Certificate.
+
+        Executes the Agentic Month-End Close for a YYYY-MM period: optionally runs all due active schedules (`runSchedules: true`), verifies the Trial Balance and Balance Sheet accounting equation (always failing closed 409 if unbalanced, or 409 `close_blocked` when `strict: true` and open blockers remain), locks the period in closed_period, ships the ledger, and returns the deterministic SHA-256 Close Certificate.
+
+        :param finance_close_period_request: (required)
+        :type finance_close_period_request: FinanceClosePeriodRequest
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_finance_close_serialize(
+            finance_close_period_request=finance_close_period_request,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinanceClosePeriodResponse",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_finance_close_without_preload_content(
+        self,
+        finance_close_period_request: FinanceClosePeriodRequest,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Executes the Agentic Month-End Close for a YYYY-MM period: optionally runs all due active schedules (`runSchedules: true`), verifies the Trial Balance and Balance Sheet accounting equation (always failing closed 409 if unbalanced, or 409 `close_blocked` when `strict: true` and open blockers remain), locks the period in closed_period, ships the ledger, and returns the deterministic SHA-256 Close Certificate.
+
+        Executes the Agentic Month-End Close for a YYYY-MM period: optionally runs all due active schedules (`runSchedules: true`), verifies the Trial Balance and Balance Sheet accounting equation (always failing closed 409 if unbalanced, or 409 `close_blocked` when `strict: true` and open blockers remain), locks the period in closed_period, ships the ledger, and returns the deterministic SHA-256 Close Certificate.
+
+        :param finance_close_period_request: (required)
+        :type finance_close_period_request: FinanceClosePeriodRequest
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_finance_close_serialize(
+            finance_close_period_request=finance_close_period_request,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinanceClosePeriodResponse",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_finance_close_serialize(
+        self,
+        finance_close_period_request,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if finance_close_period_request is not None:
+            _body_params = finance_close_period_request
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/finance/close',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def post_finance_entities(
+        self,
+        finance_upsert_entity_request: FinanceUpsertEntityRequest,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> FinanceEntity:
+        """Registers or updates a legal entity (parent holding company, subsidiary, or minority affiliate) in the caller's org registry for ASC 810 consolidation.
+
+        Registers or updates a legal entity (parent holding company, subsidiary, or minority affiliate) in the caller's org registry for ASC 810 consolidation. Validates ownershipBps in 0..10000 and role in parent|subsidiary|affiliate, computes consolidation eligibility (role == \"parent\" || ownershipBps >= 5100), and ships the ledger durably.
+
+        :param finance_upsert_entity_request: (required)
+        :type finance_upsert_entity_request: FinanceUpsertEntityRequest
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_finance_entities_serialize(
+            finance_upsert_entity_request=finance_upsert_entity_request,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinanceEntity",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_finance_entities_with_http_info(
+        self,
+        finance_upsert_entity_request: FinanceUpsertEntityRequest,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[FinanceEntity]:
+        """Registers or updates a legal entity (parent holding company, subsidiary, or minority affiliate) in the caller's org registry for ASC 810 consolidation.
+
+        Registers or updates a legal entity (parent holding company, subsidiary, or minority affiliate) in the caller's org registry for ASC 810 consolidation. Validates ownershipBps in 0..10000 and role in parent|subsidiary|affiliate, computes consolidation eligibility (role == \"parent\" || ownershipBps >= 5100), and ships the ledger durably.
+
+        :param finance_upsert_entity_request: (required)
+        :type finance_upsert_entity_request: FinanceUpsertEntityRequest
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_finance_entities_serialize(
+            finance_upsert_entity_request=finance_upsert_entity_request,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinanceEntity",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_finance_entities_without_preload_content(
+        self,
+        finance_upsert_entity_request: FinanceUpsertEntityRequest,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Registers or updates a legal entity (parent holding company, subsidiary, or minority affiliate) in the caller's org registry for ASC 810 consolidation.
+
+        Registers or updates a legal entity (parent holding company, subsidiary, or minority affiliate) in the caller's org registry for ASC 810 consolidation. Validates ownershipBps in 0..10000 and role in parent|subsidiary|affiliate, computes consolidation eligibility (role == \"parent\" || ownershipBps >= 5100), and ships the ledger durably.
+
+        :param finance_upsert_entity_request: (required)
+        :type finance_upsert_entity_request: FinanceUpsertEntityRequest
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_finance_entities_serialize(
+            finance_upsert_entity_request=finance_upsert_entity_request,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinanceEntity",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_finance_entities_serialize(
+        self,
+        finance_upsert_entity_request,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if finance_upsert_entity_request is not None:
+            _body_params = finance_upsert_entity_request
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/finance/entities',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def post_finance_entries(
+        self,
+        finance_manual_entry_request: FinanceManualEntryRequest,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> FinanceManualEntryResponse:
+        """Posts a strictly balanced manual or AI/MCP double-entry journal voucher to the caller's own ledger.
+
+        Posts a strictly balanced manual or AI/MCP double-entry journal voucher to the caller's own ledger. It enforces at least two legs, valid chart-of-accounts numbers, non-negative integer cents, exact Σdebit == Σcredit > 0 (zero round-off plug), and refuses 409 (`period_closed`) when effectiveAt falls on or before a locked closed period. Idempotent on (\"manual\", sourceId) and ships the ledger durably on write.
+
+        :param finance_manual_entry_request: (required)
+        :type finance_manual_entry_request: FinanceManualEntryRequest
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_finance_entries_serialize(
+            finance_manual_entry_request=finance_manual_entry_request,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinanceManualEntryResponse",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_finance_entries_with_http_info(
+        self,
+        finance_manual_entry_request: FinanceManualEntryRequest,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[FinanceManualEntryResponse]:
+        """Posts a strictly balanced manual or AI/MCP double-entry journal voucher to the caller's own ledger.
+
+        Posts a strictly balanced manual or AI/MCP double-entry journal voucher to the caller's own ledger. It enforces at least two legs, valid chart-of-accounts numbers, non-negative integer cents, exact Σdebit == Σcredit > 0 (zero round-off plug), and refuses 409 (`period_closed`) when effectiveAt falls on or before a locked closed period. Idempotent on (\"manual\", sourceId) and ships the ledger durably on write.
+
+        :param finance_manual_entry_request: (required)
+        :type finance_manual_entry_request: FinanceManualEntryRequest
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_finance_entries_serialize(
+            finance_manual_entry_request=finance_manual_entry_request,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinanceManualEntryResponse",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_finance_entries_without_preload_content(
+        self,
+        finance_manual_entry_request: FinanceManualEntryRequest,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Posts a strictly balanced manual or AI/MCP double-entry journal voucher to the caller's own ledger.
+
+        Posts a strictly balanced manual or AI/MCP double-entry journal voucher to the caller's own ledger. It enforces at least two legs, valid chart-of-accounts numbers, non-negative integer cents, exact Σdebit == Σcredit > 0 (zero round-off plug), and refuses 409 (`period_closed`) when effectiveAt falls on or before a locked closed period. Idempotent on (\"manual\", sourceId) and ships the ledger durably on write.
+
+        :param finance_manual_entry_request: (required)
+        :type finance_manual_entry_request: FinanceManualEntryRequest
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_finance_entries_serialize(
+            finance_manual_entry_request=finance_manual_entry_request,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinanceManualEntryResponse",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_finance_entries_serialize(
+        self,
+        finance_manual_entry_request,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if finance_manual_entry_request is not None:
+            _body_params = finance_manual_entry_request
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/finance/entries',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def post_finance_import_gdrive(
+        self,
+        finance_google_drive_import_request: FinanceGoogleDriveImportRequest,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> FinanceGoogleDriveImportResponse:
+        """Fetches QuickBooks CSV exports, Google Sheets (exported as CSV), and Bank CSV/OFX statements from the caller's connected Google Drive via `/v1/provider/google/drive/files` and `/v1/provider/google/drive/files/:id?includeContent=true` and routes each file idempotently into the QuickBooks or Bank importer.
+
+        Fetches QuickBooks CSV exports, Google Sheets (exported as CSV), and Bank CSV/OFX statements from the caller's connected Google Drive via `/v1/provider/google/drive/files` and `/v1/provider/google/drive/files/:id?includeContent=true` and routes each file idempotently into the QuickBooks or Bank importer. Returns 403 (`google_not_connected`) with a connect hint (`POST /v1/provider/google/user/connect`) when the caller has not connected Google Drive.
+
+        :param finance_google_drive_import_request: (required)
+        :type finance_google_drive_import_request: FinanceGoogleDriveImportRequest
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_finance_import_gdrive_serialize(
+            finance_google_drive_import_request=finance_google_drive_import_request,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinanceGoogleDriveImportResponse",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_finance_import_gdrive_with_http_info(
+        self,
+        finance_google_drive_import_request: FinanceGoogleDriveImportRequest,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[FinanceGoogleDriveImportResponse]:
+        """Fetches QuickBooks CSV exports, Google Sheets (exported as CSV), and Bank CSV/OFX statements from the caller's connected Google Drive via `/v1/provider/google/drive/files` and `/v1/provider/google/drive/files/:id?includeContent=true` and routes each file idempotently into the QuickBooks or Bank importer.
+
+        Fetches QuickBooks CSV exports, Google Sheets (exported as CSV), and Bank CSV/OFX statements from the caller's connected Google Drive via `/v1/provider/google/drive/files` and `/v1/provider/google/drive/files/:id?includeContent=true` and routes each file idempotently into the QuickBooks or Bank importer. Returns 403 (`google_not_connected`) with a connect hint (`POST /v1/provider/google/user/connect`) when the caller has not connected Google Drive.
+
+        :param finance_google_drive_import_request: (required)
+        :type finance_google_drive_import_request: FinanceGoogleDriveImportRequest
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_finance_import_gdrive_serialize(
+            finance_google_drive_import_request=finance_google_drive_import_request,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinanceGoogleDriveImportResponse",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_finance_import_gdrive_without_preload_content(
+        self,
+        finance_google_drive_import_request: FinanceGoogleDriveImportRequest,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Fetches QuickBooks CSV exports, Google Sheets (exported as CSV), and Bank CSV/OFX statements from the caller's connected Google Drive via `/v1/provider/google/drive/files` and `/v1/provider/google/drive/files/:id?includeContent=true` and routes each file idempotently into the QuickBooks or Bank importer.
+
+        Fetches QuickBooks CSV exports, Google Sheets (exported as CSV), and Bank CSV/OFX statements from the caller's connected Google Drive via `/v1/provider/google/drive/files` and `/v1/provider/google/drive/files/:id?includeContent=true` and routes each file idempotently into the QuickBooks or Bank importer. Returns 403 (`google_not_connected`) with a connect hint (`POST /v1/provider/google/user/connect`) when the caller has not connected Google Drive.
+
+        :param finance_google_drive_import_request: (required)
+        :type finance_google_drive_import_request: FinanceGoogleDriveImportRequest
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_finance_import_gdrive_serialize(
+            finance_google_drive_import_request=finance_google_drive_import_request,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinanceGoogleDriveImportResponse",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_finance_import_gdrive_serialize(
+        self,
+        finance_google_drive_import_request,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if finance_google_drive_import_request is not None:
+            _body_params = finance_google_drive_import_request
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/finance/import/gdrive',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def post_finance_import_quickbooks(
+        self,
+        finance_quick_books_import_request: FinanceQuickBooksImportRequest,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> FinanceQuickBooksImportResponse:
+        """Imports QuickBooks Online financial exports into the caller's own double-entry ledger.
+
+        Imports QuickBooks Online financial exports into the caller's own double-entry ledger. Supports both QuickBooks CSV exports (General Ledger, Trial Balance, or Journal CSV with Date, Account, Split/Name, Memo/Description, Debit, Credit, or Amount columns) and structured JSON journal entries. QuickBooks account names are auto-mapped onto Hanzo's fixed GAAP chart of accounts (falling back to 5900 UncategorizedExpense for unknown accounts and 1000 Bank for single-sided CSV offsets), balanced multi-line entries are grouped by Date+Reference, period locks are enforced (409 `period_closed`), postings are idempotent on (\"qbo\", sourceId), and writes ship durably.
+
+        :param finance_quick_books_import_request: (required)
+        :type finance_quick_books_import_request: FinanceQuickBooksImportRequest
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_finance_import_quickbooks_serialize(
+            finance_quick_books_import_request=finance_quick_books_import_request,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinanceQuickBooksImportResponse",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_finance_import_quickbooks_with_http_info(
+        self,
+        finance_quick_books_import_request: FinanceQuickBooksImportRequest,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[FinanceQuickBooksImportResponse]:
+        """Imports QuickBooks Online financial exports into the caller's own double-entry ledger.
+
+        Imports QuickBooks Online financial exports into the caller's own double-entry ledger. Supports both QuickBooks CSV exports (General Ledger, Trial Balance, or Journal CSV with Date, Account, Split/Name, Memo/Description, Debit, Credit, or Amount columns) and structured JSON journal entries. QuickBooks account names are auto-mapped onto Hanzo's fixed GAAP chart of accounts (falling back to 5900 UncategorizedExpense for unknown accounts and 1000 Bank for single-sided CSV offsets), balanced multi-line entries are grouped by Date+Reference, period locks are enforced (409 `period_closed`), postings are idempotent on (\"qbo\", sourceId), and writes ship durably.
+
+        :param finance_quick_books_import_request: (required)
+        :type finance_quick_books_import_request: FinanceQuickBooksImportRequest
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_finance_import_quickbooks_serialize(
+            finance_quick_books_import_request=finance_quick_books_import_request,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinanceQuickBooksImportResponse",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_finance_import_quickbooks_without_preload_content(
+        self,
+        finance_quick_books_import_request: FinanceQuickBooksImportRequest,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Imports QuickBooks Online financial exports into the caller's own double-entry ledger.
+
+        Imports QuickBooks Online financial exports into the caller's own double-entry ledger. Supports both QuickBooks CSV exports (General Ledger, Trial Balance, or Journal CSV with Date, Account, Split/Name, Memo/Description, Debit, Credit, or Amount columns) and structured JSON journal entries. QuickBooks account names are auto-mapped onto Hanzo's fixed GAAP chart of accounts (falling back to 5900 UncategorizedExpense for unknown accounts and 1000 Bank for single-sided CSV offsets), balanced multi-line entries are grouped by Date+Reference, period locks are enforced (409 `period_closed`), postings are idempotent on (\"qbo\", sourceId), and writes ship durably.
+
+        :param finance_quick_books_import_request: (required)
+        :type finance_quick_books_import_request: FinanceQuickBooksImportRequest
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_finance_import_quickbooks_serialize(
+            finance_quick_books_import_request=finance_quick_books_import_request,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinanceQuickBooksImportResponse",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_finance_import_quickbooks_serialize(
+        self,
+        finance_quick_books_import_request,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if finance_quick_books_import_request is not None:
+            _body_params = finance_quick_books_import_request
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/finance/import/quickbooks',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
@@ -5984,6 +9288,556 @@ class FinanceApi:
 
 
     @validate_call
+    def post_finance_schedules(
+        self,
+        finance_create_schedule_request: FinanceCreateScheduleRequest,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> FinanceSchedule:
+        """Creates a recurring monthly prepaid amortization, depreciation, accrual, or deferred-revenue recognition schedule in the caller's own ledger.
+
+        Creates a recurring monthly prepaid amortization, depreciation, accrual, or deferred-revenue recognition schedule in the caller's own ledger. Running schedules for a month posts balanced double-entry vouchers idempotently under sourceKind \"schedule\".
+
+        :param finance_create_schedule_request: (required)
+        :type finance_create_schedule_request: FinanceCreateScheduleRequest
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_finance_schedules_serialize(
+            finance_create_schedule_request=finance_create_schedule_request,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinanceSchedule",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_finance_schedules_with_http_info(
+        self,
+        finance_create_schedule_request: FinanceCreateScheduleRequest,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[FinanceSchedule]:
+        """Creates a recurring monthly prepaid amortization, depreciation, accrual, or deferred-revenue recognition schedule in the caller's own ledger.
+
+        Creates a recurring monthly prepaid amortization, depreciation, accrual, or deferred-revenue recognition schedule in the caller's own ledger. Running schedules for a month posts balanced double-entry vouchers idempotently under sourceKind \"schedule\".
+
+        :param finance_create_schedule_request: (required)
+        :type finance_create_schedule_request: FinanceCreateScheduleRequest
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_finance_schedules_serialize(
+            finance_create_schedule_request=finance_create_schedule_request,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinanceSchedule",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_finance_schedules_without_preload_content(
+        self,
+        finance_create_schedule_request: FinanceCreateScheduleRequest,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Creates a recurring monthly prepaid amortization, depreciation, accrual, or deferred-revenue recognition schedule in the caller's own ledger.
+
+        Creates a recurring monthly prepaid amortization, depreciation, accrual, or deferred-revenue recognition schedule in the caller's own ledger. Running schedules for a month posts balanced double-entry vouchers idempotently under sourceKind \"schedule\".
+
+        :param finance_create_schedule_request: (required)
+        :type finance_create_schedule_request: FinanceCreateScheduleRequest
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_finance_schedules_serialize(
+            finance_create_schedule_request=finance_create_schedule_request,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinanceSchedule",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_finance_schedules_serialize(
+        self,
+        finance_create_schedule_request,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if finance_create_schedule_request is not None:
+            _body_params = finance_create_schedule_request
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/finance/schedules',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def post_finance_schedules_run(
+        self,
+        finance_run_schedules_request: FinanceRunSchedulesRequest,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> FinanceRunSchedulesResponse:
+        """Evaluates every active schedule covering the requested YYYY-MM month and posts balanced monthly journal entries idempotently under sourceKind \"schedule\" and sourceId \"<scheduleId>:<month>\".
+
+        Evaluates every active schedule covering the requested YYYY-MM month and posts balanced monthly journal entries idempotently under sourceKind \"schedule\" and sourceId \"<scheduleId>:<month>\". Refuses 409 (`period_closed`) if the target month falls on or before a locked closed period.
+
+        :param finance_run_schedules_request: (required)
+        :type finance_run_schedules_request: FinanceRunSchedulesRequest
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_finance_schedules_run_serialize(
+            finance_run_schedules_request=finance_run_schedules_request,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinanceRunSchedulesResponse",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_finance_schedules_run_with_http_info(
+        self,
+        finance_run_schedules_request: FinanceRunSchedulesRequest,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[FinanceRunSchedulesResponse]:
+        """Evaluates every active schedule covering the requested YYYY-MM month and posts balanced monthly journal entries idempotently under sourceKind \"schedule\" and sourceId \"<scheduleId>:<month>\".
+
+        Evaluates every active schedule covering the requested YYYY-MM month and posts balanced monthly journal entries idempotently under sourceKind \"schedule\" and sourceId \"<scheduleId>:<month>\". Refuses 409 (`period_closed`) if the target month falls on or before a locked closed period.
+
+        :param finance_run_schedules_request: (required)
+        :type finance_run_schedules_request: FinanceRunSchedulesRequest
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_finance_schedules_run_serialize(
+            finance_run_schedules_request=finance_run_schedules_request,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinanceRunSchedulesResponse",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_finance_schedules_run_without_preload_content(
+        self,
+        finance_run_schedules_request: FinanceRunSchedulesRequest,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Evaluates every active schedule covering the requested YYYY-MM month and posts balanced monthly journal entries idempotently under sourceKind \"schedule\" and sourceId \"<scheduleId>:<month>\".
+
+        Evaluates every active schedule covering the requested YYYY-MM month and posts balanced monthly journal entries idempotently under sourceKind \"schedule\" and sourceId \"<scheduleId>:<month>\". Refuses 409 (`period_closed`) if the target month falls on or before a locked closed period.
+
+        :param finance_run_schedules_request: (required)
+        :type finance_run_schedules_request: FinanceRunSchedulesRequest
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_finance_schedules_run_serialize(
+            finance_run_schedules_request=finance_run_schedules_request,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinanceRunSchedulesResponse",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_finance_schedules_run_serialize(
+        self,
+        finance_run_schedules_request,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if finance_run_schedules_request is not None:
+            _body_params = finance_run_schedules_request
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/finance/schedules/run',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
     def post_finance_sync(
         self,
         _request_timeout: Union[
@@ -6215,6 +10069,281 @@ class FinanceApi:
         return self.api_client.param_serialize(
             method='POST',
             resource_path='/v1/finance/sync',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def post_finance_sync_quickbooks(
+        self,
+        finance_sync_quick_books_request: FinanceSyncQuickBooksRequest,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> FinanceSyncQuickBooksResponse:
+        """Pulls live Chart of Accounts, Trial Balance reports, and recent Journal Entries from connected QuickBooks Online companies for the caller's org, resolves or registers each company's ASC 810 Legal Entity, maps QuickBooks accounts onto Hanzo's fixed GAAP chart of accounts, posts idempotent balanced double-entry vouchers tagged `qbo:{realmId}:...`, and recomputes the full ASC 810 consolidated package.
+
+        Pulls live Chart of Accounts, Trial Balance reports, and recent Journal Entries from connected QuickBooks Online companies for the caller's org, resolves or registers each company's ASC 810 Legal Entity, maps QuickBooks accounts onto Hanzo's fixed GAAP chart of accounts, posts idempotent balanced double-entry vouchers tagged `qbo:{realmId}:...`, and recomputes the full ASC 810 consolidated package. Repeated calls are 100% idempotent and skip previously posted vouchers without double-posting.
+
+        :param finance_sync_quick_books_request: (required)
+        :type finance_sync_quick_books_request: FinanceSyncQuickBooksRequest
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_finance_sync_quickbooks_serialize(
+            finance_sync_quick_books_request=finance_sync_quick_books_request,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinanceSyncQuickBooksResponse",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_finance_sync_quickbooks_with_http_info(
+        self,
+        finance_sync_quick_books_request: FinanceSyncQuickBooksRequest,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[FinanceSyncQuickBooksResponse]:
+        """Pulls live Chart of Accounts, Trial Balance reports, and recent Journal Entries from connected QuickBooks Online companies for the caller's org, resolves or registers each company's ASC 810 Legal Entity, maps QuickBooks accounts onto Hanzo's fixed GAAP chart of accounts, posts idempotent balanced double-entry vouchers tagged `qbo:{realmId}:...`, and recomputes the full ASC 810 consolidated package.
+
+        Pulls live Chart of Accounts, Trial Balance reports, and recent Journal Entries from connected QuickBooks Online companies for the caller's org, resolves or registers each company's ASC 810 Legal Entity, maps QuickBooks accounts onto Hanzo's fixed GAAP chart of accounts, posts idempotent balanced double-entry vouchers tagged `qbo:{realmId}:...`, and recomputes the full ASC 810 consolidated package. Repeated calls are 100% idempotent and skip previously posted vouchers without double-posting.
+
+        :param finance_sync_quick_books_request: (required)
+        :type finance_sync_quick_books_request: FinanceSyncQuickBooksRequest
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_finance_sync_quickbooks_serialize(
+            finance_sync_quick_books_request=finance_sync_quick_books_request,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinanceSyncQuickBooksResponse",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_finance_sync_quickbooks_without_preload_content(
+        self,
+        finance_sync_quick_books_request: FinanceSyncQuickBooksRequest,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Pulls live Chart of Accounts, Trial Balance reports, and recent Journal Entries from connected QuickBooks Online companies for the caller's org, resolves or registers each company's ASC 810 Legal Entity, maps QuickBooks accounts onto Hanzo's fixed GAAP chart of accounts, posts idempotent balanced double-entry vouchers tagged `qbo:{realmId}:...`, and recomputes the full ASC 810 consolidated package.
+
+        Pulls live Chart of Accounts, Trial Balance reports, and recent Journal Entries from connected QuickBooks Online companies for the caller's org, resolves or registers each company's ASC 810 Legal Entity, maps QuickBooks accounts onto Hanzo's fixed GAAP chart of accounts, posts idempotent balanced double-entry vouchers tagged `qbo:{realmId}:...`, and recomputes the full ASC 810 consolidated package. Repeated calls are 100% idempotent and skip previously posted vouchers without double-posting.
+
+        :param finance_sync_quick_books_request: (required)
+        :type finance_sync_quick_books_request: FinanceSyncQuickBooksRequest
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_finance_sync_quickbooks_serialize(
+            finance_sync_quick_books_request=finance_sync_quick_books_request,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinanceSyncQuickBooksResponse",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_finance_sync_quickbooks_serialize(
+        self,
+        finance_sync_quick_books_request,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if finance_sync_quick_books_request is not None:
+            _body_params = finance_sync_quick_books_request
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/finance/sync/quickbooks',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,

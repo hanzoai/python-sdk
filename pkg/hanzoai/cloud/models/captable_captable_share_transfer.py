@@ -27,10 +27,12 @@ class CaptableCaptableShareTransfer(BaseModel):
     CaptableCaptableShareTransfer
     """ # noqa: E501
     certificate_id: Optional[Any] = Field(default=None, alias="certificateId")
+    var_date: Optional[Any] = Field(default=None, alias="date")
+    price_per_share: Optional[Any] = Field(default=None, alias="pricePerShare")
     quantity: Optional[Any] = None
     share_id: Optional[Any] = Field(default=None, alias="shareId")
     to_stakeholder_id: Optional[Any] = Field(default=None, alias="toStakeholderId")
-    __properties: ClassVar[List[str]] = ["certificateId", "quantity", "shareId", "toStakeholderId"]
+    __properties: ClassVar[List[str]] = ["certificateId", "date", "pricePerShare", "quantity", "shareId", "toStakeholderId"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -76,6 +78,16 @@ class CaptableCaptableShareTransfer(BaseModel):
         if self.certificate_id is None and "certificate_id" in self.model_fields_set:
             _dict['certificateId'] = None
 
+        # set to None if var_date (nullable) is None
+        # and model_fields_set contains the field
+        if self.var_date is None and "var_date" in self.model_fields_set:
+            _dict['date'] = None
+
+        # set to None if price_per_share (nullable) is None
+        # and model_fields_set contains the field
+        if self.price_per_share is None and "price_per_share" in self.model_fields_set:
+            _dict['pricePerShare'] = None
+
         # set to None if quantity (nullable) is None
         # and model_fields_set contains the field
         if self.quantity is None and "quantity" in self.model_fields_set:
@@ -104,6 +116,8 @@ class CaptableCaptableShareTransfer(BaseModel):
 
         _obj = cls.model_validate({
             "certificateId": obj.get("certificateId"),
+            "date": obj.get("date"),
+            "pricePerShare": obj.get("pricePerShare"),
             "quantity": obj.get("quantity"),
             "shareId": obj.get("shareId"),
             "toStakeholderId": obj.get("toStakeholderId")

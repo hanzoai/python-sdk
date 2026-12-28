@@ -16,7 +16,7 @@ from pydantic import validate_call, Field, StrictFloat, StrictStr, StrictInt
 from typing import Any, Dict, List, Optional, Tuple, Union
 from typing_extensions import Annotated
 
-from pydantic import Field, StrictInt, StrictStr
+from pydantic import Field, StrictBool, StrictInt, StrictStr
 from typing import Any, Dict, Optional
 from typing_extensions import Annotated
 from hanzoai.cloud.models.forge_job import ForgeJob
@@ -48,6 +48,15 @@ from hanzoai.cloud.models.provider_github_pages_enable_req import ProviderGithub
 from hanzoai.cloud.models.provider_github_pages_update_req import ProviderGithubPagesUpdateReq
 from hanzoai.cloud.models.provider_github_pages_updated_out import ProviderGithubPagesUpdatedOut
 from hanzoai.cloud.models.provider_github_pages_view import ProviderGithubPagesView
+from hanzoai.cloud.models.provider_github_pull import ProviderGithubPull
+from hanzoai.cloud.models.provider_github_pull_comment_in import ProviderGithubPullCommentIn
+from hanzoai.cloud.models.provider_github_pull_comment_out import ProviderGithubPullCommentOut
+from hanzoai.cloud.models.provider_github_pull_create_in import ProviderGithubPullCreateIn
+from hanzoai.cloud.models.provider_github_pull_detail_out import ProviderGithubPullDetailOut
+from hanzoai.cloud.models.provider_github_pull_merge_in import ProviderGithubPullMergeIn
+from hanzoai.cloud.models.provider_github_pull_merge_out import ProviderGithubPullMergeOut
+from hanzoai.cloud.models.provider_github_pull_update_in import ProviderGithubPullUpdateIn
+from hanzoai.cloud.models.provider_github_pulls_out import ProviderGithubPullsOut
 from hanzoai.cloud.models.provider_github_repos_out import ProviderGithubReposOut
 from hanzoai.cloud.models.provider_github_search_out import ProviderGithubSearchOut
 from hanzoai.cloud.models.provider_github_search_req import ProviderGithubSearchReq
@@ -57,6 +66,24 @@ from hanzoai.cloud.models.provider_github_user_connect_out import ProviderGithub
 from hanzoai.cloud.models.provider_github_user_disconnect_out import ProviderGithubUserDisconnectOut
 from hanzoai.cloud.models.provider_github_user_out import ProviderGithubUserOut
 from hanzoai.cloud.models.provider_gitlab_projects_out import ProviderGitlabProjectsOut
+from hanzoai.cloud.models.provider_google_calendar_create_event_in import ProviderGoogleCalendarCreateEventIn
+from hanzoai.cloud.models.provider_google_calendar_delete_event_out import ProviderGoogleCalendarDeleteEventOut
+from hanzoai.cloud.models.provider_google_calendar_event import ProviderGoogleCalendarEvent
+from hanzoai.cloud.models.provider_google_calendar_list_events_out import ProviderGoogleCalendarListEventsOut
+from hanzoai.cloud.models.provider_google_calendar_update_event_in import ProviderGoogleCalendarUpdateEventIn
+from hanzoai.cloud.models.provider_google_drive_create_folder_in import ProviderGoogleDriveCreateFolderIn
+from hanzoai.cloud.models.provider_google_drive_file import ProviderGoogleDriveFile
+from hanzoai.cloud.models.provider_google_drive_file_detail_out import ProviderGoogleDriveFileDetailOut
+from hanzoai.cloud.models.provider_google_drive_list_files_out import ProviderGoogleDriveListFilesOut
+from hanzoai.cloud.models.provider_google_drive_share_file_in import ProviderGoogleDriveShareFileIn
+from hanzoai.cloud.models.provider_google_drive_share_out import ProviderGoogleDriveShareOut
+from hanzoai.cloud.models.provider_google_drive_upload_file_in import ProviderGoogleDriveUploadFileIn
+from hanzoai.cloud.models.provider_google_gmail_create_draft_in import ProviderGoogleGmailCreateDraftIn
+from hanzoai.cloud.models.provider_google_gmail_draft_out import ProviderGoogleGmailDraftOut
+from hanzoai.cloud.models.provider_google_gmail_list_messages_out import ProviderGoogleGmailListMessagesOut
+from hanzoai.cloud.models.provider_google_gmail_message_out import ProviderGoogleGmailMessageOut
+from hanzoai.cloud.models.provider_google_gmail_send_in import ProviderGoogleGmailSendIn
+from hanzoai.cloud.models.provider_google_gmail_send_out import ProviderGoogleGmailSendOut
 from hanzoai.cloud.models.provider_google_user_complete_in import ProviderGoogleUserCompleteIn
 from hanzoai.cloud.models.provider_google_user_connect_in import ProviderGoogleUserConnectIn
 from hanzoai.cloud.models.provider_google_user_connect_out import ProviderGoogleUserConnectOut
@@ -70,6 +97,9 @@ from hanzoai.cloud.models.provider_linear_comment_in import ProviderLinearCommen
 from hanzoai.cloud.models.provider_linear_comment_out import ProviderLinearCommentOut
 from hanzoai.cloud.models.provider_list_out import ProviderListOut
 from hanzoai.cloud.models.provider_provider_view import ProviderProviderView
+from hanzoai.cloud.models.provider_quickbooks_companies_out import ProviderQuickbooksCompaniesOut
+from hanzoai.cloud.models.provider_quickbooks_query_out import ProviderQuickbooksQueryOut
+from hanzoai.cloud.models.provider_quickbooks_report_out import ProviderQuickbooksReportOut
 from hanzoai.cloud.models.provider_refresh_out import ProviderRefreshOut
 from hanzoai.cloud.models.provider_run_in import ProviderRunIn
 from hanzoai.cloud.models.provider_run_out import ProviderRunOut
@@ -618,6 +648,285 @@ class ProviderApi:
         return self.api_client.param_serialize(
             method='DELETE',
             resource_path='/v1/provider/github/repos/{repo}/pages',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def delete_provider_google_calendar_events_by_id(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the Google Calendar event ID from the :id path parameter.")],
+        calendar_id: Annotated[Optional[StrictStr], Field(description="CalendarID selects which calendar holds the event (defaults to \"primary\").")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ProviderGoogleCalendarDeleteEventOut:
+        """Deletes or cancels an event from the signed-in caller's Google Calendar.
+
+        Deletes or cancels an event from the signed-in caller's Google Calendar.
+
+        :param id: ID is the Google Calendar event ID from the :id path parameter. (required)
+        :type id: str
+        :param calendar_id: CalendarID selects which calendar holds the event (defaults to \"primary\").
+        :type calendar_id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._delete_provider_google_calendar_events_by_id_serialize(
+            id=id,
+            calendar_id=calendar_id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderGoogleCalendarDeleteEventOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def delete_provider_google_calendar_events_by_id_with_http_info(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the Google Calendar event ID from the :id path parameter.")],
+        calendar_id: Annotated[Optional[StrictStr], Field(description="CalendarID selects which calendar holds the event (defaults to \"primary\").")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ProviderGoogleCalendarDeleteEventOut]:
+        """Deletes or cancels an event from the signed-in caller's Google Calendar.
+
+        Deletes or cancels an event from the signed-in caller's Google Calendar.
+
+        :param id: ID is the Google Calendar event ID from the :id path parameter. (required)
+        :type id: str
+        :param calendar_id: CalendarID selects which calendar holds the event (defaults to \"primary\").
+        :type calendar_id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._delete_provider_google_calendar_events_by_id_serialize(
+            id=id,
+            calendar_id=calendar_id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderGoogleCalendarDeleteEventOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def delete_provider_google_calendar_events_by_id_without_preload_content(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the Google Calendar event ID from the :id path parameter.")],
+        calendar_id: Annotated[Optional[StrictStr], Field(description="CalendarID selects which calendar holds the event (defaults to \"primary\").")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Deletes or cancels an event from the signed-in caller's Google Calendar.
+
+        Deletes or cancels an event from the signed-in caller's Google Calendar.
+
+        :param id: ID is the Google Calendar event ID from the :id path parameter. (required)
+        :type id: str
+        :param calendar_id: CalendarID selects which calendar holds the event (defaults to \"primary\").
+        :type calendar_id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._delete_provider_google_calendar_events_by_id_serialize(
+            id=id,
+            calendar_id=calendar_id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderGoogleCalendarDeleteEventOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _delete_provider_google_calendar_events_by_id_serialize(
+        self,
+        id,
+        calendar_id,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if id is not None:
+            _path_params['id'] = id
+        # process the query parameters
+        if calendar_id is not None:
+            
+            _query_params.append(('calendarId', calendar_id))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='DELETE',
+            resource_path='/v1/provider/google/calendar/events/{id}',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
@@ -3637,6 +3946,304 @@ class ProviderApi:
 
 
     @validate_call
+    def get_provider_github_pulls(
+        self,
+        repo: Annotated[Optional[StrictStr], Field(description="Repo narrows the list to one connected repository (\"owner/name\"). When empty, lists across up to the 20 most-recently-pushed connected repositories.")] = None,
+        state: Annotated[Optional[StrictStr], Field(description="State filters pull requests by GitHub state: \"open\" (default), \"closed\" or \"all\".")] = None,
+        limit: Annotated[Optional[StrictInt], Field(description="Limit caps how many pull requests are returned: 1 to 100, default 30.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ProviderGithubPullsOut:
+        """Lists pull requests across the caller's connected GitHub repositories (up to the 20 most-recently-pushed repositories), or narrowed to one repository via `repo=owner/name`.
+
+        Lists pull requests across the caller's connected GitHub repositories (up to the 20 most-recently-pushed repositories), or narrowed to one repository via `repo=owner/name`. When the caller has no connected GitHub account or org installation, answers 200 with connected:false and an empty list.
+
+        :param repo: Repo narrows the list to one connected repository (\"owner/name\"). When empty, lists across up to the 20 most-recently-pushed connected repositories.
+        :type repo: str
+        :param state: State filters pull requests by GitHub state: \"open\" (default), \"closed\" or \"all\".
+        :type state: str
+        :param limit: Limit caps how many pull requests are returned: 1 to 100, default 30.
+        :type limit: int
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_provider_github_pulls_serialize(
+            repo=repo,
+            state=state,
+            limit=limit,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderGithubPullsOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_provider_github_pulls_with_http_info(
+        self,
+        repo: Annotated[Optional[StrictStr], Field(description="Repo narrows the list to one connected repository (\"owner/name\"). When empty, lists across up to the 20 most-recently-pushed connected repositories.")] = None,
+        state: Annotated[Optional[StrictStr], Field(description="State filters pull requests by GitHub state: \"open\" (default), \"closed\" or \"all\".")] = None,
+        limit: Annotated[Optional[StrictInt], Field(description="Limit caps how many pull requests are returned: 1 to 100, default 30.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ProviderGithubPullsOut]:
+        """Lists pull requests across the caller's connected GitHub repositories (up to the 20 most-recently-pushed repositories), or narrowed to one repository via `repo=owner/name`.
+
+        Lists pull requests across the caller's connected GitHub repositories (up to the 20 most-recently-pushed repositories), or narrowed to one repository via `repo=owner/name`. When the caller has no connected GitHub account or org installation, answers 200 with connected:false and an empty list.
+
+        :param repo: Repo narrows the list to one connected repository (\"owner/name\"). When empty, lists across up to the 20 most-recently-pushed connected repositories.
+        :type repo: str
+        :param state: State filters pull requests by GitHub state: \"open\" (default), \"closed\" or \"all\".
+        :type state: str
+        :param limit: Limit caps how many pull requests are returned: 1 to 100, default 30.
+        :type limit: int
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_provider_github_pulls_serialize(
+            repo=repo,
+            state=state,
+            limit=limit,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderGithubPullsOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_provider_github_pulls_without_preload_content(
+        self,
+        repo: Annotated[Optional[StrictStr], Field(description="Repo narrows the list to one connected repository (\"owner/name\"). When empty, lists across up to the 20 most-recently-pushed connected repositories.")] = None,
+        state: Annotated[Optional[StrictStr], Field(description="State filters pull requests by GitHub state: \"open\" (default), \"closed\" or \"all\".")] = None,
+        limit: Annotated[Optional[StrictInt], Field(description="Limit caps how many pull requests are returned: 1 to 100, default 30.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Lists pull requests across the caller's connected GitHub repositories (up to the 20 most-recently-pushed repositories), or narrowed to one repository via `repo=owner/name`.
+
+        Lists pull requests across the caller's connected GitHub repositories (up to the 20 most-recently-pushed repositories), or narrowed to one repository via `repo=owner/name`. When the caller has no connected GitHub account or org installation, answers 200 with connected:false and an empty list.
+
+        :param repo: Repo narrows the list to one connected repository (\"owner/name\"). When empty, lists across up to the 20 most-recently-pushed connected repositories.
+        :type repo: str
+        :param state: State filters pull requests by GitHub state: \"open\" (default), \"closed\" or \"all\".
+        :type state: str
+        :param limit: Limit caps how many pull requests are returned: 1 to 100, default 30.
+        :type limit: int
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_provider_github_pulls_serialize(
+            repo=repo,
+            state=state,
+            limit=limit,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderGithubPullsOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_provider_github_pulls_serialize(
+        self,
+        repo,
+        state,
+        limit,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        if repo is not None:
+            
+            _query_params.append(('repo', repo))
+            
+        if state is not None:
+            
+            _query_params.append(('state', state))
+            
+        if limit is not None:
+            
+            _query_params.append(('limit', limit))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/provider/github/pulls',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
     def get_provider_github_repos(
         self,
         q: Annotated[Optional[StrictStr], Field(description="Q keeps repositories whose owner/name contains it, case-insensitively.")] = None,
@@ -4264,6 +4871,609 @@ class ProviderApi:
         return self.api_client.param_serialize(
             method='GET',
             resource_path='/v1/provider/github/repos/{owner}/{repo}/branches',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_provider_github_repos_by_owner_by_repo_pulls(
+        self,
+        owner: Annotated[StrictStr, Field(description="Owner is the GitHub account that holds the repository.")],
+        repo: Annotated[StrictStr, Field(description="Repo is the repository's name within that account.")],
+        state: Annotated[Optional[StrictStr], Field(description="State filters pull requests by GitHub state: \"open\" (default), \"closed\" or \"all\".")] = None,
+        limit: Annotated[Optional[StrictInt], Field(description="Limit caps how many pull requests are returned: 1 to 100, default 30.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ProviderGithubPullsOut:
+        """Lists pull requests on one connected GitHub repository, most recently updated first.
+
+        Lists pull requests on one connected GitHub repository, most recently updated first. The repository must be in the caller's connected set or this answers 404.
+
+        :param owner: Owner is the GitHub account that holds the repository. (required)
+        :type owner: str
+        :param repo: Repo is the repository's name within that account. (required)
+        :type repo: str
+        :param state: State filters pull requests by GitHub state: \"open\" (default), \"closed\" or \"all\".
+        :type state: str
+        :param limit: Limit caps how many pull requests are returned: 1 to 100, default 30.
+        :type limit: int
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_provider_github_repos_by_owner_by_repo_pulls_serialize(
+            owner=owner,
+            repo=repo,
+            state=state,
+            limit=limit,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderGithubPullsOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_provider_github_repos_by_owner_by_repo_pulls_with_http_info(
+        self,
+        owner: Annotated[StrictStr, Field(description="Owner is the GitHub account that holds the repository.")],
+        repo: Annotated[StrictStr, Field(description="Repo is the repository's name within that account.")],
+        state: Annotated[Optional[StrictStr], Field(description="State filters pull requests by GitHub state: \"open\" (default), \"closed\" or \"all\".")] = None,
+        limit: Annotated[Optional[StrictInt], Field(description="Limit caps how many pull requests are returned: 1 to 100, default 30.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ProviderGithubPullsOut]:
+        """Lists pull requests on one connected GitHub repository, most recently updated first.
+
+        Lists pull requests on one connected GitHub repository, most recently updated first. The repository must be in the caller's connected set or this answers 404.
+
+        :param owner: Owner is the GitHub account that holds the repository. (required)
+        :type owner: str
+        :param repo: Repo is the repository's name within that account. (required)
+        :type repo: str
+        :param state: State filters pull requests by GitHub state: \"open\" (default), \"closed\" or \"all\".
+        :type state: str
+        :param limit: Limit caps how many pull requests are returned: 1 to 100, default 30.
+        :type limit: int
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_provider_github_repos_by_owner_by_repo_pulls_serialize(
+            owner=owner,
+            repo=repo,
+            state=state,
+            limit=limit,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderGithubPullsOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_provider_github_repos_by_owner_by_repo_pulls_without_preload_content(
+        self,
+        owner: Annotated[StrictStr, Field(description="Owner is the GitHub account that holds the repository.")],
+        repo: Annotated[StrictStr, Field(description="Repo is the repository's name within that account.")],
+        state: Annotated[Optional[StrictStr], Field(description="State filters pull requests by GitHub state: \"open\" (default), \"closed\" or \"all\".")] = None,
+        limit: Annotated[Optional[StrictInt], Field(description="Limit caps how many pull requests are returned: 1 to 100, default 30.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Lists pull requests on one connected GitHub repository, most recently updated first.
+
+        Lists pull requests on one connected GitHub repository, most recently updated first. The repository must be in the caller's connected set or this answers 404.
+
+        :param owner: Owner is the GitHub account that holds the repository. (required)
+        :type owner: str
+        :param repo: Repo is the repository's name within that account. (required)
+        :type repo: str
+        :param state: State filters pull requests by GitHub state: \"open\" (default), \"closed\" or \"all\".
+        :type state: str
+        :param limit: Limit caps how many pull requests are returned: 1 to 100, default 30.
+        :type limit: int
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_provider_github_repos_by_owner_by_repo_pulls_serialize(
+            owner=owner,
+            repo=repo,
+            state=state,
+            limit=limit,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderGithubPullsOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_provider_github_repos_by_owner_by_repo_pulls_serialize(
+        self,
+        owner,
+        repo,
+        state,
+        limit,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if owner is not None:
+            _path_params['owner'] = owner
+        if repo is not None:
+            _path_params['repo'] = repo
+        # process the query parameters
+        if state is not None:
+            
+            _query_params.append(('state', state))
+            
+        if limit is not None:
+            
+            _query_params.append(('limit', limit))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/provider/github/repos/{owner}/{repo}/pulls',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_provider_github_repos_by_owner_by_repo_pulls_by_number(
+        self,
+        owner: Annotated[StrictStr, Field(description="Owner is the GitHub account that holds the repository.")],
+        repo: Annotated[StrictStr, Field(description="Repo is the repository's name within that account.")],
+        number: Annotated[StrictInt, Field(description="Number is the pull request number within the repository.")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ProviderGithubPullDetailOut:
+        """Reads one pull request on a connected GitHub repository, including its changed files, commit statuses, check runs and mergeability.
+
+        Reads one pull request on a connected GitHub repository, including its changed files, commit statuses, check runs and mergeability. The repository must be in the caller's connected set or this answers 404.
+
+        :param owner: Owner is the GitHub account that holds the repository. (required)
+        :type owner: str
+        :param repo: Repo is the repository's name within that account. (required)
+        :type repo: str
+        :param number: Number is the pull request number within the repository. (required)
+        :type number: int
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_provider_github_repos_by_owner_by_repo_pulls_by_number_serialize(
+            owner=owner,
+            repo=repo,
+            number=number,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderGithubPullDetailOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_provider_github_repos_by_owner_by_repo_pulls_by_number_with_http_info(
+        self,
+        owner: Annotated[StrictStr, Field(description="Owner is the GitHub account that holds the repository.")],
+        repo: Annotated[StrictStr, Field(description="Repo is the repository's name within that account.")],
+        number: Annotated[StrictInt, Field(description="Number is the pull request number within the repository.")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ProviderGithubPullDetailOut]:
+        """Reads one pull request on a connected GitHub repository, including its changed files, commit statuses, check runs and mergeability.
+
+        Reads one pull request on a connected GitHub repository, including its changed files, commit statuses, check runs and mergeability. The repository must be in the caller's connected set or this answers 404.
+
+        :param owner: Owner is the GitHub account that holds the repository. (required)
+        :type owner: str
+        :param repo: Repo is the repository's name within that account. (required)
+        :type repo: str
+        :param number: Number is the pull request number within the repository. (required)
+        :type number: int
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_provider_github_repos_by_owner_by_repo_pulls_by_number_serialize(
+            owner=owner,
+            repo=repo,
+            number=number,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderGithubPullDetailOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_provider_github_repos_by_owner_by_repo_pulls_by_number_without_preload_content(
+        self,
+        owner: Annotated[StrictStr, Field(description="Owner is the GitHub account that holds the repository.")],
+        repo: Annotated[StrictStr, Field(description="Repo is the repository's name within that account.")],
+        number: Annotated[StrictInt, Field(description="Number is the pull request number within the repository.")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Reads one pull request on a connected GitHub repository, including its changed files, commit statuses, check runs and mergeability.
+
+        Reads one pull request on a connected GitHub repository, including its changed files, commit statuses, check runs and mergeability. The repository must be in the caller's connected set or this answers 404.
+
+        :param owner: Owner is the GitHub account that holds the repository. (required)
+        :type owner: str
+        :param repo: Repo is the repository's name within that account. (required)
+        :type repo: str
+        :param number: Number is the pull request number within the repository. (required)
+        :type number: int
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_provider_github_repos_by_owner_by_repo_pulls_by_number_serialize(
+            owner=owner,
+            repo=repo,
+            number=number,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderGithubPullDetailOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_provider_github_repos_by_owner_by_repo_pulls_by_number_serialize(
+        self,
+        owner,
+        repo,
+        number,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if owner is not None:
+            _path_params['owner'] = owner
+        if repo is not None:
+            _path_params['repo'] = repo
+        if number is not None:
+            _path_params['number'] = number
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/provider/github/repos/{owner}/{repo}/pulls/{number}',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
@@ -5272,6 +6482,1526 @@ class ProviderApi:
 
 
     @validate_call
+    def get_provider_google_calendar_events(
+        self,
+        calendar_id: Annotated[Optional[StrictStr], Field(description="CalendarID selects which calendar to query (defaults to \"primary\").")] = None,
+        time_min: Annotated[Optional[StrictStr], Field(description="TimeMin is an optional RFC 3339 lower bound (inclusive) for event end times.")] = None,
+        time_max: Annotated[Optional[StrictStr], Field(description="TimeMax is an optional RFC 3339 upper bound (exclusive) for event start times.")] = None,
+        q: Annotated[Optional[StrictStr], Field(description="Q is an optional free-text search query across summary, description, location, and attendees.")] = None,
+        max_results: Annotated[Optional[StrictInt], Field(description="MaxResults caps how many events are returned per page (1-100, default 25).")] = None,
+        page_token: Annotated[Optional[StrictStr], Field(description="PageToken continues listing from the previous response's nextPageToken.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ProviderGoogleCalendarListEventsOut:
+        """Lists upcoming or matching events on the signed-in caller's Google Calendar (defaulting to the \"primary\" calendar).
+
+        Lists upcoming or matching events on the signed-in caller's Google Calendar (defaulting to the \"primary\" calendar).
+
+        :param calendar_id: CalendarID selects which calendar to query (defaults to \"primary\").
+        :type calendar_id: str
+        :param time_min: TimeMin is an optional RFC 3339 lower bound (inclusive) for event end times.
+        :type time_min: str
+        :param time_max: TimeMax is an optional RFC 3339 upper bound (exclusive) for event start times.
+        :type time_max: str
+        :param q: Q is an optional free-text search query across summary, description, location, and attendees.
+        :type q: str
+        :param max_results: MaxResults caps how many events are returned per page (1-100, default 25).
+        :type max_results: int
+        :param page_token: PageToken continues listing from the previous response's nextPageToken.
+        :type page_token: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_provider_google_calendar_events_serialize(
+            calendar_id=calendar_id,
+            time_min=time_min,
+            time_max=time_max,
+            q=q,
+            max_results=max_results,
+            page_token=page_token,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderGoogleCalendarListEventsOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_provider_google_calendar_events_with_http_info(
+        self,
+        calendar_id: Annotated[Optional[StrictStr], Field(description="CalendarID selects which calendar to query (defaults to \"primary\").")] = None,
+        time_min: Annotated[Optional[StrictStr], Field(description="TimeMin is an optional RFC 3339 lower bound (inclusive) for event end times.")] = None,
+        time_max: Annotated[Optional[StrictStr], Field(description="TimeMax is an optional RFC 3339 upper bound (exclusive) for event start times.")] = None,
+        q: Annotated[Optional[StrictStr], Field(description="Q is an optional free-text search query across summary, description, location, and attendees.")] = None,
+        max_results: Annotated[Optional[StrictInt], Field(description="MaxResults caps how many events are returned per page (1-100, default 25).")] = None,
+        page_token: Annotated[Optional[StrictStr], Field(description="PageToken continues listing from the previous response's nextPageToken.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ProviderGoogleCalendarListEventsOut]:
+        """Lists upcoming or matching events on the signed-in caller's Google Calendar (defaulting to the \"primary\" calendar).
+
+        Lists upcoming or matching events on the signed-in caller's Google Calendar (defaulting to the \"primary\" calendar).
+
+        :param calendar_id: CalendarID selects which calendar to query (defaults to \"primary\").
+        :type calendar_id: str
+        :param time_min: TimeMin is an optional RFC 3339 lower bound (inclusive) for event end times.
+        :type time_min: str
+        :param time_max: TimeMax is an optional RFC 3339 upper bound (exclusive) for event start times.
+        :type time_max: str
+        :param q: Q is an optional free-text search query across summary, description, location, and attendees.
+        :type q: str
+        :param max_results: MaxResults caps how many events are returned per page (1-100, default 25).
+        :type max_results: int
+        :param page_token: PageToken continues listing from the previous response's nextPageToken.
+        :type page_token: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_provider_google_calendar_events_serialize(
+            calendar_id=calendar_id,
+            time_min=time_min,
+            time_max=time_max,
+            q=q,
+            max_results=max_results,
+            page_token=page_token,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderGoogleCalendarListEventsOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_provider_google_calendar_events_without_preload_content(
+        self,
+        calendar_id: Annotated[Optional[StrictStr], Field(description="CalendarID selects which calendar to query (defaults to \"primary\").")] = None,
+        time_min: Annotated[Optional[StrictStr], Field(description="TimeMin is an optional RFC 3339 lower bound (inclusive) for event end times.")] = None,
+        time_max: Annotated[Optional[StrictStr], Field(description="TimeMax is an optional RFC 3339 upper bound (exclusive) for event start times.")] = None,
+        q: Annotated[Optional[StrictStr], Field(description="Q is an optional free-text search query across summary, description, location, and attendees.")] = None,
+        max_results: Annotated[Optional[StrictInt], Field(description="MaxResults caps how many events are returned per page (1-100, default 25).")] = None,
+        page_token: Annotated[Optional[StrictStr], Field(description="PageToken continues listing from the previous response's nextPageToken.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Lists upcoming or matching events on the signed-in caller's Google Calendar (defaulting to the \"primary\" calendar).
+
+        Lists upcoming or matching events on the signed-in caller's Google Calendar (defaulting to the \"primary\" calendar).
+
+        :param calendar_id: CalendarID selects which calendar to query (defaults to \"primary\").
+        :type calendar_id: str
+        :param time_min: TimeMin is an optional RFC 3339 lower bound (inclusive) for event end times.
+        :type time_min: str
+        :param time_max: TimeMax is an optional RFC 3339 upper bound (exclusive) for event start times.
+        :type time_max: str
+        :param q: Q is an optional free-text search query across summary, description, location, and attendees.
+        :type q: str
+        :param max_results: MaxResults caps how many events are returned per page (1-100, default 25).
+        :type max_results: int
+        :param page_token: PageToken continues listing from the previous response's nextPageToken.
+        :type page_token: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_provider_google_calendar_events_serialize(
+            calendar_id=calendar_id,
+            time_min=time_min,
+            time_max=time_max,
+            q=q,
+            max_results=max_results,
+            page_token=page_token,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderGoogleCalendarListEventsOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_provider_google_calendar_events_serialize(
+        self,
+        calendar_id,
+        time_min,
+        time_max,
+        q,
+        max_results,
+        page_token,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        if calendar_id is not None:
+            
+            _query_params.append(('calendarId', calendar_id))
+            
+        if time_min is not None:
+            
+            _query_params.append(('timeMin', time_min))
+            
+        if time_max is not None:
+            
+            _query_params.append(('timeMax', time_max))
+            
+        if q is not None:
+            
+            _query_params.append(('q', q))
+            
+        if max_results is not None:
+            
+            _query_params.append(('maxResults', max_results))
+            
+        if page_token is not None:
+            
+            _query_params.append(('pageToken', page_token))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/provider/google/calendar/events',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_provider_google_drive_files(
+        self,
+        q: Annotated[Optional[StrictStr], Field(description="Q is an optional Google Drive query expression, e.g. \"name contains 'proposal'\".")] = None,
+        folder_id: Annotated[Optional[StrictStr], Field(description="FolderID restricts results to direct children of the given Drive folder ID.")] = None,
+        page_size: Annotated[Optional[StrictInt], Field(description="PageSize caps how many files are returned per page (1-100, default 25).")] = None,
+        page_token: Annotated[Optional[StrictStr], Field(description="PageToken continues listing from the previous response's nextPageToken.")] = None,
+        include_shared_drives: Annotated[Optional[StrictBool], Field(description="IncludeSharedDrives includes items from Shared Drives in addition to My Drive when true.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ProviderGoogleDriveListFilesOut:
+        """Lists or searches files in the signed-in caller's own Google Drive.
+
+        Lists or searches files in the signed-in caller's own Google Drive. Supports optional Drive query expressions, parent folder scoping, pagination, and Shared Drives.
+
+        :param q: Q is an optional Google Drive query expression, e.g. \"name contains 'proposal'\".
+        :type q: str
+        :param folder_id: FolderID restricts results to direct children of the given Drive folder ID.
+        :type folder_id: str
+        :param page_size: PageSize caps how many files are returned per page (1-100, default 25).
+        :type page_size: int
+        :param page_token: PageToken continues listing from the previous response's nextPageToken.
+        :type page_token: str
+        :param include_shared_drives: IncludeSharedDrives includes items from Shared Drives in addition to My Drive when true.
+        :type include_shared_drives: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_provider_google_drive_files_serialize(
+            q=q,
+            folder_id=folder_id,
+            page_size=page_size,
+            page_token=page_token,
+            include_shared_drives=include_shared_drives,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderGoogleDriveListFilesOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_provider_google_drive_files_with_http_info(
+        self,
+        q: Annotated[Optional[StrictStr], Field(description="Q is an optional Google Drive query expression, e.g. \"name contains 'proposal'\".")] = None,
+        folder_id: Annotated[Optional[StrictStr], Field(description="FolderID restricts results to direct children of the given Drive folder ID.")] = None,
+        page_size: Annotated[Optional[StrictInt], Field(description="PageSize caps how many files are returned per page (1-100, default 25).")] = None,
+        page_token: Annotated[Optional[StrictStr], Field(description="PageToken continues listing from the previous response's nextPageToken.")] = None,
+        include_shared_drives: Annotated[Optional[StrictBool], Field(description="IncludeSharedDrives includes items from Shared Drives in addition to My Drive when true.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ProviderGoogleDriveListFilesOut]:
+        """Lists or searches files in the signed-in caller's own Google Drive.
+
+        Lists or searches files in the signed-in caller's own Google Drive. Supports optional Drive query expressions, parent folder scoping, pagination, and Shared Drives.
+
+        :param q: Q is an optional Google Drive query expression, e.g. \"name contains 'proposal'\".
+        :type q: str
+        :param folder_id: FolderID restricts results to direct children of the given Drive folder ID.
+        :type folder_id: str
+        :param page_size: PageSize caps how many files are returned per page (1-100, default 25).
+        :type page_size: int
+        :param page_token: PageToken continues listing from the previous response's nextPageToken.
+        :type page_token: str
+        :param include_shared_drives: IncludeSharedDrives includes items from Shared Drives in addition to My Drive when true.
+        :type include_shared_drives: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_provider_google_drive_files_serialize(
+            q=q,
+            folder_id=folder_id,
+            page_size=page_size,
+            page_token=page_token,
+            include_shared_drives=include_shared_drives,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderGoogleDriveListFilesOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_provider_google_drive_files_without_preload_content(
+        self,
+        q: Annotated[Optional[StrictStr], Field(description="Q is an optional Google Drive query expression, e.g. \"name contains 'proposal'\".")] = None,
+        folder_id: Annotated[Optional[StrictStr], Field(description="FolderID restricts results to direct children of the given Drive folder ID.")] = None,
+        page_size: Annotated[Optional[StrictInt], Field(description="PageSize caps how many files are returned per page (1-100, default 25).")] = None,
+        page_token: Annotated[Optional[StrictStr], Field(description="PageToken continues listing from the previous response's nextPageToken.")] = None,
+        include_shared_drives: Annotated[Optional[StrictBool], Field(description="IncludeSharedDrives includes items from Shared Drives in addition to My Drive when true.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Lists or searches files in the signed-in caller's own Google Drive.
+
+        Lists or searches files in the signed-in caller's own Google Drive. Supports optional Drive query expressions, parent folder scoping, pagination, and Shared Drives.
+
+        :param q: Q is an optional Google Drive query expression, e.g. \"name contains 'proposal'\".
+        :type q: str
+        :param folder_id: FolderID restricts results to direct children of the given Drive folder ID.
+        :type folder_id: str
+        :param page_size: PageSize caps how many files are returned per page (1-100, default 25).
+        :type page_size: int
+        :param page_token: PageToken continues listing from the previous response's nextPageToken.
+        :type page_token: str
+        :param include_shared_drives: IncludeSharedDrives includes items from Shared Drives in addition to My Drive when true.
+        :type include_shared_drives: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_provider_google_drive_files_serialize(
+            q=q,
+            folder_id=folder_id,
+            page_size=page_size,
+            page_token=page_token,
+            include_shared_drives=include_shared_drives,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderGoogleDriveListFilesOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_provider_google_drive_files_serialize(
+        self,
+        q,
+        folder_id,
+        page_size,
+        page_token,
+        include_shared_drives,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        if q is not None:
+            
+            _query_params.append(('q', q))
+            
+        if folder_id is not None:
+            
+            _query_params.append(('folderId', folder_id))
+            
+        if page_size is not None:
+            
+            _query_params.append(('pageSize', page_size))
+            
+        if page_token is not None:
+            
+            _query_params.append(('pageToken', page_token))
+            
+        if include_shared_drives is not None:
+            
+            _query_params.append(('includeSharedDrives', include_shared_drives))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/provider/google/drive/files',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_provider_google_drive_files_by_id(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the Google Drive file ID from the :id path parameter.")],
+        include_content: Annotated[Optional[StrictBool], Field(description="IncludeContent exports or downloads readable text content alongside metadata when true (Google Docs as text/plain, Sheets as text/csv, Slides as text/plain, and plain text/JSON/Markdown/XML files capped at 256 KiB).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ProviderGoogleDriveFileDetailOut:
+        """Retrieves metadata for one file in the caller's Google Drive and optionally exports or downloads its text content (Google Docs as text/plain, Sheets as text/csv, Slides as text/plain, and text-based files capped at 256 KiB).
+
+        Retrieves metadata for one file in the caller's Google Drive and optionally exports or downloads its text content (Google Docs as text/plain, Sheets as text/csv, Slides as text/plain, and text-based files capped at 256 KiB).
+
+        :param id: ID is the Google Drive file ID from the :id path parameter. (required)
+        :type id: str
+        :param include_content: IncludeContent exports or downloads readable text content alongside metadata when true (Google Docs as text/plain, Sheets as text/csv, Slides as text/plain, and plain text/JSON/Markdown/XML files capped at 256 KiB).
+        :type include_content: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_provider_google_drive_files_by_id_serialize(
+            id=id,
+            include_content=include_content,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderGoogleDriveFileDetailOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_provider_google_drive_files_by_id_with_http_info(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the Google Drive file ID from the :id path parameter.")],
+        include_content: Annotated[Optional[StrictBool], Field(description="IncludeContent exports or downloads readable text content alongside metadata when true (Google Docs as text/plain, Sheets as text/csv, Slides as text/plain, and plain text/JSON/Markdown/XML files capped at 256 KiB).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ProviderGoogleDriveFileDetailOut]:
+        """Retrieves metadata for one file in the caller's Google Drive and optionally exports or downloads its text content (Google Docs as text/plain, Sheets as text/csv, Slides as text/plain, and text-based files capped at 256 KiB).
+
+        Retrieves metadata for one file in the caller's Google Drive and optionally exports or downloads its text content (Google Docs as text/plain, Sheets as text/csv, Slides as text/plain, and text-based files capped at 256 KiB).
+
+        :param id: ID is the Google Drive file ID from the :id path parameter. (required)
+        :type id: str
+        :param include_content: IncludeContent exports or downloads readable text content alongside metadata when true (Google Docs as text/plain, Sheets as text/csv, Slides as text/plain, and plain text/JSON/Markdown/XML files capped at 256 KiB).
+        :type include_content: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_provider_google_drive_files_by_id_serialize(
+            id=id,
+            include_content=include_content,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderGoogleDriveFileDetailOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_provider_google_drive_files_by_id_without_preload_content(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the Google Drive file ID from the :id path parameter.")],
+        include_content: Annotated[Optional[StrictBool], Field(description="IncludeContent exports or downloads readable text content alongside metadata when true (Google Docs as text/plain, Sheets as text/csv, Slides as text/plain, and plain text/JSON/Markdown/XML files capped at 256 KiB).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Retrieves metadata for one file in the caller's Google Drive and optionally exports or downloads its text content (Google Docs as text/plain, Sheets as text/csv, Slides as text/plain, and text-based files capped at 256 KiB).
+
+        Retrieves metadata for one file in the caller's Google Drive and optionally exports or downloads its text content (Google Docs as text/plain, Sheets as text/csv, Slides as text/plain, and text-based files capped at 256 KiB).
+
+        :param id: ID is the Google Drive file ID from the :id path parameter. (required)
+        :type id: str
+        :param include_content: IncludeContent exports or downloads readable text content alongside metadata when true (Google Docs as text/plain, Sheets as text/csv, Slides as text/plain, and plain text/JSON/Markdown/XML files capped at 256 KiB).
+        :type include_content: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_provider_google_drive_files_by_id_serialize(
+            id=id,
+            include_content=include_content,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderGoogleDriveFileDetailOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_provider_google_drive_files_by_id_serialize(
+        self,
+        id,
+        include_content,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if id is not None:
+            _path_params['id'] = id
+        # process the query parameters
+        if include_content is not None:
+            
+            _query_params.append(('includeContent', include_content))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/provider/google/drive/files/{id}',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_provider_google_gmail_messages(
+        self,
+        q: Annotated[Optional[StrictStr], Field(description="Q is an optional Gmail search query, e.g. \"from:alice@example.com is:unread\".")] = None,
+        max_results: Annotated[Optional[StrictInt], Field(description="MaxResults caps how many messages are returned per page (1-50, default 20).")] = None,
+        page_token: Annotated[Optional[StrictStr], Field(description="PageToken continues listing from the previous response's nextPageToken.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ProviderGoogleGmailListMessagesOut:
+        """Lists or searches messages in the signed-in caller's Gmail mailbox and returns header summaries (subject, from, to, date, snippet).
+
+        Lists or searches messages in the signed-in caller's Gmail mailbox and returns header summaries (subject, from, to, date, snippet).
+
+        :param q: Q is an optional Gmail search query, e.g. \"from:alice@example.com is:unread\".
+        :type q: str
+        :param max_results: MaxResults caps how many messages are returned per page (1-50, default 20).
+        :type max_results: int
+        :param page_token: PageToken continues listing from the previous response's nextPageToken.
+        :type page_token: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_provider_google_gmail_messages_serialize(
+            q=q,
+            max_results=max_results,
+            page_token=page_token,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderGoogleGmailListMessagesOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_provider_google_gmail_messages_with_http_info(
+        self,
+        q: Annotated[Optional[StrictStr], Field(description="Q is an optional Gmail search query, e.g. \"from:alice@example.com is:unread\".")] = None,
+        max_results: Annotated[Optional[StrictInt], Field(description="MaxResults caps how many messages are returned per page (1-50, default 20).")] = None,
+        page_token: Annotated[Optional[StrictStr], Field(description="PageToken continues listing from the previous response's nextPageToken.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ProviderGoogleGmailListMessagesOut]:
+        """Lists or searches messages in the signed-in caller's Gmail mailbox and returns header summaries (subject, from, to, date, snippet).
+
+        Lists or searches messages in the signed-in caller's Gmail mailbox and returns header summaries (subject, from, to, date, snippet).
+
+        :param q: Q is an optional Gmail search query, e.g. \"from:alice@example.com is:unread\".
+        :type q: str
+        :param max_results: MaxResults caps how many messages are returned per page (1-50, default 20).
+        :type max_results: int
+        :param page_token: PageToken continues listing from the previous response's nextPageToken.
+        :type page_token: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_provider_google_gmail_messages_serialize(
+            q=q,
+            max_results=max_results,
+            page_token=page_token,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderGoogleGmailListMessagesOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_provider_google_gmail_messages_without_preload_content(
+        self,
+        q: Annotated[Optional[StrictStr], Field(description="Q is an optional Gmail search query, e.g. \"from:alice@example.com is:unread\".")] = None,
+        max_results: Annotated[Optional[StrictInt], Field(description="MaxResults caps how many messages are returned per page (1-50, default 20).")] = None,
+        page_token: Annotated[Optional[StrictStr], Field(description="PageToken continues listing from the previous response's nextPageToken.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Lists or searches messages in the signed-in caller's Gmail mailbox and returns header summaries (subject, from, to, date, snippet).
+
+        Lists or searches messages in the signed-in caller's Gmail mailbox and returns header summaries (subject, from, to, date, snippet).
+
+        :param q: Q is an optional Gmail search query, e.g. \"from:alice@example.com is:unread\".
+        :type q: str
+        :param max_results: MaxResults caps how many messages are returned per page (1-50, default 20).
+        :type max_results: int
+        :param page_token: PageToken continues listing from the previous response's nextPageToken.
+        :type page_token: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_provider_google_gmail_messages_serialize(
+            q=q,
+            max_results=max_results,
+            page_token=page_token,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderGoogleGmailListMessagesOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_provider_google_gmail_messages_serialize(
+        self,
+        q,
+        max_results,
+        page_token,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        if q is not None:
+            
+            _query_params.append(('q', q))
+            
+        if max_results is not None:
+            
+            _query_params.append(('maxResults', max_results))
+            
+        if page_token is not None:
+            
+            _query_params.append(('pageToken', page_token))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/provider/google/gmail/messages',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_provider_google_gmail_messages_by_id(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the Gmail message ID from the :id path parameter.")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ProviderGoogleGmailMessageOut:
+        """Reads one full Gmail message (headers and decoded UTF-8 body, safely capped at 256 KiB) from the signed-in caller's mailbox.
+
+        Reads one full Gmail message (headers and decoded UTF-8 body, safely capped at 256 KiB) from the signed-in caller's mailbox.
+
+        :param id: ID is the Gmail message ID from the :id path parameter. (required)
+        :type id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_provider_google_gmail_messages_by_id_serialize(
+            id=id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderGoogleGmailMessageOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_provider_google_gmail_messages_by_id_with_http_info(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the Gmail message ID from the :id path parameter.")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ProviderGoogleGmailMessageOut]:
+        """Reads one full Gmail message (headers and decoded UTF-8 body, safely capped at 256 KiB) from the signed-in caller's mailbox.
+
+        Reads one full Gmail message (headers and decoded UTF-8 body, safely capped at 256 KiB) from the signed-in caller's mailbox.
+
+        :param id: ID is the Gmail message ID from the :id path parameter. (required)
+        :type id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_provider_google_gmail_messages_by_id_serialize(
+            id=id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderGoogleGmailMessageOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_provider_google_gmail_messages_by_id_without_preload_content(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the Gmail message ID from the :id path parameter.")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Reads one full Gmail message (headers and decoded UTF-8 body, safely capped at 256 KiB) from the signed-in caller's mailbox.
+
+        Reads one full Gmail message (headers and decoded UTF-8 body, safely capped at 256 KiB) from the signed-in caller's mailbox.
+
+        :param id: ID is the Gmail message ID from the :id path parameter. (required)
+        :type id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_provider_google_gmail_messages_by_id_serialize(
+            id=id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderGoogleGmailMessageOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_provider_google_gmail_messages_by_id_serialize(
+        self,
+        id,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if id is not None:
+            _path_params['id'] = id
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/provider/google/gmail/messages/{id}',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
     def get_provider_google_user(
         self,
         _request_timeout: Union[
@@ -5287,9 +8017,9 @@ class ProviderApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ProviderGoogleUserOut:
-        """Reports whether the caller has connected their own Google account in the org they act in, and as whom.
+        """Reports whether the caller has connected their own Google Workspace account in the org they act in, as whom, and which capabilities (Drive, Gmail read/send, Calendar) are granted.
 
-        Reports whether the caller has connected their own Google account in the org they act in, and as whom.
+        Reports whether the caller has connected their own Google Workspace account in the org they act in, as whom, and which capabilities (Drive, Gmail read/send, Calendar) are granted.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -5350,9 +8080,9 @@ class ProviderApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[ProviderGoogleUserOut]:
-        """Reports whether the caller has connected their own Google account in the org they act in, and as whom.
+        """Reports whether the caller has connected their own Google Workspace account in the org they act in, as whom, and which capabilities (Drive, Gmail read/send, Calendar) are granted.
 
-        Reports whether the caller has connected their own Google account in the org they act in, and as whom.
+        Reports whether the caller has connected their own Google Workspace account in the org they act in, as whom, and which capabilities (Drive, Gmail read/send, Calendar) are granted.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -5413,9 +8143,9 @@ class ProviderApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Reports whether the caller has connected their own Google account in the org they act in, and as whom.
+        """Reports whether the caller has connected their own Google Workspace account in the org they act in, as whom, and which capabilities (Drive, Gmail read/send, Calendar) are granted.
 
-        Reports whether the caller has connected their own Google account in the org they act in, and as whom.
+        Reports whether the caller has connected their own Google Workspace account in the org they act in, as whom, and which capabilities (Drive, Gmail read/send, Calendar) are granted.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -5739,6 +8469,1145 @@ class ProviderApi:
         return self.api_client.param_serialize(
             method='GET',
             resource_path='/v1/provider/google/user/callback',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_provider_quickbooks_accounts(
+        self,
+        realm_id: Annotated[Optional[StrictStr], Field(description="RealmID selects which connected QuickBooks company to query; optional when only one company is connected.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ProviderQuickbooksQueryOut:
+        """Queries the connected QuickBooks Online company's Chart of Accounts (`SELECT * FROM Account MAXRESULTS 1000`) using the org's KMS-custodied OAuth credential, automatically rotating expiring access tokens before calling Intuit.
+
+        Queries the connected QuickBooks Online company's Chart of Accounts (`SELECT * FROM Account MAXRESULTS 1000`) using the org's KMS-custodied OAuth credential, automatically rotating expiring access tokens before calling Intuit.
+
+        :param realm_id: RealmID selects which connected QuickBooks company to query; optional when only one company is connected.
+        :type realm_id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_provider_quickbooks_accounts_serialize(
+            realm_id=realm_id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderQuickbooksQueryOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_provider_quickbooks_accounts_with_http_info(
+        self,
+        realm_id: Annotated[Optional[StrictStr], Field(description="RealmID selects which connected QuickBooks company to query; optional when only one company is connected.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ProviderQuickbooksQueryOut]:
+        """Queries the connected QuickBooks Online company's Chart of Accounts (`SELECT * FROM Account MAXRESULTS 1000`) using the org's KMS-custodied OAuth credential, automatically rotating expiring access tokens before calling Intuit.
+
+        Queries the connected QuickBooks Online company's Chart of Accounts (`SELECT * FROM Account MAXRESULTS 1000`) using the org's KMS-custodied OAuth credential, automatically rotating expiring access tokens before calling Intuit.
+
+        :param realm_id: RealmID selects which connected QuickBooks company to query; optional when only one company is connected.
+        :type realm_id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_provider_quickbooks_accounts_serialize(
+            realm_id=realm_id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderQuickbooksQueryOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_provider_quickbooks_accounts_without_preload_content(
+        self,
+        realm_id: Annotated[Optional[StrictStr], Field(description="RealmID selects which connected QuickBooks company to query; optional when only one company is connected.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Queries the connected QuickBooks Online company's Chart of Accounts (`SELECT * FROM Account MAXRESULTS 1000`) using the org's KMS-custodied OAuth credential, automatically rotating expiring access tokens before calling Intuit.
+
+        Queries the connected QuickBooks Online company's Chart of Accounts (`SELECT * FROM Account MAXRESULTS 1000`) using the org's KMS-custodied OAuth credential, automatically rotating expiring access tokens before calling Intuit.
+
+        :param realm_id: RealmID selects which connected QuickBooks company to query; optional when only one company is connected.
+        :type realm_id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_provider_quickbooks_accounts_serialize(
+            realm_id=realm_id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderQuickbooksQueryOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_provider_quickbooks_accounts_serialize(
+        self,
+        realm_id,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        if realm_id is not None:
+            
+            _query_params.append(('realmId', realm_id))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/provider/quickbooks/accounts',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_provider_quickbooks_companies(
+        self,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ProviderQuickbooksCompaniesOut:
+        """Lists every QuickBooks Online company connected for the caller's org, including each company's Intuit realmId, display label, connection timestamp, and access-token expiry.
+
+        Lists every QuickBooks Online company connected for the caller's org, including each company's Intuit realmId, display label, connection timestamp, and access-token expiry. Tokens stay sealed in KMS and never appear in the response.
+
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_provider_quickbooks_companies_serialize(
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderQuickbooksCompaniesOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_provider_quickbooks_companies_with_http_info(
+        self,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ProviderQuickbooksCompaniesOut]:
+        """Lists every QuickBooks Online company connected for the caller's org, including each company's Intuit realmId, display label, connection timestamp, and access-token expiry.
+
+        Lists every QuickBooks Online company connected for the caller's org, including each company's Intuit realmId, display label, connection timestamp, and access-token expiry. Tokens stay sealed in KMS and never appear in the response.
+
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_provider_quickbooks_companies_serialize(
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderQuickbooksCompaniesOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_provider_quickbooks_companies_without_preload_content(
+        self,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Lists every QuickBooks Online company connected for the caller's org, including each company's Intuit realmId, display label, connection timestamp, and access-token expiry.
+
+        Lists every QuickBooks Online company connected for the caller's org, including each company's Intuit realmId, display label, connection timestamp, and access-token expiry. Tokens stay sealed in KMS and never appear in the response.
+
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_provider_quickbooks_companies_serialize(
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderQuickbooksCompaniesOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_provider_quickbooks_companies_serialize(
+        self,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/provider/quickbooks/companies',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_provider_quickbooks_reports_by_report(
+        self,
+        report: Annotated[StrictStr, Field(description="Report is the QuickBooks Online report name from the :report path parameter: ProfitAndLoss, BalanceSheet, TrialBalance, or GeneralLedger.")],
+        realm_id: Annotated[Optional[StrictStr], Field(description="RealmID selects which connected QuickBooks company to query; optional when only one company is connected.")] = None,
+        start_date: Annotated[Optional[StrictStr], Field(description="StartDate is the optional report start date in YYYY-MM-DD format.")] = None,
+        end_date: Annotated[Optional[StrictStr], Field(description="EndDate is the optional report end date in YYYY-MM-DD format.")] = None,
+        accounting_method: Annotated[Optional[StrictStr], Field(description="AccountingMethod selects \"Accrual\" (default) or \"Cash\" accounting basis.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ProviderQuickbooksReportOut:
+        """Fetches a live financial report (`ProfitAndLoss`, `BalanceSheet`, `TrialBalance`, or `GeneralLedger`) from QuickBooks Online for a connected company over an optional `start_date`..`end_date` window under `Accrual` (default) or `Cash` basis.
+
+        Fetches a live financial report (`ProfitAndLoss`, `BalanceSheet`, `TrialBalance`, or `GeneralLedger`) from QuickBooks Online for a connected company over an optional `start_date`..`end_date` window under `Accrual` (default) or `Cash` basis.
+
+        :param report: Report is the QuickBooks Online report name from the :report path parameter: ProfitAndLoss, BalanceSheet, TrialBalance, or GeneralLedger. (required)
+        :type report: str
+        :param realm_id: RealmID selects which connected QuickBooks company to query; optional when only one company is connected.
+        :type realm_id: str
+        :param start_date: StartDate is the optional report start date in YYYY-MM-DD format.
+        :type start_date: str
+        :param end_date: EndDate is the optional report end date in YYYY-MM-DD format.
+        :type end_date: str
+        :param accounting_method: AccountingMethod selects \"Accrual\" (default) or \"Cash\" accounting basis.
+        :type accounting_method: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_provider_quickbooks_reports_by_report_serialize(
+            report=report,
+            realm_id=realm_id,
+            start_date=start_date,
+            end_date=end_date,
+            accounting_method=accounting_method,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderQuickbooksReportOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_provider_quickbooks_reports_by_report_with_http_info(
+        self,
+        report: Annotated[StrictStr, Field(description="Report is the QuickBooks Online report name from the :report path parameter: ProfitAndLoss, BalanceSheet, TrialBalance, or GeneralLedger.")],
+        realm_id: Annotated[Optional[StrictStr], Field(description="RealmID selects which connected QuickBooks company to query; optional when only one company is connected.")] = None,
+        start_date: Annotated[Optional[StrictStr], Field(description="StartDate is the optional report start date in YYYY-MM-DD format.")] = None,
+        end_date: Annotated[Optional[StrictStr], Field(description="EndDate is the optional report end date in YYYY-MM-DD format.")] = None,
+        accounting_method: Annotated[Optional[StrictStr], Field(description="AccountingMethod selects \"Accrual\" (default) or \"Cash\" accounting basis.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ProviderQuickbooksReportOut]:
+        """Fetches a live financial report (`ProfitAndLoss`, `BalanceSheet`, `TrialBalance`, or `GeneralLedger`) from QuickBooks Online for a connected company over an optional `start_date`..`end_date` window under `Accrual` (default) or `Cash` basis.
+
+        Fetches a live financial report (`ProfitAndLoss`, `BalanceSheet`, `TrialBalance`, or `GeneralLedger`) from QuickBooks Online for a connected company over an optional `start_date`..`end_date` window under `Accrual` (default) or `Cash` basis.
+
+        :param report: Report is the QuickBooks Online report name from the :report path parameter: ProfitAndLoss, BalanceSheet, TrialBalance, or GeneralLedger. (required)
+        :type report: str
+        :param realm_id: RealmID selects which connected QuickBooks company to query; optional when only one company is connected.
+        :type realm_id: str
+        :param start_date: StartDate is the optional report start date in YYYY-MM-DD format.
+        :type start_date: str
+        :param end_date: EndDate is the optional report end date in YYYY-MM-DD format.
+        :type end_date: str
+        :param accounting_method: AccountingMethod selects \"Accrual\" (default) or \"Cash\" accounting basis.
+        :type accounting_method: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_provider_quickbooks_reports_by_report_serialize(
+            report=report,
+            realm_id=realm_id,
+            start_date=start_date,
+            end_date=end_date,
+            accounting_method=accounting_method,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderQuickbooksReportOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_provider_quickbooks_reports_by_report_without_preload_content(
+        self,
+        report: Annotated[StrictStr, Field(description="Report is the QuickBooks Online report name from the :report path parameter: ProfitAndLoss, BalanceSheet, TrialBalance, or GeneralLedger.")],
+        realm_id: Annotated[Optional[StrictStr], Field(description="RealmID selects which connected QuickBooks company to query; optional when only one company is connected.")] = None,
+        start_date: Annotated[Optional[StrictStr], Field(description="StartDate is the optional report start date in YYYY-MM-DD format.")] = None,
+        end_date: Annotated[Optional[StrictStr], Field(description="EndDate is the optional report end date in YYYY-MM-DD format.")] = None,
+        accounting_method: Annotated[Optional[StrictStr], Field(description="AccountingMethod selects \"Accrual\" (default) or \"Cash\" accounting basis.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Fetches a live financial report (`ProfitAndLoss`, `BalanceSheet`, `TrialBalance`, or `GeneralLedger`) from QuickBooks Online for a connected company over an optional `start_date`..`end_date` window under `Accrual` (default) or `Cash` basis.
+
+        Fetches a live financial report (`ProfitAndLoss`, `BalanceSheet`, `TrialBalance`, or `GeneralLedger`) from QuickBooks Online for a connected company over an optional `start_date`..`end_date` window under `Accrual` (default) or `Cash` basis.
+
+        :param report: Report is the QuickBooks Online report name from the :report path parameter: ProfitAndLoss, BalanceSheet, TrialBalance, or GeneralLedger. (required)
+        :type report: str
+        :param realm_id: RealmID selects which connected QuickBooks company to query; optional when only one company is connected.
+        :type realm_id: str
+        :param start_date: StartDate is the optional report start date in YYYY-MM-DD format.
+        :type start_date: str
+        :param end_date: EndDate is the optional report end date in YYYY-MM-DD format.
+        :type end_date: str
+        :param accounting_method: AccountingMethod selects \"Accrual\" (default) or \"Cash\" accounting basis.
+        :type accounting_method: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_provider_quickbooks_reports_by_report_serialize(
+            report=report,
+            realm_id=realm_id,
+            start_date=start_date,
+            end_date=end_date,
+            accounting_method=accounting_method,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderQuickbooksReportOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_provider_quickbooks_reports_by_report_serialize(
+        self,
+        report,
+        realm_id,
+        start_date,
+        end_date,
+        accounting_method,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if report is not None:
+            _path_params['report'] = report
+        # process the query parameters
+        if realm_id is not None:
+            
+            _query_params.append(('realmId', realm_id))
+            
+        if start_date is not None:
+            
+            _query_params.append(('start_date', start_date))
+            
+        if end_date is not None:
+            
+            _query_params.append(('end_date', end_date))
+            
+        if accounting_method is not None:
+            
+            _query_params.append(('accounting_method', accounting_method))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/provider/quickbooks/reports/{report}',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_provider_quickbooks_transactions(
+        self,
+        realm_id: Annotated[Optional[StrictStr], Field(description="RealmID selects which connected QuickBooks company to query; optional when only one company is connected.")] = None,
+        entity: Annotated[Optional[StrictStr], Field(description="Entity selects the QuickBooks transaction entity: JournalEntry (default), Purchase, Invoice, Bill, or Deposit.")] = None,
+        max: Annotated[Optional[StrictInt], Field(description="Max caps the maximum number of records returned (1..1000, default 200).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ProviderQuickbooksQueryOut:
+        """Queries live transaction records (`JournalEntry`, `Purchase`, `Invoice`, `Bill`, or `Deposit`) from a connected QuickBooks Online company.
+
+        Queries live transaction records (`JournalEntry`, `Purchase`, `Invoice`, `Bill`, or `Deposit`) from a connected QuickBooks Online company.
+
+        :param realm_id: RealmID selects which connected QuickBooks company to query; optional when only one company is connected.
+        :type realm_id: str
+        :param entity: Entity selects the QuickBooks transaction entity: JournalEntry (default), Purchase, Invoice, Bill, or Deposit.
+        :type entity: str
+        :param max: Max caps the maximum number of records returned (1..1000, default 200).
+        :type max: int
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_provider_quickbooks_transactions_serialize(
+            realm_id=realm_id,
+            entity=entity,
+            max=max,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderQuickbooksQueryOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_provider_quickbooks_transactions_with_http_info(
+        self,
+        realm_id: Annotated[Optional[StrictStr], Field(description="RealmID selects which connected QuickBooks company to query; optional when only one company is connected.")] = None,
+        entity: Annotated[Optional[StrictStr], Field(description="Entity selects the QuickBooks transaction entity: JournalEntry (default), Purchase, Invoice, Bill, or Deposit.")] = None,
+        max: Annotated[Optional[StrictInt], Field(description="Max caps the maximum number of records returned (1..1000, default 200).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ProviderQuickbooksQueryOut]:
+        """Queries live transaction records (`JournalEntry`, `Purchase`, `Invoice`, `Bill`, or `Deposit`) from a connected QuickBooks Online company.
+
+        Queries live transaction records (`JournalEntry`, `Purchase`, `Invoice`, `Bill`, or `Deposit`) from a connected QuickBooks Online company.
+
+        :param realm_id: RealmID selects which connected QuickBooks company to query; optional when only one company is connected.
+        :type realm_id: str
+        :param entity: Entity selects the QuickBooks transaction entity: JournalEntry (default), Purchase, Invoice, Bill, or Deposit.
+        :type entity: str
+        :param max: Max caps the maximum number of records returned (1..1000, default 200).
+        :type max: int
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_provider_quickbooks_transactions_serialize(
+            realm_id=realm_id,
+            entity=entity,
+            max=max,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderQuickbooksQueryOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_provider_quickbooks_transactions_without_preload_content(
+        self,
+        realm_id: Annotated[Optional[StrictStr], Field(description="RealmID selects which connected QuickBooks company to query; optional when only one company is connected.")] = None,
+        entity: Annotated[Optional[StrictStr], Field(description="Entity selects the QuickBooks transaction entity: JournalEntry (default), Purchase, Invoice, Bill, or Deposit.")] = None,
+        max: Annotated[Optional[StrictInt], Field(description="Max caps the maximum number of records returned (1..1000, default 200).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Queries live transaction records (`JournalEntry`, `Purchase`, `Invoice`, `Bill`, or `Deposit`) from a connected QuickBooks Online company.
+
+        Queries live transaction records (`JournalEntry`, `Purchase`, `Invoice`, `Bill`, or `Deposit`) from a connected QuickBooks Online company.
+
+        :param realm_id: RealmID selects which connected QuickBooks company to query; optional when only one company is connected.
+        :type realm_id: str
+        :param entity: Entity selects the QuickBooks transaction entity: JournalEntry (default), Purchase, Invoice, Bill, or Deposit.
+        :type entity: str
+        :param max: Max caps the maximum number of records returned (1..1000, default 200).
+        :type max: int
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_provider_quickbooks_transactions_serialize(
+            realm_id=realm_id,
+            entity=entity,
+            max=max,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderQuickbooksQueryOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_provider_quickbooks_transactions_serialize(
+        self,
+        realm_id,
+        entity,
+        max,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        if realm_id is not None:
+            
+            _query_params.append(('realmId', realm_id))
+            
+        if entity is not None:
+            
+            _query_params.append(('entity', entity))
+            
+        if max is not None:
+            
+            _query_params.append(('max', max))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/provider/quickbooks/transactions',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
@@ -9717,6 +13586,616 @@ class ProviderApi:
 
 
     @validate_call
+    def patch_provider_github_repos_by_owner_by_repo_pulls_by_number(
+        self,
+        owner: Annotated[StrictStr, Field(description="Owner is the GitHub account that holds the repository.")],
+        repo: Annotated[StrictStr, Field(description="Repo is the repository's name within that account.")],
+        number: Annotated[StrictInt, Field(description="Number is the pull request number within the repository.")],
+        provider_github_pull_update_in: ProviderGithubPullUpdateIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ProviderGithubPull:
+        """Edits an existing pull request (title, body, state or base branch) on a connected GitHub repository through the org's Hanzo Platform GitHub App installation (requiring org admin, including audited /v1/iam/assume support sessions) or through the caller's connected personal GitHub account.
+
+        Edits an existing pull request (title, body, state or base branch) on a connected GitHub repository through the org's Hanzo Platform GitHub App installation (requiring org admin, including audited /v1/iam/assume support sessions) or through the caller's connected personal GitHub account.
+
+        :param owner: Owner is the GitHub account that holds the repository. (required)
+        :type owner: str
+        :param repo: Repo is the repository's name within that account. (required)
+        :type repo: str
+        :param number: Number is the pull request number within the repository. (required)
+        :type number: int
+        :param provider_github_pull_update_in: (required)
+        :type provider_github_pull_update_in: ProviderGithubPullUpdateIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._patch_provider_github_repos_by_owner_by_repo_pulls_by_number_serialize(
+            owner=owner,
+            repo=repo,
+            number=number,
+            provider_github_pull_update_in=provider_github_pull_update_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderGithubPull",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def patch_provider_github_repos_by_owner_by_repo_pulls_by_number_with_http_info(
+        self,
+        owner: Annotated[StrictStr, Field(description="Owner is the GitHub account that holds the repository.")],
+        repo: Annotated[StrictStr, Field(description="Repo is the repository's name within that account.")],
+        number: Annotated[StrictInt, Field(description="Number is the pull request number within the repository.")],
+        provider_github_pull_update_in: ProviderGithubPullUpdateIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ProviderGithubPull]:
+        """Edits an existing pull request (title, body, state or base branch) on a connected GitHub repository through the org's Hanzo Platform GitHub App installation (requiring org admin, including audited /v1/iam/assume support sessions) or through the caller's connected personal GitHub account.
+
+        Edits an existing pull request (title, body, state or base branch) on a connected GitHub repository through the org's Hanzo Platform GitHub App installation (requiring org admin, including audited /v1/iam/assume support sessions) or through the caller's connected personal GitHub account.
+
+        :param owner: Owner is the GitHub account that holds the repository. (required)
+        :type owner: str
+        :param repo: Repo is the repository's name within that account. (required)
+        :type repo: str
+        :param number: Number is the pull request number within the repository. (required)
+        :type number: int
+        :param provider_github_pull_update_in: (required)
+        :type provider_github_pull_update_in: ProviderGithubPullUpdateIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._patch_provider_github_repos_by_owner_by_repo_pulls_by_number_serialize(
+            owner=owner,
+            repo=repo,
+            number=number,
+            provider_github_pull_update_in=provider_github_pull_update_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderGithubPull",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def patch_provider_github_repos_by_owner_by_repo_pulls_by_number_without_preload_content(
+        self,
+        owner: Annotated[StrictStr, Field(description="Owner is the GitHub account that holds the repository.")],
+        repo: Annotated[StrictStr, Field(description="Repo is the repository's name within that account.")],
+        number: Annotated[StrictInt, Field(description="Number is the pull request number within the repository.")],
+        provider_github_pull_update_in: ProviderGithubPullUpdateIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Edits an existing pull request (title, body, state or base branch) on a connected GitHub repository through the org's Hanzo Platform GitHub App installation (requiring org admin, including audited /v1/iam/assume support sessions) or through the caller's connected personal GitHub account.
+
+        Edits an existing pull request (title, body, state or base branch) on a connected GitHub repository through the org's Hanzo Platform GitHub App installation (requiring org admin, including audited /v1/iam/assume support sessions) or through the caller's connected personal GitHub account.
+
+        :param owner: Owner is the GitHub account that holds the repository. (required)
+        :type owner: str
+        :param repo: Repo is the repository's name within that account. (required)
+        :type repo: str
+        :param number: Number is the pull request number within the repository. (required)
+        :type number: int
+        :param provider_github_pull_update_in: (required)
+        :type provider_github_pull_update_in: ProviderGithubPullUpdateIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._patch_provider_github_repos_by_owner_by_repo_pulls_by_number_serialize(
+            owner=owner,
+            repo=repo,
+            number=number,
+            provider_github_pull_update_in=provider_github_pull_update_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderGithubPull",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _patch_provider_github_repos_by_owner_by_repo_pulls_by_number_serialize(
+        self,
+        owner,
+        repo,
+        number,
+        provider_github_pull_update_in,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if owner is not None:
+            _path_params['owner'] = owner
+        if repo is not None:
+            _path_params['repo'] = repo
+        if number is not None:
+            _path_params['number'] = number
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if provider_github_pull_update_in is not None:
+            _body_params = provider_github_pull_update_in
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='PATCH',
+            resource_path='/v1/provider/github/repos/{owner}/{repo}/pulls/{number}',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def patch_provider_google_calendar_events_by_id(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the Google Calendar event ID from the :id path parameter.")],
+        provider_google_calendar_update_event_in: ProviderGoogleCalendarUpdateEventIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ProviderGoogleCalendarEvent:
+        """Updates one or more fields of an existing event on the signed-in caller's Google Calendar.
+
+        Updates one or more fields of an existing event on the signed-in caller's Google Calendar.
+
+        :param id: ID is the Google Calendar event ID from the :id path parameter. (required)
+        :type id: str
+        :param provider_google_calendar_update_event_in: (required)
+        :type provider_google_calendar_update_event_in: ProviderGoogleCalendarUpdateEventIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._patch_provider_google_calendar_events_by_id_serialize(
+            id=id,
+            provider_google_calendar_update_event_in=provider_google_calendar_update_event_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderGoogleCalendarEvent",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def patch_provider_google_calendar_events_by_id_with_http_info(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the Google Calendar event ID from the :id path parameter.")],
+        provider_google_calendar_update_event_in: ProviderGoogleCalendarUpdateEventIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ProviderGoogleCalendarEvent]:
+        """Updates one or more fields of an existing event on the signed-in caller's Google Calendar.
+
+        Updates one or more fields of an existing event on the signed-in caller's Google Calendar.
+
+        :param id: ID is the Google Calendar event ID from the :id path parameter. (required)
+        :type id: str
+        :param provider_google_calendar_update_event_in: (required)
+        :type provider_google_calendar_update_event_in: ProviderGoogleCalendarUpdateEventIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._patch_provider_google_calendar_events_by_id_serialize(
+            id=id,
+            provider_google_calendar_update_event_in=provider_google_calendar_update_event_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderGoogleCalendarEvent",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def patch_provider_google_calendar_events_by_id_without_preload_content(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the Google Calendar event ID from the :id path parameter.")],
+        provider_google_calendar_update_event_in: ProviderGoogleCalendarUpdateEventIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Updates one or more fields of an existing event on the signed-in caller's Google Calendar.
+
+        Updates one or more fields of an existing event on the signed-in caller's Google Calendar.
+
+        :param id: ID is the Google Calendar event ID from the :id path parameter. (required)
+        :type id: str
+        :param provider_google_calendar_update_event_in: (required)
+        :type provider_google_calendar_update_event_in: ProviderGoogleCalendarUpdateEventIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._patch_provider_google_calendar_events_by_id_serialize(
+            id=id,
+            provider_google_calendar_update_event_in=provider_google_calendar_update_event_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderGoogleCalendarEvent",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _patch_provider_google_calendar_events_by_id_serialize(
+        self,
+        id,
+        provider_google_calendar_update_event_in,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if id is not None:
+            _path_params['id'] = id
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if provider_google_calendar_update_event_in is not None:
+            _body_params = provider_google_calendar_update_event_in
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='PATCH',
+            resource_path='/v1/provider/google/calendar/events/{id}',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
     def post_connection_by_id_refresh(
         self,
         id: Annotated[StrictStr, Field(description="ID is the connector id, provider + \":\" + label (\"openai:default\") — the auth-profile-id shape. Another user's id is simply no row, so 404.")],
@@ -13554,6 +18033,951 @@ class ProviderApi:
 
 
     @validate_call
+    def post_provider_github_repos_by_owner_by_repo_pulls(
+        self,
+        owner: Annotated[StrictStr, Field(description="Owner is the GitHub account that holds the repository.")],
+        repo: Annotated[StrictStr, Field(description="Repo is the repository's name within that account.")],
+        provider_github_pull_create_in: ProviderGithubPullCreateIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ProviderGithubPull:
+        """Opens a new pull request on a connected GitHub repository through the org's Hanzo Platform GitHub App installation (requiring org admin, including audited /v1/iam/assume support sessions) or through the caller's connected personal GitHub account.
+
+        Opens a new pull request on a connected GitHub repository through the org's Hanzo Platform GitHub App installation (requiring org admin, including audited /v1/iam/assume support sessions) or through the caller's connected personal GitHub account.
+
+        :param owner: Owner is the GitHub account that holds the repository. (required)
+        :type owner: str
+        :param repo: Repo is the repository's name within that account. (required)
+        :type repo: str
+        :param provider_github_pull_create_in: (required)
+        :type provider_github_pull_create_in: ProviderGithubPullCreateIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_provider_github_repos_by_owner_by_repo_pulls_serialize(
+            owner=owner,
+            repo=repo,
+            provider_github_pull_create_in=provider_github_pull_create_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '201': "ProviderGithubPull",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_provider_github_repos_by_owner_by_repo_pulls_with_http_info(
+        self,
+        owner: Annotated[StrictStr, Field(description="Owner is the GitHub account that holds the repository.")],
+        repo: Annotated[StrictStr, Field(description="Repo is the repository's name within that account.")],
+        provider_github_pull_create_in: ProviderGithubPullCreateIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ProviderGithubPull]:
+        """Opens a new pull request on a connected GitHub repository through the org's Hanzo Platform GitHub App installation (requiring org admin, including audited /v1/iam/assume support sessions) or through the caller's connected personal GitHub account.
+
+        Opens a new pull request on a connected GitHub repository through the org's Hanzo Platform GitHub App installation (requiring org admin, including audited /v1/iam/assume support sessions) or through the caller's connected personal GitHub account.
+
+        :param owner: Owner is the GitHub account that holds the repository. (required)
+        :type owner: str
+        :param repo: Repo is the repository's name within that account. (required)
+        :type repo: str
+        :param provider_github_pull_create_in: (required)
+        :type provider_github_pull_create_in: ProviderGithubPullCreateIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_provider_github_repos_by_owner_by_repo_pulls_serialize(
+            owner=owner,
+            repo=repo,
+            provider_github_pull_create_in=provider_github_pull_create_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '201': "ProviderGithubPull",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_provider_github_repos_by_owner_by_repo_pulls_without_preload_content(
+        self,
+        owner: Annotated[StrictStr, Field(description="Owner is the GitHub account that holds the repository.")],
+        repo: Annotated[StrictStr, Field(description="Repo is the repository's name within that account.")],
+        provider_github_pull_create_in: ProviderGithubPullCreateIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Opens a new pull request on a connected GitHub repository through the org's Hanzo Platform GitHub App installation (requiring org admin, including audited /v1/iam/assume support sessions) or through the caller's connected personal GitHub account.
+
+        Opens a new pull request on a connected GitHub repository through the org's Hanzo Platform GitHub App installation (requiring org admin, including audited /v1/iam/assume support sessions) or through the caller's connected personal GitHub account.
+
+        :param owner: Owner is the GitHub account that holds the repository. (required)
+        :type owner: str
+        :param repo: Repo is the repository's name within that account. (required)
+        :type repo: str
+        :param provider_github_pull_create_in: (required)
+        :type provider_github_pull_create_in: ProviderGithubPullCreateIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_provider_github_repos_by_owner_by_repo_pulls_serialize(
+            owner=owner,
+            repo=repo,
+            provider_github_pull_create_in=provider_github_pull_create_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '201': "ProviderGithubPull",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_provider_github_repos_by_owner_by_repo_pulls_serialize(
+        self,
+        owner,
+        repo,
+        provider_github_pull_create_in,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if owner is not None:
+            _path_params['owner'] = owner
+        if repo is not None:
+            _path_params['repo'] = repo
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if provider_github_pull_create_in is not None:
+            _body_params = provider_github_pull_create_in
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/provider/github/repos/{owner}/{repo}/pulls',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def post_provider_github_repos_by_owner_by_repo_pulls_by_number_comments(
+        self,
+        owner: Annotated[StrictStr, Field(description="Owner is the GitHub account that holds the repository.")],
+        repo: Annotated[StrictStr, Field(description="Repo is the repository's name within that account.")],
+        number: Annotated[StrictInt, Field(description="Number is the pull request number within the repository.")],
+        provider_github_pull_comment_in: ProviderGithubPullCommentIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ProviderGithubPullCommentOut:
+        """Posts a conversation comment on a pull request on a connected GitHub repository through the org's Hanzo Platform GitHub App installation (requiring org admin, including audited /v1/iam/assume support sessions) or through the caller's connected personal GitHub account.
+
+        Posts a conversation comment on a pull request on a connected GitHub repository through the org's Hanzo Platform GitHub App installation (requiring org admin, including audited /v1/iam/assume support sessions) or through the caller's connected personal GitHub account.
+
+        :param owner: Owner is the GitHub account that holds the repository. (required)
+        :type owner: str
+        :param repo: Repo is the repository's name within that account. (required)
+        :type repo: str
+        :param number: Number is the pull request number within the repository. (required)
+        :type number: int
+        :param provider_github_pull_comment_in: (required)
+        :type provider_github_pull_comment_in: ProviderGithubPullCommentIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_provider_github_repos_by_owner_by_repo_pulls_by_number_comments_serialize(
+            owner=owner,
+            repo=repo,
+            number=number,
+            provider_github_pull_comment_in=provider_github_pull_comment_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '201': "ProviderGithubPullCommentOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_provider_github_repos_by_owner_by_repo_pulls_by_number_comments_with_http_info(
+        self,
+        owner: Annotated[StrictStr, Field(description="Owner is the GitHub account that holds the repository.")],
+        repo: Annotated[StrictStr, Field(description="Repo is the repository's name within that account.")],
+        number: Annotated[StrictInt, Field(description="Number is the pull request number within the repository.")],
+        provider_github_pull_comment_in: ProviderGithubPullCommentIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ProviderGithubPullCommentOut]:
+        """Posts a conversation comment on a pull request on a connected GitHub repository through the org's Hanzo Platform GitHub App installation (requiring org admin, including audited /v1/iam/assume support sessions) or through the caller's connected personal GitHub account.
+
+        Posts a conversation comment on a pull request on a connected GitHub repository through the org's Hanzo Platform GitHub App installation (requiring org admin, including audited /v1/iam/assume support sessions) or through the caller's connected personal GitHub account.
+
+        :param owner: Owner is the GitHub account that holds the repository. (required)
+        :type owner: str
+        :param repo: Repo is the repository's name within that account. (required)
+        :type repo: str
+        :param number: Number is the pull request number within the repository. (required)
+        :type number: int
+        :param provider_github_pull_comment_in: (required)
+        :type provider_github_pull_comment_in: ProviderGithubPullCommentIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_provider_github_repos_by_owner_by_repo_pulls_by_number_comments_serialize(
+            owner=owner,
+            repo=repo,
+            number=number,
+            provider_github_pull_comment_in=provider_github_pull_comment_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '201': "ProviderGithubPullCommentOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_provider_github_repos_by_owner_by_repo_pulls_by_number_comments_without_preload_content(
+        self,
+        owner: Annotated[StrictStr, Field(description="Owner is the GitHub account that holds the repository.")],
+        repo: Annotated[StrictStr, Field(description="Repo is the repository's name within that account.")],
+        number: Annotated[StrictInt, Field(description="Number is the pull request number within the repository.")],
+        provider_github_pull_comment_in: ProviderGithubPullCommentIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Posts a conversation comment on a pull request on a connected GitHub repository through the org's Hanzo Platform GitHub App installation (requiring org admin, including audited /v1/iam/assume support sessions) or through the caller's connected personal GitHub account.
+
+        Posts a conversation comment on a pull request on a connected GitHub repository through the org's Hanzo Platform GitHub App installation (requiring org admin, including audited /v1/iam/assume support sessions) or through the caller's connected personal GitHub account.
+
+        :param owner: Owner is the GitHub account that holds the repository. (required)
+        :type owner: str
+        :param repo: Repo is the repository's name within that account. (required)
+        :type repo: str
+        :param number: Number is the pull request number within the repository. (required)
+        :type number: int
+        :param provider_github_pull_comment_in: (required)
+        :type provider_github_pull_comment_in: ProviderGithubPullCommentIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_provider_github_repos_by_owner_by_repo_pulls_by_number_comments_serialize(
+            owner=owner,
+            repo=repo,
+            number=number,
+            provider_github_pull_comment_in=provider_github_pull_comment_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '201': "ProviderGithubPullCommentOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_provider_github_repos_by_owner_by_repo_pulls_by_number_comments_serialize(
+        self,
+        owner,
+        repo,
+        number,
+        provider_github_pull_comment_in,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if owner is not None:
+            _path_params['owner'] = owner
+        if repo is not None:
+            _path_params['repo'] = repo
+        if number is not None:
+            _path_params['number'] = number
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if provider_github_pull_comment_in is not None:
+            _body_params = provider_github_pull_comment_in
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/provider/github/repos/{owner}/{repo}/pulls/{number}/comments',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def post_provider_github_repos_by_owner_by_repo_pulls_by_number_merge(
+        self,
+        owner: Annotated[StrictStr, Field(description="Owner is the GitHub account that holds the repository.")],
+        repo: Annotated[StrictStr, Field(description="Repo is the repository's name within that account.")],
+        number: Annotated[StrictInt, Field(description="Number is the pull request number within the repository.")],
+        provider_github_pull_merge_in: ProviderGithubPullMergeIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ProviderGithubPullMergeOut:
+        """Merges one pull request on a connected GitHub repository through the org's Hanzo Platform GitHub App installation (requiring org admin, including audited /v1/iam/assume support sessions) or through the caller's connected personal GitHub account.
+
+        Merges one pull request on a connected GitHub repository through the org's Hanzo Platform GitHub App installation (requiring org admin, including audited /v1/iam/assume support sessions) or through the caller's connected personal GitHub account.
+
+        :param owner: Owner is the GitHub account that holds the repository. (required)
+        :type owner: str
+        :param repo: Repo is the repository's name within that account. (required)
+        :type repo: str
+        :param number: Number is the pull request number within the repository. (required)
+        :type number: int
+        :param provider_github_pull_merge_in: (required)
+        :type provider_github_pull_merge_in: ProviderGithubPullMergeIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_provider_github_repos_by_owner_by_repo_pulls_by_number_merge_serialize(
+            owner=owner,
+            repo=repo,
+            number=number,
+            provider_github_pull_merge_in=provider_github_pull_merge_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderGithubPullMergeOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_provider_github_repos_by_owner_by_repo_pulls_by_number_merge_with_http_info(
+        self,
+        owner: Annotated[StrictStr, Field(description="Owner is the GitHub account that holds the repository.")],
+        repo: Annotated[StrictStr, Field(description="Repo is the repository's name within that account.")],
+        number: Annotated[StrictInt, Field(description="Number is the pull request number within the repository.")],
+        provider_github_pull_merge_in: ProviderGithubPullMergeIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ProviderGithubPullMergeOut]:
+        """Merges one pull request on a connected GitHub repository through the org's Hanzo Platform GitHub App installation (requiring org admin, including audited /v1/iam/assume support sessions) or through the caller's connected personal GitHub account.
+
+        Merges one pull request on a connected GitHub repository through the org's Hanzo Platform GitHub App installation (requiring org admin, including audited /v1/iam/assume support sessions) or through the caller's connected personal GitHub account.
+
+        :param owner: Owner is the GitHub account that holds the repository. (required)
+        :type owner: str
+        :param repo: Repo is the repository's name within that account. (required)
+        :type repo: str
+        :param number: Number is the pull request number within the repository. (required)
+        :type number: int
+        :param provider_github_pull_merge_in: (required)
+        :type provider_github_pull_merge_in: ProviderGithubPullMergeIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_provider_github_repos_by_owner_by_repo_pulls_by_number_merge_serialize(
+            owner=owner,
+            repo=repo,
+            number=number,
+            provider_github_pull_merge_in=provider_github_pull_merge_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderGithubPullMergeOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_provider_github_repos_by_owner_by_repo_pulls_by_number_merge_without_preload_content(
+        self,
+        owner: Annotated[StrictStr, Field(description="Owner is the GitHub account that holds the repository.")],
+        repo: Annotated[StrictStr, Field(description="Repo is the repository's name within that account.")],
+        number: Annotated[StrictInt, Field(description="Number is the pull request number within the repository.")],
+        provider_github_pull_merge_in: ProviderGithubPullMergeIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Merges one pull request on a connected GitHub repository through the org's Hanzo Platform GitHub App installation (requiring org admin, including audited /v1/iam/assume support sessions) or through the caller's connected personal GitHub account.
+
+        Merges one pull request on a connected GitHub repository through the org's Hanzo Platform GitHub App installation (requiring org admin, including audited /v1/iam/assume support sessions) or through the caller's connected personal GitHub account.
+
+        :param owner: Owner is the GitHub account that holds the repository. (required)
+        :type owner: str
+        :param repo: Repo is the repository's name within that account. (required)
+        :type repo: str
+        :param number: Number is the pull request number within the repository. (required)
+        :type number: int
+        :param provider_github_pull_merge_in: (required)
+        :type provider_github_pull_merge_in: ProviderGithubPullMergeIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_provider_github_repos_by_owner_by_repo_pulls_by_number_merge_serialize(
+            owner=owner,
+            repo=repo,
+            number=number,
+            provider_github_pull_merge_in=provider_github_pull_merge_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderGithubPullMergeOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_provider_github_repos_by_owner_by_repo_pulls_by_number_merge_serialize(
+        self,
+        owner,
+        repo,
+        number,
+        provider_github_pull_merge_in,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if owner is not None:
+            _path_params['owner'] = owner
+        if repo is not None:
+            _path_params['repo'] = repo
+        if number is not None:
+            _path_params['number'] = number
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if provider_github_pull_merge_in is not None:
+            _body_params = provider_github_pull_merge_in
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/provider/github/repos/{owner}/{repo}/pulls/{number}/merge',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
     def post_provider_github_repos_by_repo_pages(
         self,
         repo: Annotated[StrictStr, Field(description="Repo is the repository, from the :repo path segment.")],
@@ -15689,6 +21113,1907 @@ class ProviderApi:
 
 
     @validate_call
+    def post_provider_gitlab_webhook(
+        self,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> None:
+        """GitLab webhook
+
+        The address GitLab delivers Merge Request, Issue, Note, and Push hooks to. Each verified delivery is handed to the automations engine as a verified `gitlab` trigger (skipping bot actors to prevent automation loops), enabling unified tri-forge (Factory, GitHub, GitLab) triage into Hanzo Inbox.  Authentication is the secret token GitLab echoes in `X-Gitlab-Token`, verified fail-closed in constant time against the organization's KMS secret (with `GITLAB_WEBHOOK_SECRET` fallback for group/system hooks). Missing or invalid tokens are refused with 401; unknown organizations and unsupported event kinds answer a benign 200 so GitLab does not retry-storm.  The caller here is the PLATFORM, not a Hanzo tenant, so there is no bearer and no principal. The signature check IS the authentication, and it fails closed. The tenant is never read from the payload either: it is resolved from the verified platform identifier through the connection map, so an event from a workspace nobody connected does nothing. Refusals are written with their own status rather than being flattened to a 500, so a rejected signature reads as 401 and a malformed body as 400.
+
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_provider_gitlab_webhook_serialize(
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_provider_gitlab_webhook_with_http_info(
+        self,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[None]:
+        """GitLab webhook
+
+        The address GitLab delivers Merge Request, Issue, Note, and Push hooks to. Each verified delivery is handed to the automations engine as a verified `gitlab` trigger (skipping bot actors to prevent automation loops), enabling unified tri-forge (Factory, GitHub, GitLab) triage into Hanzo Inbox.  Authentication is the secret token GitLab echoes in `X-Gitlab-Token`, verified fail-closed in constant time against the organization's KMS secret (with `GITLAB_WEBHOOK_SECRET` fallback for group/system hooks). Missing or invalid tokens are refused with 401; unknown organizations and unsupported event kinds answer a benign 200 so GitLab does not retry-storm.  The caller here is the PLATFORM, not a Hanzo tenant, so there is no bearer and no principal. The signature check IS the authentication, and it fails closed. The tenant is never read from the payload either: it is resolved from the verified platform identifier through the connection map, so an event from a workspace nobody connected does nothing. Refusals are written with their own status rather than being flattened to a 500, so a rejected signature reads as 401 and a malformed body as 400.
+
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_provider_gitlab_webhook_serialize(
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_provider_gitlab_webhook_without_preload_content(
+        self,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """GitLab webhook
+
+        The address GitLab delivers Merge Request, Issue, Note, and Push hooks to. Each verified delivery is handed to the automations engine as a verified `gitlab` trigger (skipping bot actors to prevent automation loops), enabling unified tri-forge (Factory, GitHub, GitLab) triage into Hanzo Inbox.  Authentication is the secret token GitLab echoes in `X-Gitlab-Token`, verified fail-closed in constant time against the organization's KMS secret (with `GITLAB_WEBHOOK_SECRET` fallback for group/system hooks). Missing or invalid tokens are refused with 401; unknown organizations and unsupported event kinds answer a benign 200 so GitLab does not retry-storm.  The caller here is the PLATFORM, not a Hanzo tenant, so there is no bearer and no principal. The signature check IS the authentication, and it fails closed. The tenant is never read from the payload either: it is resolved from the verified platform identifier through the connection map, so an event from a workspace nobody connected does nothing. Refusals are written with their own status rather than being flattened to a 500, so a rejected signature reads as 401 and a malformed body as 400.
+
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_provider_gitlab_webhook_serialize(
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_provider_gitlab_webhook_serialize(
+        self,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/provider/gitlab/webhook',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def post_provider_google_calendar_events(
+        self,
+        provider_google_calendar_create_event_in: ProviderGoogleCalendarCreateEventIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ProviderGoogleCalendarEvent:
+        """Creates a new event on the signed-in caller's Google Calendar and records the mutation in the audit trail.
+
+        Creates a new event on the signed-in caller's Google Calendar and records the mutation in the audit trail.
+
+        :param provider_google_calendar_create_event_in: (required)
+        :type provider_google_calendar_create_event_in: ProviderGoogleCalendarCreateEventIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_provider_google_calendar_events_serialize(
+            provider_google_calendar_create_event_in=provider_google_calendar_create_event_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '201': "ProviderGoogleCalendarEvent",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_provider_google_calendar_events_with_http_info(
+        self,
+        provider_google_calendar_create_event_in: ProviderGoogleCalendarCreateEventIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ProviderGoogleCalendarEvent]:
+        """Creates a new event on the signed-in caller's Google Calendar and records the mutation in the audit trail.
+
+        Creates a new event on the signed-in caller's Google Calendar and records the mutation in the audit trail.
+
+        :param provider_google_calendar_create_event_in: (required)
+        :type provider_google_calendar_create_event_in: ProviderGoogleCalendarCreateEventIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_provider_google_calendar_events_serialize(
+            provider_google_calendar_create_event_in=provider_google_calendar_create_event_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '201': "ProviderGoogleCalendarEvent",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_provider_google_calendar_events_without_preload_content(
+        self,
+        provider_google_calendar_create_event_in: ProviderGoogleCalendarCreateEventIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Creates a new event on the signed-in caller's Google Calendar and records the mutation in the audit trail.
+
+        Creates a new event on the signed-in caller's Google Calendar and records the mutation in the audit trail.
+
+        :param provider_google_calendar_create_event_in: (required)
+        :type provider_google_calendar_create_event_in: ProviderGoogleCalendarCreateEventIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_provider_google_calendar_events_serialize(
+            provider_google_calendar_create_event_in=provider_google_calendar_create_event_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '201': "ProviderGoogleCalendarEvent",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_provider_google_calendar_events_serialize(
+        self,
+        provider_google_calendar_create_event_in,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if provider_google_calendar_create_event_in is not None:
+            _body_params = provider_google_calendar_create_event_in
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/provider/google/calendar/events',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def post_provider_google_drive_files(
+        self,
+        provider_google_drive_upload_file_in: ProviderGoogleDriveUploadFileIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ProviderGoogleDriveFile:
+        """Uploads a new file or updates an existing file (when fileId is provided) in the signed-in caller's Google Drive using multipart upload.
+
+        Uploads a new file or updates an existing file (when fileId is provided) in the signed-in caller's Google Drive using multipart upload. Accepts either plain UTF-8 text (`content`) or base64 binary (`contentBase64`).
+
+        :param provider_google_drive_upload_file_in: (required)
+        :type provider_google_drive_upload_file_in: ProviderGoogleDriveUploadFileIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_provider_google_drive_files_serialize(
+            provider_google_drive_upload_file_in=provider_google_drive_upload_file_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderGoogleDriveFile",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_provider_google_drive_files_with_http_info(
+        self,
+        provider_google_drive_upload_file_in: ProviderGoogleDriveUploadFileIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ProviderGoogleDriveFile]:
+        """Uploads a new file or updates an existing file (when fileId is provided) in the signed-in caller's Google Drive using multipart upload.
+
+        Uploads a new file or updates an existing file (when fileId is provided) in the signed-in caller's Google Drive using multipart upload. Accepts either plain UTF-8 text (`content`) or base64 binary (`contentBase64`).
+
+        :param provider_google_drive_upload_file_in: (required)
+        :type provider_google_drive_upload_file_in: ProviderGoogleDriveUploadFileIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_provider_google_drive_files_serialize(
+            provider_google_drive_upload_file_in=provider_google_drive_upload_file_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderGoogleDriveFile",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_provider_google_drive_files_without_preload_content(
+        self,
+        provider_google_drive_upload_file_in: ProviderGoogleDriveUploadFileIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Uploads a new file or updates an existing file (when fileId is provided) in the signed-in caller's Google Drive using multipart upload.
+
+        Uploads a new file or updates an existing file (when fileId is provided) in the signed-in caller's Google Drive using multipart upload. Accepts either plain UTF-8 text (`content`) or base64 binary (`contentBase64`).
+
+        :param provider_google_drive_upload_file_in: (required)
+        :type provider_google_drive_upload_file_in: ProviderGoogleDriveUploadFileIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_provider_google_drive_files_serialize(
+            provider_google_drive_upload_file_in=provider_google_drive_upload_file_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderGoogleDriveFile",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_provider_google_drive_files_serialize(
+        self,
+        provider_google_drive_upload_file_in,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if provider_google_drive_upload_file_in is not None:
+            _body_params = provider_google_drive_upload_file_in
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/provider/google/drive/files',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def post_provider_google_drive_files_by_id_share(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the Google Drive file or folder ID from the :id path parameter.")],
+        provider_google_drive_share_file_in: ProviderGoogleDriveShareFileIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ProviderGoogleDriveShareOut:
+        """Grants access to a file or folder in the signed-in caller's Google Drive by email, domain, or anyone-with-link.
+
+        Grants access to a file or folder in the signed-in caller's Google Drive by email, domain, or anyone-with-link.
+
+        :param id: ID is the Google Drive file or folder ID from the :id path parameter. (required)
+        :type id: str
+        :param provider_google_drive_share_file_in: (required)
+        :type provider_google_drive_share_file_in: ProviderGoogleDriveShareFileIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_provider_google_drive_files_by_id_share_serialize(
+            id=id,
+            provider_google_drive_share_file_in=provider_google_drive_share_file_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderGoogleDriveShareOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_provider_google_drive_files_by_id_share_with_http_info(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the Google Drive file or folder ID from the :id path parameter.")],
+        provider_google_drive_share_file_in: ProviderGoogleDriveShareFileIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ProviderGoogleDriveShareOut]:
+        """Grants access to a file or folder in the signed-in caller's Google Drive by email, domain, or anyone-with-link.
+
+        Grants access to a file or folder in the signed-in caller's Google Drive by email, domain, or anyone-with-link.
+
+        :param id: ID is the Google Drive file or folder ID from the :id path parameter. (required)
+        :type id: str
+        :param provider_google_drive_share_file_in: (required)
+        :type provider_google_drive_share_file_in: ProviderGoogleDriveShareFileIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_provider_google_drive_files_by_id_share_serialize(
+            id=id,
+            provider_google_drive_share_file_in=provider_google_drive_share_file_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderGoogleDriveShareOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_provider_google_drive_files_by_id_share_without_preload_content(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the Google Drive file or folder ID from the :id path parameter.")],
+        provider_google_drive_share_file_in: ProviderGoogleDriveShareFileIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Grants access to a file or folder in the signed-in caller's Google Drive by email, domain, or anyone-with-link.
+
+        Grants access to a file or folder in the signed-in caller's Google Drive by email, domain, or anyone-with-link.
+
+        :param id: ID is the Google Drive file or folder ID from the :id path parameter. (required)
+        :type id: str
+        :param provider_google_drive_share_file_in: (required)
+        :type provider_google_drive_share_file_in: ProviderGoogleDriveShareFileIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_provider_google_drive_files_by_id_share_serialize(
+            id=id,
+            provider_google_drive_share_file_in=provider_google_drive_share_file_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderGoogleDriveShareOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_provider_google_drive_files_by_id_share_serialize(
+        self,
+        id,
+        provider_google_drive_share_file_in,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if id is not None:
+            _path_params['id'] = id
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if provider_google_drive_share_file_in is not None:
+            _body_params = provider_google_drive_share_file_in
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/provider/google/drive/files/{id}/share',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def post_provider_google_drive_folders(
+        self,
+        provider_google_drive_create_folder_in: ProviderGoogleDriveCreateFolderIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ProviderGoogleDriveFile:
+        """Creates a folder in the signed-in caller's Google Drive, optionally inside a parent folder.
+
+        Creates a folder in the signed-in caller's Google Drive, optionally inside a parent folder.
+
+        :param provider_google_drive_create_folder_in: (required)
+        :type provider_google_drive_create_folder_in: ProviderGoogleDriveCreateFolderIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_provider_google_drive_folders_serialize(
+            provider_google_drive_create_folder_in=provider_google_drive_create_folder_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '201': "ProviderGoogleDriveFile",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_provider_google_drive_folders_with_http_info(
+        self,
+        provider_google_drive_create_folder_in: ProviderGoogleDriveCreateFolderIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ProviderGoogleDriveFile]:
+        """Creates a folder in the signed-in caller's Google Drive, optionally inside a parent folder.
+
+        Creates a folder in the signed-in caller's Google Drive, optionally inside a parent folder.
+
+        :param provider_google_drive_create_folder_in: (required)
+        :type provider_google_drive_create_folder_in: ProviderGoogleDriveCreateFolderIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_provider_google_drive_folders_serialize(
+            provider_google_drive_create_folder_in=provider_google_drive_create_folder_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '201': "ProviderGoogleDriveFile",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_provider_google_drive_folders_without_preload_content(
+        self,
+        provider_google_drive_create_folder_in: ProviderGoogleDriveCreateFolderIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Creates a folder in the signed-in caller's Google Drive, optionally inside a parent folder.
+
+        Creates a folder in the signed-in caller's Google Drive, optionally inside a parent folder.
+
+        :param provider_google_drive_create_folder_in: (required)
+        :type provider_google_drive_create_folder_in: ProviderGoogleDriveCreateFolderIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_provider_google_drive_folders_serialize(
+            provider_google_drive_create_folder_in=provider_google_drive_create_folder_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '201': "ProviderGoogleDriveFile",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_provider_google_drive_folders_serialize(
+        self,
+        provider_google_drive_create_folder_in,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if provider_google_drive_create_folder_in is not None:
+            _body_params = provider_google_drive_create_folder_in
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/provider/google/drive/folders',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def post_provider_google_gmail_drafts(
+        self,
+        provider_google_gmail_create_draft_in: ProviderGoogleGmailCreateDraftIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ProviderGoogleGmailDraftOut:
+        """Creates a draft email in the signed-in caller's Gmail account.
+
+        Creates a draft email in the signed-in caller's Gmail account. The From header is always the caller's connected Google address.
+
+        :param provider_google_gmail_create_draft_in: (required)
+        :type provider_google_gmail_create_draft_in: ProviderGoogleGmailCreateDraftIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_provider_google_gmail_drafts_serialize(
+            provider_google_gmail_create_draft_in=provider_google_gmail_create_draft_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '201': "ProviderGoogleGmailDraftOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_provider_google_gmail_drafts_with_http_info(
+        self,
+        provider_google_gmail_create_draft_in: ProviderGoogleGmailCreateDraftIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ProviderGoogleGmailDraftOut]:
+        """Creates a draft email in the signed-in caller's Gmail account.
+
+        Creates a draft email in the signed-in caller's Gmail account. The From header is always the caller's connected Google address.
+
+        :param provider_google_gmail_create_draft_in: (required)
+        :type provider_google_gmail_create_draft_in: ProviderGoogleGmailCreateDraftIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_provider_google_gmail_drafts_serialize(
+            provider_google_gmail_create_draft_in=provider_google_gmail_create_draft_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '201': "ProviderGoogleGmailDraftOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_provider_google_gmail_drafts_without_preload_content(
+        self,
+        provider_google_gmail_create_draft_in: ProviderGoogleGmailCreateDraftIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Creates a draft email in the signed-in caller's Gmail account.
+
+        Creates a draft email in the signed-in caller's Gmail account. The From header is always the caller's connected Google address.
+
+        :param provider_google_gmail_create_draft_in: (required)
+        :type provider_google_gmail_create_draft_in: ProviderGoogleGmailCreateDraftIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_provider_google_gmail_drafts_serialize(
+            provider_google_gmail_create_draft_in=provider_google_gmail_create_draft_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '201': "ProviderGoogleGmailDraftOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_provider_google_gmail_drafts_serialize(
+        self,
+        provider_google_gmail_create_draft_in,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if provider_google_gmail_create_draft_in is not None:
+            _body_params = provider_google_gmail_create_draft_in
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/provider/google/gmail/drafts',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def post_provider_google_gmail_send(
+        self,
+        provider_google_gmail_send_in: ProviderGoogleGmailSendIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ProviderGoogleGmailSendOut:
+        """Sends an email directly from the signed-in caller's connected Gmail account.
+
+        Sends an email directly from the signed-in caller's connected Gmail account. The From header is always derived from the caller's own Google connection and every send is recorded in the audit trail.
+
+        :param provider_google_gmail_send_in: (required)
+        :type provider_google_gmail_send_in: ProviderGoogleGmailSendIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_provider_google_gmail_send_serialize(
+            provider_google_gmail_send_in=provider_google_gmail_send_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderGoogleGmailSendOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_provider_google_gmail_send_with_http_info(
+        self,
+        provider_google_gmail_send_in: ProviderGoogleGmailSendIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ProviderGoogleGmailSendOut]:
+        """Sends an email directly from the signed-in caller's connected Gmail account.
+
+        Sends an email directly from the signed-in caller's connected Gmail account. The From header is always derived from the caller's own Google connection and every send is recorded in the audit trail.
+
+        :param provider_google_gmail_send_in: (required)
+        :type provider_google_gmail_send_in: ProviderGoogleGmailSendIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_provider_google_gmail_send_serialize(
+            provider_google_gmail_send_in=provider_google_gmail_send_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderGoogleGmailSendOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_provider_google_gmail_send_without_preload_content(
+        self,
+        provider_google_gmail_send_in: ProviderGoogleGmailSendIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Sends an email directly from the signed-in caller's connected Gmail account.
+
+        Sends an email directly from the signed-in caller's connected Gmail account. The From header is always derived from the caller's own Google connection and every send is recorded in the audit trail.
+
+        :param provider_google_gmail_send_in: (required)
+        :type provider_google_gmail_send_in: ProviderGoogleGmailSendIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_provider_google_gmail_send_serialize(
+            provider_google_gmail_send_in=provider_google_gmail_send_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderGoogleGmailSendOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_provider_google_gmail_send_serialize(
+        self,
+        provider_google_gmail_send_in,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if provider_google_gmail_send_in is not None:
+            _body_params = provider_google_gmail_send_in
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/provider/google/gmail/send',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
     def post_provider_google_user_complete(
         self,
         provider_google_user_complete_in: ProviderGoogleUserCompleteIn,
@@ -15705,9 +23030,9 @@ class ProviderApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ProviderGoogleUserOut:
-        """Finishes connecting the caller's Google account: it takes the authorization the callback parked, trades it for the person's tokens, and seals them.
+        """Finishes connecting the caller's Google Workspace account: it takes the authorization the callback parked, trades it for the person's tokens, and seals them.
 
-        Finishes connecting the caller's Google account: it takes the authorization the callback parked, trades it for the person's tokens, and seals them. Only the person who started the flow can complete it — another person's grant id is simply not found — and a grant completes once. A grant that leaves out sending mail, or offline access, is refused and nothing is kept: a connection that cannot send is not one this surface offers.
+        Finishes connecting the caller's Google Workspace account: it takes the authorization the callback parked, trades it for the person's tokens, and seals them. Only the person who started the flow can complete it — another person's grant id is simply not found — and a grant completes once. A grant that leaves out all Workspace scopes (Drive, Gmail, Calendar), or offline access, is refused and nothing is kept.
 
         :param provider_google_user_complete_in: (required)
         :type provider_google_user_complete_in: ProviderGoogleUserCompleteIn
@@ -15772,9 +23097,9 @@ class ProviderApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[ProviderGoogleUserOut]:
-        """Finishes connecting the caller's Google account: it takes the authorization the callback parked, trades it for the person's tokens, and seals them.
+        """Finishes connecting the caller's Google Workspace account: it takes the authorization the callback parked, trades it for the person's tokens, and seals them.
 
-        Finishes connecting the caller's Google account: it takes the authorization the callback parked, trades it for the person's tokens, and seals them. Only the person who started the flow can complete it — another person's grant id is simply not found — and a grant completes once. A grant that leaves out sending mail, or offline access, is refused and nothing is kept: a connection that cannot send is not one this surface offers.
+        Finishes connecting the caller's Google Workspace account: it takes the authorization the callback parked, trades it for the person's tokens, and seals them. Only the person who started the flow can complete it — another person's grant id is simply not found — and a grant completes once. A grant that leaves out all Workspace scopes (Drive, Gmail, Calendar), or offline access, is refused and nothing is kept.
 
         :param provider_google_user_complete_in: (required)
         :type provider_google_user_complete_in: ProviderGoogleUserCompleteIn
@@ -15839,9 +23164,9 @@ class ProviderApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Finishes connecting the caller's Google account: it takes the authorization the callback parked, trades it for the person's tokens, and seals them.
+        """Finishes connecting the caller's Google Workspace account: it takes the authorization the callback parked, trades it for the person's tokens, and seals them.
 
-        Finishes connecting the caller's Google account: it takes the authorization the callback parked, trades it for the person's tokens, and seals them. Only the person who started the flow can complete it — another person's grant id is simply not found — and a grant completes once. A grant that leaves out sending mail, or offline access, is refused and nothing is kept: a connection that cannot send is not one this surface offers.
+        Finishes connecting the caller's Google Workspace account: it takes the authorization the callback parked, trades it for the person's tokens, and seals them. Only the person who started the flow can complete it — another person's grant id is simply not found — and a grant completes once. A grant that leaves out all Workspace scopes (Drive, Gmail, Calendar), or offline access, is refused and nothing is kept.
 
         :param provider_google_user_complete_in: (required)
         :type provider_google_user_complete_in: ProviderGoogleUserCompleteIn
@@ -15980,9 +23305,9 @@ class ProviderApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ProviderGoogleUserConnectOut:
-        """Begins connecting the caller's own Google account: it answers Google's consent page, asking offline access to send mail as them, carrying a state signed for this org and this person.
+        """Begins connecting the caller's own Google Workspace account: it answers Google's consent page, asking offline access for Drive, Gmail, and Calendar by default (or the caller's selected services/mode), with incremental scope inclusion and a state signed for this org and this person.
 
-        Begins connecting the caller's own Google account: it answers Google's consent page, asking offline access to send mail as them, carrying a state signed for this org and this person. Every member may connect their own; it grants nothing the person does not already hold at Google.
+        Begins connecting the caller's own Google Workspace account: it answers Google's consent page, asking offline access for Drive, Gmail, and Calendar by default (or the caller's selected services/mode), with incremental scope inclusion and a state signed for this org and this person. Every member may connect their own; it grants nothing the person does not already hold at Google.
 
         :param provider_google_user_connect_in: (required)
         :type provider_google_user_connect_in: ProviderGoogleUserConnectIn
@@ -16047,9 +23372,9 @@ class ProviderApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[ProviderGoogleUserConnectOut]:
-        """Begins connecting the caller's own Google account: it answers Google's consent page, asking offline access to send mail as them, carrying a state signed for this org and this person.
+        """Begins connecting the caller's own Google Workspace account: it answers Google's consent page, asking offline access for Drive, Gmail, and Calendar by default (or the caller's selected services/mode), with incremental scope inclusion and a state signed for this org and this person.
 
-        Begins connecting the caller's own Google account: it answers Google's consent page, asking offline access to send mail as them, carrying a state signed for this org and this person. Every member may connect their own; it grants nothing the person does not already hold at Google.
+        Begins connecting the caller's own Google Workspace account: it answers Google's consent page, asking offline access for Drive, Gmail, and Calendar by default (or the caller's selected services/mode), with incremental scope inclusion and a state signed for this org and this person. Every member may connect their own; it grants nothing the person does not already hold at Google.
 
         :param provider_google_user_connect_in: (required)
         :type provider_google_user_connect_in: ProviderGoogleUserConnectIn
@@ -16114,9 +23439,9 @@ class ProviderApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Begins connecting the caller's own Google account: it answers Google's consent page, asking offline access to send mail as them, carrying a state signed for this org and this person.
+        """Begins connecting the caller's own Google Workspace account: it answers Google's consent page, asking offline access for Drive, Gmail, and Calendar by default (or the caller's selected services/mode), with incremental scope inclusion and a state signed for this org and this person.
 
-        Begins connecting the caller's own Google account: it answers Google's consent page, asking offline access to send mail as them, carrying a state signed for this org and this person. Every member may connect their own; it grants nothing the person does not already hold at Google.
+        Begins connecting the caller's own Google Workspace account: it answers Google's consent page, asking offline access for Drive, Gmail, and Calendar by default (or the caller's selected services/mode), with incremental scope inclusion and a state signed for this org and this person. Every member may connect their own; it grants nothing the person does not already hold at Google.
 
         :param provider_google_user_connect_in: (required)
         :type provider_google_user_connect_in: ProviderGoogleUserConnectIn

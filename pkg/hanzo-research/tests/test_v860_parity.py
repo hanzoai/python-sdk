@@ -9,8 +9,9 @@ import pytest
 
 from hanzo_research import (
     DEFAULT_JOBS_NAMESPACE,
-    FLEET_WORKERS_PATH,
-    FLOW_EVENTS_PATH,
+    EVENTS_PATH,
+    MACHINES_PATH,
+    RUNS_PATH,
     Missing,
     Research,
     resolve_task_queue,
@@ -20,23 +21,15 @@ from hanzo_research.operations import (
     REQUIRED_TOP_LEVEL_COMMANDS,
     verify_python_sdk_manifest,
 )
-from hanzo_research.placement import report
 from hanzo_research.tasks import (
     FLOW_NAMESPACES_PATH,
-    cancel_activity,
     create_schedule,
     delete_schedule,
-    describe_activity,
     describe_schedule,
-    dispatch_task,
-    list_activities,
-    list_machines,
     list_schedules,
     pause_schedule,
-    release_gpu_job,
     resume_schedule,
     trigger_schedule,
-    wait_gpu_job,
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -60,17 +53,13 @@ class _RecordingHttp:
         self.calls.append(("GET", path))
         if path == "/v1/devices":
             return {"devices": [{"id": "dev_" + "a" * 32, "name": "dgx", "state": "online", "run_jobs": True}]}
-        if path == "/v1/fleet/workers":
-            return {"workers": [{"id": "dgx", "hostname": "dgx", "status": "online"}]}
-        if path == "/v1/agent/targets":
-            return {"targets": []}
         if "/schedules/" in path:
             raise Missing("not found", 404)
-        if "/activities/" in path and "/fleet/" not in path:
-            if path.endswith("/done-1/done-1"):
-                return {"id": "done-1", "status": "ACTIVITY_TASK_STATE_COMPLETED"}
-            raise Missing("not found", 404)
-        return {"activities": [], "schedules": []}
+        if path == RUNS_PATH + "/done-1":
+            return {"run_id": "done-1", "state": "completed"}
+        if path == MACHINES_PATH:
+            return {"machines": []}
+        return {"runs": [], "schedules": []}
 
     def post(self, path: str, body: Any = None, *, extra_headers: Any = None) -> Any:
         self.calls.append(("POST", path))
@@ -84,53 +73,44 @@ class _RecordingHttp:
 def test_canonical_constants_and_flat_runs_default():
     assert DEFAULT_JOBS_NAMESPACE == "runs"
     assert FLOW_NAMESPACES_PATH == "/v1/flow/namespaces"
-    assert FLOW_EVENTS_PATH == "/v1/flow/events"
-    assert FLEET_WORKERS_PATH == "/v1/fleet/workers"
+    assert (RUNS_PATH, MACHINES_PATH, EVENTS_PATH) == ("/v1/science/runs", "/v1/science/machines", "/v1/flow/events")
 
-    http = _RecordingHttp()
-    client = Research(transport=http)
+    client = Research(transport=_RecordingHttp())
     assert resolve_task_queue(client, None) == "runs"
     assert resolve_task_queue(client, "") == "runs"
     assert resolve_task_queue(client, "any") == "runs"
     assert resolve_task_queue(client, "runs") == "runs"
 
 
-def test_all_flow_and_fleet_calls_emit_only_canonical_routes():
+def test_runs_and_machines_use_science_and_schedules_use_flow():
     http = _RecordingHttp()
     client = Research(transport=http)
 
-    list_machines(client)
-    report(client, "dgx")
-    dispatch_task(client, {"command": "echo ok"}, target="any")
-    list_activities(client)
-    describe_activity(client, "done-1")
-    wait_gpu_job(client, "done-1")
-    cancel_activity(client, "done-1", run_id="done-1")
-    release_gpu_job(client, "done-1", run_id="done-1")
+    client.science.machines.list()
+    client.science.runs.create(dispatch=True, kind="test", command="echo ok")
+    client.science.runs.list()
+    client.science.runs.get("done-1")
+    client.science.runs.wait("done-1")
+    client.science.runs.cancel("done-1")
+    assert [path for _, path in http.calls] == [
+        "/v1/science/machines",
+        "/v1/science/runs",
+        "/v1/science/runs",
+        "/v1/science/runs/done-1",
+        "/v1/science/runs/done-1",
+        "/v1/science/runs/done-1/cancel",
+    ]
+
+    http.calls.clear()
     create_schedule(client, "s1", interval="30m", command="echo tick")
     list_schedules(client)
-    try:
+    with pytest.raises(Missing):
         describe_schedule(client, "s1")
-    except Missing:
-        pass
     trigger_schedule(client, "s1")
     pause_schedule(client, "s1")
     resume_schedule(client, "s1")
     delete_schedule(client, "s1")
-
-    legacy_workflow = "/v1/" + "workflow"
-    legacy_queue = "gpu" + "-jobs"
-    legacy_workers = "/v1/compute/fleet/" + "workers"
-
-    paths = [path for _, path in http.calls]
-    assert "/v1/fleet/workers" in paths
-    assert "/v1/flow/namespaces/runs/activities" in paths
-    assert "/v1/flow/namespaces/runs/schedules" in paths
-    assert "/v1/flow/namespaces/fleet/activities/dgx/dgx" in paths
-    for method, path in http.calls:
-        assert legacy_workflow not in path, f"legacy route leaked: {method} {path}"
-        assert legacy_queue not in path, f"legacy namespace leaked: {method} {path}"
-        assert legacy_workers not in path, f"legacy worker route leaked: {method} {path}"
+    assert all(path.startswith("/v1/flow/namespaces") for _, path in http.calls)
 
 
 def test_zero_legacy_tokens_in_audited_packages():

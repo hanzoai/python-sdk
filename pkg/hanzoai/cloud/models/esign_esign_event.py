@@ -28,11 +28,13 @@ class EsignEsignEvent(BaseModel):
     """ # noqa: E501
     created_at: Optional[StrictInt] = Field(default=None, description="CreatedAt is when it happened, in unix milliseconds.", alias="createdAt")
     data: Optional[Any] = None
-    email: Optional[StrictStr] = Field(default=None, description="Email is the email of whoever caused it, null for an event with no actor — the sender's own calls are recorded without one.")
+    email: Optional[StrictStr] = Field(default=None, description="Email is the email of whoever caused it, null for an event with no actor — the platform's own completion of a document, for one. A sender's call carries the email of the principal that made it when its token states one.")
     id: Optional[StrictStr] = Field(default=None, description="ID is the entry id.")
+    ip_address: Optional[StrictStr] = Field(default=None, description="IPAddress is the address the request came from, as the platform's proxy-trust rules resolve it — never a header the caller wrote. Null for an event with no request behind it.", alias="ipAddress")
     name: Optional[StrictStr] = Field(default=None, description="Name is the name of whoever caused it, null when it was not recorded.")
-    type: Optional[StrictStr] = Field(default=None, description="Type is what happened: DOCUMENT_CREATED, RECIPIENT_CREATED, FIELD_CREATED, DOCUMENT_SENT, DOCUMENT_OPENED, DOCUMENT_FIELD_INSERTED, DOCUMENT_RECIPIENT_COMPLETED, DOCUMENT_RECIPIENT_REJECTED or DOCUMENT_COMPLETED.")
-    __properties: ClassVar[List[str]] = ["createdAt", "data", "email", "id", "name", "type"]
+    type: Optional[StrictStr] = Field(default=None, description="Type is what happened: DOCUMENT_CREATED, RECIPIENT_CREATED, FIELD_CREATED, DOCUMENT_SENT, DOCUMENT_VOIDED, DOCUMENT_OPENED, DOCUMENT_FIELD_INSERTED, DOCUMENT_RECIPIENT_COMPLETED, DOCUMENT_RECIPIENT_REJECTED, DOCUMENT_COMPLETED or DOCUMENT_SEALED. A draft's layout also records FIELD_DELETED.")
+    user_agent: Optional[StrictStr] = Field(default=None, description="UserAgent is the browser or client the request came from, as it said, cut to 512 bytes. Null for an event with no request behind it.", alias="userAgent")
+    __properties: ClassVar[List[str]] = ["createdAt", "data", "email", "id", "ipAddress", "name", "type", "userAgent"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -94,8 +96,10 @@ class EsignEsignEvent(BaseModel):
             "data": obj.get("data"),
             "email": obj.get("email"),
             "id": obj.get("id"),
+            "ipAddress": obj.get("ipAddress"),
             "name": obj.get("name"),
-            "type": obj.get("type")
+            "type": obj.get("type"),
+            "userAgent": obj.get("userAgent")
         })
         return _obj
 

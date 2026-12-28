@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from typing import Optional, Set
 from typing_extensions import Self
@@ -35,13 +35,15 @@ class LinkLinkView(BaseModel):
     last_seen: Optional[StrictStr] = Field(default=None, description="LastSeen is when the account last reported, RFC 3339 UTC.", alias="lastSeen")
     machine: Optional[StrictStr] = Field(default=None, description="Machine is the stable machine identifier the collector reports.")
     os: Optional[StrictStr] = Field(default=None, description="OS is the machine's operating system label.")
+    owned: Optional[StrictBool] = Field(default=None, description="Owned is true when the signed-in caller owns this link, and false for org-shared teammate links.")
     plan: Optional[StrictStr] = Field(default=None, description="Plan is the provider plan label (e.g. \"Claude Max\").")
     provider: Optional[StrictStr] = Field(default=None, description="Provider is the AI provider this account belongs to (claude, openai, hanzo…).")
+    share_scope: Optional[StrictStr] = Field(default=None, description="ShareScope controls opt-in visibility within the org: `private` (default, owner only), `team`, or `org`.")
     status: Optional[StrictStr] = Field(default=None, description="Status is linked or revoked. Revoked rows are retained for history.")
     updated_at: Optional[StrictStr] = Field(default=None, description="UpdatedAt is when the link was last refreshed, RFC 3339 UTC.", alias="updatedAt")
     usage: Optional[Any] = None
     user: Optional[StrictStr] = Field(default=None, description="User is the owning subject — the validated caller who registered the link.")
-    __properties: ClassVar[List[str]] = ["account", "billing", "createdAt", "host", "id", "kind", "lastSeen", "machine", "os", "plan", "provider", "status", "updatedAt", "usage", "user"]
+    __properties: ClassVar[List[str]] = ["account", "billing", "createdAt", "host", "id", "kind", "lastSeen", "machine", "os", "owned", "plan", "provider", "share_scope", "status", "updatedAt", "usage", "user"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -108,8 +110,10 @@ class LinkLinkView(BaseModel):
             "lastSeen": obj.get("lastSeen"),
             "machine": obj.get("machine"),
             "os": obj.get("os"),
+            "owned": obj.get("owned"),
             "plan": obj.get("plan"),
             "provider": obj.get("provider"),
+            "share_scope": obj.get("share_scope"),
             "status": obj.get("status"),
             "updatedAt": obj.get("updatedAt"),
             "usage": obj.get("usage"),

@@ -28,7 +28,7 @@ class EsignEsignCompletion(BaseModel):
     """ # noqa: E501
     document_status: Optional[StrictStr] = Field(default=None, description="DocumentStatus is COMPLETED when this was the last signature and the document sealed here, PENDING while others have still to sign.", alias="documentStatus")
     recipient_id: Optional[StrictStr] = Field(default=None, description="RecipientID is the recipient who finished.", alias="recipientId")
-    sealed: Optional[StrictBool] = Field(default=None, description="Sealed is whether the document sealed on this call — the field values rendered onto the PDF and a real x509 PKCS#7 signature applied.")
+    sealed: Optional[StrictBool] = Field(default=None, description="Sealed is whether the document sealed on this call — the field values rendered onto the PDF, a certificate of completion appended, and a real x509 PKCS#7 signature applied over the whole file.")
     __properties: ClassVar[List[str]] = ["documentStatus", "recipientId", "sealed"]
 
     model_config = ConfigDict(

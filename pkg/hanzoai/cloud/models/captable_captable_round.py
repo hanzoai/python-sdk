@@ -33,7 +33,7 @@ class CaptableCaptableRound(BaseModel):
     pre_money_valuation: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="PreMoneyValuation is the pre-money valuation, for a priced round.", alias="preMoneyValuation")
     price_per_share: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="PricePerShare is the price per share, for a priced round.", alias="pricePerShare")
     raised_amount: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="RaisedAmount is how much has been invested so far.", alias="raisedAmount")
-    round_type: Optional[StrictStr] = Field(default=None, description="RoundType is PRICED, SAFE or CONVERTIBLE_NOTE.", alias="roundType")
+    round_type: Optional[StrictStr] = Field(default=None, description="RoundType is PRICED, SAFE, CONVERTIBLE or CONVERTIBLE_NOTE.", alias="roundType")
     share_class_id: Optional[StrictStr] = Field(default=None, description="ShareClassID is the class a priced round issues into.", alias="shareClassId")
     status: Optional[StrictStr] = Field(default=None, description="Status is OPEN or CLOSED.")
     target_amount: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="TargetAmount is how much the round set out to raise.", alias="targetAmount")

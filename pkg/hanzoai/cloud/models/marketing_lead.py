@@ -26,11 +26,13 @@ class MarketingLead(BaseModel):
     """
     MarketingLead
     """ # noqa: E501
+    email_domain: Optional[StrictStr] = Field(default=None, description="EmailDomain is the lowercased domain extracted from the lead's email address.", alias="emailDomain")
+    email_type: Optional[StrictStr] = Field(default=None, description="EmailType classifies the lead's email domain as \"business\" or \"personal\".", alias="emailType")
     lead: Optional[StrictStr] = Field(default=None, description="Lead is the reference of what was filed: \"lead_\" and 24 hex characters for a lead, \"cand_\" and 24 for a job application. It is random, not a record's id, so it says nothing about how many the team has.")
     offer: Optional[StrictStr] = Field(default=None, description="Offer says what an application's code did: \"mailed\", a new code went to the address; \"held\", the address already holds one. Absent when no code was given. The code itself is never answered here.")
     sent: Optional[StrictBool] = Field(default=None, description="Sent says whether an investor's SAFE went out for signature from Hanzo eSign: false when the deployment sends none yet, or eSign did not take it, and the investor is filed either way. Absent on every other form.")
     stage: Optional[StrictStr] = Field(default=None, description="Stage is where the lead stands. Always \"new\" on a fresh lead.")
-    __properties: ClassVar[List[str]] = ["lead", "offer", "sent", "stage"]
+    __properties: ClassVar[List[str]] = ["emailDomain", "emailType", "lead", "offer", "sent", "stage"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -83,6 +85,8 @@ class MarketingLead(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
+            "emailDomain": obj.get("emailDomain"),
+            "emailType": obj.get("emailType"),
             "lead": obj.get("lead"),
             "offer": obj.get("offer"),
             "sent": obj.get("sent"),

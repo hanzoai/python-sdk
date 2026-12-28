@@ -428,7 +428,7 @@ def test_progressive_ab_checkpoint_resume_and_kai22_power_analysis(tmp_path):
     assert pa["null_false_positive_rate"] <= 0.05, f"null FPR exceeded alpha: {pa['null_false_positive_rate']}"
 
 
-def test_cloud_938_timestamps_tags_artifacts_and_gpu_job(server):
+def test_cloud_938_timestamps_tags_and_artifacts(server):
     r = _client(server)
     art = ResearchArtifact(sha256="a" * 64, content="aGk=", kind="report", run_id="r1", tags=["gb10"])
     dumped = art.dump()
@@ -459,11 +459,6 @@ def test_cloud_938_timestamps_tags_artifacts_and_gpu_job(server):
     assert arts[0].uncompressed_size == len(raw_payload)
     assert arts[0].received_at == 1700000999
 
-    sub = r.submit_gpu_job({"cmd": "bitcos_profile"}, job_type="research.bench", gpu="gb10", job_id="job-gb10-py")
-    assert sub["taskQueue"] == "gpu:" + device_id("gb10")
-    done = r.wait_gpu_job("job-gb10-py", timeout_sec=5.0, poll_interval_sec=0.01)
-    assert done["state"] == "ACTIVITY_TASK_STATE_COMPLETED"
-    assert done["output"]["tok_per_sec"] == 182.4
 
 
 def test_autonomous_controller_tick_loop_and_cli(server, tmp_path, monkeypatch, capsys):
@@ -589,325 +584,6 @@ json.dump(out, open(args.output, "w", encoding="utf-8"))
     assert cli.main(["controller", "validate", "--campaign", str(camp_path)]) == 0
     val = json.loads(capsys.readouterr().out)
     assert val["campaign"] == "py-auto-camp"
-
-
-def test_native_tasks_linked_machines_busy_deferral_schedules_and_remote_tick(
-    tmp_path: Path, server: Server, capsys: pytest.CaptureFixture[str]
-) -> None:
-    server.fake.fleet_workers = [
-        {
-            "id": "dgx",
-            "hostname": "spark-6826",
-            "status": "online",
-            "os": "linux",
-            "arch": "aarch64",
-            "cpus": 20,
-            "memory": 128 * (1024**3),
-            "gpus": [{"name": "NVIDIA GB10", "memoryTotal": "131072 MiB", "arch": "sm_121", "unified": True}],
-            "capabilities": ["research.bench", "research.tick", "fn.run"],
-            "jobQueue": "gpu:" + device_id("dgx"),
-            "busy": False,
-        },
-        {
-            "id": "macbook-hanzod",
-            "hostname": "zach-mbp-hanzod",
-            "status": "online",
-            "os": "darwin",
-            "arch": "arm64",
-            "cpus": 16,
-            "memory": 64 * (1024**3),
-            "gpus": [{"name": "Apple M4 Max", "memoryTotal": "65536 MiB", "unified": True}],
-            "capabilities": ["research.bench", "hanzod.run"],
-            "jobQueue": "gpu:" + device_id("macbook-hanzod"),
-        },
-        {
-            "id": "offline-rig",
-            "hostname": "old-rig",
-            "status": "offline",
-            "os": "linux",
-            "arch": "x86_64",
-            "cpus": 8,
-            "capabilities": ["research.bench"],
-        },
-    ]
-    # Org linked machines in /v1/agent/targets: evo (asleep AMD Strix Halo), dgx, dbc (M4 Max)
-    server.fake.agent_targets = [
-        {
-            "id": "tgt_dgx_1",
-            "label": "dgx",
-            "host": "spark-6826",
-            "kind": "gpu",
-            "capacity": "1x GB10 / 128G",
-            "status": "online",
-            "serving": True,
-        },
-        {
-            "id": "tgt_evo_1",
-            "label": "evo",
-            "host": "evo",
-            "kind": "gpu",
-            "capacity": "32 vCPU / 102G",
-            "status": "offline",
-            "serving": False,
-            "spec": {
-                "os": "linux",
-                "arch": "x86_64",
-                "cpus": 32,
-                "memory": 102 * (1024**3),
-                "gpus": [{"name": "AMD Ryzen AI Max+ 395 (gfx1151)", "memoryTotal": "102 GiB"}],
-            },
-        },
-    ]
-    # Presence fallback marks macbook-hanzod busy with active_dev_session
-    server.fake.fleet_presence["macbook-hanzod"] = {
-        "input": {"busy": True, "busyReason": "active_dev_session"}
-    }
-    server.fake.busy_defer_queues.add("gpu:" + device_id("macbook-hanzod"))
-
-    client = _client(server)
-
-    # 1. Linked-machine discovery & filtering (merges /v1/fleet/workers + /v1/agent/targets)
-    online = client.list_machines()
-    assert [m.id for m in online] == ["dgx", "macbook-hanzod"]
-    all_linked = client.list_machines(only_online=False)
-    evo_m = next(m for m in all_linked if m.id == "evo")
-    assert evo_m.status == "offline"
-    assert evo_m.task_queue == "gpu:" + device_id("evo")
-    assert "ROCM" in evo_m.backends and "VULKAN" in evo_m.backends
-    cuda_only = client.list_machines(backend="CUDA")
-    assert [m.id for m in cuda_only] == ["dgx"]
-    assert "CUDA" in cuda_only[0].backends and "CPU" in cuda_only[0].backends
-    metal_only = client.list_machines(backend="METAL")
-    assert [m.id for m in metal_only] == ["macbook-hanzod"]
-    assert metal_only[0].busy is True and metal_only[0].busy_reason == "active_dev_session"
-    idle_only = client.list_machines(exclude_busy=True)
-    assert [m.id for m in idle_only] == ["dgx"]
-    hanzod_only = client.list_machines(capability="hanzod.run")
-    assert [m.id for m in hanzod_only] == ["macbook-hanzod"]
-
-    # 1b. Direct --target evo,dgx durable queuing (evo offline -> queued_until_online, dgx online -> online)
-    evo_dgx_jobs = client.orchestrate_across_machines(
-        {"command": "hanzo-research tick --campaign ml.json", "job_id": "pair-run"},
-        target="evo,dgx",
-    )
-    assert [(j["machine"], j["task_queue"], j["machine_status"]) for j in evo_dgx_jobs] == [
-        ("evo", "gpu:" + device_id("evo"), "queued_until_online"),
-        ("dgx", "gpu:" + device_id("dgx"), "online"),
-    ]
-    assert evo_dgx_jobs[0]["scheduleToCloseTimeout"] == "72h"
-
-    # 2. Fan-out across linked machines + busy deferral retry + explicit release_gpu_job
-    fanout_jobs = client.orchestrate_across_machines(
-        {"command": "hanzo-research tick --campaign ml.json", "job_id": "xarch-bench"},
-        capability="research.bench",
-        fanout=True,
-        wait=False,
-    )
-    assert [j["taskQueue"] for j in fanout_jobs] == ["gpu:" + device_id("dgx"), "gpu:" + device_id("macbook-hanzod")]
-    stored_mac_job = server.fake.workflow_jobs[("runs", "xarch-bench-macbook-hanzod")]
-    assert stored_mac_job["input"]["when_idle_only"] is True
-    assert stored_mac_job["retryPolicy"]["maximumAttempts"] == 8
-    assert stored_mac_job["heartbeatTimeout"] == "60s"
-
-    # Explicit worker busy release endpoint
-    rel = client.release_gpu_job(
-        "xarch-bench-macbook-hanzod",
-        "xarch-bench-macbook-hanzod",
-        reason="active_dev_session",
-        identity="macbook-hanzod",
-        delay_seconds=5,
-    )
-    assert rel["status"] == "ACTIVITY_TASK_STATE_SCHEDULED"
-    assert rel["deferCount"] == 1
-    assert rel["lastBusyReason"] == "active_dev_session"
-
-    # wait_gpu_job streams SSE from /v1/flow/events (activity.deferred -> activity.completed)
-    sse_before = server.fake.sse_streams_opened
-    done_mac = client.wait_gpu_job(
-        "xarch-bench-macbook-hanzod",
-        timeout_sec=5.0,
-        poll_interval_sec=2.0,
-    )
-    assert server.fake.sse_streams_opened > sse_before
-    assert done_mac["status"] == "ACTIVITY_TASK_STATE_COMPLETED"
-    assert done_mac["deferCount"] >= 1
-    assert done_mac["result"]["tok_per_sec"] == pytest.approx(182.4)
-
-    # Best-idle selection when fanout=False picks idle dgx, or shared runs when all matching are busy
-    best_idle = client.orchestrate_across_machines("echo bench", capability="research.bench", fanout=False)
-    assert best_idle[0]["taskQueue"] == "gpu:" + device_id("dgx")
-    fallback_shared = client.orchestrate_across_machines(
-        "echo metal-bench", capability="research.bench", backend="METAL", fanout=False
-    )
-    assert fallback_shared[0]["taskQueue"] == "runs"
-    assert fallback_shared[0]["input"]["required_backend"] == "METAL"
-
-    # 3. Native hanzoai/tasks recurring & cron schedule CRUD
-    created = client.create_schedule(
-        "ml-nightly-gb10",
-        interval="30m",
-        cron="0 */2 * * *",
-        target="dgx",
-        activity_type="research.tick",
-        campaign="campaigns/ml_kernels_and_quant.json",
-        executor="scripts/ml_research_executor.py",
-        max_compute_seconds=900,
-        required_backend="CUDA",
-    )
-    assert created["scheduleId"] == "ml-nightly-gb10"
-    assert created["spec"]["interval"] == [{"interval": "30m"}]
-    assert created["spec"]["cronString"] == ["0 */2 * * *"]
-    assert created["action"]["taskQueue"] == "gpu:" + device_id("dgx")
-    assert created["action"]["activityType"] == {"name": "research.tick"}
-    assert created["action"]["input"]["when_idle_only"] is True
-    assert created["action"]["input"]["max_compute_seconds"] == 900
-
-    listed = client.list_schedules()
-    assert len(listed) == 1 and listed[0]["scheduleId"] == "ml-nightly-gb10"
-    desc = client.describe_schedule("ml-nightly-gb10")
-    assert desc["action"]["taskQueue"] == "gpu:" + device_id("dgx")
-
-    trig = client.trigger_schedule("ml-nightly-gb10", request_id="manual-1")
-    assert trig["status"] == "triggered"
-    assert client.pause_schedule("ml-nightly-gb10", note="maintenance")["status"] == "paused"
-    assert client.describe_schedule("ml-nightly-gb10")["state"]["paused"] is True
-    assert client.resume_schedule("ml-nightly-gb10")["status"] == "running"
-    assert client.describe_schedule("ml-nightly-gb10")["state"]["paused"] is False
-    assert client.delete_schedule("ml-nightly-gb10")["status"] == "deleted"
-    assert client.list_schedules() == []
-
-    # 4. CLI parity (`machines`, `jobs submit`, `schedule`, and `tick --via-tasks --remote-target dgx`)
-    old_key = os.environ.get("HANZO_API_KEY")
-    os.environ["HANZO_API_KEY"] = HANZO
-    try:
-        assert cli.main(["--base", server.url, "machines", "--backend", "CUDA"]) == 0
-        m_out = json.loads(capsys.readouterr().out)
-        assert [m["id"] for m in m_out["data"]] == ["dgx"]
-
-        assert (
-            cli.main(
-                [
-                    "--base",
-                    server.url,
-                    "jobs",
-                    "submit",
-                    "--command",
-                    "hanzo-bench --progressive",
-                    "--fanout",
-                ]
-            )
-            == 0
-        )
-        d_out = json.loads(capsys.readouterr().out)
-        assert len(d_out) == 2
-
-        assert (
-            cli.main(
-                [
-                    "--base",
-                    server.url,
-                    "jobs",
-                    "submit",
-                    "--target",
-                    "evo,dgx",
-                    "--command",
-                    "hanzo-bench --progressive",
-                ]
-            )
-            == 0
-        )
-        ed_out = json.loads(capsys.readouterr().out)
-        assert [r["task_queue"] for r in ed_out] == ["gpu:" + device_id("evo"), "gpu:" + device_id("dgx")]
-        assert ed_out[0]["machine_status"] == "queued_until_online"
-        assert ed_out[1]["machine_status"] == "online"
-
-        assert (
-            cli.main(
-                [
-                    "--base",
-                    server.url,
-                    "schedule",
-                    "create",
-                    "--id",
-                    "cli-sched",
-                    "--interval",
-                    "15m",
-                    "--target",
-                    "evo,dgx",
-                    "--command",
-                    "hanzo-research tick",
-                ]
-            )
-            == 0
-        )
-        s_out = json.loads(capsys.readouterr().out)
-        assert s_out["scheduleIds"] == ["cli-sched-evo", "cli-sched-dgx"]
-        assert cli.main(["--base", server.url, "schedule", "delete", "--id", "cli-sched-evo"]) == 0
-        _ = capsys.readouterr()
-        assert cli.main(["--base", server.url, "schedule", "delete", "--id", "cli-sched-dgx"]) == 0
-        _ = capsys.readouterr()
-
-        # Remote controller tick via hanzoai/tasks (`--via-tasks --remote-target dgx`)
-        def _remote_stage(inp: dict[str, Any]) -> dict[str, Any]:
-            return {
-                "status": "complete",
-                "trial_id": inp["trial_id"],
-                "objective_id": inp["objective_id"],
-                "baseline_samples": [100.0, 100.2, 99.8, 100.1],
-                "candidate_samples": [172.0, 173.0, 171.5, 172.5],
-                "parity_passed": True,
-                "memory_integrity_passed": True,
-                "gpu_time_sec": 0.12,
-                "details": "remote dgx stage win",
-            }
-
-        server.fake.stage_handler = _remote_stage
-        remote_reg = CampaignRegistry(
-            campaign="remote-dgx-camp",
-            repo="hanzoai/engine",
-            plan=ProgressiveAbPlan(
-                stages=[
-                    ProgressiveStage(name="micro", reps=4, prompt_len=64, gen_len=16),
-                    ProgressiveStage(name="qualification", reps=4, prompt_len=128, gen_len=32),
-                ]
-            ),
-            objectives=[
-                ObjectiveSpec(
-                    id="qmm_cuda",
-                    study="qmm_cuda",
-                    family="cuda_kern",
-                    metric="tok_per_sec",
-                    unit="tok/s",
-                    direction="higher",
-                    backends=["CUDA"],
-                    shapes=["4096x4096"],
-                )
-            ],
-            search_space={
-                "cuda_kern": [SearchArm(arm="marlin", variant="sm121_v2", hypothesis="SM121 warp tile")]
-            },
-        )
-        r_ctrl = AutonomousController(
-            ledger_dir=tmp_path / "remote_ledger",
-            registry=remote_reg,
-            repo_dir=str(PKG_ROOT),
-            worker_id="cpu-orchestrator",
-        )
-        r_tick = r_ctrl.tick(
-            "hanzo-bench",
-            client=client,
-            via_tasks=True,
-            remote_target="dgx",
-            poll_interval_sec=0.01,
-        )
-        assert r_tick["verdict"] == "proven"
-        assert r_tick["stopped_stage"] == 2
-    finally:
-        server.fake.stage_handler = None
-        if old_key is None:
-            os.environ.pop("HANZO_API_KEY", None)
-        else:
-            os.environ["HANZO_API_KEY"] = old_key
 
 
 def test_promising_inconclusive_bounded_continuation_and_strict_canonical_qualification(tmp_path: Path) -> None:
@@ -1180,42 +856,45 @@ def test_paired_trace_guard_authentic_manifest_and_retracted_queryability(server
     assert len(vers) == 2 and vers[-1].revision == "retracted"
 
 
-def test_wait_gpu_job_precheck_sse_timeout_and_401_refresh(server, monkeypatch) -> None:
-    from hanzo_research import wire
-
-    client = _client(server)
-
-    # 1. Sub-50ms job that already completed BEFORE SSE connects returns immediately without opening SSE!
-    sub_fast = client.dispatch_task({"command": "echo fast"}, target="dgx", job_id="fast-sub50ms")
-    server.fake.instant_complete_jobs.add("fast-sub50ms")
-    sse_before = server.fake.sse_streams_opened
-    done_fast = client.wait_gpu_job("fast-sub50ms", run_id=sub_fast["runId"], timeout_sec=5.0)
-    assert done_fast["status"] == "ACTIVITY_TASK_STATE_COMPLETED"
-    assert server.fake.sse_streams_opened == sse_before, "sub-50ms completed job must return before opening SSE"
-
-    # 2. Missed SSE event + bounded per-SSE-read socket timeout re-checks activity status immediately!
-    sub_missed = client.dispatch_task({"command": "echo missed-sse"}, target="dgx", job_id="missed-sse-job")
-    server.fake.sse_hang_sec = 0.25
-    try:
-        done_missed = client.wait_gpu_job(
-            "missed-sse-job",
-            run_id=sub_missed["runId"],
-            timeout_sec=5.0,
-            sse_read_timeout_sec=0.06,
-        )
-        assert done_missed["status"] == "ACTIVITY_TASK_STATE_COMPLETED"
-    finally:
-        server.fake.sse_hang_sec = 0.0
-
-    # 3. Token expiry (401/403) during wait_gpu_job refreshes token via wire.token() seamlessly!
-    from fake import jwt as _make_jwt
-
-    stale_tok = _make_jwt({"sub": "z", "owner": "hanzo", "orgs": [{"org": "hanzo"}], "exp": 4102444800})
-    client_rot = Research(base=server.url, api_key=stale_tok, repo=str(PKG_ROOT))
-    sub_rot = client_rot.dispatch_task({"command": "echo long-job"}, target="dgx", job_id="rot-token-job")
-    server.fake.expired.add(stale_tok)
-    monkeypatch.setattr(wire, "token", lambda: HANZO)
-    done_rot = client_rot.wait_gpu_job("rot-token-job", run_id=sub_rot["runId"], timeout_sec=5.0)
-    assert done_rot["status"] == "ACTIVITY_TASK_STATE_COMPLETED"
-    assert client_rot.http._token == HANZO
-
+def test_a_remote_tick_runs_each_stage_as_a_science_run(tmp_path: Path, server: Server) -> None:
+    server.fake.stage_handler = lambda req: {
+        "status": "complete",
+        "trial_id": req["trial_id"],
+        "objective_id": req["objective_id"],
+        "baseline_samples": [100.0, 100.2, 99.8, 100.1],
+        "candidate_samples": [172.0, 173.0, 171.5, 172.5],
+        "parity_passed": True,
+        "memory_integrity_passed": True,
+        "gpu_time_sec": 0.12,
+    }
+    registry = CampaignRegistry(
+        campaign="remote-dgx-camp",
+        repo="hanzoai/engine",
+        plan=ProgressiveAbPlan(
+            stages=[
+                ProgressiveStage(name="micro", reps=4, prompt_len=64, gen_len=16),
+                ProgressiveStage(name="qualification", reps=4, prompt_len=128, gen_len=32),
+            ]
+        ),
+        objectives=[
+            ObjectiveSpec(
+                id="qmm_cuda",
+                study="qmm-cuda-study",
+                family="cuda_kern",
+                metric="tok_per_sec",
+                unit="tok/s",
+                direction="higher",
+                backends=["CUDA"],
+                shapes=["4096x4096"],
+            )
+        ],
+        search_space={"cuda_kern": [SearchArm(arm="marlin", variant="sm121_v2", hypothesis="SM121 warp tile")]},
+    )
+    controller = AutonomousController(
+        ledger_dir=tmp_path / "remote_ledger", registry=registry, repo_dir=str(PKG_ROOT), worker_id="orchestrator"
+    )
+    tick = controller.tick("hanzo-bench", client=_client(server), via_tasks=True, remote_target="dgx")
+    assert tick["verdict"] == "proven" and tick["stopped_stage"] == 2
+    asked = [q["body"] for q in server.fake.requests if (q["method"], q["path"]) == ("POST", "/v1/science/runs")]
+    assert [b["target"] for b in asked] == ["dgx", "dgx"]
+    assert all(b["kind"] == "bench" and b["study_id"] == "qmm-cuda-study" for b in asked)

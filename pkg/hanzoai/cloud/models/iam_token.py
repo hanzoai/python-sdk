@@ -42,7 +42,7 @@ class IamToken(BaseModel):
     denied: Optional[StrictBool] = Field(default=None, description="Denied records that the person a device authorization (UserCode set) was shown to refused it. The device's next poll is told access_denied once and the code is burned (device.go); until then it cannot be approved.")
     device: Optional[StrictBool] = Field(default=None, description="Device records that this grant was established by an RFC 8628 approval. Its tokens name the approver's tenancy without any reserved org, because the approval is one click on a code anybody can start. Carried across rotation, like PublicGrant.")
     expires_in: Optional[StrictInt] = Field(default=None, alias="expiresIn")
-    id: Optional[StrictStr] = Field(default=None, description="Persisted fields")
+    id: Optional[StrictStr] = None
     login_hint: Optional[StrictStr] = Field(default=None, description="LoginHint is the address an agent registration (internal/oidc agent.go) named as the person it acts for, normalized. Only the account whose VERIFIED email is this address may approve the registration; empty on every other row.", alias="loginHint")
     name: Optional[StrictStr] = None
     nonce: Optional[StrictStr] = Field(default=None, description="Nonce is the OIDC authorize nonce, stored on the code and echoed into the id_token minted at the exchange (OIDC Core §3.1.3.6) so a relying party binds the id_token to its own request and detects replay.")

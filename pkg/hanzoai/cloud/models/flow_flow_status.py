@@ -26,9 +26,11 @@ class FlowFlowStatus(BaseModel):
     """
     FlowFlowStatus
     """ # noqa: E501
-    reachable: Optional[StrictBool] = Field(default=None, description="Reachable is true when the flow service answered its health probe.")
-    version: Optional[StrictStr] = Field(default=None, description="Version is the flow service's own version, present only when reachable.")
-    __properties: ClassVar[List[str]] = ["reachable", "version"]
+    durable: Optional[StrictBool] = Field(default=None, description="Durable is true when the org's flow and run store is open.")
+    engine: Optional[StrictStr] = Field(default=None, description="Engine is the executor every run goes through.")
+    scheduler: Optional[StrictBool] = Field(default=None, description="Scheduler is true when the shared embedded hanzoai/tasks scheduler is attached.")
+    var_schema: Optional[StrictStr] = Field(default=None, description="Schema is the graph document the engine runs.", alias="schema")
+    __properties: ClassVar[List[str]] = ["durable", "engine", "scheduler", "schema"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -81,8 +83,10 @@ class FlowFlowStatus(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
-            "reachable": obj.get("reachable"),
-            "version": obj.get("version")
+            "durable": obj.get("durable"),
+            "engine": obj.get("engine"),
+            "scheduler": obj.get("scheduler"),
+            "schema": obj.get("schema")
         })
         return _obj
 

@@ -41,6 +41,7 @@ from hanzoai.cloud.models.billing_credit_balance import BillingCreditBalance
 from hanzoai.cloud.models.billing_credit_grants import BillingCreditGrants
 from hanzoai.cloud.models.billing_crypto_asset import BillingCryptoAsset
 from hanzoai.cloud.models.billing_crypto_deposit import BillingCryptoDeposit
+from hanzoai.cloud.models.billing_crypto_deposits import BillingCryptoDeposits
 from hanzoai.cloud.models.billing_crypto_options import BillingCryptoOptions
 from hanzoai.cloud.models.billing_crypto_topup import BillingCryptoTopup
 from hanzoai.cloud.models.billing_crypto_topup_in import BillingCryptoTopupIn
@@ -81,6 +82,8 @@ from hanzoai.cloud.models.billing_topup_intent_out import BillingTopupIntentOut
 from hanzoai.cloud.models.billing_topup_intent_state import BillingTopupIntentState
 from hanzoai.cloud.models.billing_transaction import BillingTransaction
 from hanzoai.cloud.models.billing_transactions import BillingTransactions
+from hanzoai.cloud.models.billing_transfer_in import BillingTransferIn
+from hanzoai.cloud.models.billing_transferred import BillingTransferred
 from hanzoai.cloud.models.billing_usage_receipt import BillingUsageReceipt
 from hanzoai.cloud.models.billing_usage_report import BillingUsageReport
 from hanzoai.cloud.models.billing_wire_credit import BillingWireCredit
@@ -4580,6 +4583,270 @@ class BillingApi:
 
 
     @validate_call
+    def get_billing_crypto_deposits(
+        self,
+        limit: Annotated[Optional[StrictInt], Field(description="Limit caps the number of recent deposit intents returned (default 20, max 100).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> BillingCryptoDeposits:
+        """Lists the caller's recent crypto deposit intents, newest first.
+
+        Lists the caller's recent crypto deposit intents, newest first.  Scoped to the validated caller's org and billing identity, so pending, confirming, and settled deposits appear immediately on the billing invoices screen before settlement emits an invoice PDF.  A named handler, not a closure, so zipdoc can lift this prose into the registry.
+
+        :param limit: Limit caps the number of recent deposit intents returned (default 20, max 100).
+        :type limit: int
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_billing_crypto_deposits_serialize(
+            limit=limit,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "BillingCryptoDeposits",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_billing_crypto_deposits_with_http_info(
+        self,
+        limit: Annotated[Optional[StrictInt], Field(description="Limit caps the number of recent deposit intents returned (default 20, max 100).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[BillingCryptoDeposits]:
+        """Lists the caller's recent crypto deposit intents, newest first.
+
+        Lists the caller's recent crypto deposit intents, newest first.  Scoped to the validated caller's org and billing identity, so pending, confirming, and settled deposits appear immediately on the billing invoices screen before settlement emits an invoice PDF.  A named handler, not a closure, so zipdoc can lift this prose into the registry.
+
+        :param limit: Limit caps the number of recent deposit intents returned (default 20, max 100).
+        :type limit: int
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_billing_crypto_deposits_serialize(
+            limit=limit,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "BillingCryptoDeposits",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_billing_crypto_deposits_without_preload_content(
+        self,
+        limit: Annotated[Optional[StrictInt], Field(description="Limit caps the number of recent deposit intents returned (default 20, max 100).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Lists the caller's recent crypto deposit intents, newest first.
+
+        Lists the caller's recent crypto deposit intents, newest first.  Scoped to the validated caller's org and billing identity, so pending, confirming, and settled deposits appear immediately on the billing invoices screen before settlement emits an invoice PDF.  A named handler, not a closure, so zipdoc can lift this prose into the registry.
+
+        :param limit: Limit caps the number of recent deposit intents returned (default 20, max 100).
+        :type limit: int
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_billing_crypto_deposits_serialize(
+            limit=limit,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "BillingCryptoDeposits",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_billing_crypto_deposits_serialize(
+        self,
+        limit,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        if limit is not None:
+            
+            _query_params.append(('limit', limit))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/billing/crypto/deposits',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
     def get_billing_crypto_gateway(
         self,
         _request_timeout: Union[
@@ -5579,6 +5846,7 @@ class BillingApi:
         subscription_id: Optional[StrictStr] = None,
         limit: Optional[StrictInt] = None,
         cursor: Optional[StrictStr] = None,
+        client_ref: Annotated[Optional[StrictStr], Field(description="ClientRef narrows the listing to invoices raised under this caller reference within the org. Appended last for ZAP wire.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -5606,6 +5874,8 @@ class BillingApi:
         :type limit: int
         :param cursor:
         :type cursor: str
+        :param client_ref: ClientRef narrows the listing to invoices raised under this caller reference within the org. Appended last for ZAP wire.
+        :type client_ref: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -5634,6 +5904,7 @@ class BillingApi:
             subscription_id=subscription_id,
             limit=limit,
             cursor=cursor,
+            client_ref=client_ref,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -5662,6 +5933,7 @@ class BillingApi:
         subscription_id: Optional[StrictStr] = None,
         limit: Optional[StrictInt] = None,
         cursor: Optional[StrictStr] = None,
+        client_ref: Annotated[Optional[StrictStr], Field(description="ClientRef narrows the listing to invoices raised under this caller reference within the org. Appended last for ZAP wire.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -5689,6 +5961,8 @@ class BillingApi:
         :type limit: int
         :param cursor:
         :type cursor: str
+        :param client_ref: ClientRef narrows the listing to invoices raised under this caller reference within the org. Appended last for ZAP wire.
+        :type client_ref: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -5717,6 +5991,7 @@ class BillingApi:
             subscription_id=subscription_id,
             limit=limit,
             cursor=cursor,
+            client_ref=client_ref,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -5745,6 +6020,7 @@ class BillingApi:
         subscription_id: Optional[StrictStr] = None,
         limit: Optional[StrictInt] = None,
         cursor: Optional[StrictStr] = None,
+        client_ref: Annotated[Optional[StrictStr], Field(description="ClientRef narrows the listing to invoices raised under this caller reference within the org. Appended last for ZAP wire.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -5772,6 +6048,8 @@ class BillingApi:
         :type limit: int
         :param cursor:
         :type cursor: str
+        :param client_ref: ClientRef narrows the listing to invoices raised under this caller reference within the org. Appended last for ZAP wire.
+        :type client_ref: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -5800,6 +6078,7 @@ class BillingApi:
             subscription_id=subscription_id,
             limit=limit,
             cursor=cursor,
+            client_ref=client_ref,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -5823,6 +6102,7 @@ class BillingApi:
         subscription_id,
         limit,
         cursor,
+        client_ref,
         _request_auth,
         _content_type,
         _headers,
@@ -5864,6 +6144,10 @@ class BillingApi:
         if cursor is not None:
             
             _query_params.append(('cursor', cursor))
+            
+        if client_ref is not None:
+            
+            _query_params.append(('clientRef', client_ref))
             
         # process the header parameters
         # process the form parameters
@@ -19678,6 +19962,281 @@ class BillingApi:
         return self.api_client.param_serialize(
             method='POST',
             resource_path='/v1/billing/topup/token',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def post_billing_transfer(
+        self,
+        billing_transfer_in: BillingTransferIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> BillingTransferred:
+        """Carries credit from one wallet to another, in one org's books or two, once per ref: the way a balance left where its owner no longer works is moved to where they do.
+
+        Carries credit from one wallet to another, in one org's books or two, once per ref: the way a balance left where its owner no longer works is moved to where they do. The amount leaves the source and arrives exactly, as a transfer. Nothing is minted and nothing is revenue, and only credit moves; a wallet whose credit does not cover the amount is 400.  A repeat answers the first and posts nothing, and a ref already naming another amount or another pair of wallets is 409. A transfer that stopped between the books is finished by asking it again.  SuperAdmin only. Every transfer, and every refusal of one, is on the audit trail as billing.transferred, naming both ends, the amount, the ref and who attested it.  A named handler, not a closure, so zipdoc can lift this prose into the registry.
+
+        :param billing_transfer_in: (required)
+        :type billing_transfer_in: BillingTransferIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_billing_transfer_serialize(
+            billing_transfer_in=billing_transfer_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "BillingTransferred",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_billing_transfer_with_http_info(
+        self,
+        billing_transfer_in: BillingTransferIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[BillingTransferred]:
+        """Carries credit from one wallet to another, in one org's books or two, once per ref: the way a balance left where its owner no longer works is moved to where they do.
+
+        Carries credit from one wallet to another, in one org's books or two, once per ref: the way a balance left where its owner no longer works is moved to where they do. The amount leaves the source and arrives exactly, as a transfer. Nothing is minted and nothing is revenue, and only credit moves; a wallet whose credit does not cover the amount is 400.  A repeat answers the first and posts nothing, and a ref already naming another amount or another pair of wallets is 409. A transfer that stopped between the books is finished by asking it again.  SuperAdmin only. Every transfer, and every refusal of one, is on the audit trail as billing.transferred, naming both ends, the amount, the ref and who attested it.  A named handler, not a closure, so zipdoc can lift this prose into the registry.
+
+        :param billing_transfer_in: (required)
+        :type billing_transfer_in: BillingTransferIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_billing_transfer_serialize(
+            billing_transfer_in=billing_transfer_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "BillingTransferred",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_billing_transfer_without_preload_content(
+        self,
+        billing_transfer_in: BillingTransferIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Carries credit from one wallet to another, in one org's books or two, once per ref: the way a balance left where its owner no longer works is moved to where they do.
+
+        Carries credit from one wallet to another, in one org's books or two, once per ref: the way a balance left where its owner no longer works is moved to where they do. The amount leaves the source and arrives exactly, as a transfer. Nothing is minted and nothing is revenue, and only credit moves; a wallet whose credit does not cover the amount is 400.  A repeat answers the first and posts nothing, and a ref already naming another amount or another pair of wallets is 409. A transfer that stopped between the books is finished by asking it again.  SuperAdmin only. Every transfer, and every refusal of one, is on the audit trail as billing.transferred, naming both ends, the amount, the ref and who attested it.  A named handler, not a closure, so zipdoc can lift this prose into the registry.
+
+        :param billing_transfer_in: (required)
+        :type billing_transfer_in: BillingTransferIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_billing_transfer_serialize(
+            billing_transfer_in=billing_transfer_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "BillingTransferred",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_billing_transfer_serialize(
+        self,
+        billing_transfer_in,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if billing_transfer_in is not None:
+            _body_params = billing_transfer_in
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/billing/transfer',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,

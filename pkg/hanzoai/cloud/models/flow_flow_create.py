@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from typing import Optional, Set
 from typing_extensions import Self
@@ -27,9 +27,11 @@ class FlowFlowCreate(BaseModel):
     FlowFlowCreate
     """ # noqa: E501
     data: Optional[Any] = None
-    description: Optional[StrictStr] = Field(default=None, description="Description says what the workflow does.")
-    name: Optional[StrictStr] = Field(default=None, description="Name is the workflow's display name, unique within the org's project (the product de-duplicates by suffixing).")
-    __properties: ClassVar[List[str]] = ["data", "description", "name"]
+    description: Optional[StrictStr] = Field(default=None, description="Description says what the flow does.")
+    enabled: Optional[StrictBool] = Field(default=None, description="Enabled activates the flow on create and arms its durable schedule when a cron/schedule trigger is present.")
+    name: Optional[StrictStr] = Field(default=None, description="Name is the flow's display name.")
+    schedule: Optional[StrictStr] = Field(default=None, description="Schedule is an optional top-level 5-field cron expression (with optional CRON_TZ=<IANA> prefix).")
+    __properties: ClassVar[List[str]] = ["data", "description", "enabled", "name", "schedule"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -89,7 +91,9 @@ class FlowFlowCreate(BaseModel):
         _obj = cls.model_validate({
             "data": obj.get("data"),
             "description": obj.get("description"),
-            "name": obj.get("name")
+            "enabled": obj.get("enabled"),
+            "name": obj.get("name"),
+            "schedule": obj.get("schedule")
         })
         return _obj
 

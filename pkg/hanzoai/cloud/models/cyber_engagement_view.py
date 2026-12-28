@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from typing import Optional, Set
 from typing_extensions import Self
@@ -30,12 +30,12 @@ class CyberEngagementView(BaseModel):
     id: Optional[StrictStr] = Field(default=None, description="ID uniquely identifies the engagement.")
     mode: Optional[StrictStr] = Field(default=None, description="Mode describes the execution posture (enclave, cloud, hybrid, airgap).")
     name: Optional[StrictStr] = Field(default=None, description="Name is the human-readable engagement title.")
+    sandbox_id: Optional[StrictStr] = Field(default=None, description="SandboxID identifies the isolated org-scoped sandbox provisioned for this engagement.", alias="sandboxId")
     scope: Optional[List[StrictStr]] = Field(default=None, description="Scope lists authorized hostnames, CIDRs, or environments.")
     status: Optional[StrictStr] = Field(default=None, description="Status is the engagement lifecycle state (active, paused, completed).")
-    synthetic: Optional[StrictBool] = Field(default=None, description="Synthetic marks lab/demonstration engagements using synthetic targets.")
     target: Optional[StrictStr] = Field(default=None, description="Target is the primary host, CIDR, or enclave under assessment.")
     updated_at: Optional[StrictInt] = Field(default=None, description="UpdatedAt is the last update timestamp in Unix milliseconds.", alias="updatedAt")
-    __properties: ClassVar[List[str]] = ["createdAt", "id", "mode", "name", "scope", "status", "synthetic", "target", "updatedAt"]
+    __properties: ClassVar[List[str]] = ["createdAt", "id", "mode", "name", "sandboxId", "scope", "status", "target", "updatedAt"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -92,9 +92,9 @@ class CyberEngagementView(BaseModel):
             "id": obj.get("id"),
             "mode": obj.get("mode"),
             "name": obj.get("name"),
+            "sandboxId": obj.get("sandboxId"),
             "scope": obj.get("scope"),
             "status": obj.get("status"),
-            "synthetic": obj.get("synthetic"),
             "target": obj.get("target"),
             "updatedAt": obj.get("updatedAt")
         })

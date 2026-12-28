@@ -21,13 +21,20 @@ from typing import Optional
 from typing_extensions import Annotated
 from hanzoai.cloud.models.kms_kms_config import KmsKmsConfig
 from hanzoai.cloud.models.kms_kms_health import KmsKmsHealth
+from hanzoai.cloud.models.kms_kms_import_key_in import KmsKmsImportKeyIn
+from hanzoai.cloud.models.kms_kms_key_metadata import KmsKmsKeyMetadata
 from hanzoai.cloud.models.kms_kms_login import KmsKmsLogin
+from hanzoai.cloud.models.kms_kms_public_key import KmsKmsPublicKey
 from hanzoai.cloud.models.kms_kms_put import KmsKmsPut
 from hanzoai.cloud.models.kms_kms_removed import KmsKmsRemoved
 from hanzoai.cloud.models.kms_kms_secret import KmsKmsSecret
 from hanzoai.cloud.models.kms_kms_secrets import KmsKmsSecrets
+from hanzoai.cloud.models.kms_kms_sign_in import KmsKmsSignIn
+from hanzoai.cloud.models.kms_kms_sign_receipt import KmsKmsSignReceipt
 from hanzoai.cloud.models.kms_kms_stored import KmsKmsStored
 from hanzoai.cloud.models.kms_kms_token import KmsKmsToken
+from hanzoai.cloud.models.kms_kms_verify_in import KmsKmsVerifyIn
+from hanzoai.cloud.models.kms_kms_verify_out import KmsKmsVerifyOut
 
 from hanzoai.cloud.api_client import ApiClient, RequestSerialized
 from hanzoai.cloud.api_response import ApiResponse
@@ -806,6 +813,268 @@ class KmsApi:
         return self.api_client.param_serialize(
             method='GET',
             resource_path='/v1/kms/health',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_kms_keys_by_keyref_public(
+        self,
+        key_ref: Annotated[StrictStr, Field(description="KeyRef is the non-exportable signing key identifier in the caller's org.")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> KmsKmsPublicKey:
+        """Returns the public key, algorithm, and version for a non-exportable signing key in your org.
+
+        Returns the public key, algorithm, and version for a non-exportable signing key in your org.  Zero private key material is touched or returned. Publish and verification pipelines fetch the public half here to verify release signatures offline.
+
+        :param key_ref: KeyRef is the non-exportable signing key identifier in the caller's org. (required)
+        :type key_ref: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_kms_keys_by_keyref_public_serialize(
+            key_ref=key_ref,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "KmsKmsPublicKey",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_kms_keys_by_keyref_public_with_http_info(
+        self,
+        key_ref: Annotated[StrictStr, Field(description="KeyRef is the non-exportable signing key identifier in the caller's org.")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[KmsKmsPublicKey]:
+        """Returns the public key, algorithm, and version for a non-exportable signing key in your org.
+
+        Returns the public key, algorithm, and version for a non-exportable signing key in your org.  Zero private key material is touched or returned. Publish and verification pipelines fetch the public half here to verify release signatures offline.
+
+        :param key_ref: KeyRef is the non-exportable signing key identifier in the caller's org. (required)
+        :type key_ref: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_kms_keys_by_keyref_public_serialize(
+            key_ref=key_ref,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "KmsKmsPublicKey",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_kms_keys_by_keyref_public_without_preload_content(
+        self,
+        key_ref: Annotated[StrictStr, Field(description="KeyRef is the non-exportable signing key identifier in the caller's org.")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Returns the public key, algorithm, and version for a non-exportable signing key in your org.
+
+        Returns the public key, algorithm, and version for a non-exportable signing key in your org.  Zero private key material is touched or returned. Publish and verification pipelines fetch the public half here to verify release signatures offline.
+
+        :param key_ref: KeyRef is the non-exportable signing key identifier in the caller's org. (required)
+        :type key_ref: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_kms_keys_by_keyref_public_serialize(
+            key_ref=key_ref,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "KmsKmsPublicKey",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_kms_keys_by_keyref_public_serialize(
+        self,
+        key_ref,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if key_ref is not None:
+            _path_params['keyRef'] = key_ref
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/kms/keys/{keyRef}/public',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
@@ -1690,6 +1959,281 @@ class KmsApi:
 
 
     @validate_call
+    def post_kms_keys_import(
+        self,
+        kms_kms_import_key_in: KmsKmsImportKeyIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> KmsKmsKeyMetadata:
+        """Imports an existing private signing key into non-exportable KMS custody (`signing-keys/*`) for seamless key custody migration.
+
+        Imports an existing private signing key into non-exportable KMS custody (`signing-keys/*`) for seamless key custody migration.  Strictly SuperAdmin-only (`owner == \"admin\"` IAM predicate via `cloud.Super`, requiring an authenticated access token holder): customer org admins and non-SuperAdmin members are refused with HTTP 403. Private material is decrypted in-memory when encrypted (for example an encrypted Tauri minisign key), sealed immediately under a per-key AES-256-GCM DEK with AAD binding, and zeroized before returning.  Write-only: the response returns ONLY public key metadata (`key_id`, `key_version`, `algorithm`, `public_key`, `fingerprint`, `allowed_callers`) and NEVER returns private key bytes. Any `/v1/kms/secrets` read, write, or delete targeting `signing-keys/*` remains refused with HTTP 403.
+
+        :param kms_kms_import_key_in: (required)
+        :type kms_kms_import_key_in: KmsKmsImportKeyIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_kms_keys_import_serialize(
+            kms_kms_import_key_in=kms_kms_import_key_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "KmsKmsKeyMetadata",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_kms_keys_import_with_http_info(
+        self,
+        kms_kms_import_key_in: KmsKmsImportKeyIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[KmsKmsKeyMetadata]:
+        """Imports an existing private signing key into non-exportable KMS custody (`signing-keys/*`) for seamless key custody migration.
+
+        Imports an existing private signing key into non-exportable KMS custody (`signing-keys/*`) for seamless key custody migration.  Strictly SuperAdmin-only (`owner == \"admin\"` IAM predicate via `cloud.Super`, requiring an authenticated access token holder): customer org admins and non-SuperAdmin members are refused with HTTP 403. Private material is decrypted in-memory when encrypted (for example an encrypted Tauri minisign key), sealed immediately under a per-key AES-256-GCM DEK with AAD binding, and zeroized before returning.  Write-only: the response returns ONLY public key metadata (`key_id`, `key_version`, `algorithm`, `public_key`, `fingerprint`, `allowed_callers`) and NEVER returns private key bytes. Any `/v1/kms/secrets` read, write, or delete targeting `signing-keys/*` remains refused with HTTP 403.
+
+        :param kms_kms_import_key_in: (required)
+        :type kms_kms_import_key_in: KmsKmsImportKeyIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_kms_keys_import_serialize(
+            kms_kms_import_key_in=kms_kms_import_key_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "KmsKmsKeyMetadata",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_kms_keys_import_without_preload_content(
+        self,
+        kms_kms_import_key_in: KmsKmsImportKeyIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Imports an existing private signing key into non-exportable KMS custody (`signing-keys/*`) for seamless key custody migration.
+
+        Imports an existing private signing key into non-exportable KMS custody (`signing-keys/*`) for seamless key custody migration.  Strictly SuperAdmin-only (`owner == \"admin\"` IAM predicate via `cloud.Super`, requiring an authenticated access token holder): customer org admins and non-SuperAdmin members are refused with HTTP 403. Private material is decrypted in-memory when encrypted (for example an encrypted Tauri minisign key), sealed immediately under a per-key AES-256-GCM DEK with AAD binding, and zeroized before returning.  Write-only: the response returns ONLY public key metadata (`key_id`, `key_version`, `algorithm`, `public_key`, `fingerprint`, `allowed_callers`) and NEVER returns private key bytes. Any `/v1/kms/secrets` read, write, or delete targeting `signing-keys/*` remains refused with HTTP 403.
+
+        :param kms_kms_import_key_in: (required)
+        :type kms_kms_import_key_in: KmsKmsImportKeyIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_kms_keys_import_serialize(
+            kms_kms_import_key_in=kms_kms_import_key_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "KmsKmsKeyMetadata",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_kms_keys_import_serialize(
+        self,
+        kms_kms_import_key_in,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if kms_kms_import_key_in is not None:
+            _body_params = kms_kms_import_key_in
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/kms/keys/import',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
     def post_kms_secrets(
         self,
         kms_kms_put: KmsKmsPut,
@@ -1949,6 +2493,556 @@ class KmsApi:
         return self.api_client.param_serialize(
             method='POST',
             resource_path='/v1/kms/secrets',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def post_kms_sign(
+        self,
+        kms_kms_sign_in: KmsKmsSignIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> KmsKmsSignReceipt:
+        """Signs an attestation-bound artifact digest using a non-exportable signing key in your org.
+
+        Signs an attestation-bound artifact digest using a non-exportable signing key in your org.  Private signing keys never leave KMS: CI and release services submit immutable artifact and provenance digests (`artifact_sha256`, `repo_id`, `commit_sha`, `provenance_digest`) with a short-lived authenticated IAM/OIDC workload token, and receive an immutable SignReceipt after policy and tamper-evident audit enforcement pass.  Admission is strictly fail-closed: the caller must be a SuperAdmin holding an access token, hold a declared `sign` grant for `/signing-keys/<key_ref>@signing`, or be explicitly listed in the key's `allowed_callers` policy. Every allowed and denied signing attempt is appended to the audit trail before any signature leaves the process.
+
+        :param kms_kms_sign_in: (required)
+        :type kms_kms_sign_in: KmsKmsSignIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_kms_sign_serialize(
+            kms_kms_sign_in=kms_kms_sign_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "KmsKmsSignReceipt",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_kms_sign_with_http_info(
+        self,
+        kms_kms_sign_in: KmsKmsSignIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[KmsKmsSignReceipt]:
+        """Signs an attestation-bound artifact digest using a non-exportable signing key in your org.
+
+        Signs an attestation-bound artifact digest using a non-exportable signing key in your org.  Private signing keys never leave KMS: CI and release services submit immutable artifact and provenance digests (`artifact_sha256`, `repo_id`, `commit_sha`, `provenance_digest`) with a short-lived authenticated IAM/OIDC workload token, and receive an immutable SignReceipt after policy and tamper-evident audit enforcement pass.  Admission is strictly fail-closed: the caller must be a SuperAdmin holding an access token, hold a declared `sign` grant for `/signing-keys/<key_ref>@signing`, or be explicitly listed in the key's `allowed_callers` policy. Every allowed and denied signing attempt is appended to the audit trail before any signature leaves the process.
+
+        :param kms_kms_sign_in: (required)
+        :type kms_kms_sign_in: KmsKmsSignIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_kms_sign_serialize(
+            kms_kms_sign_in=kms_kms_sign_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "KmsKmsSignReceipt",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_kms_sign_without_preload_content(
+        self,
+        kms_kms_sign_in: KmsKmsSignIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Signs an attestation-bound artifact digest using a non-exportable signing key in your org.
+
+        Signs an attestation-bound artifact digest using a non-exportable signing key in your org.  Private signing keys never leave KMS: CI and release services submit immutable artifact and provenance digests (`artifact_sha256`, `repo_id`, `commit_sha`, `provenance_digest`) with a short-lived authenticated IAM/OIDC workload token, and receive an immutable SignReceipt after policy and tamper-evident audit enforcement pass.  Admission is strictly fail-closed: the caller must be a SuperAdmin holding an access token, hold a declared `sign` grant for `/signing-keys/<key_ref>@signing`, or be explicitly listed in the key's `allowed_callers` policy. Every allowed and denied signing attempt is appended to the audit trail before any signature leaves the process.
+
+        :param kms_kms_sign_in: (required)
+        :type kms_kms_sign_in: KmsKmsSignIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_kms_sign_serialize(
+            kms_kms_sign_in=kms_kms_sign_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "KmsKmsSignReceipt",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_kms_sign_serialize(
+        self,
+        kms_kms_sign_in,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if kms_kms_sign_in is not None:
+            _body_params = kms_kms_sign_in
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/kms/sign',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def post_kms_verify(
+        self,
+        kms_kms_verify_in: KmsKmsVerifyIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> KmsKmsVerifyOut:
+        """Verifies an artifact signature against a non-exportable key's public half in your org with zero private key access.
+
+        Verifies an artifact signature against a non-exportable key's public half in your org with zero private key access.  Publish and verification stages call this endpoint to confirm that a signed artifact digest and attestation bindings match the org's public key before publishing artifacts.
+
+        :param kms_kms_verify_in: (required)
+        :type kms_kms_verify_in: KmsKmsVerifyIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_kms_verify_serialize(
+            kms_kms_verify_in=kms_kms_verify_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "KmsKmsVerifyOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_kms_verify_with_http_info(
+        self,
+        kms_kms_verify_in: KmsKmsVerifyIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[KmsKmsVerifyOut]:
+        """Verifies an artifact signature against a non-exportable key's public half in your org with zero private key access.
+
+        Verifies an artifact signature against a non-exportable key's public half in your org with zero private key access.  Publish and verification stages call this endpoint to confirm that a signed artifact digest and attestation bindings match the org's public key before publishing artifacts.
+
+        :param kms_kms_verify_in: (required)
+        :type kms_kms_verify_in: KmsKmsVerifyIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_kms_verify_serialize(
+            kms_kms_verify_in=kms_kms_verify_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "KmsKmsVerifyOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_kms_verify_without_preload_content(
+        self,
+        kms_kms_verify_in: KmsKmsVerifyIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Verifies an artifact signature against a non-exportable key's public half in your org with zero private key access.
+
+        Verifies an artifact signature against a non-exportable key's public half in your org with zero private key access.  Publish and verification stages call this endpoint to confirm that a signed artifact digest and attestation bindings match the org's public key before publishing artifacts.
+
+        :param kms_kms_verify_in: (required)
+        :type kms_kms_verify_in: KmsKmsVerifyIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_kms_verify_serialize(
+            kms_kms_verify_in=kms_kms_verify_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "KmsKmsVerifyOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_kms_verify_serialize(
+        self,
+        kms_kms_verify_in,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if kms_kms_verify_in is not None:
+            _body_params = kms_kms_verify_in
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/kms/verify',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,

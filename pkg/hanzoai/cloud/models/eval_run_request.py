@@ -20,6 +20,7 @@ import json
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from hanzoai.cloud.models.eval_judge_spec import EvalJudgeSpec
+from hanzoai.cloud.models.eval_run_ref import EvalRunRef
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -32,7 +33,8 @@ class EvalRunRequest(BaseModel):
     limit: Optional[StrictInt] = Field(default=None, description="Limit caps how many examples this run scores. It defaults to 20, and anything above 100 falls back to that default.")
     model: StrictStr = Field(description="Model is the model under test.")
     run_name: Optional[StrictStr] = Field(default=None, description="RunName labels the run and is generated from the clock when omitted. It must match ^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$.", alias="runName")
-    __properties: ClassVar[List[str]] = ["dataset", "judge", "limit", "model", "runName"]
+    run_ref: Optional[EvalRunRef] = Field(default=None, description="Ref optionally binds every trace and score emitted by this run to a shared typed execution reference (run_id, study_id, benchmark_id, candidate_id).", alias="runRef")
+    __properties: ClassVar[List[str]] = ["dataset", "judge", "limit", "model", "runName", "runRef"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -76,6 +78,9 @@ class EvalRunRequest(BaseModel):
         # override the default output from pydantic by calling `to_dict()` of judge
         if self.judge:
             _dict['judge'] = self.judge.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of run_ref
+        if self.run_ref:
+            _dict['runRef'] = self.run_ref.to_dict()
         return _dict
 
     @classmethod
@@ -92,7 +97,8 @@ class EvalRunRequest(BaseModel):
             "judge": EvalJudgeSpec.from_dict(obj["judge"]) if obj.get("judge") is not None else None,
             "limit": obj.get("limit"),
             "model": obj.get("model"),
-            "runName": obj.get("runName")
+            "runName": obj.get("runName"),
+            "runRef": EvalRunRef.from_dict(obj["runRef"]) if obj.get("runRef") is not None else None
         })
         return _obj
 

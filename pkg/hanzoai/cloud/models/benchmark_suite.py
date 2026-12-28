@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from typing import Optional, Set
 from typing_extensions import Self
@@ -27,8 +27,12 @@ class BenchmarkSuite(BaseModel):
     BenchmarkSuite
     """ # noqa: E501
     benchmarks: List[StrictStr] = Field(description="Benchmarks are the catalog ids to ask about. At least one is required, and every id must be in the catalog.")
+    candidate_id: Optional[StrictStr] = Field(default=None, description="CandidateID optionally binds a dispatched benchmark run to a candidate digest.")
+    force: Optional[StrictBool] = Field(default=None, description="Force dispatches a fresh run to the configured executor even when a held measurement already exists. Ignored when no executor is configured.")
     model: Optional[StrictStr] = Field(default=None, description="Model is the model to ask about, by the id its attempts are stored under. Required.")
-    __properties: ClassVar[List[str]] = ["benchmarks", "model"]
+    run_id: Optional[StrictStr] = Field(default=None, description="RunID optionally names the shared execution identifier to pass to the executor when dispatching a benchmark run.")
+    study_id: Optional[StrictStr] = Field(default=None, description="StudyID optionally binds a dispatched benchmark run to a study identifier (distinct from benchmark).")
+    __properties: ClassVar[List[str]] = ["benchmarks", "candidate_id", "force", "model", "run_id", "study_id"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -82,7 +86,11 @@ class BenchmarkSuite(BaseModel):
 
         _obj = cls.model_validate({
             "benchmarks": obj.get("benchmarks"),
-            "model": obj.get("model")
+            "candidate_id": obj.get("candidate_id"),
+            "force": obj.get("force"),
+            "model": obj.get("model"),
+            "run_id": obj.get("run_id"),
+            "study_id": obj.get("study_id")
         })
         return _obj
 

@@ -39,9 +39,10 @@ class AgentRoutedRunOut(BaseModel):
     prompt: Optional[StrictStr] = Field(default=None, description="Prompt is the task, in full, as the person wrote it. There is no second field for context.")
     read_only: Optional[StrictBool] = Field(default=None, description="ReadOnly tells the machine this run may not write to the granted folder or checkout, commit, push or open a pull request: its answer is the run's terminal status, reported with changed:false. The harness refuses the run if it cannot honour it. This contains one run on the machine; it is not a security boundary against the machine's owner. Not to be confused with DeployKey being read-only.", alias="readOnly")
     repo: Optional[StrictStr] = Field(default=None, description="Repo is the repository to work in and CloneURL is how to fetch it.")
+    sandbox: Optional[StrictStr] = Field(default=None, description="Sandbox is the per-run sandbox policy the machine runner must enforce: \"read-only\", \"workspace-write\", or \"danger-full-access\". Empty uses the runner's default (or \"read-only\" when ReadOnly is true).")
     session_id: Optional[StrictStr] = Field(default=None, description="SessionID is the live session opened at dispatch; the machine streams its turns into it.", alias="sessionId")
     timeout_seconds: Optional[StrictInt] = Field(default=None, description="TimeoutSeconds bounds the run on the machine; 0 means the machine's own default.", alias="timeoutSeconds")
-    __properties: ClassVar[List[str]] = ["base", "branch", "cloneUrl", "deployKey", "dir", "effort", "instructions", "knownHosts", "model", "project", "prompt", "readOnly", "repo", "sessionId", "timeoutSeconds"]
+    __properties: ClassVar[List[str]] = ["base", "branch", "cloneUrl", "deployKey", "dir", "effort", "instructions", "knownHosts", "model", "project", "prompt", "readOnly", "repo", "sandbox", "sessionId", "timeoutSeconds"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -107,6 +108,7 @@ class AgentRoutedRunOut(BaseModel):
             "prompt": obj.get("prompt"),
             "readOnly": obj.get("readOnly"),
             "repo": obj.get("repo"),
+            "sandbox": obj.get("sandbox"),
             "sessionId": obj.get("sessionId"),
             "timeoutSeconds": obj.get("timeoutSeconds")
         })

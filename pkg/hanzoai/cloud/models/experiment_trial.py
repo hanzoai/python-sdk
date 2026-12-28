@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from hanzoai.cloud.models.experiment_arm import ExperimentArm
 from typing import Optional, Set
@@ -36,12 +36,13 @@ class ExperimentTrial(BaseModel):
     id: Optional[StrictStr] = Field(default=None, description="the experiment's slug, unique within the project")
     metric_event: Optional[StrictStr] = Field(default=None, description="the event that counts as a conversion — the numerator", alias="metricEvent")
     name: Optional[StrictStr] = Field(default=None, description="free text for a reader")
+    policy_version: Optional[StrictInt] = Field(default=None, description="monotonically incremented on every rollout or targeting policy mutation", alias="policyVersion")
     project: Optional[StrictStr] = Field(default=None, description="the sub-scope within the org, stamped from the principal")
     status: Optional[StrictStr] = Field(default=None, description="running while it assigns and measures, decided once a winner is promoted")
     subject_kind: Optional[StrictStr] = Field(default=None, description="the unit assigned and measured: user, org, session or audience", alias="subjectKind")
     variants: Optional[List[ExperimentArm]] = Field(default=None, description="the arms, weighted, one of them the control")
     winner: Optional[StrictStr] = Field(default=None, description="the arm promoted to the whole rollout")
-    __properties: ClassVar[List[str]] = ["createdAt", "createdBy", "decidedAt", "decidedBy", "exposureEvent", "flagKey", "id", "metricEvent", "name", "project", "status", "subjectKind", "variants", "winner"]
+    __properties: ClassVar[List[str]] = ["createdAt", "createdBy", "decidedAt", "decidedBy", "exposureEvent", "flagKey", "id", "metricEvent", "name", "policyVersion", "project", "status", "subjectKind", "variants", "winner"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -110,6 +111,7 @@ class ExperimentTrial(BaseModel):
             "id": obj.get("id"),
             "metricEvent": obj.get("metricEvent"),
             "name": obj.get("name"),
+            "policyVersion": obj.get("policyVersion"),
             "project": obj.get("project"),
             "status": obj.get("status"),
             "subjectKind": obj.get("subjectKind"),

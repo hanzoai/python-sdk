@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from typing import Optional, Set
 from typing_extensions import Self
@@ -29,9 +29,8 @@ class CyberCreateEngagementReq(BaseModel):
     mode: Optional[StrictStr] = Field(default=None, description="Mode sets execution mode: enclave, cloud, hybrid, or airgap.")
     name: StrictStr = Field(description="Name is the engagement display name.")
     scope: Optional[List[StrictStr]] = Field(default=None, description="Scope enumerates authorized targets within Rules of Engagement.")
-    synthetic: Optional[StrictBool] = Field(default=None, description="Synthetic marks lab/demo engagements explicitly.")
     target: StrictStr = Field(description="Target is the primary system or enclave host under test.")
-    __properties: ClassVar[List[str]] = ["mode", "name", "scope", "synthetic", "target"]
+    __properties: ClassVar[List[str]] = ["mode", "name", "scope", "target"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -87,7 +86,6 @@ class CyberCreateEngagementReq(BaseModel):
             "mode": obj.get("mode"),
             "name": obj.get("name"),
             "scope": obj.get("scope"),
-            "synthetic": obj.get("synthetic"),
             "target": obj.get("target")
         })
         return _obj

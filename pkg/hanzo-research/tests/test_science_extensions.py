@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 from typing import Any
 
-from hanzo_research import Missing, Research, wilson_ci95
+from hanzo_research import Research, wilson_ci95
 
 
 class _StubTransport:
@@ -17,12 +17,6 @@ class _StubTransport:
 
     def get(self, path: str, params: Any = None) -> Any:
         self.calls.append(("GET", path, params))
-        if path == "/v1/devices":
-            return {"devices": [{"id": "dev_" + "1" * 32, "name": "gpu-1", "state": "online", "run_jobs": True}]}
-        if path == "/v1/fleet/workers":
-            return {"workers": [{"id": "w1", "name": "gpu-1", "status": "online", "capabilities": ["gpu"]}]}
-        if "/activities/" in path:
-            raise Missing("not found", 404)
         return {"data": []}
 
     def post(self, path: str, body: Any = None, *, extra_headers: Any = None) -> Any:
@@ -42,22 +36,6 @@ def test_register_expected_runs():
     assert path == "/v1/research/studies/study-rsi-1/expected-runs"
     assert body["study_id"] == "study-rsi-1"
     assert len(body["expected_runs"]) == 1
-
-
-def test_dispatch_fleet_job_routes_to_runs_activities():
-    stub = _StubTransport()
-    client = Research(transport=stub)
-    resp = client.dispatch_fleet_job(
-        {"command": "gen wsp diagnose"},
-        target="gpu-1",
-        when_idle_only=False,
-        idempotency_key="fleet-idem-1",
-    )
-    assert resp.get("activityId") or resp.get("id")
-    assert any(
-        method == "POST" and path == "/v1/flow/namespaces/runs/activities"
-        for method, path, _ in stub.calls
-    )
 
 
 def test_wilson_ci95_in_hanzo_research():

@@ -27,7 +27,7 @@ class AutoPostResult(BaseModel):
     AutoPostResult
     """ # noqa: E501
     error: Optional[StrictStr] = Field(default=None, description="Error is the platform's reason it did not go; absent when it did.")
-    to: Optional[StrictStr] = Field(default=None, description="To is the account's platform: x, linkedin or facebook.")
+    to: Optional[StrictStr] = Field(default=None, description="To is the account's platform: x, linkedin, facebook or instagram.")
     url: Optional[StrictStr] = Field(default=None, description="URL opens the post; absent when it did not go.")
     __properties: ClassVar[List[str]] = ["error", "to", "url"]
 

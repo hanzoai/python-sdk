@@ -27,11 +27,12 @@ class TelCallInput(BaseModel):
     TelCallInput
     """ # noqa: E501
     agent: Optional[StrictStr] = Field(default=None, description="Agent hands the answered call to a Hanzo assistant by name instead of connecting it to a person. Empty places an ordinary call.")
+    client_ref: Optional[StrictStr] = Field(default=None, description="ClientRef is your own reference for this call, kept as given: a short opaque string of at most 128 characters, returned on the call and found again with GET /v1/tel/calls?clientRef=. Optional.", alias="clientRef")
     var_from: Optional[StrictStr] = Field(default=None, description="From is the number to call FROM, in E.164. It must be one this org holds.", alias="from")
     record: Optional[StrictBool] = Field(default=None, description="Record is a per-call flag rather than a product. Where a recording lands and how long it is kept is the org's retention policy, not this call's.")
     to: Optional[StrictStr] = Field(default=None, description="To is the number to call, in E.164.")
     webhook: Optional[StrictStr] = Field(default=None, description="Webhook is a URL the carrier posts this call's events to as it progresses. Empty means the call's outcome is only visible by reading it back.")
-    __properties: ClassVar[List[str]] = ["agent", "from", "record", "to", "webhook"]
+    __properties: ClassVar[List[str]] = ["agent", "clientRef", "from", "record", "to", "webhook"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -85,6 +86,7 @@ class TelCallInput(BaseModel):
 
         _obj = cls.model_validate({
             "agent": obj.get("agent"),
+            "clientRef": obj.get("clientRef"),
             "from": obj.get("from"),
             "record": obj.get("record"),
             "to": obj.get("to"),

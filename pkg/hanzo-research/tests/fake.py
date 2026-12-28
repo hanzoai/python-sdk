@@ -17,6 +17,7 @@ with 422 whatever it carries; `serve` is the ledger's own write, which no reques
 from __future__ import annotations
 
 import json
+import shlex
 import base64
 import hashlib
 import threading
@@ -106,16 +107,12 @@ class Fake:
         self.artifacts: dict[str, dict[str, dict[str, Any]]] = {}
         self.evidences: dict[tuple[str, str], list[dict[str, Any]]] = {}
         self.idempotency: dict[tuple[str, str], dict[str, Any]] = {}
-        self.workflow_jobs: dict[tuple[str, str], dict[str, Any]] = {}
+        self.queue: dict[str, dict[str, Any]] = {}  # run_id -> the run on the queue
         self.workflow_namespaces: dict[str, dict[str, Any]] = {}
         self.workflow_schedules: dict[tuple[str, str], dict[str, Any]] = {}
         self.devices = [dict(id=device_id(name), name=name, run_jobs=True, state="online", owned=True)
                         for name in ("dgx", "evo", "ra", "van", "gb10", "macbook-hanzod", "old-rig")]
-        self.fleet_workers: list[dict[str, Any]] = []
-        self.agent_targets: list[dict[str, Any]] = []
-        self.fleet_presence: dict[str, dict[str, Any]] = {}
-        self.busy_defer_queues: set[str] = set()
-        self.instant_complete_jobs: set[str] = set()
+        self.machines: list[dict[str, Any]] = []
         self.sse_hang_sec: float = 0.0
         self.sse_streams_opened = 0
         self.stage_handler: Any = None
@@ -625,8 +622,6 @@ class Fake:
             return ok(self.eval_get(who, path.removeprefix("/v1/eval/runs/")))
         if path == "/v1/devices" and method == "GET":
             return ok({"devices": self.devices})
-        if path == "/v1/fleet/workers" and method == "GET":
-            return ok({"workers": list(self.fleet_workers)})
         if path.startswith("/v1/fleet/workers/") and method == "POST":
             wid, _, verb = path.removeprefix("/v1/fleet/workers/").partition("/")
             if verb in ("pause", "resume"):
@@ -635,10 +630,24 @@ class Fake:
             jid, _, verb = path.removeprefix("/v1/compute/fleet/jobs/").partition("/")
             if verb in ("priority", "pause", "resume", "retry"):
                 return ok({"id": jid, "action": verb, **(body or {})})
-        if path == "/v1/research/dispatch" and method == "POST":
-            return ok({"id": f"disp-{len(self.requests)}", "status": "queued", **(body or {})})
-        if path.startswith("/v1/research/dispatch/") and path.endswith("/cancel") and method == "POST":
-            return ok({"id": path.removeprefix("/v1/research/dispatch/").removesuffix("/cancel"), "status": "cancelled", **(body or {})})
+        if path == "/v1/science/machines" and method == "GET":
+            return ok({"machines": list(self.machines)})
+        if path == "/v1/science/runs" and method == "POST":
+            run_id = str(body.get("run_id") or f"run-{len(self.queue) + 1}")
+            self.queue[run_id] = dict(body, run_id=run_id, job_id=f"science-{run_id}", state="queued")
+            return 201, {"run_id": run_id, "dispatched": bool(body.get("dispatch")), "machine": body.get("target", "")}
+        if path == "/v1/science/runs" and method == "GET":
+            return ok({"runs": [r for r in self.queue.values() if q.get("kind") in (None, r.get("kind"))]})
+        if path.startswith("/v1/science/runs/"):
+            run_id, _, verb = path.removeprefix("/v1/science/runs/").partition("/")
+            queued = self.queue.get(run_id)
+            if not queued:
+                raise Problem(404, "no such run")
+            if method == "GET" and not verb:
+                return ok(dict(queued))
+            if method == "POST" and verb == "cancel":
+                queued["state"] = "canceled"
+                return ok({"run_id": run_id, "job_id": queued["job_id"]})
         if path == "/v1/research/missions":
             return ok({"data": [], "total": 0} if method == "GET" else dict(body or {}))
         if path.startswith("/v1/research/missions/"):
@@ -647,8 +656,6 @@ class Fake:
                 return ok({"data": [], "total": 0})
             if len(parts) == 4 and parts[1] == "tasks" and method == "POST":
                 return ok({"mission": parts[0], "task": parts[2], "action": parts[3], **(body or {})})
-        if path == "/v1/agent/targets" and method == "GET":
-            return ok({"targets": list(self.agent_targets)})
         if path == "/v1/flow/namespaces" and method == "POST":
             b = body or {}
             ns_name = str((b.get("namespaceInfo") or {}).get("name") or b.get("name") or "default")
@@ -658,180 +665,6 @@ class Fake:
         if path.startswith("/v1/flow/namespaces/"):
             rest = path.removeprefix("/v1/flow/namespaces/")
             segs = [s for s in rest.split("/") if s]
-            if len(segs) == 4 and segs[0] == "fleet" and segs[1] == "activities" and method == "GET":
-                pres = self.fleet_presence.get(segs[2])
-                if not pres:
-                    raise Problem(404, "presence activity not found")
-                return ok(pres)
-            if len(segs) == 2 and segs[1] == "activities" and method == "GET":
-                ns = segs[0]
-                rows = []
-                for (j_ns, jid), job in sorted(self.workflow_jobs.items()):
-                    if j_ns != ns:
-                        continue
-                    st = job.get("forced_status") or (
-                        "ACTIVITY_TASK_STATE_COMPLETED"
-                        if (job.get("sse_completed") or jid in self.instant_complete_jobs or job["polls"] >= 2)
-                        else ("ACTIVITY_TASK_STATE_STARTED" if job["polls"] >= 1 else "ACTIVITY_TASK_STATE_SCHEDULED")
-                    )
-                    rows.append(
-                        {
-                            "id": jid,
-                            "activityId": jid,
-                            "runId": job["runId"],
-                            "execution": {"workflowId": jid, "runId": job["runId"]},
-                            "type": {"name": job["type"]},
-                            "taskQueue": job["taskQueue"],
-                            "status": st,
-                            "state": st,
-                            "input": job["input"],
-                            "startTime": job.get("startTime", ""),
-                        }
-                    )
-                page_size = int((q or {}).get("pageSize") or "100")
-                offset = int((q or {}).get("cursor") or "0")
-                page = rows[offset : offset + page_size]
-                next_cur = str(offset + page_size) if (offset + page_size) < len(rows) else ""
-                return ok({"activities": page, "nextCursor": next_cur})
-            if len(segs) == 2 and segs[1] == "activities" and method == "POST":
-                b = body or {}
-                ns = segs[0]
-                jid = str(b.get("activityId") or b.get("id") or "job-1")
-                rid = str(b.get("runId") or jid)
-                req_id = b.get("requestId")
-                existing = self.workflow_jobs.get((ns, jid))
-                if existing is not None and req_id and existing.get("requestId") == req_id:
-                    st = existing.get("forced_status") or (
-                        "ACTIVITY_TASK_STATE_COMPLETED"
-                        if (existing.get("sse_completed") or jid in self.instant_complete_jobs or existing["polls"] >= 2)
-                        else "ACTIVITY_TASK_STATE_SCHEDULED"
-                    )
-                    return ok(
-                        {
-                            "id": jid,
-                            "activityId": jid,
-                            "runId": existing["runId"],
-                            "execution": {"workflowId": jid, "runId": existing["runId"]},
-                            "type": existing["type"],
-                            "taskQueue": existing["taskQueue"],
-                            "input": existing["input"],
-                            "status": st,
-                            "state": st,
-                        }
-                    )
-                act_type = (
-                    (b.get("activityType") or {}).get("name")
-                    if isinstance(b.get("activityType"), dict)
-                    else None
-                ) or str(b.get("type") or "research.bench")
-                queue = str(b.get("taskQueue") or "runs")
-                self.workflow_jobs[(ns, jid)] = {
-                    "id": jid,
-                    "activityId": jid,
-                    "runId": rid,
-                    "type": act_type,
-                    "taskQueue": queue,
-                    "input": b.get("input") or {},
-                    "retryPolicy": b.get("retryPolicy"),
-                    "heartbeatTimeout": b.get("heartbeatTimeout"),
-                    "startToCloseTimeout": b.get("startToCloseTimeout"),
-                    "requestId": b.get("requestId"),
-                    "polls": 0,
-                    "startTime": f"2026-11-23T00:00:{len(self.workflow_jobs):02d}Z",
-                    "deferCount": 0,
-                    "lastBusyReason": "",
-                    "notBefore": "",
-                }
-                return ok(
-                    {
-                        "id": jid,
-                        "activityId": jid,
-                        "runId": rid,
-                        "execution": {"workflowId": jid, "runId": rid},
-                        "type": act_type,
-                        "taskQueue": queue,
-                        "input": b.get("input") or {},
-                        "status": "ACTIVITY_TASK_STATE_SCHEDULED",
-                        "state": "ACTIVITY_TASK_STATE_SCHEDULED",
-                    }
-                )
-            if len(segs) == 5 and segs[1] == "activities" and segs[4] == "cancel" and method == "POST":
-                ns, jid, rid = segs[0], segs[2], segs[3]
-                job = self.workflow_jobs.get((ns, jid))
-                if not job or job["runId"] != rid:
-                    raise Problem(404, "activity not found")
-                job["forced_status"] = "ACTIVITY_TASK_STATE_CANCELED"
-                return ok({"execution": {"workflowId": jid, "runId": rid}, "status": "ACTIVITY_TASK_STATE_CANCELED"})
-            if len(segs) == 5 and segs[1] == "activities" and segs[4] == "release" and method == "POST":
-                ns, jid = segs[0], segs[2]
-                job = self.workflow_jobs.get((ns, jid))
-                if not job:
-                    raise Problem(404, "activity not found")
-                b = body or {}
-                job["deferCount"] = int(job.get("deferCount") or 0) + 1
-                job["lastBusyReason"] = str(b.get("reason") or "busy")
-                job["notBefore"] = "2026-11-23T00:15:00Z"
-                return ok(
-                    {
-                        "id": jid,
-                        "execution": {"workflowId": jid, "runId": job["runId"]},
-                        "taskQueue": job["taskQueue"],
-                        "status": "ACTIVITY_TASK_STATE_SCHEDULED",
-                        "state": "ACTIVITY_TASK_STATE_SCHEDULED",
-                        "deferCount": job["deferCount"],
-                        "lastBusyReason": job["lastBusyReason"],
-                        "notBefore": job["notBefore"],
-                    }
-                )
-            if len(segs) == 4 and segs[1] == "activities" and method == "GET":
-                ns, jid = segs[0], segs[2]
-                job = self.workflow_jobs.get((ns, jid))
-                if not job:
-                    raise Problem(404, "activity not found")
-                job["polls"] += 1
-                p_idx = job["polls"]
-                if job.get("forced_status"):
-                    state = str(job["forced_status"])
-                elif job.get("sse_completed") or jid in self.instant_complete_jobs:
-                    state = "ACTIVITY_TASK_STATE_COMPLETED"
-                elif job["taskQueue"] in self.busy_defer_queues:
-                    # Simulate STARTED -> SCHEDULED (busy deferral) -> STARTED -> COMPLETED
-                    if p_idx == 1:
-                        state = "ACTIVITY_TASK_STATE_STARTED"
-                    elif p_idx == 2:
-                        state = "ACTIVITY_TASK_STATE_SCHEDULED"
-                        job["deferCount"] = max(1, int(job.get("deferCount") or 0))
-                        job["lastBusyReason"] = job.get("lastBusyReason") or "active_dev_session"
-                    elif p_idx == 3:
-                        state = "ACTIVITY_TASK_STATE_STARTED"
-                    else:
-                        state = "ACTIVITY_TASK_STATE_COMPLETED"
-                else:
-                    state = (
-                        "ACTIVITY_TASK_STATE_COMPLETED"
-                        if p_idx >= 2
-                        else "ACTIVITY_TASK_STATE_STARTED"
-                    )
-                out_val = (
-                    self.stage_handler(job["input"])
-                    if (self.stage_handler is not None and state == "ACTIVITY_TASK_STATE_COMPLETED")
-                    else {"tok_per_sec": 182.4}
-                )
-                return ok(
-                    {
-                        "id": jid,
-                        "execution": {"workflowId": jid, "runId": job["runId"]},
-                        "type": job["type"],
-                        "taskQueue": job["taskQueue"],
-                        "input": job["input"],
-                        "status": state,
-                        "state": state,
-                        "deferCount": job.get("deferCount", 0),
-                        "lastBusyReason": job.get("lastBusyReason", ""),
-                        "result": out_val,
-                        "output": out_val,
-                    }
-                )
             if len(segs) == 2 and segs[1] == "schedules" and method == "POST":
                 b = dict(body or {})
                 ns = segs[0]
@@ -1110,36 +943,15 @@ class Server:
                         _t.sleep(fake.sse_hang_sec)
                         return
                     with fake.lock:
-                        pending = list(fake.workflow_jobs.items())
-                    for (ns, jid), job in pending:
-                        rid = job.get("runId") or jid
-                        if job["taskQueue"] in fake.busy_defer_queues:
-                            job["deferCount"] = max(1, int(job.get("deferCount") or 0))
-                            job["lastBusyReason"] = job.get("lastBusyReason") or "active_dev_session"
-                            defer_ev = {
-                                "kind": "activity.deferred",
-                                "namespace": ns,
-                                "workflow_id": jid,
-                                "run_id": rid,
-                                "data": {
-                                    "deferCount": job["deferCount"],
-                                    "lastBusyReason": job["lastBusyReason"],
-                                },
-                            }
-                            self.wfile.write(
-                                f"event: activity.deferred\ndata: {json.dumps(defer_ev)}\n\n".encode()
-                            )
-                        job["sse_completed"] = True
-                        comp_ev = {
-                            "kind": "activity.completed",
-                            "namespace": ns,
-                            "workflow_id": jid,
-                            "run_id": rid,
-                            "data": {"status": "ACTIVITY_TASK_STATE_COMPLETED"},
-                        }
-                        self.wfile.write(
-                            f"event: activity.completed\ndata: {json.dumps(comp_ev)}\n\n".encode()
-                        )
+                        pending = [r for r in fake.queue.values() if r["state"] in ("queued", "running")]
+                    for queued in pending:
+                        queued["state"], queued["exit_code"] = "completed", 0
+                        if fake.stage_handler is not None:
+                            words = shlex.split(queued["command"])
+                            request = json.loads(words[words.index("%s") + 1])
+                            queued["output_tail"] = json.dumps(fake.stage_handler(request))
+                        event = {"kind": "activity.completed", "workflow_id": queued["job_id"]}
+                        self.wfile.write(f"event: activity.completed\ndata: {json.dumps(event)}\n\n".encode())
                         self.wfile.flush()
                     return
                 n = int(self.headers.get("Content-Length") or 0)

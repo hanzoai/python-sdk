@@ -27,12 +27,13 @@ class TelCall(BaseModel):
     TelCall
     """ # noqa: E501
     agent: Optional[StrictStr] = Field(default=None, description="Agent names the Hanzo assistant handling the call. Set means the call was answered by that assistant rather than connected to a person.")
+    client_ref: Optional[StrictStr] = Field(default=None, description="ClientRef is the caller's own reference for this call, kept as given and listed by (GET /v1/tel/calls?clientRef=), so a caller whose answer was lost can tell whether the call was placed. It is the org's alone.", alias="clientRef")
     var_from: Optional[StrictStr] = Field(default=None, description="From is the calling number in E.164. It must be one this org holds: a carrier refuses an origination from a number nobody proved they own.", alias="from")
     id: Optional[StrictStr] = Field(default=None, description="ID is the carrier's handle for the call — what a hangup or a lookup names.")
     org: Optional[StrictStr] = Field(default=None, description="Org is the tenant the call was placed for or received by.")
     status: Optional[StrictStr] = Field(default=None, description="Status is where the call is: \"queued\", \"ringing\", \"answered\", \"completed\" or \"failed\". Only the last two are terminal.")
     to: Optional[StrictStr] = Field(default=None, description="To is the called number in E.164.")
-    __properties: ClassVar[List[str]] = ["agent", "from", "id", "org", "status", "to"]
+    __properties: ClassVar[List[str]] = ["agent", "clientRef", "from", "id", "org", "status", "to"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -86,6 +87,7 @@ class TelCall(BaseModel):
 
         _obj = cls.model_validate({
             "agent": obj.get("agent"),
+            "clientRef": obj.get("clientRef"),
             "from": obj.get("from"),
             "id": obj.get("id"),
             "org": obj.get("org"),

@@ -30,6 +30,7 @@ class BillingBillingInvoice(BaseModel):
     amount_due: Optional[StrictInt] = Field(default=None, alias="amountDue")
     amount_paid: Optional[StrictInt] = Field(default=None, alias="amountPaid")
     attempt_count: Optional[StrictInt] = Field(default=None, alias="attemptCount")
+    client_ref: Optional[StrictStr] = Field(default=None, description="ClientRef is the caller's own reference stored on the invoice, if any. Appended after DiscountName for the ZAP wire.", alias="clientRef")
     created_at: Optional[StrictStr] = Field(default=None, alias="createdAt")
     credit_applied: Optional[StrictInt] = Field(default=None, alias="creditApplied")
     currency: Optional[StrictStr] = None
@@ -53,7 +54,7 @@ class BillingBillingInvoice(BaseModel):
     updated_at: Optional[StrictStr] = Field(default=None, alias="updatedAt")
     user_id: Optional[StrictStr] = Field(default=None, alias="userId")
     voided_at: Optional[StrictStr] = Field(default=None, alias="voidedAt")
-    __properties: ClassVar[List[str]] = ["amountDue", "amountPaid", "attemptCount", "createdAt", "creditApplied", "currency", "customerEmail", "discount", "discountName", "dueDate", "id", "lineItems", "number", "numberStr", "paidAt", "paymentMethod", "paymentRef", "periodEnd", "periodStart", "status", "subscriptionId", "subtotal", "tax", "updatedAt", "userId", "voidedAt"]
+    __properties: ClassVar[List[str]] = ["amountDue", "amountPaid", "attemptCount", "clientRef", "createdAt", "creditApplied", "currency", "customerEmail", "discount", "discountName", "dueDate", "id", "lineItems", "number", "numberStr", "paidAt", "paymentMethod", "paymentRef", "periodEnd", "periodStart", "status", "subscriptionId", "subtotal", "tax", "updatedAt", "userId", "voidedAt"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -116,6 +117,7 @@ class BillingBillingInvoice(BaseModel):
             "amountDue": obj.get("amountDue"),
             "amountPaid": obj.get("amountPaid"),
             "attemptCount": obj.get("attemptCount"),
+            "clientRef": obj.get("clientRef"),
             "createdAt": obj.get("createdAt"),
             "creditApplied": obj.get("creditApplied"),
             "currency": obj.get("currency"),

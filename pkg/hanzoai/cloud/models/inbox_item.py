@@ -17,9 +17,8 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr
+from pydantic import BaseModel, ConfigDict, StrictBool, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
-from hanzoai.cloud.models.extracted import Extracted
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -27,15 +26,24 @@ class InboxItem(BaseModel):
     """
     InboxItem
     """ # noqa: E501
-    category: Optional[StrictStr] = None
-    confidence: Optional[StrictStr] = None
-    created_at: Optional[StrictStr] = Field(default=None, alias="createdAt")
-    extracted: Optional[Extracted] = None
-    filename: Optional[StrictStr] = None
+    account_id: Optional[StrictStr] = None
+    assigned_to: Optional[StrictStr] = None
+    created_at: Optional[StrictStr] = None
     id: Optional[StrictStr] = None
-    status: Optional[StrictStr] = None
-    vendor: Optional[StrictStr] = None
-    __properties: ClassVar[List[str]] = ["category", "confidence", "createdAt", "extracted", "filename", "id", "status", "vendor"]
+    metadata: Optional[Any] = None
+    org: Optional[StrictStr] = None
+    preview: Optional[StrictStr] = None
+    priority: Optional[StrictStr] = None
+    sender: Optional[StrictStr] = None
+    snoozed_until: Optional[StrictStr] = None
+    source: Optional[StrictStr] = None
+    source_ref: Optional[StrictStr] = None
+    state: Optional[StrictStr] = None
+    thread_id: Optional[StrictStr] = None
+    title: Optional[StrictStr] = None
+    unread: Optional[StrictBool] = None
+    updated_at: Optional[StrictStr] = None
+    __properties: ClassVar[List[str]] = ["account_id", "assigned_to", "created_at", "id", "metadata", "org", "preview", "priority", "sender", "snoozed_until", "source", "source_ref", "state", "thread_id", "title", "unread", "updated_at"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -76,9 +84,11 @@ class InboxItem(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
-        # override the default output from pydantic by calling `to_dict()` of extracted
-        if self.extracted:
-            _dict['extracted'] = self.extracted.to_dict()
+        # set to None if metadata (nullable) is None
+        # and model_fields_set contains the field
+        if self.metadata is None and "metadata" in self.model_fields_set:
+            _dict['metadata'] = None
+
         return _dict
 
     @classmethod
@@ -91,14 +101,23 @@ class InboxItem(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
-            "category": obj.get("category"),
-            "confidence": obj.get("confidence"),
-            "createdAt": obj.get("createdAt"),
-            "extracted": Extracted.from_dict(obj["extracted"]) if obj.get("extracted") is not None else None,
-            "filename": obj.get("filename"),
+            "account_id": obj.get("account_id"),
+            "assigned_to": obj.get("assigned_to"),
+            "created_at": obj.get("created_at"),
             "id": obj.get("id"),
-            "status": obj.get("status"),
-            "vendor": obj.get("vendor")
+            "metadata": obj.get("metadata"),
+            "org": obj.get("org"),
+            "preview": obj.get("preview"),
+            "priority": obj.get("priority"),
+            "sender": obj.get("sender"),
+            "snoozed_until": obj.get("snoozed_until"),
+            "source": obj.get("source"),
+            "source_ref": obj.get("source_ref"),
+            "state": obj.get("state"),
+            "thread_id": obj.get("thread_id"),
+            "title": obj.get("title"),
+            "unread": obj.get("unread"),
+            "updated_at": obj.get("updated_at")
         })
         return _obj
 

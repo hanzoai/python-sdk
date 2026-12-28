@@ -34,7 +34,7 @@ class CyberDashboardView(BaseModel):
     low: Optional[StrictInt] = Field(default=None, description="Low is the count of low-severity findings.")
     medium: Optional[StrictInt] = Field(default=None, description="Medium is the count of medium-severity findings.")
     org: Optional[StrictStr] = Field(default=None, description="Org is the authenticated caller organization.")
-    pending_approvals: Optional[StrictInt] = Field(default=None, description="PendingApprovals is the number of Kai-gated actions waiting on human approval.", alias="pendingApprovals")
+    pending_approvals: Optional[StrictInt] = Field(default=None, description="PendingApprovals is the number of risk-gated actions waiting on human approval.", alias="pendingApprovals")
     rules_count: Optional[StrictInt] = Field(default=None, description="RulesCount is the number of active scope and intercept governance rules.", alias="rulesCount")
     stage: Optional[StrictStr] = Field(default=None, description="Stage marks the release stage of Hanzo Cyber.")
     tasks: Optional[StrictInt] = Field(default=None, description="Tasks is the number of cyber tasks across the selected scope.")

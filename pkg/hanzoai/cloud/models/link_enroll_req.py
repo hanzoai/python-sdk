@@ -33,8 +33,9 @@ class LinkEnrollReq(BaseModel):
     os: Optional[StrictStr] = Field(default=None, description="OS is the machine's operating system label.")
     plan: Optional[StrictStr] = Field(default=None, description="Plan is the provider plan label (e.g. \"Claude Max\").")
     provider: Optional[StrictStr] = Field(default=None, description="Provider is the AI provider the account belongs to. Required, length-bounded.")
+    share_scope: Optional[StrictStr] = Field(default=None, description="ShareScope optionally sets who in the org may view this link: `private` (default), `team`, or `org`. Omitting it defaults to `private` on first register and preserves the existing scope on heartbeat updates.")
     usage: Optional[Any] = None
-    __properties: ClassVar[List[str]] = ["account", "host", "kind", "machine", "os", "plan", "provider", "usage"]
+    __properties: ClassVar[List[str]] = ["account", "host", "kind", "machine", "os", "plan", "provider", "share_scope", "usage"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -99,6 +100,7 @@ class LinkEnrollReq(BaseModel):
             "os": obj.get("os"),
             "plan": obj.get("plan"),
             "provider": obj.get("provider"),
+            "share_scope": obj.get("share_scope"),
             "usage": obj.get("usage")
         })
         return _obj

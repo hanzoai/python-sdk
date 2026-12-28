@@ -27,11 +27,12 @@ class CyberSubmitApprovalReq(BaseModel):
     CyberSubmitApprovalReq
     """ # noqa: E501
     action: StrictStr = Field(description="Action describes the exact command or operation to evaluate.")
+    command: Optional[StrictStr] = Field(default=None, description="Command optionally supplies the exact sandbox command to execute once approved.")
     engagement_id: StrictStr = Field(description="EngagementID identifies the engagement.", alias="engagementId")
     target: StrictStr = Field(description="Target names the host, service, or asset.")
     task_id: Optional[StrictStr] = Field(default=None, description="TaskID optionally links the action to a task.", alias="taskId")
     tool: Optional[StrictStr] = Field(default=None, description="Tool names the tool requesting execution.")
-    __properties: ClassVar[List[str]] = ["action", "engagementId", "target", "taskId", "tool"]
+    __properties: ClassVar[List[str]] = ["action", "command", "engagementId", "target", "taskId", "tool"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -85,6 +86,7 @@ class CyberSubmitApprovalReq(BaseModel):
 
         _obj = cls.model_validate({
             "action": obj.get("action"),
+            "command": obj.get("command"),
             "engagementId": obj.get("engagementId"),
             "target": obj.get("target"),
             "taskId": obj.get("taskId"),

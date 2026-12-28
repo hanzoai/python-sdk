@@ -10,7 +10,7 @@ from urllib.parse import parse_qs, urlparse
 
 import pytest
 
-from hanzoai import PLUGIN_KINDS, Client, GpuJob, GpuProgress, ResearchDispatchReceipt
+from hanzoai import PLUGIN_KINDS, Client, GpuJob, GpuProgress
 
 
 class _MockState:
@@ -106,26 +106,12 @@ def _start_mock_server() -> Tuple[ThreadingHTTPServer, str, _MockState]:
                         ]
                     },
                 ),
-                "POST /v1/gpus/dev_1%3A0/run": (
-                    200,
-                    {"id": "job_2", "status": "queued", "gpu": "dev_1:0", "zoo_family": "zen7", "lineage_id": "lin-zen7-v2g"},
-                ),
                 "DELETE /v1/gpus/queue/job_2": (200, {"id": "job_2", "status": "canceled"}),
-                "POST /v1/research/dispatch": (
-                    200,
-                    {
-                        "id": "disp_1",
-                        "scheduler_id": "sched_1",
-                        "ledger_receipt_id": "rcpt_1",
-                        "ledger_receipt_sha256": "abc123",
-                        "status": "queued",
-                        "zoo_family": "zen7",
-                        "species": "zen",
-                        "lineage_id": "lin-zen7-v2g",
-                        "hypothesis_id": "hyp_1",
-                    },
-                ),
-                "POST /v1/research/dispatch/disp_1/cancel": (200, {"id": "disp_1", "status": "cancelled"}),
+                "POST /v1/science/runs": (201, {"run_id": "run_1", "dispatched": True, "machine": "dev_1"}),
+                "GET /v1/science/runs": (200, {"runs": [{"run_id": "run_1", "state": "queued"}]}),
+                "GET /v1/science/runs/run_1": (200, {"run_id": "run_1", "state": "running"}),
+                "POST /v1/science/runs/run_1/cancel": (200, {"run_id": "run_1", "job_id": "job_1"}),
+                "GET /v1/science/machines": (200, {"machines": [{"device_id": "dev_1", "name": "dgx"}]}),
             }
             if key in routes:
                 st, payload = routes[key]
@@ -154,7 +140,7 @@ def _start_mock_server() -> Tuple[ThreadingHTTPServer, str, _MockState]:
     return srv, f"http://127.0.0.1:{port}", state
 
 
-def test_canonical_post_plugins_sync_autopilot_and_gpus_parity() -> None:
+def test_canonical_post_plugins_sync_autopilot_gpus_and_science_parity() -> None:
     srv, base, state = _start_mock_server()
     try:
         c = Client(id="cid", secret="csec", base=base, issuer=base)
@@ -205,7 +191,7 @@ def test_canonical_post_plugins_sync_autopilot_and_gpus_parity() -> None:
         assert c.autopilot.run_flow("flw_1")["id"] == "run_1"
         assert c.autopilot.list_runs()["data"][0]["id"] == "run_1"
 
-        # /v1/gpus + Zoo/Science lineage & progress + /v1/research/dispatch
+        # /v1/gpus + Zoo/Science lineage & progress
         assert c.gpus.list(backend="cuda", idle=True)["gpus"][0]["id"] == "dev_1:0"
         assert c.gpus.get("dev_1:0")["status"] == "busy"
         jobs = c.gpus.queue(zoo_family="Zen7", study_id="study-zen7-qat", lineage_id="lin-zen7-v2g")
@@ -221,31 +207,15 @@ def test_canonical_post_plugins_sync_autopilot_and_gpus_parity() -> None:
         assert jobs[0].progress.total_steps == 400
         assert jobs[0].progress.phase == "qat"
 
-        submitted = c.gpus.run(
-            ["hanzo-engine", "distill"],
-            gpu="dev_1:0",
-            zoo_family="Zen7",
-            lineage_id="lin-zen7-v2g",
-            experiment_id="exp-01",
-        )
-        assert submitted.id == "job_2"
-        assert submitted.zoo_family == "zen7"
         assert c.gpus.cancel("job_2")["status"] == "canceled"
 
-        rcpt = c.gpus.dispatch_research(
-            "bench",
-            "hanzoai/cli",
-            "cargo test",
-            zoo_family="Zen7",
-            species="Zen",
-            lineage_id="lin-zen7-v2g",
-            hypothesis_id="hyp_1",
-        )
-        assert isinstance(rcpt, ResearchDispatchReceipt)
-        assert rcpt.id == "disp_1"
-        assert rcpt.zoo_family == "zen7"
-        assert rcpt.lineage_id == "lin-zen7-v2g"
-        assert c.gpus.cancel_research("disp_1", reason="done")["status"] == "cancelled"
+        # /v1/science
+        made = c.science.runs.create(dispatch=True, kind="test", target="dgx", command="make test")
+        assert made["run_id"] == "run_1"
+        assert c.science.runs.list(kind="test")["runs"][0]["state"] == "queued"
+        assert c.science.runs.get("run_1")["state"] == "running"
+        assert c.science.runs.cancel("run_1", reason="done")["job_id"] == "job_1"
+        assert c.science.machines.list()[0]["name"] == "dgx"
 
         # Verify query params and payloads hit canonical wire shapes
         sync_list_call = next(x for x in state.calls if x["method"] == "GET" and x["path"] == "/v1/sync")
@@ -253,9 +223,8 @@ def test_canonical_post_plugins_sync_autopilot_and_gpus_parity() -> None:
         gpu_q_call = next(x for x in state.calls if x["method"] == "GET" and x["path"] == "/v1/gpus/queue")
         assert gpu_q_call["query"]["zoo_family"] == "zen7"
         assert gpu_q_call["query"]["lineage_id"] == "lin-zen7-v2g"
-        disp_call = next(x for x in state.calls if x["method"] == "POST" and x["path"] == "/v1/research/dispatch")
-        assert disp_call["body"]["zoo_family"] == "zen7"
-        assert disp_call["body"]["lineage_id"] == "lin-zen7-v2g"
+        run_call = next(x for x in state.calls if x["method"] == "POST" and x["path"] == "/v1/science/runs")
+        assert run_call["body"] == {"dispatch": True, "kind": "test", "target": "dgx", "command": "make test"}
     finally:
         srv.shutdown()
         srv.server_close()

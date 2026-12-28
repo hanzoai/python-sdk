@@ -27,7 +27,7 @@ class TeamProviderInfo(BaseModel):
     TeamProviderInfo
     """ # noqa: E501
     display_name: Optional[StrictStr] = Field(default=None, description="DisplayName is the human label for the sign-in button; this deployment sends \"Hanzo\". Omitted from the body when empty.", alias="displayName")
-    name: Optional[StrictStr] = Field(default=None, description="Name is the provider id, and it is the value that goes back in the URL to start a login: GET /v1/team/account/auth/{provider}. This deployment surfaces exactly one, \"openid\" — the hanzo.id provider.")
+    name: Optional[StrictStr] = Field(default=None, description="Name is the provider id, and it is the value that goes back in the URL to start a login: GET /v1/team/account/auth/{provider}. This deployment surfaces exactly one, \"openid\" — the hanzo.ai provider.")
     __properties: ClassVar[List[str]] = ["displayName", "name"]
 
     model_config = ConfigDict(

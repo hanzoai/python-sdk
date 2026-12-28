@@ -70,7 +70,7 @@ from .autopilot import (
     DecontaminationVerdict,
     WatermarkSubmissionGate,
     upload_artifact,
-    dispatch_fleet_job,
+    create_run,
     register_expected_runs,
 )
 from .recursive_si import (
@@ -165,7 +165,7 @@ __all__ = [
     "SurgicalAutopilot",
     "HanzoScienceClient",
     "register_expected_runs",
-    "dispatch_fleet_job",
+    "create_run",
     "upload_artifact",
     # RecursiveSI v1
     "RECURSIVE_SI_SCHEMA_VERSION",

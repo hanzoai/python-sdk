@@ -16,8 +16,9 @@ from pydantic import validate_call, Field, StrictFloat, StrictStr, StrictInt
 from typing import Any, Dict, List, Optional, Tuple, Union
 from typing_extensions import Annotated
 
-from pydantic import StrictInt, StrictStr
+from pydantic import Field, StrictInt, StrictStr
 from typing import Optional
+from typing_extensions import Annotated
 from hanzoai.cloud.models.tel_buy_input import TelBuyInput
 from hanzoai.cloud.models.tel_call import TelCall
 from hanzoai.cloud.models.tel_call_input import TelCallInput
@@ -572,6 +573,7 @@ class TelApi:
     @validate_call
     def get_tel_calls(
         self,
+        client_ref: Annotated[Optional[StrictStr], Field(description="ClientRef lists only the records made under this clientRef. Absent lists all.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -587,8 +589,10 @@ class TelApi:
     ) -> TelCallList:
         """Lists the calls this org has placed or received, newest first.
 
-        Lists the calls this org has placed or received, newest first. Like the message list beside it, these are our own records rather than the carrier's.
+        Lists the calls this org has placed or received, newest first. Like the message list beside it, these are our own records rather than the carrier's.  `clientRef` lists only the calls placed under that reference, inside this org: one that was never placed answers an empty list, which is how a caller whose answer was lost learns the call was not made.
 
+        :param client_ref: ClientRef lists only the records made under this clientRef. Absent lists all.
+        :type client_ref: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -612,6 +616,7 @@ class TelApi:
         """ # noqa: E501
 
         _param = self._get_tel_calls_serialize(
+            client_ref=client_ref,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -635,6 +640,7 @@ class TelApi:
     @validate_call
     def get_tel_calls_with_http_info(
         self,
+        client_ref: Annotated[Optional[StrictStr], Field(description="ClientRef lists only the records made under this clientRef. Absent lists all.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -650,8 +656,10 @@ class TelApi:
     ) -> ApiResponse[TelCallList]:
         """Lists the calls this org has placed or received, newest first.
 
-        Lists the calls this org has placed or received, newest first. Like the message list beside it, these are our own records rather than the carrier's.
+        Lists the calls this org has placed or received, newest first. Like the message list beside it, these are our own records rather than the carrier's.  `clientRef` lists only the calls placed under that reference, inside this org: one that was never placed answers an empty list, which is how a caller whose answer was lost learns the call was not made.
 
+        :param client_ref: ClientRef lists only the records made under this clientRef. Absent lists all.
+        :type client_ref: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -675,6 +683,7 @@ class TelApi:
         """ # noqa: E501
 
         _param = self._get_tel_calls_serialize(
+            client_ref=client_ref,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -698,6 +707,7 @@ class TelApi:
     @validate_call
     def get_tel_calls_without_preload_content(
         self,
+        client_ref: Annotated[Optional[StrictStr], Field(description="ClientRef lists only the records made under this clientRef. Absent lists all.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -713,8 +723,10 @@ class TelApi:
     ) -> RESTResponseType:
         """Lists the calls this org has placed or received, newest first.
 
-        Lists the calls this org has placed or received, newest first. Like the message list beside it, these are our own records rather than the carrier's.
+        Lists the calls this org has placed or received, newest first. Like the message list beside it, these are our own records rather than the carrier's.  `clientRef` lists only the calls placed under that reference, inside this org: one that was never placed answers an empty list, which is how a caller whose answer was lost learns the call was not made.
 
+        :param client_ref: ClientRef lists only the records made under this clientRef. Absent lists all.
+        :type client_ref: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -738,6 +750,7 @@ class TelApi:
         """ # noqa: E501
 
         _param = self._get_tel_calls_serialize(
+            client_ref=client_ref,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -756,6 +769,7 @@ class TelApi:
 
     def _get_tel_calls_serialize(
         self,
+        client_ref,
         _request_auth,
         _content_type,
         _headers,
@@ -778,6 +792,10 @@ class TelApi:
 
         # process the path parameters
         # process the query parameters
+        if client_ref is not None:
+            
+            _query_params.append(('ClientRef', client_ref))
+            
         # process the header parameters
         # process the form parameters
         # process the body parameter
@@ -819,6 +837,7 @@ class TelApi:
     @validate_call
     def get_tel_messages(
         self,
+        client_ref: Annotated[Optional[StrictStr], Field(description="ClientRef lists only the records made under this clientRef. Absent lists all.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -834,8 +853,10 @@ class TelApi:
     ) -> TelMessageList:
         """Lists the messages this org has sent or received, newest first.
 
-        Lists the messages this org has sent or received, newest first. Records from our own store, not the carrier's — so it is what this platform did on the org's behalf, which is the set an audit or a bill has to agree with.
+        Lists the messages this org has sent or received, newest first. Records from our own store, not the carrier's — so it is what this platform did on the org's behalf, which is the set an audit or a bill has to agree with.  `clientRef` lists only the messages sent under that reference, inside this org.
 
+        :param client_ref: ClientRef lists only the records made under this clientRef. Absent lists all.
+        :type client_ref: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -859,6 +880,7 @@ class TelApi:
         """ # noqa: E501
 
         _param = self._get_tel_messages_serialize(
+            client_ref=client_ref,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -882,6 +904,7 @@ class TelApi:
     @validate_call
     def get_tel_messages_with_http_info(
         self,
+        client_ref: Annotated[Optional[StrictStr], Field(description="ClientRef lists only the records made under this clientRef. Absent lists all.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -897,8 +920,10 @@ class TelApi:
     ) -> ApiResponse[TelMessageList]:
         """Lists the messages this org has sent or received, newest first.
 
-        Lists the messages this org has sent or received, newest first. Records from our own store, not the carrier's — so it is what this platform did on the org's behalf, which is the set an audit or a bill has to agree with.
+        Lists the messages this org has sent or received, newest first. Records from our own store, not the carrier's — so it is what this platform did on the org's behalf, which is the set an audit or a bill has to agree with.  `clientRef` lists only the messages sent under that reference, inside this org.
 
+        :param client_ref: ClientRef lists only the records made under this clientRef. Absent lists all.
+        :type client_ref: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -922,6 +947,7 @@ class TelApi:
         """ # noqa: E501
 
         _param = self._get_tel_messages_serialize(
+            client_ref=client_ref,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -945,6 +971,7 @@ class TelApi:
     @validate_call
     def get_tel_messages_without_preload_content(
         self,
+        client_ref: Annotated[Optional[StrictStr], Field(description="ClientRef lists only the records made under this clientRef. Absent lists all.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -960,8 +987,10 @@ class TelApi:
     ) -> RESTResponseType:
         """Lists the messages this org has sent or received, newest first.
 
-        Lists the messages this org has sent or received, newest first. Records from our own store, not the carrier's — so it is what this platform did on the org's behalf, which is the set an audit or a bill has to agree with.
+        Lists the messages this org has sent or received, newest first. Records from our own store, not the carrier's — so it is what this platform did on the org's behalf, which is the set an audit or a bill has to agree with.  `clientRef` lists only the messages sent under that reference, inside this org.
 
+        :param client_ref: ClientRef lists only the records made under this clientRef. Absent lists all.
+        :type client_ref: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -985,6 +1014,7 @@ class TelApi:
         """ # noqa: E501
 
         _param = self._get_tel_messages_serialize(
+            client_ref=client_ref,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -1003,6 +1033,7 @@ class TelApi:
 
     def _get_tel_messages_serialize(
         self,
+        client_ref,
         _request_auth,
         _content_type,
         _headers,
@@ -1025,6 +1056,10 @@ class TelApi:
 
         # process the path parameters
         # process the query parameters
+        if client_ref is not None:
+            
+            _query_params.append(('ClientRef', client_ref))
+            
         # process the header parameters
         # process the form parameters
         # process the body parameter
@@ -1876,6 +1911,7 @@ class TelApi:
     def post_tel_calls(
         self,
         tel_call_input: TelCallInput,
+        idempotency_key: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1891,10 +1927,12 @@ class TelApi:
     ) -> TelCall:
         """Dials.
 
-        Dials. An `agent` names a Hanzo assistant to answer it; the call is refused up front when no assistant plane is configured, because a call that connects to silence has already cost the person who answered it.
+        Dials. An `agent` names a Hanzo assistant to answer it; the call is refused up front when no assistant plane is configured, because a call that connects to silence has already cost the person who answered it.  Send an Idempotency-Key to make a retry the same call: dialled once, and a repeat answers the first call. The same key with another request is 409. A key whose first call stopped before it finished answers 409 with code idempotency_key_stuck: find out whether the call was placed before sending it again under a new key. A key is at most 128 characters of UTF-8. Send a `clientRef` to find the call again by your own reference.
 
         :param tel_call_input: (required)
         :type tel_call_input: TelCallInput
+        :param idempotency_key:
+        :type idempotency_key: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -1919,6 +1957,7 @@ class TelApi:
 
         _param = self._post_tel_calls_serialize(
             tel_call_input=tel_call_input,
+            idempotency_key=idempotency_key,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -1943,6 +1982,7 @@ class TelApi:
     def post_tel_calls_with_http_info(
         self,
         tel_call_input: TelCallInput,
+        idempotency_key: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1958,10 +1998,12 @@ class TelApi:
     ) -> ApiResponse[TelCall]:
         """Dials.
 
-        Dials. An `agent` names a Hanzo assistant to answer it; the call is refused up front when no assistant plane is configured, because a call that connects to silence has already cost the person who answered it.
+        Dials. An `agent` names a Hanzo assistant to answer it; the call is refused up front when no assistant plane is configured, because a call that connects to silence has already cost the person who answered it.  Send an Idempotency-Key to make a retry the same call: dialled once, and a repeat answers the first call. The same key with another request is 409. A key whose first call stopped before it finished answers 409 with code idempotency_key_stuck: find out whether the call was placed before sending it again under a new key. A key is at most 128 characters of UTF-8. Send a `clientRef` to find the call again by your own reference.
 
         :param tel_call_input: (required)
         :type tel_call_input: TelCallInput
+        :param idempotency_key:
+        :type idempotency_key: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -1986,6 +2028,7 @@ class TelApi:
 
         _param = self._post_tel_calls_serialize(
             tel_call_input=tel_call_input,
+            idempotency_key=idempotency_key,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -2010,6 +2053,7 @@ class TelApi:
     def post_tel_calls_without_preload_content(
         self,
         tel_call_input: TelCallInput,
+        idempotency_key: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -2025,10 +2069,12 @@ class TelApi:
     ) -> RESTResponseType:
         """Dials.
 
-        Dials. An `agent` names a Hanzo assistant to answer it; the call is refused up front when no assistant plane is configured, because a call that connects to silence has already cost the person who answered it.
+        Dials. An `agent` names a Hanzo assistant to answer it; the call is refused up front when no assistant plane is configured, because a call that connects to silence has already cost the person who answered it.  Send an Idempotency-Key to make a retry the same call: dialled once, and a repeat answers the first call. The same key with another request is 409. A key whose first call stopped before it finished answers 409 with code idempotency_key_stuck: find out whether the call was placed before sending it again under a new key. A key is at most 128 characters of UTF-8. Send a `clientRef` to find the call again by your own reference.
 
         :param tel_call_input: (required)
         :type tel_call_input: TelCallInput
+        :param idempotency_key:
+        :type idempotency_key: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -2053,6 +2099,7 @@ class TelApi:
 
         _param = self._post_tel_calls_serialize(
             tel_call_input=tel_call_input,
+            idempotency_key=idempotency_key,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -2072,6 +2119,7 @@ class TelApi:
     def _post_tel_calls_serialize(
         self,
         tel_call_input,
+        idempotency_key,
         _request_auth,
         _content_type,
         _headers,
@@ -2095,6 +2143,8 @@ class TelApi:
         # process the path parameters
         # process the query parameters
         # process the header parameters
+        if idempotency_key is not None:
+            _header_params['Idempotency-Key'] = idempotency_key
         # process the form parameters
         # process the body parameter
         if tel_call_input is not None:
@@ -2151,6 +2201,7 @@ class TelApi:
     def post_tel_messages(
         self,
         tel_message_input: TelMessageInput,
+        idempotency_key: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -2166,10 +2217,12 @@ class TelApi:
     ) -> TelSMS:
         """Sends a message from one of this org's own numbers.
 
-        Sends a message from one of this org's own numbers.  `from` must be a number the org HOLDS, checked against the store rather than taken on trust — a caller that could send from any number could impersonate one, and the carrier would deliver it. `to` is required, and the body needs text or media, because a message with neither is delivered as nothing and billed as something.
+        Sends a message from one of this org's own numbers.  `from` must be a number the org HOLDS, checked against the store rather than taken on trust — a caller that could send from any number could impersonate one, and the carrier would deliver it. `to` is required, and the body needs text or media, because a message with neither is delivered as nothing and billed as something.  Send an Idempotency-Key to make a retry the same message: sent once, and a repeat answers the first. The same key with another message is 409. A key whose first send stopped before it finished answers 409 with code idempotency_key_stuck: find out whether the message arrived before sending it again under a new key. A key is at most 128 characters of UTF-8. Send a `clientRef` to find the message again by your own reference.
 
         :param tel_message_input: (required)
         :type tel_message_input: TelMessageInput
+        :param idempotency_key:
+        :type idempotency_key: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -2194,6 +2247,7 @@ class TelApi:
 
         _param = self._post_tel_messages_serialize(
             tel_message_input=tel_message_input,
+            idempotency_key=idempotency_key,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -2218,6 +2272,7 @@ class TelApi:
     def post_tel_messages_with_http_info(
         self,
         tel_message_input: TelMessageInput,
+        idempotency_key: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -2233,10 +2288,12 @@ class TelApi:
     ) -> ApiResponse[TelSMS]:
         """Sends a message from one of this org's own numbers.
 
-        Sends a message from one of this org's own numbers.  `from` must be a number the org HOLDS, checked against the store rather than taken on trust — a caller that could send from any number could impersonate one, and the carrier would deliver it. `to` is required, and the body needs text or media, because a message with neither is delivered as nothing and billed as something.
+        Sends a message from one of this org's own numbers.  `from` must be a number the org HOLDS, checked against the store rather than taken on trust — a caller that could send from any number could impersonate one, and the carrier would deliver it. `to` is required, and the body needs text or media, because a message with neither is delivered as nothing and billed as something.  Send an Idempotency-Key to make a retry the same message: sent once, and a repeat answers the first. The same key with another message is 409. A key whose first send stopped before it finished answers 409 with code idempotency_key_stuck: find out whether the message arrived before sending it again under a new key. A key is at most 128 characters of UTF-8. Send a `clientRef` to find the message again by your own reference.
 
         :param tel_message_input: (required)
         :type tel_message_input: TelMessageInput
+        :param idempotency_key:
+        :type idempotency_key: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -2261,6 +2318,7 @@ class TelApi:
 
         _param = self._post_tel_messages_serialize(
             tel_message_input=tel_message_input,
+            idempotency_key=idempotency_key,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -2285,6 +2343,7 @@ class TelApi:
     def post_tel_messages_without_preload_content(
         self,
         tel_message_input: TelMessageInput,
+        idempotency_key: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -2300,10 +2359,12 @@ class TelApi:
     ) -> RESTResponseType:
         """Sends a message from one of this org's own numbers.
 
-        Sends a message from one of this org's own numbers.  `from` must be a number the org HOLDS, checked against the store rather than taken on trust — a caller that could send from any number could impersonate one, and the carrier would deliver it. `to` is required, and the body needs text or media, because a message with neither is delivered as nothing and billed as something.
+        Sends a message from one of this org's own numbers.  `from` must be a number the org HOLDS, checked against the store rather than taken on trust — a caller that could send from any number could impersonate one, and the carrier would deliver it. `to` is required, and the body needs text or media, because a message with neither is delivered as nothing and billed as something.  Send an Idempotency-Key to make a retry the same message: sent once, and a repeat answers the first. The same key with another message is 409. A key whose first send stopped before it finished answers 409 with code idempotency_key_stuck: find out whether the message arrived before sending it again under a new key. A key is at most 128 characters of UTF-8. Send a `clientRef` to find the message again by your own reference.
 
         :param tel_message_input: (required)
         :type tel_message_input: TelMessageInput
+        :param idempotency_key:
+        :type idempotency_key: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -2328,6 +2389,7 @@ class TelApi:
 
         _param = self._post_tel_messages_serialize(
             tel_message_input=tel_message_input,
+            idempotency_key=idempotency_key,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -2347,6 +2409,7 @@ class TelApi:
     def _post_tel_messages_serialize(
         self,
         tel_message_input,
+        idempotency_key,
         _request_auth,
         _content_type,
         _headers,
@@ -2370,6 +2433,8 @@ class TelApi:
         # process the path parameters
         # process the query parameters
         # process the header parameters
+        if idempotency_key is not None:
+            _header_params['Idempotency-Key'] = idempotency_key
         # process the form parameters
         # process the body parameter
         if tel_message_input is not None:

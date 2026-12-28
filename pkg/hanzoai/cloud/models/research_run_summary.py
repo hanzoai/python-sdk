@@ -27,6 +27,8 @@ class ResearchRunSummary(BaseModel):
     """
     ResearchRunSummary
     """ # noqa: E501
+    agent_harness: Optional[StrictStr] = Field(default=None, description="AgentHarness is the agent harness that drove this run, when stated.")
+    agent_model: Optional[StrictStr] = Field(default=None, description="AgentModel is the AI model that executed or authored this run, when stated.")
     answered: Optional[StrictInt] = Field(default=None, description="Answered is how many of them it answered. Null means the record does not say.")
     baseline: Optional[StrictBool] = Field(default=None, description="Baseline marks the run the others are read against.")
     benchmark: Optional[StrictStr] = Field(default=None, description="Benchmark is the task the run measured against.")
@@ -34,7 +36,9 @@ class ResearchRunSummary(BaseModel):
     commit: Optional[StrictStr] = Field(default=None, description="Commit is the commit the harness was frozen at.")
     completion: Optional[StrictStr] = Field(default=None, description="Completion is derived from Questions, Answered and Ended: complete, partial, inconsistent or unknown.")
     ended: Optional[StrictStr] = Field(default=None, description="Ended is when the run stopped, RFC3339. Empty means the record does not say it ever did.")
+    experiment_group: Optional[StrictStr] = Field(default=None, description="ExperimentGroup ties head-to-head agent runs together, when stated.")
     id: Optional[StrictStr] = Field(default=None, description="ID is the run's stable id.")
+    mcp_client: Optional[StrictStr] = Field(default=None, description="MCPClient is the MCP client that submitted this run, when stated.")
     measures: Optional[List[ResearchMeasureSummary]] = Field(default=None, description="Measures are the run's numbers, narrowed as the query asked.")
     notes: Optional[StrictStr] = Field(default=None, description="Notes is anything about the execution no field above carries.")
     project: Optional[StrictStr] = Field(default=None, description="Project is the sub-scope inside the org the run is filed under.")
@@ -45,7 +49,7 @@ class ResearchRunSummary(BaseModel):
     system: Optional[StrictStr] = Field(default=None, description="System is what was under test. Empty means the record does not say.")
     version: Optional[StrictStr] = Field(default=None, description="Version is the system's version when it was measured. Empty means the record does not say.")
     visibility: Optional[StrictStr] = Field(default=None, description="Visibility is private, org or public.")
-    __properties: ClassVar[List[str]] = ["answered", "baseline", "benchmark", "canonical", "commit", "completion", "ended", "id", "measures", "notes", "project", "questions", "revision", "split", "study", "system", "version", "visibility"]
+    __properties: ClassVar[List[str]] = ["agent_harness", "agent_model", "answered", "baseline", "benchmark", "canonical", "commit", "completion", "ended", "experiment_group", "id", "mcp_client", "measures", "notes", "project", "questions", "revision", "split", "study", "system", "version", "visibility"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -105,6 +109,8 @@ class ResearchRunSummary(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
+            "agent_harness": obj.get("agent_harness"),
+            "agent_model": obj.get("agent_model"),
             "answered": obj.get("answered"),
             "baseline": obj.get("baseline"),
             "benchmark": obj.get("benchmark"),
@@ -112,7 +118,9 @@ class ResearchRunSummary(BaseModel):
             "commit": obj.get("commit"),
             "completion": obj.get("completion"),
             "ended": obj.get("ended"),
+            "experiment_group": obj.get("experiment_group"),
             "id": obj.get("id"),
+            "mcp_client": obj.get("mcp_client"),
             "measures": [ResearchMeasureSummary.from_dict(_item) for _item in obj["measures"]] if obj.get("measures") is not None else None,
             "notes": obj.get("notes"),
             "project": obj.get("project"),

@@ -26,12 +26,15 @@ class CaptableCaptableTotals(BaseModel):
     """
     CaptableCaptableTotals
     """ # noqa: E501
-    fully_diluted_shares: Optional[StrictInt] = Field(default=None, description="FullyDilutedShares is outstandingShares plus grantedOptions.", alias="fullyDilutedShares")
+    available_options: Optional[StrictInt] = Field(default=None, description="AvailableOptions is what the equity plans can still grant: each plan's reserve less its grants that are DRAFT, ACTIVE or EXERCISED, and less its EXPIRED or CANCELLED grants too unless the plan returns cancelled grants to the pool (RETURN_TO_POOL). It is not part of fullyDilutedShares.", alias="availableOptions")
+    exercised_options: Optional[StrictInt] = Field(default=None, description="ExercisedOptions is the shares of grants marked EXERCISED. They are no longer in grantedOptions; the shares they became are in outstandingShares once a certificate is issued for them.", alias="exercisedOptions")
+    fully_diluted_shares: Optional[StrictInt] = Field(default=None, description="FullyDilutedShares is outstandingShares plus grantedOptions. It counts what is issued and what is granted; the unissued pool (availableOptions) and the capital on unconverted SAFEs and notes are not in it.", alias="fullyDilutedShares")
     granted_options: Optional[StrictInt] = Field(default=None, description="GrantedOptions is the shares under non-terminal option grants — grants that are EXERCISED, EXPIRED or CANCELLED are excluded, so nothing double-counts.", alias="grantedOptions")
-    outstanding_shares: Optional[StrictInt] = Field(default=None, description="OutstandingShares is the sum of every issued share certificate.", alias="outstandingShares")
+    outstanding_shares: Optional[StrictInt] = Field(default=None, description="OutstandingShares is the sum of every share certificate on the table, whatever its status; delete a certificate to take it off.", alias="outstandingShares")
+    reserved_options: Optional[StrictInt] = Field(default=None, description="ReservedOptions is the shares the equity plans set aside.", alias="reservedOptions")
     share_classes: Optional[StrictInt] = Field(default=None, description="ShareClasses is how many share classes the company has authorized.", alias="shareClasses")
     stakeholders: Optional[StrictInt] = Field(default=None, description="Stakeholders is how many stakeholders the company has.")
-    __properties: ClassVar[List[str]] = ["fullyDilutedShares", "grantedOptions", "outstandingShares", "shareClasses", "stakeholders"]
+    __properties: ClassVar[List[str]] = ["availableOptions", "exercisedOptions", "fullyDilutedShares", "grantedOptions", "outstandingShares", "reservedOptions", "shareClasses", "stakeholders"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -84,9 +87,12 @@ class CaptableCaptableTotals(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
+            "availableOptions": obj.get("availableOptions"),
+            "exercisedOptions": obj.get("exercisedOptions"),
             "fullyDilutedShares": obj.get("fullyDilutedShares"),
             "grantedOptions": obj.get("grantedOptions"),
             "outstandingShares": obj.get("outstandingShares"),
+            "reservedOptions": obj.get("reservedOptions"),
             "shareClasses": obj.get("shareClasses"),
             "stakeholders": obj.get("stakeholders")
         })

@@ -40,7 +40,7 @@ class SocialPostItem(BaseModel):
     origin: Optional[StrictStr] = Field(default=None, description="Origin indicates whether the post was created natively (\"native\") or mirrored (\"postiz\").")
     release_url: Optional[StrictStr] = Field(default=None, description="ReleaseURL is the public permalink of the published post on the social network when known.", alias="releaseUrl")
     schedule_at: Optional[StrictInt] = Field(default=None, description="ScheduleAt is the scheduled publish time in unix seconds (0 when unscheduled or immediate).", alias="scheduleAt")
-    status: Optional[StrictStr] = Field(default=None, description="Status is the post lifecycle state: draft, scheduled, published, failed, or mirrored.")
+    status: Optional[StrictStr] = Field(default=None, description="Status is the post lifecycle state: draft, scheduled, submitted, published, failed, rejected, or mirrored.")
     updated_at: Optional[StrictInt] = Field(default=None, description="UpdatedAt is when the post was last updated, in unix seconds.", alias="updatedAt")
     __properties: ClassVar[List[str]] = ["accountId", "channel", "content", "createdAt", "error", "externalGroup", "externalId", "externalIdPostiz", "externalIntegrationId", "id", "media", "origin", "releaseUrl", "scheduleAt", "status", "updatedAt"]
 
