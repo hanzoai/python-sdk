@@ -176,6 +176,12 @@ def qualify(base: str) -> None:
     else:
         raise ValueError("anonymous private branch access")
     try:
+        app.publication_eligibility(model.id)
+    except Fault as e:
+        require(e.status in (401, 403), "unexpected private release response")
+    else:
+        raise ValueError("anonymous publication approval access")
+    try:
         app.fleet()
     except Fault as e:
         require(e.status in (401, 403), "unexpected private report response")

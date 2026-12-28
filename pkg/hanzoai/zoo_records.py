@@ -101,14 +101,14 @@ class ZooModelFormat(_Record):
 
 class ZooGatesSummary(_Record):
     subject_digest: str | None = None
-    publication_allowed: bool
+    publication_allowed: bool = Field(strict=True)
     master_passed: int
     master_total: int
     quant_passed: int
     quant_total: int
     formats_certified: int
     formats_total: int
-    paired_certified: bool
+    paired_certified: bool = Field(strict=True)
 
 
 class ZooModelProvenance(_Record):
@@ -301,7 +301,7 @@ class PublicationState(_Record):
     subject_digest: str | None = None
     published_summary: str | None = None
     published_claims: tuple[PublishedClaim, ...] = ()
-    publish_gate_receipts: bool
+    publish_gate_receipts: bool = Field(strict=True)
     updated_at: str | None = None
 
 

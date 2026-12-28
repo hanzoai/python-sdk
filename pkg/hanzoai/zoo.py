@@ -26,6 +26,8 @@ from hanzoai.zoo_fleet import (
     agent_id as validate_agent_id,
     heartbeat_body,
     publication_body,
+    reviewed_subject,
+    publication_matches,
 )
 from hanzoai.zoo_index import IndexOut, IndexOpts, QueueEntry, IndexRecord, ActivityWorker, ScientificAttribution
 from hanzoai.zoo_types import (
@@ -386,18 +388,21 @@ class Zoo:
     def update_gate(self, id: str, body: ZooGateUpdateIn) -> ModelDetailOut:
         return ModelDetailOut.read(self._call("POST", f"/v1/zoo/models/{_encode_seg(id)}/gates", body=body))
 
+    def publication_eligibility(self, id: str) -> str:
+        """Read the paired release digest currently eligible for editorial review."""
+        subject = reviewed_subject(self.model(id, include_private=True), id)
+        if not subject:
+            raise ValueError("No current private approval for this paired release")
+        return subject
+
     def publish(self, id: str, body: ZooPublishUpdateIn) -> ModelDetailOut:
         """Publish an explicit decision on reviewed evidence for the exact release digest."""
         request = publication_body(body)
+        if self.publication_eligibility(id) != request["subject_digest"]:
+            raise ValueError("Release changed since review")
         result = ModelDetailOut.read(self._call("POST", f"/v1/zoo/models/{_encode_seg(id)}/publish", body=request))
-        publication = result.model.publication
-        if (
-            result.visibility != "private_included"
-            or result.model.id != id.lower()
-            or not publication
-            or publication.subject_digest != request["subject_digest"]
-        ):
-            raise Fault(502, "invalid_response", "Invalid Zoo publication acknowledgement")
+        if not publication_matches(result, id, request):
+            raise Fault(502, "invalid_response", "Zoo publication mismatch. Read the model before retrying")
         return result
 
     def retract(self, id: str, claim_id: str) -> ModelDetailOut:
@@ -410,6 +415,10 @@ class Zoo:
             result.visibility != "private_included"
             or result.model.id != id.lower()
             or (result.model.publication and result.model.publication.subject_digest)
+            or (
+                result.model.publication
+                and any(claim_id in ("all", c.id) for c in result.model.publication.published_claims)
+            )
         ):
             raise Fault(502, "invalid_response", "Invalid Zoo withdrawal acknowledgement")
         return result

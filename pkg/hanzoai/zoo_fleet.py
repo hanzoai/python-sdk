@@ -3,13 +3,16 @@
 from __future__ import annotations
 
 import re
-from typing import Literal, TypedDict, NotRequired
+from typing import TYPE_CHECKING, Literal, TypedDict, NotRequired
 
 from pydantic import TypeAdapter, ValidationError, model_validator
 
 from hanzoai.zoo_index import IndexOut, IndexOpts
 from hanzoai.zoo_records import ZooPublishUpdateIn, _Record
 from hanzoai.zoo_release_types import GenerationLease
+
+if TYPE_CHECKING:
+    from hanzoai.zoo_types import ModelDetailOut
 
 
 class FleetOpts(IndexOpts, total=False):
@@ -154,4 +157,45 @@ def publication_body(body: ZooPublishUpdateIn) -> ZooPublishUpdateIn:
         if not (claim["label"] and claim["value"] and claim["methodology"] and claim["track"]):
             raise ValueError("Incomplete claim evidence")
         claim["receipt_ref"] = digest(claim["receipt_ref"])
+        if "id" in claim and digest(claim["id"]) != claim["id"]:
+            raise ValueError("Invalid Zoo claim ID")
     return request
+
+
+def reviewed_subject(detail: ModelDetailOut, id: str) -> str | None:
+    model = detail.model
+    gates = model.gates_summary
+    if (
+        detail.visibility == "private_included"
+        and model.id == id.lower()
+        and model.certified is True
+        and gates is not None
+        and gates.paired_certified is True
+        and gates.publication_allowed is True
+        and gates.subject_digest
+        and re.fullmatch("[0-9a-f]{64}", gates.subject_digest)
+    ):
+        return gates.subject_digest
+    return None
+
+
+def publication_matches(detail: ModelDetailOut, id: str, request: ZooPublishUpdateIn) -> bool:
+    publication = detail.model.publication
+    if reviewed_subject(detail, id) != request["subject_digest"] or not publication:
+        return False
+    if publication.subject_digest != request["subject_digest"]:
+        return False
+    if "published_summary" in request and request["published_summary"] != (publication.published_summary or ""):
+        return False
+    if "publish_gate_receipts" in request and request["publish_gate_receipts"] != publication.publish_gate_receipts:
+        return False
+    claims = publication.published_claims
+    if len({c.id for c in claims}) != len(claims) or any(not re.fullmatch("[0-9a-f]{64}", c.id) for c in claims):
+        return False
+    requested = request.get("published_claims")
+    if requested is None:
+        return True
+    return len(requested) == len(claims) and all(
+        all(getattr(claim, key) == value for key, value in decision.items())
+        for decision, claim in zip(requested, claims, strict=True)
+    )

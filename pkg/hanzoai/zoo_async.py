@@ -228,6 +228,9 @@ class AsyncZoo:
     async def delete_agent(self, agent_id: str, *, org: str | None = None) -> AgentDeleteOut:
         return await asyncio.to_thread(self._sync.delete_agent, agent_id, org=org)
 
+    async def publication_eligibility(self, id: str) -> str:
+        return await asyncio.to_thread(self._sync.publication_eligibility, id)
+
     async def publish(self, id: str, body: ZooPublishUpdateIn) -> ModelDetailOut:
         return await asyncio.to_thread(self._sync.publish, id, body)
 

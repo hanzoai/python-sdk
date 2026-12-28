@@ -139,6 +139,10 @@ async_app = AsyncZoo(client)
 
 The `hanzo` package also exports these clients through `hanzo.zoo`. Python exposes the attribution schema as `scientist_schema` and uses `schema` in API records.
 
+### Review a release
+
+`publication_eligibility` reads the current paired release digest through Hanzo IAM. Review the matching evidence and pass that exact digest to `publish`. The SDK rechecks approval and compares the acknowledgement with your decision. If it differs, read the model before retrying. An empty list clears claims, false hides receipts, and omitted fields retain their values on the same release. `retract` works even if approval has expired.
+
 ### Interpreting a record
 
 Read `sources`, `observed_at`, `history_truncated` and `next_cursor` before counting work. An unavailable source leaves activity unknown. A Science record marked `unverified_running` needs a fresh Compute observation. `historical_import` records describe past work.
