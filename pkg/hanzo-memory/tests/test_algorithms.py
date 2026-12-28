@@ -7,6 +7,7 @@ floating-point noise for cosine-based code).
 
 from __future__ import annotations
 
+import math
 import os
 import sys
 
@@ -281,6 +282,25 @@ def test_precision_at_k():
 def test_ndcg_graded():
     graded = QueryEval(predicted=["a", "b"], relevant={"a": 3, "b": 1})
     assert ndcg_at_k(graded, 2) > 0.9
+
+
+
+def test_recall_duplicate_predictions():
+    q = QueryEval(predicted=["a", "a"], relevant=["a"])
+    assert recall_at_k(q, 2) == 1.0
+
+
+def test_precision_duplicate_predictions():
+    q = QueryEval(predicted=["a", "a", "b"], relevant=["a", "b"])
+    assert precision_at_k(q, 2) == 0.5
+    assert precision_at_k(q, 3) == pytest.approx(2 / 3)
+
+
+def test_ndcg_duplicate_predictions():
+    q = QueryEval(predicted=["a", "a"], relevant={"a": 3})
+    assert ndcg_at_k(q, 2) == 1.0
+    q = QueryEval(predicted=["a", "a", "b"], relevant=["a", "b"])
+    assert ndcg_at_k(q, 3) == pytest.approx(1.5 / (1 + 1 / math.log2(3)))
 
 
 def test_mrr():
