@@ -146,6 +146,8 @@ class OverviewOut:
 
 @dataclass(frozen=True)
 class FormatVariant:
+    model_id: str | None = field(default=None, kw_only=True)
+    revision: str | None = field(default=None, kw_only=True)
     name: str = ""
     format: str = ""
     precision: str = ""
@@ -160,6 +162,8 @@ class FormatVariant:
     def read(cls, body: Any) -> "FormatVariant":
         b = _dict(body)
         return cls(
+            model_id=_opt_str(b, "model_id"),
+            revision=_opt_str(b, "revision"),
             name=text(b, "name"),
             format=text(b, "format"),
             precision=text(b, "precision"),
@@ -245,10 +249,12 @@ class GenerationRecord:
 
 @dataclass(frozen=True)
 class FamilyReadiness:
+    public_weights: int = field(default=0, kw_only=True)
+    certified_models: int = field(default=0, kw_only=True)
     generations_total: int = 0
     public_generations: int = 0
     certified_generations: int = 0
-    active_runs: int = 0
+    active_runs: int | None = None
     formats: Tuple[str, ...] = ()
     stage_counts: Dict[str, int] = field(default_factory=dict)
     bf16_gates_passed: int = 0
@@ -262,7 +268,9 @@ class FamilyReadiness:
             generations_total=number(b, "generations_total"),
             public_generations=number(b, "public_generations"),
             certified_generations=number(b, "certified_generations"),
-            active_runs=number(b, "active_runs"),
+            public_weights=number(b, "public_weights"),
+            certified_models=number(b, "certified_models"),
+            active_runs=_opt_int(b, "active_runs"),
             formats=strings(b, "formats"),
             stage_counts=_int_map(b.get("stage_counts")),
             bf16_gates_passed=number(b, "bf16_gates_passed"),
@@ -331,7 +339,7 @@ class GlobalSpeciesSummary:
     generations_total: int = 0
     public_weights: int = 0
     certified_dual_12: int = 0
-    active_runs: int = 0
+    active_runs: int | None = None
     zen_generations_total: int = 0
     recent_updates_total: int = 0
 
@@ -343,7 +351,7 @@ class GlobalSpeciesSummary:
             generations_total=number(b, "generations_total"),
             public_weights=number(b, "public_weights"),
             certified_dual_12=number(b, "certified_dual_12"),
-            active_runs=number(b, "active_runs"),
+            active_runs=_opt_int(b, "active_runs"),
             zen_generations_total=number(b, "zen_generations_total"),
             recent_updates_total=number(b, "recent_updates_total"),
         )

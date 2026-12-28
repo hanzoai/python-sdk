@@ -522,6 +522,15 @@ def _start_mock_server() -> Tuple[ThreadingHTTPServer, str, _MockZooState]:
     return server, f"http://127.0.0.1:{port}", state
 
 
+def test_family_activity_preserves_unknown_and_idle() -> None:
+    from hanzoai.zoo_types import FamilyReadiness, GlobalSpeciesSummary
+
+    for kind in (FamilyReadiness, GlobalSpeciesSummary):
+        assert kind.read({}).active_runs is None
+        for value in (None, 0, 3):
+            assert kind.read({"active_runs": value}).active_runs == value
+
+
 def test_zoo_sync_catalog_and_dashboard_url() -> None:
     server, base, state = _start_mock_server()
     try:

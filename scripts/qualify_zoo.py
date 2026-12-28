@@ -84,6 +84,17 @@ def qualify(base: str) -> None:
     home = app.home()
     require(home.visibility == "public", "unexpected home scope")
     definitions = policy(home.gate_specs)
+    families = app.families()
+    require(families.visibility == "public" and len(families.data) == families.total > 0, "incomplete family index")
+    require(
+        families.summary.active_runs is None and all(f.readiness.active_runs is None for f in families.data),
+        "public view must leave managed activity unknown",
+    )
+    require(
+        families.summary.public_weights == sum(f.readiness.public_weights for f in families.data)
+        and families.summary.certified_dual_12 == sum(f.readiness.certified_models for f in families.data),
+        "inconsistent family totals",
+    )
     generations = app.generations()
     require(generations.visibility == "public", "unexpected generation scope")
     core = {g.id: g for g in generations.core or ()}
