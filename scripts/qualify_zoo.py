@@ -61,7 +61,10 @@ def catalog(result: ModelsOut | DashboardOut) -> None:
                 and all(v == 0 for v in model.raw["evidence"].values()),
                 "restricted evidence in public models",
             )
-        require(not (model.active_job_id or model.blockers or model.notes), "internal model state in public scope")
+        require(
+            not (model.active_job_id or model.job_link or model.publication or model.blockers or model.notes),
+            "internal model state in public scope",
+        )
 
 
 async def check_async(client: hanzo.zoo.Client) -> None:
@@ -172,6 +175,12 @@ def qualify(base: str) -> None:
         require(e.status in (401, 403), "unexpected private branch response")
     else:
         raise ValueError("anonymous private branch access")
+    try:
+        app.fleet()
+    except Fault as e:
+        require(e.status in (401, 403), "unexpected private report response")
+    else:
+        raise ValueError("anonymous agent report access")
     for load in (app.runs, app.experiments, app.fleet, app.release_index):
         try:
             load(include_private=True)

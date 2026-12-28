@@ -91,6 +91,7 @@ class ActivityWorker(_Record):
     """Registered capacity. A busy worker alone does not identify the job."""
 
     id: str
+    task_claim_mode: str | None = None
     hostname: str | None = None
     state: str
     heartbeat: str | None = None

@@ -6,7 +6,7 @@ import json
 from typing import TYPE_CHECKING, Any, Literal, Optional, TypedDict, NotRequired
 from dataclasses import dataclass
 
-from pydantic import Field, BaseModel, ConfigDict
+from pydantic import Field, BaseModel, ConfigDict, TypeAdapter
 
 if TYPE_CHECKING:
     from hanzoai.stream import SSEEvent
@@ -257,7 +257,56 @@ class ZooUpdatePostIn(TypedDict):
     visibility: NotRequired[Literal["private"]]
 
 
+class JobLink(TypedDict):
+    """An exact reference to one attempt in the managed queue."""
+
+    namespace: str
+    run_id: str
+    attempt: int
+
+
+job_link = TypeAdapter(JobLink)
+
+
+class ZooPublishClaimIn(TypedDict):
+    id: NotRequired[str]
+    label: str
+    value: str
+    track: str
+    methodology: str
+    receipt_ref: str
+
+
+class ZooPublishUpdateIn(TypedDict):
+    """Omit fields to leave them unchanged. [] clears claims and False hides receipts."""
+
+    subject_digest: str
+    published_summary: NotRequired[str]
+    published_claims: NotRequired[list[ZooPublishClaimIn]]
+    publish_gate_receipts: NotRequired[bool]
+
+
+class PublishedClaim(_Record):
+    id: str
+    label: str
+    value: str
+    track: str
+    methodology: str
+    receipt_ref: str
+    published_at: str
+    published_by: str | None = None
+
+
+class PublicationState(_Record):
+    subject_digest: str | None = None
+    published_summary: str | None = None
+    published_claims: tuple[PublishedClaim, ...] = ()
+    publish_gate_receipts: bool
+    updated_at: str | None = None
+
+
 class ZooStatusUpdateIn(TypedDict):
+    job_link: NotRequired[JobLink]
     status: NotRequired[ZooWorkflowStatus]
     owner: NotRequired[str]
     eta: NotRequired[str]
@@ -514,6 +563,8 @@ class EvidenceCounts(_Record):
 
 
 class SourceReport(_Record):
+    claims: str | None = None
+    scope: str | None = None
     fleet: str | None = None
     network: str | None = None
     references: str | None = None
@@ -596,6 +647,7 @@ class Release(_Record):
 
 
 class RevisionIn(TypedDict):
+    job_link: NotRequired[JobLink]
     org: NotRequired[str]
     model: str
     family: str

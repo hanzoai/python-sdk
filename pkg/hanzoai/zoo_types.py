@@ -22,6 +22,7 @@ from hanzoai.zoo_release_types import (
     ReleaseIndexGroup,
     WeightAuditChecks,
     ReleaseIndexSummary,
+    _opt_float,
 )
 
 
@@ -43,14 +44,6 @@ def _opt_str(body: Any, key: str) -> Optional[str]:
 def _opt_int(body: Any, key: str) -> Optional[int]:
     v = body.get(key) if isinstance(body, Mapping) else None
     return int(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else None
-
-
-def _opt_float(body: Any, key: str) -> Optional[float]:
-    v = body.get(key) if isinstance(body, Mapping) else None
-    return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else None
-
-
-# ── Typed response models ────────────────────────────────────────────────────
 
 
 @dataclass(frozen=True)
@@ -564,6 +557,12 @@ class UpdatesOut:
 
 @dataclass(frozen=True)
 class ZooModel:
+    job_link: records.JobLink | None = field(default=None, kw_only=True)
+    publication: records.PublicationState | None = field(default=None, kw_only=True)
+    published_summary: str | None = field(default=None, kw_only=True)
+    published_claims: tuple[records.PublishedClaim, ...] = field(default=(), kw_only=True)
+    published_receipts: tuple[str, ...] = field(default=(), kw_only=True)
+    publish_gate_receipts: bool = field(default=False, kw_only=True)
     id: str = ""
     name: str = ""
     family: str = ""
@@ -617,6 +616,14 @@ class ZooModel:
         pricing = _dict(b.get("pricing")) if isinstance(b.get("pricing"), Mapping) else None
         telemetry = _dict(b.get("telemetry")) if isinstance(b.get("telemetry"), Mapping) else None
         return cls(
+            job_link=records.job_link.validate_python(b["job_link"]) if b.get("job_link") is not None else None,
+            publication=records.PublicationState.model_validate(b["publication"])
+            if b.get("publication") is not None
+            else None,
+            published_summary=_opt_str(b, "published_summary"),
+            published_claims=tuple(records.PublishedClaim.model_validate(v) for v in rows(b, "published_claims")),
+            published_receipts=strings(b, "published_receipts"),
+            publish_gate_receipts=flag(b, "publish_gate_receipts"),
             releases=tuple(records.Release.model_validate(v) for v in rows(b, "releases")),
             variant_runs=tuple(records.RunRef.model_validate(v) for v in rows(b, "variant_runs")),
             activity=records.Activity.model_validate(b["activity"]) if b.get("activity") is not None else None,

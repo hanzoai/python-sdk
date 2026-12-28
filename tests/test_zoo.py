@@ -642,7 +642,16 @@ def test_zoo_sync_and_async_sse_stream_and_async_facade() -> None:
         assert events[2].id == "8"
         assert events[2].event == "status_update"
         assert events[2].data["title"] == "12/12 BF16 gate pass"
-        assert tuple(e.event for e in events) == zoo.ZOO_STREAM_EVENTS
+        invalidations = (
+            "agent_heartbeat",
+            "agent_deleted",
+            "publication_changed",
+            "revision_saved",
+            "update_posted",
+            "model_updated",
+            "gate_updated",
+        )
+        assert tuple(e.event for e in events) + invalidations == zoo.ZOO_STREAM_EVENTS
 
         with pytest.raises(Fault) as exc:
             list(client.zoo.stream(org="forbidden"))
@@ -657,7 +666,7 @@ def test_zoo_sync_and_async_sse_stream_and_async_facade() -> None:
             fams = await azoo.families(species="zen")
             assert fams.summary.species_total == 10
             streamed = [ev async for ev in azoo.stream(org="hanzo", species="zen")]
-            assert tuple(e.event for e in streamed) == zoo.ZOO_STREAM_EVENTS
+            assert tuple(e.event for e in streamed) + invalidations == zoo.ZOO_STREAM_EVENTS
 
         asyncio.run(_run_async())
     finally:

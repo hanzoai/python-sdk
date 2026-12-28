@@ -13,6 +13,20 @@ from hanzoai.token import Token
 from hanzoai.usage import refusal
 from hanzoai.answer import Fault, value
 from hanzoai.zoo_async import AsyncZoo as AsyncZoo
+from hanzoai.zoo_fleet import (
+    FleetOut,
+    FleetOpts,
+    FleetAlert,
+    FleetSummary,
+    AgentDeleteOut,
+    AgentHeartbeat,
+    AgentHeartbeatIn,
+    AgentHeartbeatOut,
+    digest,
+    agent_id as validate_agent_id,
+    heartbeat_body,
+    publication_body,
+)
 from hanzoai.zoo_index import IndexOut, IndexOpts, QueueEntry, IndexRecord, ActivityWorker, ScientificAttribution
 from hanzoai.zoo_types import (
     SPECIES,
@@ -59,20 +73,25 @@ from hanzoai.zoo_types import (
     GlobalSpeciesSummary,
 )
 from hanzoai.zoo_records import (
+    JobLink,
     Revision,
     RevisionIn,
     ZooHomeOut,
     RevisionsOut,
     PostUpdateBody,
+    PublishedClaim,
     ZooSpecimenOut,
     ZooUpdateEntry,
     ZooAncestorsOut,
     ZooGateUpdateIn,
     ZooUpdatePostIn,
     PostUpdateFields,
+    PublicationState,
     ZooDescendantsOut,
     ZooGenerationsOut,
+    ZooPublishClaimIn,
     ZooStatusUpdateIn,
+    ZooPublishUpdateIn,
     UpdateGenerationBody,
 )
 from hanzoai.zoo_portfolio import DashboardOut, ZooGenerationDetailOut
@@ -82,6 +101,19 @@ if TYPE_CHECKING:
     from hanzoai.client import Client
 
 __all__ = [
+    "AgentDeleteOut",
+    "AgentHeartbeat",
+    "AgentHeartbeatIn",
+    "AgentHeartbeatOut",
+    "FleetAlert",
+    "FleetOpts",
+    "FleetOut",
+    "FleetSummary",
+    "JobLink",
+    "PublicationState",
+    "PublishedClaim",
+    "ZooPublishClaimIn",
+    "ZooPublishUpdateIn",
     "IndexOpts",
     "IndexOut",
     "IndexRecord",
@@ -353,6 +385,34 @@ class Zoo:
 
     def update_gate(self, id: str, body: ZooGateUpdateIn) -> ModelDetailOut:
         return ModelDetailOut.read(self._call("POST", f"/v1/zoo/models/{_encode_seg(id)}/gates", body=body))
+
+    def publish(self, id: str, body: ZooPublishUpdateIn) -> ModelDetailOut:
+        """Publish an explicit decision on reviewed evidence for the exact release digest."""
+        request = publication_body(body)
+        result = ModelDetailOut.read(self._call("POST", f"/v1/zoo/models/{_encode_seg(id)}/publish", body=request))
+        publication = result.model.publication
+        if (
+            result.visibility != "private_included"
+            or result.model.id != id.lower()
+            or not publication
+            or publication.subject_digest != request["subject_digest"]
+        ):
+            raise Fault(502, "invalid_response", "Invalid Zoo publication acknowledgement")
+        return result
+
+    def retract(self, id: str, claim_id: str) -> ModelDetailOut:
+        """Withdraw one claim. Pass 'all' explicitly to withdraw the publication."""
+        if claim_id != "all" and digest(claim_id) != claim_id:
+            raise ValueError("Invalid Zoo claim ID")
+        path = f"/v1/zoo/models/{_encode_seg(id)}/publish/{_encode_seg(claim_id)}"
+        result = ModelDetailOut.read(self._call("DELETE", path))
+        if (
+            result.visibility != "private_included"
+            or result.model.id != id.lower()
+            or (result.model.publication and result.model.publication.subject_digest)
+        ):
+            raise Fault(502, "invalid_response", "Invalid Zoo withdrawal acknowledgement")
+        return result
 
     def create_update(self, body: ZooUpdatePostIn) -> ZooUpdateEntry:
         return ZooUpdateEntry.model_validate(
@@ -626,7 +686,10 @@ class Zoo:
         )
 
     def _index(self, path: str, query: Mapping[str, Any]) -> IndexOut:
-        result = IndexOut.model_validate(self._call("GET", "/v1/zoo/" + path, query=query))
+        raw = self._call("GET", "/v1/zoo/" + path, query=query)
+        if {"agents", "alerts", "leases", "summary"}.intersection(raw):
+            raise Fault(502, "invalid_response", "Unexpected fleet data in Zoo index")
+        result = IndexOut.model_validate(raw)
         if result.visibility != ("private_included" if query.get("include_private") is True else "public"):
             raise Fault(502, "invalid_response", "Unexpected Zoo index scope")
         return result
@@ -652,8 +715,35 @@ class Zoo:
     def replications(self, **opts: Unpack[IndexOpts]) -> IndexOut:
         return self._index("replications", opts)
 
-    def fleet(self, **opts: Unpack[IndexOpts]) -> IndexOut:
-        return self._index("fleet", opts)
+    def fleet(self, **opts: Unpack[FleetOpts]) -> FleetOut:
+        """Read IAM session reports. include_private=True adds managed execution evidence."""
+        result = FleetOut.model_validate(self._call("GET", "/v1/zoo/fleet", query=opts))
+        if (
+            result.visibility != "private_included"
+            or opts.get("include_private") is False
+            or not result.generated_at
+            or not result.org
+            or (opts.get("org") and opts.get("org") != result.org)
+            or (not opts.get("include_private") and result.total)
+        ):
+            raise Fault(502, "invalid_response", "Unexpected Zoo fleet projection")
+        return result
+
+    def heartbeat(self, body: AgentHeartbeatIn) -> AgentHeartbeatOut:
+        """Report a private session declaration separately from managed execution."""
+        request = heartbeat_body(body)
+        result = AgentHeartbeatOut.model_validate(self._call("POST", "/v1/zoo/agents/heartbeat", body=request))
+        if result.agent.agent_id != request["agent_id"]:
+            raise Fault(502, "invalid_response", "Invalid Zoo heartbeat acknowledgement")
+        return result
+
+    def delete_agent(self, agent_id: str, *, org: str | None = None) -> AgentDeleteOut:
+        """Deregister the caller's session. Managed jobs continue independently."""
+        path = "/v1/zoo/agents/" + _encode_seg(validate_agent_id(agent_id))
+        result = AgentDeleteOut.model_validate(self._call("DELETE", path, query={"org": org}))
+        if result.agent_id != agent_id:
+            raise Fault(502, "invalid_response", "Invalid Zoo deletion acknowledgement")
+        return result
 
     def optimizations(self, **opts: Unpack[IndexOpts]) -> IndexOut:
         return self._index("optimizations", opts)

@@ -17,6 +17,13 @@ ZOO_STREAM_EVENTS: Tuple[str, ...] = (
     "lease_released",
     "audit_updated",
     "audit_confirmed",
+    "agent_heartbeat",
+    "agent_deleted",
+    "publication_changed",
+    "revision_saved",
+    "update_posted",
+    "model_updated",
+    "gate_updated",
 )
 
 

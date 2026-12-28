@@ -6,6 +6,7 @@ import asyncio
 from typing import TYPE_CHECKING, Any, Unpack, Mapping, Optional
 from collections.abc import AsyncIterator
 
+from hanzoai.zoo_fleet import FleetOut, FleetOpts, AgentDeleteOut, AgentHeartbeatIn, AgentHeartbeatOut
 from hanzoai.zoo_index import IndexOut, IndexOpts
 from hanzoai.zoo_types import (
     RunsOut,
@@ -45,6 +46,7 @@ from hanzoai.zoo_records import (
     ZooDescendantsOut,
     ZooGenerationsOut,
     ZooStatusUpdateIn,
+    ZooPublishUpdateIn,
     UpdateGenerationBody,
 )
 from hanzoai.zoo_portfolio import DashboardOut, ZooGenerationDetailOut
@@ -217,8 +219,20 @@ class AsyncZoo:
     async def replications(self, **opts: Unpack[IndexOpts]) -> IndexOut:
         return await asyncio.to_thread(lambda: self._sync.replications(**opts))
 
-    async def fleet(self, **opts: Unpack[IndexOpts]) -> IndexOut:
+    async def fleet(self, **opts: Unpack[FleetOpts]) -> FleetOut:
         return await asyncio.to_thread(lambda: self._sync.fleet(**opts))
+
+    async def heartbeat(self, body: AgentHeartbeatIn) -> AgentHeartbeatOut:
+        return await asyncio.to_thread(self._sync.heartbeat, body)
+
+    async def delete_agent(self, agent_id: str, *, org: str | None = None) -> AgentDeleteOut:
+        return await asyncio.to_thread(self._sync.delete_agent, agent_id, org=org)
+
+    async def publish(self, id: str, body: ZooPublishUpdateIn) -> ModelDetailOut:
+        return await asyncio.to_thread(self._sync.publish, id, body)
+
+    async def retract(self, id: str, claim_id: str) -> ModelDetailOut:
+        return await asyncio.to_thread(self._sync.retract, id, claim_id)
 
     async def optimizations(self, **opts: Unpack[IndexOpts]) -> IndexOut:
         return await asyncio.to_thread(lambda: self._sync.optimizations(**opts))
