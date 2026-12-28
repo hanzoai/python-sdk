@@ -435,7 +435,25 @@ class ZooSpecimenGovernance(_Record):
     hanzo_governor: ZooGovernanceContract | None = None
 
 
+class ModelTelemetry(TypedDict, total=False):
+    run_id: str
+    measured_at: str
+    track: str
+    tok_per_sec: float | None
+    ttft_ms: float | None
+    rss_gb: float | None
+    kv_cache_gb: float | None
+
+
+model_telemetry = TypeAdapter(ModelTelemetry)
+
+
 class BenchmarkScore(_Record):
+    track: str | None = None
+    cohort: str | None = None
+    checkpoint_sha256: str | None = None
+    receipt_sha256: str | None = None
+    baseline_run: str | None = None
     score: float
     unit: str
     metric: str

@@ -576,7 +576,7 @@ class ZooModel:
     pricing: Optional[Dict[str, Any]] = None
     radar: Dict[str, Optional[float]] = field(default_factory=dict)
     benchmarks: Dict[str, Any] = field(default_factory=dict)
-    telemetry: Optional[Dict[str, Any]] = None
+    telemetry: Optional[records.ModelTelemetry] = None
     recent_runs: Tuple[Dict[str, Any], ...] = ()
     shared_memory_banks: Tuple[Dict[str, Any], ...] = ()
     raw: Dict[str, Any] = field(default_factory=dict)
@@ -616,7 +616,7 @@ class ZooModel:
         raw_radar = _dict(b.get("radar"))
         radar = {k: _opt_float(raw_radar, k) for k in raw_radar}
         pricing = _dict(b.get("pricing")) if isinstance(b.get("pricing"), Mapping) else None
-        telemetry = _dict(b.get("telemetry")) if isinstance(b.get("telemetry"), Mapping) else None
+        telemetry = records.model_telemetry.validate_python(b["telemetry"]) if b.get("telemetry") is not None else None
         return cls(
             job_link=records.job_link.validate_python(b["job_link"]) if b.get("job_link") is not None else None,
             publication=records.PublicationState.model_validate(b["publication"])

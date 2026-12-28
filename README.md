@@ -149,7 +149,7 @@ Read `sources`, `observed_at`, `history_truncated` and `next_cursor` before coun
 
 On a job, `target` is a requested placement and `claimed_worker` is the scheduler's binding. In Science attribution, `agent_host` identifies the reported research workstation. `agent_model` and `agent_model_revision` identify the software agent's model, while `model` identifies the research subject. Treat declarations as unverified and skip conflicting attributions. An absent `autonomous` field means unknown.
 
-Use the same filters with each returned cursor. Benchmarks support `compare`, `leaderboard` and `pareto` views. Keep protocols, cohorts, scoring modes and checkpoints separate.
+Use the same filters with each returned cursor. Benchmarks support `compare`, `leaderboard` and `pareto` views. Match `track`, `cohort` and `checkpoint_sha256` before comparing scores. Use `receipt_sha256` and `baseline_run` to trace a reported change. A telemetry measurement belongs to its own `run_id`, `track` and `measured_at`. Model and generation benchmark maps keep their original keys. Use `hanzo.zoo.BenchmarkScore.model_validate(score)` to read a score as a typed record.
 
 From the workspace, run `uv run python scripts/qualify_zoo.py` to check anonymous reads, private denials, the event stream and service health. Supply a Cloud base URL as the first argument to test an independent installation.
 
