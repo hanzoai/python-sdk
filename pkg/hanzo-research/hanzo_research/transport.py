@@ -125,6 +125,27 @@ class Transport:
     ) -> Any:
         return json.loads(self.call("DELETE", path, query, None, True, extra_headers=extra_headers) or b"null")
 
+    def post_zap(
+        self,
+        path: str,
+        payload: bytes,
+        *,
+        timeout: float | None = None,
+        content_type: str = "application/x-zap",
+    ) -> tuple[int, bytes]:
+        """POST raw binary ZAP v2 envelope(s) to `/v1/zap`, returning `(http_status, raw_bytes)`."""
+        url = self.base + path
+        hdrs = self._headers(True, False)
+        hdrs["Content-Type"] = content_type
+        hdrs["Accept"] = content_type
+        req = urllib.request.Request(url, data=payload, method="POST", headers=hdrs)  # noqa: S310
+        try:
+            with self._opener.open(req, timeout=timeout or self.timeout) as r:
+                return int(getattr(r, "status", 200) or 200), _read(r, "POST", path)
+        except urllib.error.HTTPError as e:
+            raw = _read(e, "POST", path) if e.fp else b""
+            return int(e.code), raw
+
     def open_stream(
         self,
         path: str,

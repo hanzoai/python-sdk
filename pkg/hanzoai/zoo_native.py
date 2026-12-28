@@ -249,6 +249,7 @@ class NativeZoo:
             lambda refresh: self._zap_cap(include_private=include_private, refresh=refresh),
             lambda st, body: _zap_fault(st, body),
             can_refresh=bool(include_private and _has_credentials(self.client)),
+            matches_topic=matches_zoo_topic,
             timeout=timeout,
         ):
             ev = ZooZapEvent.from_zap_push(push)
@@ -275,6 +276,7 @@ class NativeZoo:
             lambda refresh: self._zap_cap(include_private=include_private, refresh=refresh),
             lambda st, body: _zap_fault(st, body),
             can_refresh=bool(include_private and _has_credentials(self.client)),
+            matches_topic=matches_zoo_topic,
             timeout=timeout,
         ):
             ev = ZooZapEvent.from_zap_push(push)

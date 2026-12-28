@@ -121,6 +121,7 @@ _MODULES = (
     "kb",
     "graph",
     "zoo",
+    "zap_v2",
     "post",
     "plugins",
     "sync",

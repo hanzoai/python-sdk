@@ -118,6 +118,17 @@ class Fake:
         self.instant_complete_jobs: set[str] = set()
         self.sse_hang_sec: float = 0.0
         self.sse_streams_opened = 0
+        self.sse_enabled: bool = True
+        self.zap_enabled: bool = True
+        self.zap_hang_sec: float = 0.0
+        self.zap_emit_gpu_wake: bool = False
+        self.zap_ws_streams_opened = 0
+        self.zap_seq = 0
+        self.zap_replays: list[dict[str, Any]] = []
+        self.zap_auths: list[dict[str, Any]] = []
+        self.zap_subscribes: list[dict[str, Any]] = []
+        self.zap_acks: list[int] = []
+        self.zap_replay_events: list[tuple[int, str, bytes]] = []
         self.stage_handler: Any = None
         self.claims: list[dict[str, Any]] = []
         self.evals: dict[tuple[str, str], dict[str, Any]] = {}  # (org, id) -> the run as asked and as scored
@@ -1086,7 +1097,41 @@ class Server:
                 pass
 
             def answer(self) -> None:
-                if self.command == "GET" and self.path.split("?", 1)[0] == "/v1/flow/events":
+                route = self.path.split("?", 1)[0]
+                if self.command == "GET" and route == "/v1/ws" and (self.headers.get("Upgrade") or "").lower() == "websocket":
+                    if not fake.zap_enabled:
+                        self.send_response(404)
+                        self.send_header("Content-Length", "0")
+                        self.end_headers()
+                        return
+                    from fake_zap import handle_zap_ws
+
+                    handle_zap_ws(fake, self.connection, self.headers.get("Sec-WebSocket-Key") or "")
+                    self.close_connection = True
+                    return
+                if self.command == "POST" and route == "/v1/zap":
+                    if not fake.zap_enabled:
+                        self.send_response(404)
+                        self.send_header("Content-Length", "0")
+                        self.end_headers()
+                        return
+                    from fake_zap import handle_zap_http
+
+                    n = int(self.headers.get("Content-Length") or 0)
+                    raw = self.rfile.read(n) if n else b""
+                    st, out = handle_zap_http(fake, raw, self.headers)
+                    self.send_response(st)
+                    self.send_header("Content-Type", "application/x-zap")
+                    self.send_header("Content-Length", str(len(out)))
+                    self.end_headers()
+                    self.wfile.write(out)
+                    return
+                if self.command == "GET" and route == "/v1/flow/events":
+                    if not fake.sse_enabled:
+                        self.send_response(404)
+                        self.send_header("Content-Length", "0")
+                        self.end_headers()
+                        return
                     raw_tok = (self.headers.get("Authorization") or "").removeprefix("Bearer ")
                     if raw_tok in fake.expired:
                         self.send_response(401)

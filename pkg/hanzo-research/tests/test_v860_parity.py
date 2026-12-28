@@ -11,6 +11,10 @@ from hanzo_research import (
     DEFAULT_JOBS_NAMESPACE,
     FLEET_WORKERS_PATH,
     FLOW_EVENTS_PATH,
+    FLOW_EVENTS_TOPIC,
+    FLOW_GPU_TOPIC,
+    FLOW_WS_PATH,
+    FLOW_ZAP_PATH,
     Missing,
     Research,
     resolve_task_queue,
@@ -84,7 +88,11 @@ class _RecordingHttp:
 def test_canonical_constants_and_flat_runs_default():
     assert DEFAULT_JOBS_NAMESPACE == "runs"
     assert FLOW_NAMESPACES_PATH == "/v1/flow/namespaces"
+    assert FLOW_ZAP_PATH == "/v1/zap"
+    assert FLOW_WS_PATH == "/v1/ws"
     assert FLOW_EVENTS_PATH == "/v1/flow/events"
+    assert FLOW_EVENTS_TOPIC == "workflow.events"
+    assert FLOW_GPU_TOPIC == "workflow.gpu"
     assert FLEET_WORKERS_PATH == "/v1/fleet/workers"
 
     http = _RecordingHttp()
