@@ -31,6 +31,7 @@ from hanzoai.zoo_types import (
     ReleaseIndexOut,
     GenerationDetailOut,
 )
+from hanzoai.zoo_native import ZooZapEvent, ZooReplayOut, ZooRealtimeConfig
 from hanzoai.zoo_records import (
     Revision,
     RevisionIn,
@@ -293,6 +294,16 @@ class AsyncZoo:
 
     async def health(self) -> HealthOut:
         return await asyncio.to_thread(self._sync.health)
+
+    def realtime_config(self, org: Optional[str] = None) -> ZooRealtimeConfig:
+        return self._sync.realtime_config(org)
+
+    async def subscribe_replay(self, **kwargs: Any) -> ZooReplayOut:
+        return await asyncio.to_thread(self._sync.subscribe_replay, **kwargs)
+
+    async def stream_zap(self, **kwargs: Any) -> AsyncIterator[ZooZapEvent]:
+        async for ev in self._sync.astream_zap(**kwargs):
+            yield ev
 
     async def stream(self, **kwargs: Any) -> AsyncIterator[ZooStreamEvent]:
         async for ev in self._sync.astream(**kwargs):

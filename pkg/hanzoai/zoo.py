@@ -9,7 +9,6 @@ from urllib.parse import quote, urlencode
 from collections.abc import Iterator, AsyncIterator
 
 from hanzoai.wire import Reply
-from hanzoai.token import Token
 from hanzoai.usage import refusal
 from hanzoai.answer import Fault, value
 from hanzoai.zoo_async import AsyncZoo as AsyncZoo
@@ -74,6 +73,7 @@ from hanzoai.zoo_types import (
     ReleaseIndexSummary,
     GlobalSpeciesSummary,
 )
+from hanzoai.zoo_native import NativeZoo, ZooZapEvent, ZooReplayOut, ZooRealtimeConfig, _has_credentials
 from hanzoai.zoo_records import (
     JobLink,
     Revision,
@@ -130,6 +130,9 @@ __all__ = [
     "PostUpdateBody",
     "ZooHomeOut",
     "ZooRealtime",
+    "ZooZapEvent",
+    "ZooReplayOut",
+    "ZooRealtimeConfig",
     "ModelTelemetry",
     "BenchmarkScore",
     "ZooRealtimeSubjects",
@@ -224,15 +227,6 @@ def _object(body: Any) -> Mapping[str, Any]:
 # ── Sync & Async Zoo clients ─────────────────────────────────────────────────
 
 
-def _has_credentials(client: "Client") -> bool:
-    cred = getattr(client, "credential", None)
-    if cred is None:
-        return False
-    if isinstance(cred, Token):
-        return bool(cred.id and cred.secret)
-    return True
-
-
 def _decode_response(response: Any) -> Reply:
     raw = response.data
     if isinstance(raw, (bytes, bytearray)):
@@ -248,7 +242,7 @@ def _decode_response(response: Any) -> Reply:
     return Reply(status=response.status, body=body if raw else None, request=req_id)
 
 
-class Zoo:
+class Zoo(NativeZoo):
     """``client.zoo`` — synchronous typed client for ``/v1/zoo/*``."""
 
     def __init__(self, client: "Client") -> None:

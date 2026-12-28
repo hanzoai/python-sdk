@@ -143,6 +143,10 @@ The `hanzo` package also exports these clients through `hanzo.zoo`. Python expos
 
 `publication_eligibility` reads the current paired release digest through Hanzo IAM. Review the matching evidence and pass that exact digest to `publish`. The SDK rechecks approval and compares the acknowledgement with your decision. If it differs, read the model before retrying. An empty list clears claims, false hides receipts, and omitted fields retain their values on the same release. `retract` works even if approval has expired.
 
+### Zoo events
+
+Use `stream` or `astream` for application SSE at `/v1/zoo/stream`. Native clients can replay missed notifications with `subscribe_replay` over binary `/v1/zap` or subscribe with `stream_zap` or `astream_zap` over `/v1/ws`. Resume a native subscription from the last processed sequence on the same subject. A publication notice tells clients to refresh the affected view. Read details through Zoo with the current IAM scope.
+
 ### Interpreting a record
 
 Read `sources`, `observed_at`, `history_truncated` and `next_cursor` before counting work. An unavailable source leaves activity unknown. A Science record marked `unverified_running` needs a fresh Compute observation. `historical_import` records describe past work.
