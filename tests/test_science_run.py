@@ -52,3 +52,4 @@ def test_get_decodes_queued_and_finished_runs() -> None:
         assert done["exit_code"] == 0 and done["lineage"]["benchmarkIds"] == ["bench_1"]
     finally:
         server.shutdown()
+        server.server_close()
