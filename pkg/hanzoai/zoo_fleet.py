@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from typing import TYPE_CHECKING, Literal, TypedDict, NotRequired
 
-from pydantic import TypeAdapter, ValidationError, model_validator
+from pydantic import ConfigDict, StrictBool, TypeAdapter, ValidationError, model_validator
 
 from hanzoai.zoo_index import IndexOut, IndexOpts
 from hanzoai.zoo_records import ZooPublishUpdateIn, _Record
@@ -16,19 +16,20 @@ if TYPE_CHECKING:
 
 
 class FleetOpts(IndexOpts, total=False):
+    include_scientists: bool
     target_model: str
     machine_id: str
     phase: str
 
 
-class AgentHeartbeatIn(TypedDict):
+class AgentReport(TypedDict):
     """A private IAM session declaration. Supply a target model or phase."""
 
     agent_id: str
-    org: NotRequired[str]
     session_name: NotRequired[str]
     agent_harness: NotRequired[str]
     agent_llm: NotRequired[str]
+    declared_autonomous: NotRequired[bool]
     machine_id: NotRequired[str]
     hardware_class: NotRequired[str]
     gpu_backend: NotRequired[str]
@@ -44,6 +45,10 @@ class AgentHeartbeatIn(TypedDict):
     status: NotRequired[Literal["active", "completed", "failed"]]
 
 
+class AgentHeartbeatIn(AgentReport):
+    org: NotRequired[str]
+
+
 class AgentHeartbeat(_Record):
     agent_id: str
     source: Literal["declared"]
@@ -53,6 +58,7 @@ class AgentHeartbeat(_Record):
     session_name: str | None = None
     agent_harness: str | None = None
     agent_llm: str | None = None
+    declared_autonomous: StrictBool | None = None
     machine_id: str | None = None
     hardware_class: str | None = None
     gpu_backend: str | None = None
@@ -103,15 +109,61 @@ class FleetSummary(_Record):
     alerts_count: int
 
 
+ScientistSource = Literal["ready", "unavailable", "omitted", "unsupported"]
+
+
+class ScientistDeclaration(_Record):
+    """A reporting agent's own host and model, independent of managed execution."""
+
+    model_config = ConfigDict(extra="forbid")
+    source: Literal["declared"]
+    agent_id: str
+    host: str
+    status: str
+    last_seen: str
+    expires_at: str
+    project: str
+    harness: str | None = None
+    model: str | None = None
+    model_revision: str | None = None
+    study_id: str | None = None
+    autonomous: StrictBool | None = None
+
+    @model_validator(mode="after")
+    def _complete(self) -> ScientistDeclaration:
+        if not all((self.agent_id, self.host, self.status, self.last_seen, self.expires_at, self.project)):
+            raise ValueError("Incomplete Science declaration")
+        return self
+
+
 class FleetOut(IndexOut):
     """Summary counts declared reports. Data and total describe managed execution."""
 
     generated_at: str
     org: str
+    project: str | None = None
+    scientist_source: ScientistSource | None = None
+    scientists: tuple[ScientistDeclaration, ...] | None = None
     summary: FleetSummary
     agents: tuple[AgentHeartbeat, ...]
     alerts: tuple[FleetAlert, ...]
     leases: tuple[GenerationLease, ...] = ()
+
+    @model_validator(mode="after")
+    def _scoped(self) -> FleetOut:
+        if (
+            self.visibility != "private_included"
+            or (self.scientist_source is None) != (self.scientists is None)
+            or (self.scientist_source is not None and not self.project)
+            or (self.scientists and self.scientist_source != "ready")
+            or any(s.project != self.project for s in self.scientists or ())
+        ):
+            raise ValueError("Unexpected private Science projection")
+        return self
+
+    def check_scientists(self, requested: bool) -> None:
+        if self.scientist_source not in (None, "omitted") and requested is not True:
+            raise ValueError("Unexpected private Science projection")
 
 
 def agent_id(value: str) -> str:
@@ -132,6 +184,8 @@ _publication = TypeAdapter(ZooPublishUpdateIn)
 
 
 def heartbeat_body(body: AgentHeartbeatIn) -> AgentHeartbeatIn:
+    if isinstance(body, dict) and ("autonomous" in body or "verified" in body):
+        raise ValueError("Use declared_autonomous for a private session declaration")
     try:
         request = _heartbeat.validate_python(body, strict=True)
     except ValidationError:

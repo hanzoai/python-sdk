@@ -1,5 +1,7 @@
 """Hanzo Zoo. The Cloud client and this import use the same implementation."""
 
+from typing import TYPE_CHECKING, Any
+
 from hanzoai.zoo import (
     Zoo,
     JobLink,
@@ -10,6 +12,7 @@ from hanzoai.zoo import (
     IndexOpts,
     FleetAlert,
     QueueEntry,
+    AgentReport,
     IndexRecord,
     WeightAudit,
     ZooRealtime,
@@ -25,6 +28,7 @@ from hanzoai.zoo import (
     PublishedClaim,
     GenerationLease,
     RecordAuditBody,
+    ScientistSource,
     AgentHeartbeatIn,
     AuditDeclaration,
     ConfirmAuditBody,
@@ -34,9 +38,12 @@ from hanzoai.zoo import (
     ZooRealtimeConfig,
     ZooPublishUpdateIn,
     ZooRealtimeSubjects,
+    ScientistDeclaration,
     ScientificAttribution,
 )
-from hanzoai.client import Client
+
+if TYPE_CHECKING:
+    from hanzoai.client import Client as Client
 
 __all__ = [
     "AgentDeleteOut",
@@ -54,6 +61,9 @@ __all__ = [
     "ZooRealtimeSubjects",
     "FleetOut",
     "FleetSummary",
+    "AgentReport",
+    "ScientistSource",
+    "ScientistDeclaration",
     "JobLink",
     "PublicationState",
     "PublishedClaim",
@@ -75,3 +85,17 @@ __all__ = [
     "WeightAudit",
     "GenerationLease",
 ]
+
+
+def __getattr__(name: str) -> Any:
+    """Import the generated Cloud client only when a caller requests Client."""
+    if name != "Client":
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    from hanzoai.client import Client
+
+    globals()[name] = Client
+    return Client
+
+
+def __dir__() -> list[str]:
+    return sorted(set(__all__) | set(globals()))

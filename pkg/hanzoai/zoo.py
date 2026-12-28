@@ -16,11 +16,14 @@ from hanzoai.zoo_fleet import (
     FleetOut,
     FleetOpts,
     FleetAlert,
+    AgentReport,
     FleetSummary,
     AgentDeleteOut,
     AgentHeartbeat,
+    ScientistSource,
     AgentHeartbeatIn,
     AgentHeartbeatOut,
+    ScientistDeclaration,
     digest,
     agent_id as validate_agent_id,
     heartbeat_body,
@@ -115,6 +118,9 @@ __all__ = [
     "FleetOpts",
     "FleetOut",
     "FleetSummary",
+    "AgentReport",
+    "ScientistSource",
+    "ScientistDeclaration",
     "JobLink",
     "PublicationState",
     "PublishedClaim",
@@ -707,7 +713,7 @@ class Zoo(NativeZoo):
 
     def _index(self, path: str, query: Mapping[str, Any]) -> IndexOut:
         raw = self._call("GET", "/v1/zoo/" + path, query=query)
-        if {"agents", "alerts", "leases", "summary"}.intersection(raw):
+        if {"agents", "alerts", "leases", "summary", "project", "scientists", "scientist_source"}.intersection(raw):
             raise Fault(502, "invalid_response", "Unexpected fleet data in Zoo index")
         result = IndexOut.model_validate(raw)
         for row in result.data:
@@ -738,8 +744,14 @@ class Zoo(NativeZoo):
         return self._index("replications", opts)
 
     def fleet(self, **opts: Unpack[FleetOpts]) -> FleetOut:
-        """Read IAM session reports. include_private=True adds managed execution evidence."""
+        """Read private sessions. Opt into Science declarations and managed queue rows separately."""
+        if "include_scientists" in opts and not isinstance(opts["include_scientists"], bool):
+            raise ValueError("Expected a boolean include_scientists")
         result = FleetOut.model_validate(self._call("GET", "/v1/zoo/fleet", query=opts))
+        try:
+            result.check_scientists(opts.get("include_scientists", False))
+        except ValueError:
+            raise Fault(502, "invalid_response", "Unexpected private Science projection") from None
         for row in result.data:
             row.check_candidate("fleet")
         if (
