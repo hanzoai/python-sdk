@@ -20,6 +20,7 @@ from hanzoai.zoo_fleet import (
     FleetSummary,
     AgentDeleteOut,
     AgentHeartbeat,
+    ScientistScope,
     ScientistSource,
     AgentHeartbeatIn,
     AgentHeartbeatOut,
@@ -119,6 +120,7 @@ __all__ = [
     "FleetOut",
     "FleetSummary",
     "AgentReport",
+    "ScientistScope",
     "ScientistSource",
     "ScientistDeclaration",
     "JobLink",
@@ -713,7 +715,17 @@ class Zoo(NativeZoo):
 
     def _index(self, path: str, query: Mapping[str, Any]) -> IndexOut:
         raw = self._call("GET", "/v1/zoo/" + path, query=query)
-        if {"agents", "alerts", "leases", "summary", "project", "scientists", "scientist_source"}.intersection(raw):
+        private_fields = {
+            "agents",
+            "alerts",
+            "leases",
+            "summary",
+            "project",
+            "scientists",
+            "scientist_source",
+            "scientist_scope",
+        }
+        if private_fields.intersection(raw):
             raise Fault(502, "invalid_response", "Unexpected fleet data in Zoo index")
         result = IndexOut.model_validate(raw)
         for row in result.data:

@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from typing import Any, Literal, Mapping, TypedDict
 
-from pydantic import Field, model_validator
+from pydantic import Field, StrictBool, model_validator
 
 from hanzoai.zoo_records import SourceReport, _Record
 
@@ -133,7 +133,8 @@ class ActivityWorker(_Record):
     state: str
     heartbeat: str | None = None
     version: str | None = None
-    busy: bool
+    busy: StrictBool
+    busy_known: StrictBool | None = None
     capabilities: tuple[str, ...] | None
     gpus: tuple[str, ...] | None
 

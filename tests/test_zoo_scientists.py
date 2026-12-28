@@ -93,7 +93,11 @@ assert "hanzoai.client" not in sys.modules and "hanzoai.cloud" not in sys.module
         self.assertEqual((result.total, result.summary.active_agents), (0, 0))
         with self.assertRaises(ValueError):
             result.check_scientists(False)
+        for scope in ("own_reports", "project"):
+            self.assertEqual(FleetOut.model_validate({**raw, "scientist_scope": scope}).scientist_scope, scope)
         for bad in (
+            {"scientist_scope": "org"},
+            {"scientist_source": "unavailable", "scientist_scope": "project", "scientists": []},
             {"project": "other"},
             {"visibility": "public"},
             {"scientist_source": "unavailable"},

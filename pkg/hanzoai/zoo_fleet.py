@@ -109,6 +109,7 @@ class FleetSummary(_Record):
     alerts_count: int
 
 
+ScientistScope = Literal["own_reports", "project"]
 ScientistSource = Literal["ready", "unavailable", "omitted", "unsupported"]
 
 
@@ -143,6 +144,7 @@ class FleetOut(IndexOut):
     org: str
     project: str | None = None
     scientist_source: ScientistSource | None = None
+    scientist_scope: ScientistScope | None = None
     scientists: tuple[ScientistDeclaration, ...] | None = None
     summary: FleetSummary
     agents: tuple[AgentHeartbeat, ...]
@@ -155,6 +157,7 @@ class FleetOut(IndexOut):
             self.visibility != "private_included"
             or (self.scientist_source is None) != (self.scientists is None)
             or (self.scientist_source is not None and not self.project)
+            or (self.scientist_scope is not None and self.scientist_source != "ready")
             or (self.scientists and self.scientist_source != "ready")
             or any(s.project != self.project for s in self.scientists or ())
         ):
