@@ -86,10 +86,18 @@ def qualify(base: str) -> None:
     require(isinstance(app, hanzo.zoo.Zoo), "wrong Zoo client binding")
     declarations = hanzo.zoo.ScientificAttribution.model_fields
     require(
-        {"agent_host", "agent_model", "agent_model_revision", "worker", "model"} <= declarations.keys(),
+        {"candidate_id", "agent_host", "agent_model", "agent_model_revision", "worker", "model"} <= declarations.keys(),
         "missing scientist attribution fields",
     )
-    restricted = {"agent_host", "agent_model_revision", "claimed_worker", "actor", "source", "autonomous"}
+    restricted = {
+        "candidate_id",
+        "agent_host",
+        "agent_model_revision",
+        "claimed_worker",
+        "actor",
+        "source",
+        "autonomous",
+    }
     require(not restricted.intersection(hanzo.zoo.AgentHeartbeatIn.__annotations__), "heartbeat authority mismatch")
     home = app.home()
     require(home.visibility == "public", "unexpected home scope")

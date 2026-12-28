@@ -7,7 +7,7 @@ from dataclasses import field, dataclass
 
 from hanzoai import zoo_records as records
 from hanzoai.wire import flag, rows, text, number, strings
-from hanzoai.zoo_index import ScientificAttribution
+from hanzoai.zoo_index import ScientificAttribution, run_page, run_attribution
 from hanzoai.zoo_records import SPECIES as SPECIES, ZooStreamEvent as ZooStreamEvent
 from hanzoai.zoo_release_types import (
     ZOO_STREAM_EVENTS,
@@ -420,13 +420,11 @@ class ZooRun:
     checkpoint_sha256: str | None = field(default=None, kw_only=True)
 
     @classmethod
-    def read(cls, body: Any) -> "ZooRun":
+    def read(cls, body: Any, *, scope: str = "public") -> "ZooRun":
         b = _dict(body)
         return cls(
             evidence=_opt_str(b, "evidence"),
-            attribution=ScientificAttribution.model_validate(b["attribution"])
-            if b.get("attribution") is not None
-            else None,
+            attribution=run_attribution(b, scope),
             track=_opt_str(b, "track"),
             receipt_sha256=_opt_str(b, "receipt_sha256"),
             checkpoint_sha256=_opt_str(b, "checkpoint_sha256"),
@@ -482,11 +480,11 @@ class FamilyDetailOut:
 
     @classmethod
     def read(cls, body: Any) -> "FamilyDetailOut":
-        b = _dict(body)
+        b = run_page(_dict(body))
         return cls(
             visibility=text(b, "visibility"),
             family=FamilySummary.read(b.get("family")),
-            recent_runs=tuple(ZooRun.read(r) for r in rows(b, "recent_runs")),
+            recent_runs=tuple(ZooRun.read(r, scope=text(b, "visibility")) for r in rows(b, "recent_runs")),
             recent_updates=tuple(StatusUpdate.read(u) for u in rows(b, "recent_updates")),
             experiments_count=number(b, "experiments_count"),
             raw=b,
@@ -509,7 +507,7 @@ class GenerationDetailOut:
 
     @classmethod
     def read(cls, body: Any) -> "GenerationDetailOut":
-        b = _dict(body)
+        b = run_page(_dict(body))
         raw_lease = b.get("lease")
         return cls(
             visibility=text(b, "visibility"),
@@ -520,7 +518,7 @@ class GenerationDetailOut:
             leases=tuple(GenerationLease.read(item) for item in rows(b, "leases")),
             audits=tuple(WeightAudit.read(a) for a in rows(b, "audits")),
             benchmarks=_dict(b.get("benchmarks")),
-            recent_runs=tuple(ZooRun.read(r) for r in rows(b, "recent_runs")),
+            recent_runs=tuple(ZooRun.read(r, scope=text(b, "visibility")) for r in rows(b, "recent_runs")),
             recent_updates=tuple(StatusUpdate.read(u) for u in rows(b, "recent_updates")),
             raw=b,
         )
@@ -794,13 +792,11 @@ class RunsOut:
 
     @classmethod
     def read(cls, body: Any) -> "RunsOut":
-        b = _dict(body)
+        b = run_page(_dict(body))
         data, total = b.get("data"), b.get("total")
         if not isinstance(data, list) or type(total) is not int or total < len(data):
             raise ValueError("Incomplete Zoo run page")
-        items = tuple(ZooRun.read(r) for r in data)
-        if any(not r.id or (b.get("visibility") == "public" and r.attribution is not None) for r in items):
-            raise ValueError("Invalid Zoo run record")
+        items = tuple(ZooRun.read(r, scope=text(b, "visibility")) for r in data)
         return cls(
             sources=records.SourceReport.model_validate(b["sources"]) if b.get("sources") is not None else None,
             visibility=text(b, "visibility"),

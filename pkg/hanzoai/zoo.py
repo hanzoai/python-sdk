@@ -467,13 +467,16 @@ class Zoo(NativeZoo):
         org: Optional[str] = None,
         include_private: Optional[bool] = None,
     ) -> FamilyDetailOut:
-        return FamilyDetailOut.read(
+        result = FamilyDetailOut.read(
             self._call(
                 "GET",
                 f"/v1/zoo/families/{_encode_seg(family)}",
                 query={"org": org, "include_private": include_private},
             )
         )
+        if result.visibility != ("private_included" if include_private is True else "public"):
+            raise Fault(502, "invalid_response", "Unexpected Zoo research scope")
+        return result
 
     def generation(
         self,
@@ -484,13 +487,16 @@ class Zoo(NativeZoo):
         include_private: Optional[bool] = None,
         track: Optional[str] = None,
     ) -> GenerationDetailOut:
-        return GenerationDetailOut.read(
+        result = GenerationDetailOut.read(
             self._call(
                 "GET",
                 f"/v1/zoo/families/{_encode_seg(family)}/generations/{_encode_seg(gen)}",
                 query={"org": org, "include_private": include_private, "track": track},
             )
         )
+        if result.visibility != ("private_included" if include_private is True else "public"):
+            raise Fault(502, "invalid_response", "Unexpected Zoo research scope")
+        return result
 
     def update_generation(
         self,
@@ -500,13 +506,16 @@ class Zoo(NativeZoo):
         **fields: Unpack[UpdateGenerationBody],
     ) -> GenerationDetailOut:
         payload = {**(dict(body) if body else {}), **fields}
-        return GenerationDetailOut.read(
+        result = GenerationDetailOut.read(
             self._call(
                 "PUT",
                 f"/v1/zoo/families/{_encode_seg(family)}/generations/{_encode_seg(gen)}",
                 body=payload,
             )
         )
+        if result.visibility != "private_included":
+            raise Fault(502, "invalid_response", "Unexpected Zoo research scope")
+        return result
 
     def post_update(
         self,
@@ -701,6 +710,8 @@ class Zoo(NativeZoo):
         if {"agents", "alerts", "leases", "summary"}.intersection(raw):
             raise Fault(502, "invalid_response", "Unexpected fleet data in Zoo index")
         result = IndexOut.model_validate(raw)
+        for row in result.data:
+            row.check_candidate(path)
         if result.visibility != ("private_included" if query.get("include_private") is True else "public"):
             raise Fault(502, "invalid_response", "Unexpected Zoo index scope")
         return result
@@ -729,6 +740,8 @@ class Zoo(NativeZoo):
     def fleet(self, **opts: Unpack[FleetOpts]) -> FleetOut:
         """Read IAM session reports. include_private=True adds managed execution evidence."""
         result = FleetOut.model_validate(self._call("GET", "/v1/zoo/fleet", query=opts))
+        for row in result.data:
+            row.check_candidate("fleet")
         if (
             result.visibility != "private_included"
             or opts.get("include_private") is False
