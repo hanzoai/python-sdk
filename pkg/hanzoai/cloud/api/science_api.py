@@ -117,7 +117,7 @@ from hanzoai.cloud.models.science_research_allocation_update import ScienceResea
 from hanzoai.cloud.models.science_research_allocation_view import ScienceResearchAllocationView
 from hanzoai.cloud.models.science_review_in import ScienceReviewIn
 from hanzoai.cloud.models.science_review_out import ScienceReviewOut
-from hanzoai.cloud.models.science_run_lineage import ScienceRunLineage
+from hanzoai.cloud.models.science_run import ScienceRun
 from hanzoai.cloud.models.science_run_request import ScienceRunRequest
 from hanzoai.cloud.models.science_run_summary import ScienceRunSummary
 from hanzoai.cloud.models.science_runs import ScienceRuns
@@ -15806,10 +15806,10 @@ class ScienceApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ScienceRunLineage:
-        """Returns the complete cross-surface lineage for one shared run_id, preserving distinct study_id, benchmark_id, candidate_id, item_id, and trace_id links as well as every retained failed or partial operation.
+    ) -> ScienceRun:
+        """Returns one run: its place on the queue when it has one, and the cross-surface lineage recorded under its run_id, preserving distinct study_id, benchmark_id, candidate_id, item_id, and trace_id links as well as every retained failed or partial operation.
 
-        Returns the complete cross-surface lineage for one shared run_id, preserving distinct study_id, benchmark_id, candidate_id, item_id, and trace_id links as well as every retained failed or partial operation.
+        Returns one run: its place on the queue when it has one, and the cross-surface lineage recorded under its run_id, preserving distinct study_id, benchmark_id, candidate_id, item_id, and trace_id links as well as every retained failed or partial operation.
 
         :param run_id: RunID is the shared execution identifier from the URL path. (required)
         :type run_id: str
@@ -15844,7 +15844,7 @@ class ScienceApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "ScienceRunLineage",
+            '200': "ScienceRun",
         }
         response_data = self.api_client.call_api(
             *_param,
@@ -15873,10 +15873,10 @@ class ScienceApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[ScienceRunLineage]:
-        """Returns the complete cross-surface lineage for one shared run_id, preserving distinct study_id, benchmark_id, candidate_id, item_id, and trace_id links as well as every retained failed or partial operation.
+    ) -> ApiResponse[ScienceRun]:
+        """Returns one run: its place on the queue when it has one, and the cross-surface lineage recorded under its run_id, preserving distinct study_id, benchmark_id, candidate_id, item_id, and trace_id links as well as every retained failed or partial operation.
 
-        Returns the complete cross-surface lineage for one shared run_id, preserving distinct study_id, benchmark_id, candidate_id, item_id, and trace_id links as well as every retained failed or partial operation.
+        Returns one run: its place on the queue when it has one, and the cross-surface lineage recorded under its run_id, preserving distinct study_id, benchmark_id, candidate_id, item_id, and trace_id links as well as every retained failed or partial operation.
 
         :param run_id: RunID is the shared execution identifier from the URL path. (required)
         :type run_id: str
@@ -15911,7 +15911,7 @@ class ScienceApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "ScienceRunLineage",
+            '200': "ScienceRun",
         }
         response_data = self.api_client.call_api(
             *_param,
@@ -15941,9 +15941,9 @@ class ScienceApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Returns the complete cross-surface lineage for one shared run_id, preserving distinct study_id, benchmark_id, candidate_id, item_id, and trace_id links as well as every retained failed or partial operation.
+        """Returns one run: its place on the queue when it has one, and the cross-surface lineage recorded under its run_id, preserving distinct study_id, benchmark_id, candidate_id, item_id, and trace_id links as well as every retained failed or partial operation.
 
-        Returns the complete cross-surface lineage for one shared run_id, preserving distinct study_id, benchmark_id, candidate_id, item_id, and trace_id links as well as every retained failed or partial operation.
+        Returns one run: its place on the queue when it has one, and the cross-surface lineage recorded under its run_id, preserving distinct study_id, benchmark_id, candidate_id, item_id, and trace_id links as well as every retained failed or partial operation.
 
         :param run_id: RunID is the shared execution identifier from the URL path. (required)
         :type run_id: str
@@ -15978,7 +15978,7 @@ class ScienceApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "ScienceRunLineage",
+            '200': "ScienceRun",
         }
         response_data = self.api_client.call_api(
             *_param,

@@ -17,8 +17,9 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
-from typing import Any, ClassVar, Dict, List, Optional
+from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr
+from typing import Any, ClassVar, Dict, List, Optional, Union
+from hanzoai.cloud.models.science_run_lineage import ScienceRunLineage
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -26,35 +27,38 @@ class ScienceRun(BaseModel):
     """
     ScienceRun
     """ # noqa: E501
-    artifact_paths: Optional[List[StrictStr]] = None
-    artifacts: Optional[List[Any]] = None
+    artifact_paths: Optional[List[StrictStr]] = Field(default=None, description="ArtifactPaths are the files the run was asked to keep.")
+    artifacts: Optional[List[Any]] = Field(default=None, description="Artifacts are the files filed for the run: path, kind, ref, sha256 and bytes.")
     asked_by: Optional[StrictStr] = Field(default=None, description="AskedBy is the IAM subject that queued the run.")
-    attempt: Optional[StrictInt] = None
-    benchmark_id: Optional[StrictStr] = None
-    candidate_id: Optional[StrictStr] = None
-    command: Optional[StrictStr] = None
-    ended_at: Optional[StrictStr] = None
-    error: Optional[StrictStr] = None
-    exit_code: Optional[StrictInt] = None
+    attempt: Optional[StrictInt] = Field(default=None, description="Attempt counts the claims of the job, from 1.")
+    benchmark_id: Optional[StrictStr] = Field(default=None, description="BenchmarkID is the benchmark the run measures.")
+    candidate_id: Optional[StrictStr] = Field(default=None, description="CandidateID is the candidate the run measures.")
+    command: Optional[StrictStr] = Field(default=None, description="Command is the shell command the machine runs.")
+    ended_at: Optional[StrictStr] = Field(default=None, description="EndedAt is when it ended, RFC3339 UTC.")
+    error: Optional[StrictStr] = Field(default=None, description="Error is why it failed.")
+    exit_code: Optional[StrictInt] = Field(default=None, description="ExitCode is what the command exited with, once it has.")
     job_id: Optional[StrictStr] = Field(default=None, description="JobID is the fleet job that carries the run.")
     kind: Optional[StrictStr] = Field(default=None, description="Kind is build, test, bench, eval, train or serve.")
+    lineage: Optional[ScienceRunLineage] = Field(default=None, description="Lineage is every operation recorded under the run id, when there is any.")
     machine: Optional[StrictStr] = Field(default=None, description="Machine is the device id the run is for or was claimed by.")
     machine_name: Optional[StrictStr] = Field(default=None, description="MachineName is what that machine is called.")
-    memory_gb: Optional[StrictInt] = None
-    mode: Optional[StrictStr] = None
+    memory_gb: Optional[StrictInt] = Field(default=None, description="MemoryGB is the memory held for the run.")
+    memory_peak_gb: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="MemoryPeakGB is the most memory the worker measured it holding.")
+    memory_used_gb: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="MemoryUsedGB is the memory the worker measured at its last report.")
+    mode: Optional[StrictStr] = Field(default=None, description="Mode is the study mode the run was asked in.")
     output_tail: Optional[StrictStr] = Field(default=None, description="OutputTail is the end of the output, so far while the run is running.")
-    ref: Optional[StrictStr] = None
-    repo: Optional[StrictStr] = None
-    required_backend: Optional[StrictStr] = None
+    ref: Optional[StrictStr] = Field(default=None, description="Ref is the commit checked out.")
+    repo: Optional[StrictStr] = Field(default=None, description="Repo is the repository checked out for the run.")
+    required_backend: Optional[StrictStr] = Field(default=None, description="RequiredBackend is the accelerator it needs: CPU, CUDA, NVFP4, METAL, ROCM or VULKAN.")
     run_id: Optional[StrictStr] = Field(default=None, description="RunID is the Science run id.")
-    started_at: Optional[StrictStr] = None
-    state: Optional[StrictStr] = Field(default=None, description="State is queued, running, stalled, completed, failed or canceled.")
-    study_id: Optional[StrictStr] = None
-    submitted_at: Optional[StrictStr] = None
-    target: Optional[StrictStr] = Field(default=None, description="Target through Mode are what asking for the run again takes. Target is the machine the caller named, and is empty when the run did not name one.")
-    timeout_seconds: Optional[StrictInt] = None
+    started_at: Optional[StrictStr] = Field(default=None, description="StartedAt is when a worker claimed it, RFC3339 UTC.")
+    state: Optional[StrictStr] = Field(default=None, description="State is queued, running, stalled, completed, failed or canceled. A run that was never queued has no state and no job, only its lineage.")
+    study_id: Optional[StrictStr] = Field(default=None, description="StudyID is the study the run belongs to.")
+    submitted_at: Optional[StrictStr] = Field(default=None, description="SubmittedAt is when the run was queued, RFC3339 UTC.")
+    target: Optional[StrictStr] = Field(default=None, description="Target is the machine the caller named, and is empty when the run did not name one. It and the fields through Mode are what asking again takes.")
+    timeout_seconds: Optional[StrictInt] = Field(default=None, description="TimeoutSeconds bounds one attempt.")
     waiting: Optional[StrictStr] = Field(default=None, description="Waiting says why a queued run is not running: busy, reserved, machine offline, or no worker claims this id.")
-    __properties: ClassVar[List[str]] = ["artifact_paths", "artifacts", "asked_by", "attempt", "benchmark_id", "candidate_id", "command", "ended_at", "error", "exit_code", "job_id", "kind", "machine", "machine_name", "memory_gb", "mode", "output_tail", "ref", "repo", "required_backend", "run_id", "started_at", "state", "study_id", "submitted_at", "target", "timeout_seconds", "waiting"]
+    __properties: ClassVar[List[str]] = ["artifact_paths", "artifacts", "asked_by", "attempt", "benchmark_id", "candidate_id", "command", "ended_at", "error", "exit_code", "job_id", "kind", "lineage", "machine", "machine_name", "memory_gb", "memory_peak_gb", "memory_used_gb", "mode", "output_tail", "ref", "repo", "required_backend", "run_id", "started_at", "state", "study_id", "submitted_at", "target", "timeout_seconds", "waiting"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -95,6 +99,9 @@ class ScienceRun(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of lineage
+        if self.lineage:
+            _dict['lineage'] = self.lineage.to_dict()
         return _dict
 
     @classmethod
@@ -119,9 +126,12 @@ class ScienceRun(BaseModel):
             "exit_code": obj.get("exit_code"),
             "job_id": obj.get("job_id"),
             "kind": obj.get("kind"),
+            "lineage": ScienceRunLineage.from_dict(obj["lineage"]) if obj.get("lineage") is not None else None,
             "machine": obj.get("machine"),
             "machine_name": obj.get("machine_name"),
             "memory_gb": obj.get("memory_gb"),
+            "memory_peak_gb": obj.get("memory_peak_gb"),
+            "memory_used_gb": obj.get("memory_used_gb"),
             "mode": obj.get("mode"),
             "output_tail": obj.get("output_tail"),
             "ref": obj.get("ref"),
