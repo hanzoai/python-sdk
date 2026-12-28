@@ -7,9 +7,8 @@ from dataclasses import field, dataclass
 
 from hanzoai.wire import flag, rows, text, number
 
-#: Canonical Server-Sent Events emitted on ``GET /v1/zoo/stream``.
+#: Canonical Zoo live events delivered via ZAP v2 EventPush (0x0013) on ``/v1/zap`` and ``/v1/ws``.
 ZOO_STREAM_EVENTS: Tuple[str, ...] = (
-    "snapshot",
     "generation_updated",
     "status_update",
     "lease_claimed",
@@ -17,6 +16,8 @@ ZOO_STREAM_EVENTS: Tuple[str, ...] = (
     "lease_released",
     "audit_updated",
     "audit_confirmed",
+    "update_posted",
+    "publication_updated",
 )
 
 

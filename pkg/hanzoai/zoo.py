@@ -2,8 +2,9 @@
 
 Covers all 10 canonical AI species (``zen`` 1–8, ``kai``, ``enso``, ``sekai``,
 ``jin``, ``satori``, ``zoo``, ``search``, ``guard``, ``agents``), durable
-generation management mutations, event-driven Server-Sent Events
-(``GET /v1/zoo/stream`` with zero polling), and the dashboard URL.
+generation management mutations, unified binary ZAP v2 realtime
+(``POST /v1/zap`` replay + ``/v1/ws`` live stream, zero polling), and the
+dashboard URL.
 """
 
 from __future__ import annotations
@@ -18,7 +19,26 @@ from hanzoai.wire import Reply
 from hanzoai.token import Token
 from hanzoai.usage import refusal
 from hanzoai.answer import Fault, value
-from hanzoai.stream import iter_sse, aiter_sse
+from hanzoai.zoo_zap import (
+    ZOO_ZAP_CONTENT_TYPE,
+    ZOO_ZAP_ENDPOINT,
+    ZOO_ZAP_METHOD_SUBSCRIBE,
+    ZOO_ZAP_PROTOCOL,
+    ZOO_ZAP_WS_ENDPOINT,
+    aiter_zap_ws_pushes,
+    build_zap_request,
+    decode_zap_error_detail,
+    decode_zap_event_push,
+    decode_zap_subscribe_ack,
+    encode_zap_subscribe,
+    is_zap_event_push,
+    iter_zap_ws_pushes,
+    parse_zap_frames,
+    strip_bearer_prefix,
+    to_ws_base,
+    zoo_realtime_subjects,
+    zoo_subject,
+)
 from hanzoai.zoo_types import (
     SPECIES,
     ZOO_STREAM_EVENTS,
@@ -60,6 +80,10 @@ from hanzoai.zoo_types import (
     WeightAuditOut,
     ZooDataset,
     ZooModel,
+    ZooRealtime,
+    ZooRealtimeConfig,
+    ZooRealtimeSubjects,
+    ZooReplayOut,
     ZooRun,
     ZooStreamEvent,
 )
@@ -70,6 +94,10 @@ if TYPE_CHECKING:
 __all__ = [
     "SPECIES",
     "ZOO_STREAM_EVENTS",
+    "ZooRealtimeSubjects",
+    "ZooRealtime",
+    "ZooRealtimeConfig",
+    "ZooReplayOut",
     "ZooStreamEvent",
     "UpstreamStatus",
     "HealthUpstreams",
@@ -158,6 +186,23 @@ def _decode_response(response: Any) -> Reply:
     return Reply(status=response.status, body=body if raw else None, request=req_id)
 
 
+def _matches_event_filter(
+    ev: ZooStreamEvent,
+    species: Optional[str],
+    family: Optional[str],
+) -> bool:
+    if species and ev.species and ev.species.lower() != species.lower():
+        return False
+    if family and ev.family and ev.family.lower() != family.lower():
+        return False
+    return True
+
+
+def _zap_fault(status: int, body: bytes, request: str = "") -> Fault:
+    code, detail = decode_zap_error_detail(body, status)
+    return Fault(status, code=code, reason=detail, request=request)
+
+
 class Zoo:
     """``client.zoo`` — synchronous typed client for ``/v1/zoo/*``."""
 
@@ -189,52 +234,27 @@ class Zoo:
             raise stop
         return value(reply)
 
-    def _open_stream(self, path: str, query: Mapping[str, Any]) -> Any:
-        cleaned = _clean_query(query)
-        url = self.client.base + path + (("?" + urlencode(cleaned)) if cleaned else "")
-        headers: Dict[str, str] = {"Accept": "text/event-stream"}
-        authed = _has_credentials(self.client)
-        if authed:
-            headers["Authorization"] = "Bearer " + self.client.credential.token()
-
-        def _req(hdrs: Dict[str, str]) -> Any:
-            return self.client.rest_client.pool_manager.request(
-                "GET",
-                url,
-                headers=hdrs,
-                preload_content=False,
-            )
-
-        resp = _req(headers)
-        if resp.status == 401 and authed:
-            resp.release_conn()
+    def _zap_cap(self, *, include_private: Optional[bool], refresh: bool = False) -> bytes:
+        if not include_private or not _has_credentials(self.client):
+            return b""
+        if refresh:
             self.client.credential.invalidate()
-            headers["Authorization"] = "Bearer " + self.client.credential.token()
-            resp = _req(headers)
+        tok = self.client.credential.token()
+        return strip_bearer_prefix(tok).encode("utf-8") if tok else b""
 
-        if not 200 <= resp.status <= 299:
-            raw = resp.read()
-            resp.release_conn()
-            text_body = raw.decode("utf-8", "replace") if isinstance(raw, (bytes, bytearray)) else str(raw or "")
-            parsed: Any = text_body
-            if text_body:
-                try:
-                    parsed = json.loads(text_body)
-                except ValueError:
-                    parsed = text_body
-            req_id = resp.headers.get("x-request-id", "") if hasattr(resp, "headers") else ""
-            reply = Reply(status=resp.status, body=parsed, request=req_id)
-            stop = refusal(reply)
-            if stop:
-                raise stop
-            detail = (
-                parsed.get("detail") or parsed.get("message") or f"HTTP {resp.status}"
-                if isinstance(parsed, dict)
-                else (text_body or f"HTTP {resp.status}")
-            )
-            code = (parsed.get("code") or parsed.get("error") or "") if isinstance(parsed, dict) else ""
-            raise Fault(resp.status, code=code, reason=detail, request=req_id)
-        return resp
+    def _post_zap_raw(self, payload: bytes) -> tuple[int, bytes, str]:
+        url = f"{self.client.base}{ZOO_ZAP_ENDPOINT}"
+        resp = self.client.rest_client.pool_manager.request(
+            "POST",
+            url,
+            body=payload,
+            headers={
+                "Content-Type": ZOO_ZAP_CONTENT_TYPE,
+                "Accept": ZOO_ZAP_CONTENT_TYPE,
+            },
+        )
+        req_id = resp.headers.get("x-request-id", "") if hasattr(resp, "headers") else ""
+        return int(resp.status), bytes(resp.data or b""), req_id
 
     def overview(self, *, org: Optional[str] = None, include_private: Optional[bool] = None) -> OverviewOut:
         return OverviewOut.read(
@@ -629,40 +649,129 @@ class Zoo:
     def health(self) -> HealthOut:
         return HealthOut.read(self._call("GET", "/v1/zoo/health"))
 
+    def realtime_config(self, org: Optional[str] = None) -> ZooRealtimeConfig:
+        """Canonical ZAP v2 realtime endpoints and public/private subjects."""
+        subjects = zoo_realtime_subjects(org)
+        base = self.client.base.rstrip("/")
+        return ZooRealtimeConfig(
+            protocol=ZOO_ZAP_PROTOCOL,
+            endpoint=f"{base}{ZOO_ZAP_ENDPOINT}",
+            ws_endpoint=f"{to_ws_base(base)}{ZOO_ZAP_WS_ENDPOINT}",
+            subjects=ZooRealtimeSubjects(public=subjects["public"], private=subjects["private"]),
+        )
+
+    def subscribe_replay(
+        self,
+        *,
+        org: Optional[str] = None,
+        include_private: Optional[bool] = None,
+        cursor: int = 0,
+        species: Optional[str] = None,
+        family: Optional[str] = None,
+    ) -> ZooReplayOut:
+        """Replay missed Zoo events from ``cursor`` over binary ``POST /v1/zap`` (opcode ``0x0010``)."""
+        topic = zoo_subject(org, include_private)
+        sub_id = 1
+        promise_id = 1
+
+        def _send(refresh: bool) -> tuple[int, bytes, str]:
+            cap = self._zap_cap(include_private=include_private, refresh=refresh)
+            req_env = build_zap_request(
+                ZOO_ZAP_METHOD_SUBSCRIBE,
+                promise_id,
+                cap=cap,
+                payload=encode_zap_subscribe(sub_id, cursor, topic),
+            )
+            return self._post_zap_raw(req_env)
+
+        status, raw, req_id = _send(False)
+        if status == 401 and include_private and _has_credentials(self.client):
+            status, raw, req_id = _send(True)
+        if not 200 <= status <= 299:
+            raise _zap_fault(status, raw, req_id)
+
+        frames = parse_zap_frames(raw)
+        if (
+            len(frames) == 1
+            and frames[0].status == 401
+            and include_private
+            and _has_credentials(self.client)
+        ):
+            status, raw, req_id = _send(True)
+            if not 200 <= status <= 299:
+                raise _zap_fault(status, raw, req_id)
+            frames = parse_zap_frames(raw)
+
+        ack_sub_id = sub_id
+        latest_seq = 0
+        events: list[ZooStreamEvent] = []
+        for frame in frames:
+            if not 200 <= frame.status <= 299:
+                raise _zap_fault(frame.status, frame.body, req_id)
+            if is_zap_event_push(frame.body):
+                push = decode_zap_event_push(frame.body)
+                ev = ZooStreamEvent.from_zap_push(push)
+                if _matches_event_filter(ev, species, family):
+                    events.append(ev)
+                if push.seq > latest_seq:
+                    latest_seq = push.seq
+            elif frame.promise_id == promise_id and len(frame.body) >= 13:
+                ack = decode_zap_subscribe_ack(frame.body)
+                ack_sub_id = ack.sub_id
+                latest_seq = ack.latest_seq
+        return ZooReplayOut(sub_id=ack_sub_id, latest_seq=latest_seq, topic=topic, events=tuple(events))
+
     def stream(
         self,
         *,
         org: Optional[str] = None,
         include_private: Optional[bool] = None,
+        cursor: int = 0,
         species: Optional[str] = None,
         family: Optional[str] = None,
-        chunk_size: int = 1024,
+        timeout: Optional[float] = 30.0,
     ) -> Iterator[ZooStreamEvent]:
-        """Event-driven SSE iterator over ``GET /v1/zoo/stream`` (zero polling)."""
-        resp = self._open_stream(
-            "/v1/zoo/stream",
-            {"org": org, "include_private": include_private, "species": species, "family": family},
-        )
-        for ev in iter_sse(resp, chunk_size=chunk_size):
-            yield ZooStreamEvent.from_sse(ev)
+        """Live binary WebSocket ZAP v2 stream on ``/v1/ws`` (``0x0010``/``0x0013``/``0x0012``)."""
+        cfg = self.realtime_config(org)
+        topic = cfg.subjects.private if include_private else cfg.subjects.public
+        for push in iter_zap_ws_pushes(
+            cfg.ws_endpoint,
+            topic,
+            cursor,
+            lambda refresh: self._zap_cap(include_private=include_private, refresh=refresh),
+            lambda st, body: _zap_fault(st, body),
+            can_refresh=bool(include_private and _has_credentials(self.client)),
+            timeout=timeout,
+        ):
+            ev = ZooStreamEvent.from_zap_push(push)
+            if _matches_event_filter(ev, species, family):
+                yield ev
 
     async def astream(
         self,
         *,
         org: Optional[str] = None,
         include_private: Optional[bool] = None,
+        cursor: int = 0,
         species: Optional[str] = None,
         family: Optional[str] = None,
-        chunk_size: int = 1024,
+        timeout: Optional[float] = 30.0,
     ) -> AsyncIterator[ZooStreamEvent]:
-        """Async event-driven SSE iterator over ``GET /v1/zoo/stream`` (zero polling)."""
-        resp = await asyncio.to_thread(
-            self._open_stream,
-            "/v1/zoo/stream",
-            {"org": org, "include_private": include_private, "species": species, "family": family},
-        )
-        async for ev in aiter_sse(resp, chunk_size=chunk_size):
-            yield ZooStreamEvent.from_sse(ev)
+        """Async live binary WebSocket ZAP v2 stream on ``/v1/ws`` (``0x0010``/``0x0013``/``0x0012``)."""
+        cfg = self.realtime_config(org)
+        topic = cfg.subjects.private if include_private else cfg.subjects.public
+        async for push in aiter_zap_ws_pushes(
+            cfg.ws_endpoint,
+            topic,
+            cursor,
+            lambda refresh: self._zap_cap(include_private=include_private, refresh=refresh),
+            lambda st, body: _zap_fault(st, body),
+            can_refresh=bool(include_private and _has_credentials(self.client)),
+            timeout=timeout,
+        ):
+            ev = ZooStreamEvent.from_zap_push(push)
+            if _matches_event_filter(ev, species, family):
+                yield ev
 
     def dashboard_url(self) -> str:
         """Canonical browser URL for the Global AI Zoo Dashboard."""
@@ -788,6 +897,12 @@ class AsyncZoo:
 
     async def health(self) -> HealthOut:
         return await asyncio.to_thread(self._sync.health)
+
+    def realtime_config(self, org: Optional[str] = None) -> ZooRealtimeConfig:
+        return self._sync.realtime_config(org)
+
+    async def subscribe_replay(self, **kwargs: Any) -> ZooReplayOut:
+        return await asyncio.to_thread(self._sync.subscribe_replay, **kwargs)
 
     async def stream(self, **kwargs: Any) -> AsyncIterator[ZooStreamEvent]:
         async for ev in self._sync.astream(**kwargs):

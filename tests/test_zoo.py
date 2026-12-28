@@ -1,9 +1,8 @@
-"""Unit and local HTTP mock server tests for ``client.zoo`` and ``AsyncZoo``."""
+"""Unit and local HTTP/WebSocket ZAP v2 mock server tests for ``client.zoo`` and ``AsyncZoo``."""
 
 from __future__ import annotations
 
 import json
-import time
 import asyncio
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -13,11 +12,14 @@ from urllib.parse import parse_qs, urlparse
 import pytest
 
 from hanzoai import Client, AsyncZoo, Fault, ZooStreamEvent, zoo
+from tests._zoo_zap_mock import handle_mock_zap_ws, handle_mock_zap_http
 
 
 class _MockZooState:
     def __init__(self) -> None:
         self.calls: List[Dict[str, Any]] = []
+        self.zap_subscribes: List[Dict[str, Any]] = []
+        self.ws_acks: List[int] = []
         self.fail_auth_once: bool = False
 
 
@@ -25,6 +27,8 @@ def _start_mock_server() -> Tuple[ThreadingHTTPServer, str, _MockZooState]:
     state = _MockZooState()
 
     class Handler(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
         def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
             return
 
@@ -37,11 +41,30 @@ def _start_mock_server() -> Tuple[ThreadingHTTPServer, str, _MockZooState]:
             self.end_headers()
             self.wfile.write(raw)
 
+        def _send_zap(self, raw: bytes, req_id: str = "req-py-zap") -> None:
+            self.send_response(200)
+            self.send_header("Content-Type", "application/x-zap")
+            self.send_header("Content-Length", str(len(raw)))
+            self.send_header("X-Request-Id", req_id)
+            self.end_headers()
+            self.wfile.write(raw)
+
         def _handle(self, method: str) -> None:
             parsed = urlparse(self.path)
+            if method == "GET" and parsed.path == "/v1/ws" and self.headers.get("Upgrade", "").lower() == "websocket":
+                handle_mock_zap_ws(self.connection, self.headers.get("Sec-WebSocket-Key", ""), state)
+                return
+
             query = {k: v[0] if len(v) == 1 else v for k, v in parse_qs(parsed.query).items()}
             length = int(self.headers.get("Content-Length", "0") or "0")
             raw_body = self.rfile.read(length) if length > 0 else b""
+
+            if method == "POST" and parsed.path == "/v1/zap":
+                assert self.headers.get("Content-Type") == "application/x-zap"
+                raw_resp, req_id = handle_mock_zap_http(raw_body, state)
+                self._send_zap(raw_resp, req_id=req_id)
+                return
+
             parsed_body: Any = None
             if raw_body:
                 try:
@@ -68,48 +91,6 @@ def _start_mock_server() -> Tuple[ThreadingHTTPServer, str, _MockZooState]:
                 self._send_json(401, {"code": "expired_token", "detail": "token expired"})
                 return
 
-            if parsed.path == "/v1/zoo/stream":
-                if query.get("org") == "forbidden":
-                    self._send_json(403, {"code": "forbidden", "detail": "private scope refused"})
-                    return
-                self.send_response(200)
-                self.send_header("Content-Type", "text/event-stream")
-                self.send_header("Cache-Control", "no-cache")
-                self.end_headers()
-                self.wfile.write(b": keepalive\n\n")
-                self.wfile.write(
-                    b'event: snapshot\ndata: {"visibility":"public","families":[{"id":"zen"}]}\n\n'
-                )
-                self.wfile.flush()
-                frame2 = (
-                    'id: 7\nevent: generation_updated\ndata: {"id":"zen7","stage":"gating","title":"Hanzo \u00d7 Zoo"}\n\n'
-                ).encode("utf-8")
-                split_at = frame2.index(b"\xc3") + 1
-                self.wfile.write(frame2[:split_at])
-                self.wfile.flush()
-                time.sleep(0.01)
-                self.wfile.write(frame2[split_at:])
-                self.wfile.write(
-                    b'id: 8\nevent: status_update\ndata: {"id":"upd_1",\ndata: "title":"12/12 BF16 gate pass"}\n\n'
-                )
-                self.wfile.write(
-                    b'id: 9\nevent: lease_claimed\ndata: {"family":"zen","generation":"zen7","track":"","mode":"exclusive","active":true,"holder":"agent-1","fencing_token":1}\n\n'
-                )
-                self.wfile.write(
-                    b'id: 10\nevent: lease_renewed\ndata: {"family":"zen","generation":"zen7","track":"","mode":"exclusive","active":true,"holder":"agent-1","fencing_token":1}\n\n'
-                )
-                self.wfile.write(
-                    b'id: 11\nevent: lease_released\ndata: {"family":"zen","generation":"zen7","track":"","mode":"exclusive","active":false,"holder":"agent-1","fencing_token":1}\n\n'
-                )
-                self.wfile.write(
-                    b'id: 12\nevent: audit_updated\ndata: {"family":"zen","generation":"zen7","artifact_key":"ptq1_0:zenlm/zen7-mini-35b-a3b-gguf","status":"ready","sha_verified":true}\n\n'
-                )
-                self.wfile.write(
-                    b'id: 13\nevent: audit_confirmed\ndata: {"family":"zen","generation":"zen7","artifact_key":"ptq1_0:zenlm/zen7-mini-35b-a3b-gguf","status":"confirmed","confirmed":true}\n\n'
-                )
-                self.wfile.flush()
-                return
-
             key = f"{method} {parsed.path}"
             if key == "GET /v1/zoo/overview":
                 self._send_json(
@@ -127,6 +108,12 @@ def _start_mock_server() -> Tuple[ThreadingHTTPServer, str, _MockZooState]:
                         "federated": {"mode": "spec_and_reference", "recorded_rounds": 0},
                         "memory_banks": {"total": 4, "public_count": 3},
                         "chain": {"status": "live", "zoo_chain_id": 200200},
+                        "realtime": {
+                            "protocol": "zap",
+                            "endpoint": "/v1/zap",
+                            "ws_endpoint": "/v1/ws",
+                            "subjects": {"public": "t-hanzo-zoo.public", "private": "t-hanzo-zoo.private"},
+                        },
                     },
                 )
             elif key == "GET /v1/zoo/families":
@@ -599,38 +586,105 @@ def test_zoo_sync_all_18_endpoints_and_dashboard_url() -> None:
         server.server_close()
 
 
-def test_zoo_sync_and_async_sse_stream_and_async_facade() -> None:
-    server, base, _ = _start_mock_server()
+def test_zoo_sync_and_async_zap_replay_and_ws_stream() -> None:
+    server, base, state = _start_mock_server()
     try:
         client = Client(base=base)
 
-        events = list(client.zoo.stream(org="hanzo", include_private=False, species="zen"))
-        assert len(events) == 8
-        assert isinstance(events[0], ZooStreamEvent)
-        assert events[0].event == "snapshot"
-        assert events[0].data["visibility"] == "public"
-        assert events[1].id == "7"
-        assert events[1].event == "generation_updated"
-        assert events[1].data["title"] == "Hanzo \u00d7 Zoo"
-        assert events[2].id == "8"
-        assert events[2].event == "status_update"
-        assert events[2].data["title"] == "12/12 BF16 gate pass"
-        assert tuple(e.event for e in events) == zoo.ZOO_STREAM_EVENTS
+        cfg = client.zoo.realtime_config("acme")
+        assert cfg.protocol == "zap"
+        assert cfg.endpoint == f"{base}/v1/zap"
+        assert cfg.ws_endpoint == f"{base.replace('http://', 'ws://')}/v1/ws"
+        assert cfg.subjects.public == "t-acme-zoo.public"
+        assert cfg.subjects.private == "t-acme-zoo.private"
 
+        ov = client.zoo.overview()
+        assert ov.realtime is not None
+        assert ov.realtime.protocol == "zap"
+        assert ov.realtime.endpoint == "/v1/zap"
+        assert ov.realtime.ws_endpoint == "/v1/ws"
+
+        # 1. Binary POST /v1/zap replay (public subject, empty Cap)
+        replay = client.zoo.subscribe_replay(org="hanzo", cursor=6, species="zen")
+        assert replay.sub_id == 1
+        assert replay.topic == "t-hanzo-zoo.public"
+        assert replay.latest_seq == 14
+        assert len(replay.events) == 7
+        assert replay.events[0].seq == 7
+        assert replay.events[0].topic == "t-hanzo-zoo.public"
+        assert replay.events[0].event == "generation_updated"
+        assert replay.events[0].data["title"] == "Hanzo \u00d7 Zoo"
+        assert state.zap_subscribes[-1]["transport"] == "http"
+        assert state.zap_subscribes[-1]["cap"] == ""
+        assert state.zap_subscribes[-1]["cursor"] == 6
+
+        # 2. Authenticated private replay attaches IAM Bearer in Cap
+        authed = Client(id="cid", secret="csec", base=base, issuer=base)
+        priv_replay = authed.zoo.subscribe_replay(org="hanzo", include_private=True, cursor=12)
+        assert priv_replay.topic == "t-hanzo-zoo.private"
+        assert len(priv_replay.events) == 2
+        assert priv_replay.events[0].visibility == "private"
+        assert state.zap_subscribes[-1]["cap"] == "tok-initial"
+
+        # 3. Forbidden replay raises Fault
         with pytest.raises(Fault) as exc:
-            list(client.zoo.stream(org="forbidden"))
+            client.zoo.subscribe_replay(org="forbidden")
         assert exc.value.status == 403
         assert exc.value.code == "forbidden"
 
+        # 4. Sync live binary WebSocket /v1/ws stream + 0x0012 Ack verification
+        events = list(client.zoo.stream(org="hanzo", include_private=False, cursor=6, species="zen"))
+        assert len(events) == 7
+        assert isinstance(events[0], ZooStreamEvent)
+        assert events[0].seq == 7
+        assert events[0].topic == "t-hanzo-zoo.public"
+        assert events[0].event == "generation_updated"
+        assert events[0].data["title"] == "Hanzo \u00d7 Zoo"
+        assert events[1].seq == 8
+        assert events[1].event == "status_update"
+        assert events[1].data["title"] == "12/12 BF16 gate pass"
+        assert tuple(e.event for e in events) == (
+            "generation_updated",
+            "status_update",
+            "lease_claimed",
+            "lease_renewed",
+            "lease_released",
+            "audit_updated",
+            "audit_confirmed",
+        )
+        assert state.ws_acks == [7, 8, 9, 10, 11, 12, 13, 14]
+
+        with pytest.raises(Fault) as ws_exc:
+            list(client.zoo.stream(org="forbidden"))
+        assert ws_exc.value.status == 403
+        assert ws_exc.value.code == "forbidden"
+
+        # 5. Async live binary WebSocket /v1/ws + async subscribe_replay + 401 refresh
         async def _run_async() -> None:
             azoo = AsyncZoo(client)
             assert azoo.dashboard_url() == f"{base}/v1/zoo/dashboard"
+            assert azoo.realtime_config("acme").subjects.public == "t-acme-zoo.public"
             health = await azoo.health()
             assert health.ok is True
             fams = await azoo.families(species="zen")
             assert fams.summary.species_total == 10
-            streamed = [ev async for ev in azoo.stream(org="hanzo", species="zen")]
-            assert tuple(e.event for e in streamed) == zoo.ZOO_STREAM_EVENTS
+
+            areplay = await azoo.subscribe_replay(org="hanzo", cursor=12)
+            assert len(areplay.events) == 2
+
+            state.ws_acks.clear()
+            streamed = [ev async for ev in azoo.stream(org="hanzo", cursor=6, species="zen")]
+            assert len(streamed) == 7
+            assert streamed[0].seq == 7
+            assert state.ws_acks == [7, 8, 9, 10, 11, 12, 13, 14]
+
+            # Authenticated async private WS stream with 401 refresh
+            state.fail_auth_once = True
+            priv_azoo = AsyncZoo(authed)
+            priv_streamed = [ev async for ev in priv_azoo.stream(org="hanzo", include_private=True, cursor=12)]
+            assert len(priv_streamed) == 2
+            assert state.zap_subscribes[-1]["cap"] == "tok-fresh"
+            state.fail_auth_once = False
 
         asyncio.run(_run_async())
     finally:

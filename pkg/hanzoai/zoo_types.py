@@ -7,7 +7,7 @@ from typing import Any, Dict, Tuple, Mapping, Optional
 from dataclasses import field, dataclass
 
 from hanzoai.wire import flag, rows, text, number, strings
-from hanzoai.stream import SSEEvent
+from hanzoai.zoo_zap import ZapEventPush
 from hanzoai.zoo_release_types import (
     ZOO_STREAM_EVENTS,
     AuditCheck,
@@ -66,24 +66,98 @@ def _opt_float(body: Any, key: str) -> Optional[float]:
 
 
 @dataclass(frozen=True)
-class ZooStreamEvent:
-    """One parsed Server-Sent Events frame from ``GET /v1/zoo/stream``."""
+class ZooRealtimeSubjects:
+    """Canonical ZAP pub/sub subjects for public and private Zoo events."""
 
-    event: str = "message"
-    data: Any = None
-    raw_data: str = ""
-    id: Optional[str] = None
-    retry: Optional[int] = None
+    public: str = ""
+    private: str = ""
 
     @classmethod
-    def from_sse(cls, ev: SSEEvent) -> "ZooStreamEvent":
+    def read(cls, body: Any) -> "ZooRealtimeSubjects":
+        b = _dict(body)
+        return cls(public=text(b, "public"), private=text(b, "private"))
+
+
+@dataclass(frozen=True)
+class ZooRealtime:
+    """Wire realtime discovery metadata advertised on ``/v1/zoo/overview``."""
+
+    protocol: str = "zap"
+    endpoint: str = "/v1/zap"
+    ws_endpoint: str = "/v1/ws"
+    subjects: ZooRealtimeSubjects = field(default_factory=ZooRealtimeSubjects)
+
+    @classmethod
+    def read(cls, body: Any) -> "ZooRealtime":
+        b = _dict(body)
+        return cls(
+            protocol=text(b, "protocol") or "zap",
+            endpoint=text(b, "endpoint") or "/v1/zap",
+            ws_endpoint=text(b, "ws_endpoint") or "/v1/ws",
+            subjects=ZooRealtimeSubjects.read(b.get("subjects")),
+        )
+
+
+@dataclass(frozen=True)
+class ZooRealtimeConfig:
+    """Resolved client ZAP v2 endpoints and subjects returned by ``realtime_config()``."""
+
+    protocol: str = "zap"
+    endpoint: str = ""
+    ws_endpoint: str = ""
+    subjects: ZooRealtimeSubjects = field(default_factory=ZooRealtimeSubjects)
+
+
+@dataclass(frozen=True)
+class ZooStreamEvent:
+    """One decoded ZAP v2 ``0x0013`` EventPush frame from ``/v1/zap`` or ``/v1/ws``."""
+
+    seq: int = 0
+    topic: str = ""
+    event: str = "message"
+    org: str = ""
+    family: str = ""
+    species: str = ""
+    generation: str = ""
+    visibility: str = ""
+    timestamp: str = ""
+    data: Any = None
+    raw_data: str = ""
+
+    @classmethod
+    def from_zap_push(cls, push: ZapEventPush) -> "ZooStreamEvent":
+        raw_data = push.payload.decode("utf-8", "replace")
         parsed: Any = None
-        if ev.data:
+        if raw_data:
             try:
-                parsed = json.loads(ev.data)
+                parsed = json.loads(raw_data)
             except ValueError:
-                parsed = ev.data
-        return cls(event=ev.event, data=parsed, raw_data=ev.data, id=ev.id, retry=ev.retry)
+                parsed = raw_data
+        if isinstance(parsed, Mapping):
+            return cls(
+                seq=push.seq,
+                topic=push.topic,
+                event=text(parsed, "event") or "message",
+                org=text(parsed, "org"),
+                family=text(parsed, "family"),
+                species=text(parsed, "species"),
+                generation=text(parsed, "generation"),
+                visibility=text(parsed, "visibility"),
+                timestamp=text(parsed, "timestamp"),
+                data=parsed.get("data") if "data" in parsed else dict(parsed),
+                raw_data=raw_data,
+            )
+        return cls(seq=push.seq, topic=push.topic, event="message", data=parsed, raw_data=raw_data)
+
+
+@dataclass(frozen=True)
+class ZooReplayOut:
+    """Response from ``subscribe_replay()`` over binary ``POST /v1/zap``."""
+
+    sub_id: int = 0
+    latest_seq: int = 0
+    topic: str = ""
+    events: Tuple[ZooStreamEvent, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -145,11 +219,13 @@ class OverviewOut:
     federated: Dict[str, Any] = field(default_factory=dict)
     memory_banks: Dict[str, Any] = field(default_factory=dict)
     chain: Dict[str, Any] = field(default_factory=dict)
+    realtime: Optional[ZooRealtime] = None
     raw: Dict[str, Any] = field(default_factory=dict)
 
     @classmethod
     def read(cls, body: Any) -> "OverviewOut":
         b = _dict(body)
+        raw_rt = b.get("realtime")
         return cls(
             visibility=text(b, "visibility"),
             models=_dict(b.get("models")),
@@ -163,6 +239,7 @@ class OverviewOut:
             federated=_dict(b.get("federated")),
             memory_banks=_dict(b.get("memory_banks")),
             chain=_dict(b.get("chain")),
+            realtime=ZooRealtime.read(raw_rt) if isinstance(raw_rt, Mapping) else None,
             raw=b,
         )
 
