@@ -41,6 +41,7 @@ from hanzoai.cloud.models.team_team_doc import TeamTeamDoc
 from hanzoai.cloud.models.team_team_doc_edit import TeamTeamDocEdit
 from hanzoai.cloud.models.team_team_doc_new import TeamTeamDocNew
 from hanzoai.cloud.models.team_team_docs import TeamTeamDocs
+from hanzoai.cloud.models.team_team_events_out import TeamTeamEventsOut
 from hanzoai.cloud.models.team_team_inbox import TeamTeamInbox
 from hanzoai.cloud.models.team_team_inbox_all import TeamTeamInboxAll
 from hanzoai.cloud.models.team_team_inbox_at import TeamTeamInboxAt
@@ -2483,7 +2484,6 @@ class TeamApi:
 
         # authentication setting
         _auth_settings: List[str] = [
-            'bearer'
         ]
 
         return self.api_client.param_serialize(
@@ -4897,6 +4897,7 @@ class TeamApi:
     @validate_call
     def get_team_events(
         self,
+        space: Annotated[Optional[StrictStr], Field(description="Space optionally narrows the subscription descriptor to one space uuid the caller belongs to. Omit to cover every space the caller is a member of.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -4909,11 +4910,13 @@ class TeamApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> bytearray:
-        """Stream live changes to what the caller may see, as Server-Sent Events
+    ) -> TeamTeamEventsOut:
+        """Authorizes the signed-in team member for their spaces (or the optional named ?space=) and returns the canonical binary ZAP realtime subscription metadata (/v1/zap + /v1/ws) for live team updates.
 
-        Holds one text/event-stream open per caller and pushes each change as it is written — by the Team client, a typed op or an agent — filtered to the channels, documents and inbox the caller may see under the same rule the ops apply. Authenticate with `Authorization: Bearer` (a fetch-based SSE reader; a browser EventSource cannot set it). `?space=` narrows the stream to one space; without it the stream covers every space the caller is a member of at connect.  Each frame is `event: <name>` and a JSON `data:` line carrying `space` and one of: - `message.created`, `message.updated` — `message`, the message as the message ops answer it (a channel message, a thread reply or a document comment; a count or reaction change is an update); - `message.deleted` — `id`, and `channel`/`doc`/`thread` where known; - `reaction.changed` — `message`, with its reactions as they now stand; - `channel.changed` — `channel`, as the channel listing answers it, sent to those who can see it after the change (somebody removed from a private channel is not told; the channel list is the truth); - `doc.changed` — `doc`, as the document ops answer it (`removed: true` and `id` when deleted); body edits happen on the collaborator socket and are not streamed here; - `inbox.created`, `inbox.updated` — `item`, one of the caller's own notifications.  A `: ping` comment is written every 25 seconds. There is no resume: the server keeps no event sequence, so frames carry no `id` and Last-Event-ID is ignored; on reconnect, re-read the ops. A stream that falls too far behind is closed rather than allowed to slow a writer, and so is one whose caller is no longer a member of the space an event is in. 401 without a verified team credential; 404 for a named space the caller is not in.
+        Authorizes the signed-in team member for their spaces (or the optional named ?space=) and returns the canonical binary ZAP realtime subscription metadata (/v1/zap + /v1/ws) for live team updates. Fail-closed: 401 without a verified team credential, 404 for a named space the caller is not a member of, 503 when degraded.
 
+        :param space: Space optionally narrows the subscription descriptor to one space uuid the caller belongs to. Omit to cover every space the caller is a member of.
+        :type space: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -4937,6 +4940,7 @@ class TeamApi:
         """ # noqa: E501
 
         _param = self._get_team_events_serialize(
+            space=space,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -4944,7 +4948,7 @@ class TeamApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '2XX': "bytearray",
+            '200': "TeamTeamEventsOut",
         }
         response_data = self.api_client.call_api(
             *_param,
@@ -4960,6 +4964,7 @@ class TeamApi:
     @validate_call
     def get_team_events_with_http_info(
         self,
+        space: Annotated[Optional[StrictStr], Field(description="Space optionally narrows the subscription descriptor to one space uuid the caller belongs to. Omit to cover every space the caller is a member of.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -4972,11 +4977,13 @@ class TeamApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[bytearray]:
-        """Stream live changes to what the caller may see, as Server-Sent Events
+    ) -> ApiResponse[TeamTeamEventsOut]:
+        """Authorizes the signed-in team member for their spaces (or the optional named ?space=) and returns the canonical binary ZAP realtime subscription metadata (/v1/zap + /v1/ws) for live team updates.
 
-        Holds one text/event-stream open per caller and pushes each change as it is written — by the Team client, a typed op or an agent — filtered to the channels, documents and inbox the caller may see under the same rule the ops apply. Authenticate with `Authorization: Bearer` (a fetch-based SSE reader; a browser EventSource cannot set it). `?space=` narrows the stream to one space; without it the stream covers every space the caller is a member of at connect.  Each frame is `event: <name>` and a JSON `data:` line carrying `space` and one of: - `message.created`, `message.updated` — `message`, the message as the message ops answer it (a channel message, a thread reply or a document comment; a count or reaction change is an update); - `message.deleted` — `id`, and `channel`/`doc`/`thread` where known; - `reaction.changed` — `message`, with its reactions as they now stand; - `channel.changed` — `channel`, as the channel listing answers it, sent to those who can see it after the change (somebody removed from a private channel is not told; the channel list is the truth); - `doc.changed` — `doc`, as the document ops answer it (`removed: true` and `id` when deleted); body edits happen on the collaborator socket and are not streamed here; - `inbox.created`, `inbox.updated` — `item`, one of the caller's own notifications.  A `: ping` comment is written every 25 seconds. There is no resume: the server keeps no event sequence, so frames carry no `id` and Last-Event-ID is ignored; on reconnect, re-read the ops. A stream that falls too far behind is closed rather than allowed to slow a writer, and so is one whose caller is no longer a member of the space an event is in. 401 without a verified team credential; 404 for a named space the caller is not in.
+        Authorizes the signed-in team member for their spaces (or the optional named ?space=) and returns the canonical binary ZAP realtime subscription metadata (/v1/zap + /v1/ws) for live team updates. Fail-closed: 401 without a verified team credential, 404 for a named space the caller is not a member of, 503 when degraded.
 
+        :param space: Space optionally narrows the subscription descriptor to one space uuid the caller belongs to. Omit to cover every space the caller is a member of.
+        :type space: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -5000,6 +5007,7 @@ class TeamApi:
         """ # noqa: E501
 
         _param = self._get_team_events_serialize(
+            space=space,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -5007,7 +5015,7 @@ class TeamApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '2XX': "bytearray",
+            '200': "TeamTeamEventsOut",
         }
         response_data = self.api_client.call_api(
             *_param,
@@ -5023,6 +5031,7 @@ class TeamApi:
     @validate_call
     def get_team_events_without_preload_content(
         self,
+        space: Annotated[Optional[StrictStr], Field(description="Space optionally narrows the subscription descriptor to one space uuid the caller belongs to. Omit to cover every space the caller is a member of.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -5036,10 +5045,12 @@ class TeamApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Stream live changes to what the caller may see, as Server-Sent Events
+        """Authorizes the signed-in team member for their spaces (or the optional named ?space=) and returns the canonical binary ZAP realtime subscription metadata (/v1/zap + /v1/ws) for live team updates.
 
-        Holds one text/event-stream open per caller and pushes each change as it is written — by the Team client, a typed op or an agent — filtered to the channels, documents and inbox the caller may see under the same rule the ops apply. Authenticate with `Authorization: Bearer` (a fetch-based SSE reader; a browser EventSource cannot set it). `?space=` narrows the stream to one space; without it the stream covers every space the caller is a member of at connect.  Each frame is `event: <name>` and a JSON `data:` line carrying `space` and one of: - `message.created`, `message.updated` — `message`, the message as the message ops answer it (a channel message, a thread reply or a document comment; a count or reaction change is an update); - `message.deleted` — `id`, and `channel`/`doc`/`thread` where known; - `reaction.changed` — `message`, with its reactions as they now stand; - `channel.changed` — `channel`, as the channel listing answers it, sent to those who can see it after the change (somebody removed from a private channel is not told; the channel list is the truth); - `doc.changed` — `doc`, as the document ops answer it (`removed: true` and `id` when deleted); body edits happen on the collaborator socket and are not streamed here; - `inbox.created`, `inbox.updated` — `item`, one of the caller's own notifications.  A `: ping` comment is written every 25 seconds. There is no resume: the server keeps no event sequence, so frames carry no `id` and Last-Event-ID is ignored; on reconnect, re-read the ops. A stream that falls too far behind is closed rather than allowed to slow a writer, and so is one whose caller is no longer a member of the space an event is in. 401 without a verified team credential; 404 for a named space the caller is not in.
+        Authorizes the signed-in team member for their spaces (or the optional named ?space=) and returns the canonical binary ZAP realtime subscription metadata (/v1/zap + /v1/ws) for live team updates. Fail-closed: 401 without a verified team credential, 404 for a named space the caller is not a member of, 503 when degraded.
 
+        :param space: Space optionally narrows the subscription descriptor to one space uuid the caller belongs to. Omit to cover every space the caller is a member of.
+        :type space: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -5063,6 +5074,7 @@ class TeamApi:
         """ # noqa: E501
 
         _param = self._get_team_events_serialize(
+            space=space,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -5070,7 +5082,7 @@ class TeamApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '2XX': "bytearray",
+            '200': "TeamTeamEventsOut",
         }
         response_data = self.api_client.call_api(
             *_param,
@@ -5081,6 +5093,7 @@ class TeamApi:
 
     def _get_team_events_serialize(
         self,
+        space,
         _request_auth,
         _content_type,
         _headers,
@@ -5103,6 +5116,10 @@ class TeamApi:
 
         # process the path parameters
         # process the query parameters
+        if space is not None:
+            
+            _query_params.append(('space', space))
+            
         # process the header parameters
         # process the form parameters
         # process the body parameter
@@ -5112,7 +5129,8 @@ class TeamApi:
         if 'Accept' not in _header_params:
             _header_params['Accept'] = self.api_client.select_header_accept(
                 [
-                    'text/event-stream'
+                    'application/json', 
+                    'application/problem+json'
                 ]
             )
 

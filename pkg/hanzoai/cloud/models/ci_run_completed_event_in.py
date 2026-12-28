@@ -36,7 +36,7 @@ class CiRunCompletedEventIn(BaseModel):
     run_id: Optional[StrictInt] = Field(default=None, description="RunID is the Forge workflow run identifier.", alias="runId")
     sha: Optional[StrictStr] = Field(default=None, description="SHA is the git commit SHA built by this run.")
     status: Optional[StrictStr] = Field(default=None, description="Status is the run lifecycle status (must be \"completed\").")
-    superseded_by: Optional[StrictInt] = Field(default=None, alias="supersededBy")
+    superseded_by: Optional[StrictInt] = Field(default=None, description="SupersededBy is the Forge run that superseded this one by cancelling its queued jobs, and 0 when none did. A superseded run's conclusion reads cancelled like any other cancel; this tells them apart.", alias="supersededBy")
     url: Optional[StrictStr] = Field(default=None, description="URL is the run's web URL on the Forge.")
     workflow: Optional[StrictStr] = Field(default=None, description="Workflow is the workflow filename or name that completed.")
     __properties: ClassVar[List[str]] = ["actor", "attempt", "conclusion", "durationMs", "org", "ref", "repo", "runId", "sha", "status", "supersededBy", "url", "workflow"]

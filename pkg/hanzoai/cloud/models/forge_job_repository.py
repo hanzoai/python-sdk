@@ -27,9 +27,11 @@ class ForgeJobRepository(BaseModel):
     """
     ForgeJobRepository
     """ # noqa: E501
+    clone_url: Optional[StrictStr] = None
+    html_url: Optional[StrictStr] = None
     name: Optional[StrictStr] = None
     owner: Optional[ForgeJobRepositoryOwner] = None
-    __properties: ClassVar[List[str]] = ["name", "owner"]
+    __properties: ClassVar[List[str]] = ["clone_url", "html_url", "name", "owner"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -85,6 +87,8 @@ class ForgeJobRepository(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
+            "clone_url": obj.get("clone_url"),
+            "html_url": obj.get("html_url"),
             "name": obj.get("name"),
             "owner": ForgeJobRepositoryOwner.from_dict(obj["owner"]) if obj.get("owner") is not None else None
         })

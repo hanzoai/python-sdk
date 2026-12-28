@@ -38,7 +38,7 @@ class SyncSyncView(BaseModel):
     scope: Optional[StrictStr] = Field(default=None, description="Scope is \"repo\" for a link to one repository, or \"account\" for a link to a whole GitHub account, which declares a repo link for every repository the account holds — the ones created later included.")
     source: Optional[SyncEndpointView] = Field(default=None, description="Source is the side read FROM on a pull.")
     target: Optional[SyncEndpointView] = Field(default=None, description="Target is the side written TO on a push.")
-    trigger: Optional[StrictStr] = Field(default=None, description="Trigger is what starts a reconcile: \"webhook\" (the provider tells us), \"poll\" (we ask on a schedule), or \"manual\" (only an explicit call).")
+    trigger: Optional[StrictStr] = Field(default=None, description="Trigger is what starts a reconcile: \"webhook\" (the provider tells us) or \"manual\" (only an explicit /run or on-demand refresh=true call).")
     updated_at: Optional[StrictStr] = Field(default=None, description="UpdatedAt is bumped by every reconcile, so it reads as the LAST-SYNCED time rather than the last edit. Absent until the first one runs.", alias="updatedAt")
     __properties: ClassVar[List[str]] = ["actor", "createdAt", "direction", "id", "kind", "native", "refused", "scope", "source", "target", "trigger", "updatedAt"]
 

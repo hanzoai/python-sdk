@@ -34,9 +34,11 @@ class ResearchCorrelateOut(BaseModel):
     metric: Optional[StrictStr] = Field(default=None, description="Metric is the primary metric used for ranking and headline delta calculations.")
     project: Optional[StrictStr] = Field(default=None, description="Project is the project filter applied, if any.")
     study: Optional[StrictStr] = Field(default=None, description="Study is the study filter applied, if any.")
+    total_confirmed_improvements: Optional[StrictInt] = Field(default=None, description="TotalConfirmedImprovements is the total confirmed improvements across all groups.")
+    total_falsification_discoveries: Optional[StrictInt] = Field(default=None, description="TotalFalsificationDiscoveries is the total falsification/audit discoveries across all groups.")
     total_groups: Optional[StrictInt] = Field(default=None, description="TotalGroups is len(groups).")
     total_runs: Optional[StrictInt] = Field(default=None, description="TotalRuns is the total number of canonical runs + experiments folded across all groups.")
-    __properties: ClassVar[List[str]] = ["baseline", "benchmark", "experiment_group", "groups", "metric", "project", "study", "total_groups", "total_runs"]
+    __properties: ClassVar[List[str]] = ["baseline", "benchmark", "experiment_group", "groups", "metric", "project", "study", "total_confirmed_improvements", "total_falsification_discoveries", "total_groups", "total_runs"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -103,6 +105,8 @@ class ResearchCorrelateOut(BaseModel):
             "metric": obj.get("metric"),
             "project": obj.get("project"),
             "study": obj.get("study"),
+            "total_confirmed_improvements": obj.get("total_confirmed_improvements"),
+            "total_falsification_discoveries": obj.get("total_falsification_discoveries"),
             "total_groups": obj.get("total_groups"),
             "total_runs": obj.get("total_runs")
         })

@@ -27,13 +27,12 @@ class GuideVentureSetupState(BaseModel):
     GuideVentureSetupState
     """ # noqa: E501
     budget_allocated: Optional[StrictBool] = Field(default=None, description="BudgetAllocated is true once the initial micro-USD budget has been committed, preventing duplicate allocation.", alias="budgetAllocated")
-    members: Optional[List[StrictStr]] = Field(default=None, description="Members lists the subjects seated on this venture. A subject is a person as the identity boundary attests them: an IAM `sub` for a person's token, `<owner>/<name>` for an API key, matched exactly.")
+    members: Optional[List[StrictStr]] = Field(default=None, description="Members lists the teammate subjects explicitly assigned access to this venture.")
     org_provisioned: Optional[StrictBool] = Field(default=None, description="OrgProvisioned is true once the venture's isolated organization store has been opened.", alias="orgProvisioned")
     playbook_enrolled: Optional[StrictBool] = Field(default=None, description="PlaybookEnrolled is true once the versioned curriculum has been persisted in the venture's store.", alias="playbookEnrolled")
-    revoked_by: Optional[Dict[str, StrictStr]] = Field(default=None, description="RevokedBy names, for each revocation a sponsor or owner made, the subject who made it. A revocation it does not name was made by the studio's admin, or before revokers were recorded, and only the admin clears it.", alias="revokedBy")
-    revoked_members: Optional[List[StrictStr]] = Field(default=None, description="RevokedMembers lists the subjects whose seat on this venture was revoked; a revoked subject holds no seat whatever role the record gives it.", alias="revokedMembers")
+    revoked_members: Optional[List[StrictStr]] = Field(default=None, description="RevokedMembers lists teammate subjects whose seat access to this venture has been revoked.", alias="revokedMembers")
     team_seeded: Optional[StrictBool] = Field(default=None, description="TeamSeeded is true once the venture's team roster has been enrolled.", alias="teamSeeded")
-    __properties: ClassVar[List[str]] = ["budgetAllocated", "members", "orgProvisioned", "playbookEnrolled", "revokedBy", "revokedMembers", "teamSeeded"]
+    __properties: ClassVar[List[str]] = ["budgetAllocated", "members", "orgProvisioned", "playbookEnrolled", "revokedMembers", "teamSeeded"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -90,7 +89,6 @@ class GuideVentureSetupState(BaseModel):
             "members": obj.get("members"),
             "orgProvisioned": obj.get("orgProvisioned"),
             "playbookEnrolled": obj.get("playbookEnrolled"),
-            "revokedBy": obj.get("revokedBy"),
             "revokedMembers": obj.get("revokedMembers"),
             "teamSeeded": obj.get("teamSeeded")
         })

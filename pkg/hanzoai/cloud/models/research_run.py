@@ -19,7 +19,9 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional, Union
+from hanzoai.cloud.models.research_derivation import ResearchDerivation
 from hanzoai.cloud.models.research_measure import ResearchMeasure
+from hanzoai.cloud.models.research_scientist import ResearchScientist
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -28,46 +30,62 @@ class ResearchRun(BaseModel):
     ResearchRun
     """ # noqa: E501
     agent_harness: Optional[StrictStr] = Field(default=None, description="AgentHarness identifies the agent harness or runtime that drove execution (e.g. \"antigravity\", \"claude-code\", \"codex\", \"hanzo-dev\", \"gen\"). Persisted and queryable via ?agent_harness= and grouped in GET /v1/research/correlate.")
-    agent_model: Optional[StrictStr] = Field(default=None, description="AgentModel identifies the AI model that executed or authored this run (e.g. \"gpt6.3-astra\", \"fable-5.2\", \"zen7\", \"antigravity\"). Persisted and queryable via ?agent_model= and grouped in GET /v1/research/correlate.")
+    agent_model: Optional[StrictStr] = Field(default=None, description="AgentModel identifies the AI model that executed or authored this run (e.g. \"gpt6.3-astra\", \"fable-5.2\", \"zen7\", \"gemini-neon-high\"). Persisted and queryable via ?agent_model= and grouped in GET /v1/research/correlate.")
     answered: Optional[StrictInt] = Field(default=None, description="Answered is how many of them it actually answered. Null means the record does not say. Below Questions the run is partial; above it the two counts contradict each other and the run is inconsistent.")
     baseline: Optional[StrictBool] = Field(default=None, description="Baseline marks a run as the reference the others are read against. It changes nothing about how the run is stored or compared; it is how a board knows which line to draw first.")
     benchmark: Optional[StrictStr] = Field(default=None, description="Benchmark is the ResearchBenchmark id this run measured against. Nothing checks that the definition is recorded — a run may be filed before its benchmark is — but a comparison across two different values here is refused.")
     by: Optional[StrictStr] = Field(default=None, description="By names who ran it: the person, the job, the fleet. Empty means the record does not say.")
     candidate: Optional[StrictStr] = Field(default=None, description="Candidate is the candidate_id (sha256:<hex>) of the EvolutionCandidate this run evaluated, when it evaluated one. It is what binds a run to a candidate: promotion is gated on the reviews of every run naming the candidate, never on runs the candidate chose to cite.")
     canonical: Optional[StrictBool] = Field(default=None, description="Canonical is DERIVED on read, never stored: a version is canonical when it is the latest-appended non-retracted version of its id.")
+    checkpoint_sha256: Optional[StrictStr] = Field(default=None, description="CheckpointSHA256 is the checkpoint the engine that answered was pinned to, 64 lowercase hex, for an eval run served by our own engine. Only the eval service sets it.")
     commit: Optional[StrictStr] = Field(default=None, description="Commit is the commit the harness was frozen at. Together with the digests above and the knobs beside them it is what \"re-runnable from its own record\" means.")
     completion: Optional[StrictStr] = Field(default=None, description="Completion is DERIVED on read from Questions, Answered and Ended, and is never stored or taken from a write: complete, partial, inconsistent or unknown. It is the field a published number must be checked against.")
     cost_usd: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="CostUSD is the reported execution cost in US dollars, when recorded.")
     dataset_digest: Optional[StrictStr] = Field(default=None, description="DatasetDigest is the sha256 of the dataset the run scored against. It is the strongest single guard on comparability: two runs over different dataset digests measured different items.")
+    derived: Optional[List[ResearchDerivation]] = Field(default=None, description="Derived is how the server decided holdout_blind and provenance_clean when this version was filed: each value with its rule, its basis and the records it read. The promotion gate derives them again over the ledger as it stands.")
+    discovery_kind: Optional[StrictStr] = Field(default=None, description="DiscoveryKind classifies first-class scientific outcomes (confirmed_improvement, contradicted_claim, leaked_holdout, contamination_finding, negative_control, verified_audit) for equal 1:1 experimenter and auditor credit.")
     duration_ms: Optional[StrictInt] = Field(default=None, description="DurationMS is the wall-clock execution duration in milliseconds, when recorded.")
     embedder: Optional[StrictStr] = Field(default=None, description="Embedder is the embedding model the run retrieved with. Empty means the record does not say, or the run retrieved nothing.")
     ended: Optional[StrictStr] = Field(default=None, description="Ended is when it stopped, RFC3339. Empty means the record does not say it ever did — which alone keeps completion at unknown, however well the counts agree.")
+    evidence_refs: Optional[List[StrictStr]] = Field(default=None, description="EvidenceRefs lists per-question/per-item evidence artifact digests or URIs verified in the research artifact/evidence store. Required for promotion.")
     experiment_group: Optional[StrictStr] = Field(default=None, description="ExperimentGroup ties head-to-head runs across different agent models and harnesses executing the same task or benchmark together for correlation and leaderboard ranking.")
     facts_digest: Optional[StrictStr] = Field(default=None, description="FactsDigest is the sha256 of the extracted-fact layer the run retrieved over, for runs that have one.")
+    holdout_blind: Optional[StrictBool] = Field(default=None, description="HoldoutBlind is DERIVED, never taken from a write: the server sets it from the hypothesis this run names, true only when that hypothesis was registered before the run's reported start and before the run was first filed. A value sent in a write is ignored; `derived` carries the basis.")
+    holdout_influenced_selection: Optional[StrictBool] = Field(default=None, description="HoldoutInfluencedSelection is the filer's own report that holdout data influenced selection. It can only fail the promotion gate closed with holdout_leakage_detected; no value of it makes a run blind.")
+    hypothesis: Optional[StrictStr] = Field(default=None, description="Hypothesis is the hypothesis_id (sha256:<hex>) of the pre-registered hypothesis this run tests, when it tests one. A write that names one the project does not hold is refused; holdout_blind is derived from it.")
+    hypothesis_id: Optional[StrictStr] = Field(default=None, description="HypothesisID is the id of the pre-registered hypothesis an eval run tests, as the caller of the eval service named it: the ledger's own sha256:<hex> id or the id a science lineage registered it under. Only the eval service sets it.")
     id: Optional[StrictStr] = Field(default=None, description="ID is the run's stable id — the run directory's name by convention, `<benchmark>-<split>-<config>-<system>`, carrying no date. It is the key versions accrue under: a correction re-sent with this id appends a new version beside the old rather than replacing it, which is how a run published from a checkpoint is fixed without erasing what was published. Required on a write.")
+    infra_errors: Optional[StrictInt] = Field(default=None, description="InfraErrors is how many of those items came back with no answer the eval service could verify, each of which scores wrong. Only the eval service sets it.")
     k: Optional[StrictInt] = Field(default=None, description="K is the retrieval depth. Null means the record does not say — never 0, which would claim the run retrieved nothing.")
     key: Optional[StrictStr] = Field(default=None, description="Key is the measurement's identity, DERIVED on read and never taken from a write: sha256 over what decides the number — benchmark, split, system, version, k, temperature, max_tokens, embedder, reader and the four digests — and over nothing about who ran it, when, at which commit or what it found. Two runs with one key measured the same thing, so a harness asks ?key= before it spends and measures again only when told to.")
+    kind: Optional[StrictStr] = Field(default=None, description="Kind is what the run is: eval for a run the eval service graded. Only the eval service sets it; a write that sets it is refused.")
     max_tokens: Optional[StrictInt] = Field(default=None, description="MaxTokens is the reader's answer cap. Null means the record does not say.")
     mcp_client: Optional[StrictStr] = Field(default=None, description="MCPClient identifies the MCP client that submitted this run (e.g. \"hanzo-mcp@1.1.43\", \"antigravity@1.0\"), confirming native Hanzo MCP execution provenance.")
-    measures: Optional[List[ResearchMeasure]] = Field(default=None, description="Measures are the run's numbers, one row per (category, metric), with the intervals the harness reported.")
+    measures: Optional[List[ResearchMeasure]] = Field(default=None, description="Measures are the run's numbers, one row per (category, metric), with the interval the ledger derived from the verdicts. Only the eval service files them, in the scored-run op on the plane; a write to /v1/research/runs that sets one is refused.")
     notes: Optional[StrictStr] = Field(default=None, description="Notes is anything about this execution a reader needs that no field above carries — a fallback that was hit, a category that was skipped.")
     project: Optional[StrictStr] = Field(default=None, description="Project is the sub-scope inside the org this run is filed under. On a write it is the SERVER's value — the caller's project scope — and a project sent in the body is ignored.")
     prompt: Optional[StrictStr] = Field(default=None, description="Prompt is the prompt FILE the run read, by path. The file is what makes a prompt reproducible; the digest below is what makes it checkable.")
     prompt_digest: Optional[StrictStr] = Field(default=None, description="PromptDigest is the sha256 of that file's bytes as the harness recorded it. Two runs whose prompt digests differ read different instructions, whatever their prompt paths say.")
+    provenance_audit_ref: Optional[StrictStr] = Field(default=None, description="ProvenanceAuditRef names the decontamination record in the store, an artifact by its sha256 or a piece of evidence by its uri, hash or id.")
+    provenance_clean: Optional[StrictBool] = Field(default=None, description="ProvenanceClean is DERIVED, never taken from a write: the server sets it from the decontamination record provenance_audit_ref names, true only when that record covers this run's dataset_digest and its own counts show no overlap. A value sent in a write is ignored; `derived` carries the basis.")
     publishable: Optional[StrictBool] = Field(default=None, description="Publishable is consent to publish this run to the commons. A write forces false; only a grant sets it.")
     questions: Optional[StrictInt] = Field(default=None, description="Questions is how many questions the run set out to answer — the DENOMINATOR. Null means the record does not say, and a run that does not say cannot be shown as finished. This field and the next are why this type exists.")
     reader: Optional[StrictStr] = Field(default=None, description="Reader is the model that produced the answers. Empty means the record does not say; the literal `none` means the run measured retrieval and read nothing.")
+    receipt_sha256: Optional[StrictStr] = Field(default=None, description="ReceiptSHA256 is the content address (64 lowercase hex) of the run receipt the eval service made for this run, stored in the ledger's artifacts. Only the eval service sets it.")
+    replicated_from: Optional[StrictStr] = Field(default=None, description="ReplicatedFrom names a prior run ID independently replicated by this run.")
     revision: Optional[StrictStr] = Field(default=None, description="Revision is this version's declared kind: original, corrected or retracted. Anything else, including empty, reads as original. A retracted latest version WITHDRAWS the id; every earlier version stays retained.")
+    scientist: Optional[ResearchScientist] = Field(default=None, description="Scientist carries normalized structured attribution (harness, model, model_revision, host), kept synchronized with agent_harness/agent_model and X-Agent-*/X-Scientist-* request headers on write.")
     split: Optional[StrictStr] = Field(default=None, description="Split is which of the benchmark's declared splits the run covered. Empty means the record does not say, and two runs cannot be compared across differing splits.")
     store_digest: Optional[StrictStr] = Field(default=None, description="StoreDigest is the sha256 of the retrieval store the run queried — the index, with whatever was in it.")
     study: Optional[StrictStr] = Field(default=None, description="Study is the Study id this run belongs to, when it belongs to one. A run names its study; it never names a paper.")
     system: Optional[StrictStr] = Field(default=None, description="System is what was under test — the model, the engine, the retrieval policy. A baseline names its system here like any other run: `naive-rag` is a system that was measured, never a category inside somebody else's numbers. Empty means the record does not say, which a comparison treats as a reason not to compare rather than as a match.")
     temperature: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="Temperature is the reader's sampling temperature. Null means the record does not say — never 0, which is a deliberate and common setting and so the most expensive possible default.")
+    total_samples: Optional[StrictInt] = Field(default=None, description="TotalSamples is how many items the eval run drew. Only the eval service sets it.")
     trainable: Optional[StrictBool] = Field(default=None, description="Trainable is consent to train on this run. A write forces false; only a grant sets it. Recording a run conveys no training right.")
     version: Optional[StrictStr] = Field(default=None, description="Version is the system's own version at the time it was measured. Empty means the record does not say, and two runs of one system at unrecorded versions are not known to be two runs of the same thing.")
     visibility: Optional[StrictStr] = Field(default=None, description="Visibility is private, org or public. A write forces private whatever the body says; only a grant moves it.")
     when: Optional[StrictStr] = Field(default=None, description="When is when the run started, RFC3339. Empty means the record does not say. It is what ?since= and ?until= bound a listing by.")
-    __properties: ClassVar[List[str]] = ["agent_harness", "agent_model", "answered", "baseline", "benchmark", "by", "candidate", "canonical", "commit", "completion", "cost_usd", "dataset_digest", "duration_ms", "embedder", "ended", "experiment_group", "facts_digest", "id", "k", "key", "max_tokens", "mcp_client", "measures", "notes", "project", "prompt", "prompt_digest", "publishable", "questions", "reader", "revision", "split", "store_digest", "study", "system", "temperature", "trainable", "version", "visibility", "when"]
+    __properties: ClassVar[List[str]] = ["agent_harness", "agent_model", "answered", "baseline", "benchmark", "by", "candidate", "canonical", "checkpoint_sha256", "commit", "completion", "cost_usd", "dataset_digest", "derived", "discovery_kind", "duration_ms", "embedder", "ended", "evidence_refs", "experiment_group", "facts_digest", "holdout_blind", "holdout_influenced_selection", "hypothesis", "hypothesis_id", "id", "infra_errors", "k", "key", "kind", "max_tokens", "mcp_client", "measures", "notes", "project", "prompt", "prompt_digest", "provenance_audit_ref", "provenance_clean", "publishable", "questions", "reader", "receipt_sha256", "replicated_from", "revision", "scientist", "split", "store_digest", "study", "system", "temperature", "total_samples", "trainable", "version", "visibility", "when"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -108,6 +126,13 @@ class ResearchRun(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of each item in derived (list)
+        _items = []
+        if self.derived:
+            for _item_derived in self.derived:
+                if _item_derived:
+                    _items.append(_item_derived.to_dict())
+            _dict['derived'] = _items
         # override the default output from pydantic by calling `to_dict()` of each item in measures (list)
         _items = []
         if self.measures:
@@ -115,6 +140,9 @@ class ResearchRun(BaseModel):
                 if _item_measures:
                     _items.append(_item_measures.to_dict())
             _dict['measures'] = _items
+        # override the default output from pydantic by calling `to_dict()` of scientist
+        if self.scientist:
+            _dict['scientist'] = self.scientist.to_dict()
         return _dict
 
     @classmethod
@@ -135,18 +163,28 @@ class ResearchRun(BaseModel):
             "by": obj.get("by"),
             "candidate": obj.get("candidate"),
             "canonical": obj.get("canonical"),
+            "checkpoint_sha256": obj.get("checkpoint_sha256"),
             "commit": obj.get("commit"),
             "completion": obj.get("completion"),
             "cost_usd": obj.get("cost_usd"),
             "dataset_digest": obj.get("dataset_digest"),
+            "derived": [ResearchDerivation.from_dict(_item) for _item in obj["derived"]] if obj.get("derived") is not None else None,
+            "discovery_kind": obj.get("discovery_kind"),
             "duration_ms": obj.get("duration_ms"),
             "embedder": obj.get("embedder"),
             "ended": obj.get("ended"),
+            "evidence_refs": obj.get("evidence_refs"),
             "experiment_group": obj.get("experiment_group"),
             "facts_digest": obj.get("facts_digest"),
+            "holdout_blind": obj.get("holdout_blind"),
+            "holdout_influenced_selection": obj.get("holdout_influenced_selection"),
+            "hypothesis": obj.get("hypothesis"),
+            "hypothesis_id": obj.get("hypothesis_id"),
             "id": obj.get("id"),
+            "infra_errors": obj.get("infra_errors"),
             "k": obj.get("k"),
             "key": obj.get("key"),
+            "kind": obj.get("kind"),
             "max_tokens": obj.get("max_tokens"),
             "mcp_client": obj.get("mcp_client"),
             "measures": [ResearchMeasure.from_dict(_item) for _item in obj["measures"]] if obj.get("measures") is not None else None,
@@ -154,15 +192,21 @@ class ResearchRun(BaseModel):
             "project": obj.get("project"),
             "prompt": obj.get("prompt"),
             "prompt_digest": obj.get("prompt_digest"),
+            "provenance_audit_ref": obj.get("provenance_audit_ref"),
+            "provenance_clean": obj.get("provenance_clean"),
             "publishable": obj.get("publishable"),
             "questions": obj.get("questions"),
             "reader": obj.get("reader"),
+            "receipt_sha256": obj.get("receipt_sha256"),
+            "replicated_from": obj.get("replicated_from"),
             "revision": obj.get("revision"),
+            "scientist": ResearchScientist.from_dict(obj["scientist"]) if obj.get("scientist") is not None else None,
             "split": obj.get("split"),
             "store_digest": obj.get("store_digest"),
             "study": obj.get("study"),
             "system": obj.get("system"),
             "temperature": obj.get("temperature"),
+            "total_samples": obj.get("total_samples"),
             "trainable": obj.get("trainable"),
             "version": obj.get("version"),
             "visibility": obj.get("visibility"),

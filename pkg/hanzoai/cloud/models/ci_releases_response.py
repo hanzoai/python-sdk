@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool
 from typing import Any, ClassVar, Dict, List, Optional
 from hanzoai.cloud.models.ci_deploy_release import CiDeployRelease
 from typing import Optional, Set
@@ -27,11 +27,9 @@ class CiReleasesResponse(BaseModel):
     """
     CiReleasesResponse
     """ # noqa: E501
-    installed: Optional[StrictBool] = Field(default=None, description="Installed reports whether the CD Application CRD is served in the cluster.")
     live: Optional[StrictBool] = Field(default=None, description="Live answers whether any returned service runs an image built from Commit.")
-    reason: Optional[StrictStr] = Field(default=None, description="Reason explains why the deploy plane is absent when Installed is false.")
     releases: Optional[List[CiDeployRelease]] = Field(default=None, description="Releases lists deployment and rollback state for each visible service.")
-    __properties: ClassVar[List[str]] = ["installed", "live", "reason", "releases"]
+    __properties: ClassVar[List[str]] = ["live", "releases"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -91,9 +89,7 @@ class CiReleasesResponse(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
-            "installed": obj.get("installed"),
             "live": obj.get("live"),
-            "reason": obj.get("reason"),
             "releases": [CiDeployRelease.from_dict(_item) for _item in obj["releases"]] if obj.get("releases") is not None else None
         })
         return _obj

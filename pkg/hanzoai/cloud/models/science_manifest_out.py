@@ -22,7 +22,7 @@ from typing import Any, ClassVar, Dict, List, Optional
 from hanzoai.cloud.models.science_canonical_benchmark_spec import ScienceCanonicalBenchmarkSpec
 from hanzoai.cloud.models.science_canonical_protocol_spec import ScienceCanonicalProtocolSpec
 from hanzoai.cloud.models.science_manifest_operation import ScienceManifestOperation
-from hanzoai.cloud.models.science_science_program import ScienceScienceProgram
+from hanzoai.cloud.models.science_program import ScienceProgram
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -38,7 +38,7 @@ class ScienceManifestOut(BaseModel):
     name: Optional[StrictStr] = None
     no_duplicate_evidence_db: Optional[StrictBool] = None
     operations: Optional[List[ScienceManifestOperation]] = None
-    programs: Optional[List[ScienceScienceProgram]] = None
+    programs: Optional[List[ScienceProgram]] = None
     protocols: Optional[List[ScienceCanonicalProtocolSpec]] = None
     stage: Optional[StrictStr] = None
     study_modes: Optional[List[StrictStr]] = None
@@ -131,7 +131,7 @@ class ScienceManifestOut(BaseModel):
             "name": obj.get("name"),
             "no_duplicate_evidence_db": obj.get("no_duplicate_evidence_db"),
             "operations": [ScienceManifestOperation.from_dict(_item) for _item in obj["operations"]] if obj.get("operations") is not None else None,
-            "programs": [ScienceScienceProgram.from_dict(_item) for _item in obj["programs"]] if obj.get("programs") is not None else None,
+            "programs": [ScienceProgram.from_dict(_item) for _item in obj["programs"]] if obj.get("programs") is not None else None,
             "protocols": [ScienceCanonicalProtocolSpec.from_dict(_item) for _item in obj["protocols"]] if obj.get("protocols") is not None else None,
             "stage": obj.get("stage"),
             "study_modes": obj.get("study_modes")

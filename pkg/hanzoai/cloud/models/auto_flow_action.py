@@ -32,7 +32,7 @@ class AutoFlowAction(BaseModel):
     next_action: Optional[AutoFlowAction] = Field(default=None, alias="nextAction")
     settings: Optional[AutoStepSettings] = None
     skip: Optional[StrictBool] = None
-    type: Optional[StrictStr] = Field(default=None, description="PIECE | CODE | ROUTER | LOOP_ON_ITEMS")
+    type: Optional[StrictStr] = Field(default=None, description="PLUGIN | CODE | ROUTER | LOOP_ON_ITEMS")
     valid: Optional[StrictBool] = None
     __properties: ClassVar[List[str]] = ["displayName", "name", "nextAction", "settings", "skip", "type", "valid"]
 

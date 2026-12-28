@@ -34,10 +34,9 @@ class ResearchArtifactOut(BaseModel):
     received_at: Optional[StrictInt] = Field(default=None, description="ReceivedAt is the server wall-clock timestamp (unix seconds) when the artifact was first stored.")
     ref: Optional[StrictStr] = Field(default=None, description="Ref is the content address, \"sha256:<hash>\".")
     resolved_ids: Optional[Dict[str, StrictStr]] = Field(default=None, description="ResolvedIDs maps any requested experiment id that was deterministically disambiguated because another agent_model/agent_harness already owned that stable id in this project.")
-    rolled_up: Optional[StrictBool] = Field(default=None, description="RolledUp is false when the OLAP roll-up was skipped; the SQLite write still stands.")
     sha256: Optional[StrictStr] = Field(default=None, description="SHA256 is the SERVER's hash of the bytes — the artifact's identity.")
     uncompressed_size: Optional[StrictInt] = Field(default=None, description="UncompressedSize is the recorded uncompressed byte length.")
-    __properties: ClassVar[List[str]] = ["artifact_id", "content_sha256", "created", "kind", "media_type", "received_at", "ref", "resolved_ids", "rolled_up", "sha256", "uncompressed_size"]
+    __properties: ClassVar[List[str]] = ["artifact_id", "content_sha256", "created", "kind", "media_type", "received_at", "ref", "resolved_ids", "sha256", "uncompressed_size"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -98,7 +97,6 @@ class ResearchArtifactOut(BaseModel):
             "received_at": obj.get("received_at"),
             "ref": obj.get("ref"),
             "resolved_ids": obj.get("resolved_ids"),
-            "rolled_up": obj.get("rolled_up"),
             "sha256": obj.get("sha256"),
             "uncompressed_size": obj.get("uncompressed_size")
         })

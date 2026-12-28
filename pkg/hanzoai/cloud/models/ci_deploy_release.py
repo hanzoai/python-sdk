@@ -33,14 +33,13 @@ class CiDeployRelease(BaseModel):
     images: Optional[List[CiDeployImage]] = Field(default=None, description="Images lists all running pod images for this service.")
     live: Optional[CiDeployImage] = Field(default=None, description="Live is the primary running image observed on pods.")
     namespace: Optional[StrictStr] = Field(default=None, description="Namespace is the target Kubernetes namespace.")
-    pinned: Optional[CiDeployImage] = Field(default=None, description="Pinned is the declared image pinned in GitOps values.")
+    pinned: Optional[CiDeployImage] = Field(default=None, description="Pinned is the image that release declares.")
     previous: Optional[CiDeployImage] = Field(default=None, description="Previous is the prior deployed image that a rollback returns to.")
-    repo_url: Optional[StrictStr] = Field(default=None, description="RepoURL is the GitOps declaration repository URL.", alias="repoURL")
-    revision: Optional[StrictStr] = Field(default=None, description="Revision is the last applied GitOps revision.")
-    service: Optional[StrictStr] = Field(default=None, description="Service is the CD Application name.")
-    sync: Optional[StrictStr] = Field(default=None, description="Sync is the GitOps sync verdict (Synced, OutOfSync, Unknown).")
+    revision: Optional[StrictStr] = Field(default=None, description="Revision is the number of the CD release the service is held at.")
+    service: Optional[StrictStr] = Field(default=None, description="Service is the CD app's name.")
+    sync: Optional[StrictStr] = Field(default=None, description="Sync is CD's sync verdict (Synced, OutOfSync, Unknown).")
     synced_at: Optional[StrictStr] = Field(default=None, description="SyncedAt is when the last sync completed, RFC 3339.", alias="syncedAt")
-    __properties: ClassVar[List[str]] = ["converged", "drift", "health", "images", "live", "namespace", "pinned", "previous", "repoURL", "revision", "service", "sync", "syncedAt"]
+    __properties: ClassVar[List[str]] = ["converged", "drift", "health", "images", "live", "namespace", "pinned", "previous", "revision", "service", "sync", "syncedAt"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -117,7 +116,6 @@ class CiDeployRelease(BaseModel):
             "namespace": obj.get("namespace"),
             "pinned": CiDeployImage.from_dict(obj["pinned"]) if obj.get("pinned") is not None else None,
             "previous": CiDeployImage.from_dict(obj["previous"]) if obj.get("previous") is not None else None,
-            "repoURL": obj.get("repoURL"),
             "revision": obj.get("revision"),
             "service": obj.get("service"),
             "sync": obj.get("sync"),

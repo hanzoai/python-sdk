@@ -21,6 +21,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictInt
 from typing import Any, ClassVar, Dict, List, Optional
 from hanzoai.cloud.models.analytics_freshness import AnalyticsFreshness
 from hanzoai.cloud.models.analytics_pipeline_watermark import AnalyticsPipelineWatermark
+from hanzoai.cloud.models.analytics_realtime import AnalyticsRealtime
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -31,9 +32,10 @@ class AnalyticsFreshnessData(BaseModel):
     freshness: Optional[AnalyticsFreshness] = Field(default=None, description="Freshness reports snapshot timestamp, lag, staleness, source, and accuracy.")
     max_lag_ms: Optional[StrictInt] = Field(default=None, description="MaxLagMs is the highest watermark lag across all pipelines in milliseconds.", alias="maxLagMs")
     pipelines: Optional[List[AnalyticsPipelineWatermark]] = Field(default=None, description="Pipelines lists per-pipeline watermarks read from analytics.watermarks.")
+    realtime: Optional[AnalyticsRealtime] = Field(default=None, description="Realtime advertises the unified binary ZAP primary endpoint (/v1/zap), binary WebSocket fallback (/v1/ws), and canonical tenant subject for live updates.")
     stale_pipelines: Optional[StrictInt] = Field(default=None, description="StalePipelines counts pipelines whose status is \"lagging\" or \"stalled\".", alias="stalePipelines")
     total_drift_cents: Optional[StrictInt] = Field(default=None, description="TotalDriftCents is the sum of absolute financial reconciliation drift across pipelines in USD cents.", alias="totalDriftCents")
-    __properties: ClassVar[List[str]] = ["freshness", "maxLagMs", "pipelines", "stalePipelines", "totalDriftCents"]
+    __properties: ClassVar[List[str]] = ["freshness", "maxLagMs", "pipelines", "realtime", "stalePipelines", "totalDriftCents"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -84,6 +86,9 @@ class AnalyticsFreshnessData(BaseModel):
                 if _item_pipelines:
                     _items.append(_item_pipelines.to_dict())
             _dict['pipelines'] = _items
+        # override the default output from pydantic by calling `to_dict()` of realtime
+        if self.realtime:
+            _dict['realtime'] = self.realtime.to_dict()
         return _dict
 
     @classmethod
@@ -99,6 +104,7 @@ class AnalyticsFreshnessData(BaseModel):
             "freshness": AnalyticsFreshness.from_dict(obj["freshness"]) if obj.get("freshness") is not None else None,
             "maxLagMs": obj.get("maxLagMs"),
             "pipelines": [AnalyticsPipelineWatermark.from_dict(_item) for _item in obj["pipelines"]] if obj.get("pipelines") is not None else None,
+            "realtime": AnalyticsRealtime.from_dict(obj["realtime"]) if obj.get("realtime") is not None else None,
             "stalePipelines": obj.get("stalePipelines"),
             "totalDriftCents": obj.get("totalDriftCents")
         })

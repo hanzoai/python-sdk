@@ -19,6 +19,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
+from hanzoai.cloud.models.science_health_upstreams import ScienceHealthUpstreams
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -26,9 +27,10 @@ class ScienceHealthOut(BaseModel):
     """
     ScienceHealthOut
     """ # noqa: E501
-    ok: Optional[StrictBool] = Field(default=None, description="OK is true when the /v1/science composition routes are mounted and dispatching.")
-    subsystem: Optional[StrictStr] = Field(default=None, description="Subsystem names the subsystem (\"science\").")
-    __properties: ClassVar[List[str]] = ["ok", "subsystem"]
+    ok: Optional[StrictBool] = Field(default=None, description="OK is true whenever the embedded /v1/zoo plugin is mounted and serving.")
+    subsystem: Optional[StrictStr] = Field(default=None, description="Subsystem names the subsystem (\"zoo\").")
+    upstreams: Optional[ScienceHealthUpstreams] = Field(default=None, description="Upstreams summarizes live readiness of composed sources.")
+    __properties: ClassVar[List[str]] = ["ok", "subsystem", "upstreams"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -69,6 +71,9 @@ class ScienceHealthOut(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of upstreams
+        if self.upstreams:
+            _dict['upstreams'] = self.upstreams.to_dict()
         return _dict
 
     @classmethod
@@ -82,7 +87,8 @@ class ScienceHealthOut(BaseModel):
 
         _obj = cls.model_validate({
             "ok": obj.get("ok"),
-            "subsystem": obj.get("subsystem")
+            "subsystem": obj.get("subsystem"),
+            "upstreams": ScienceHealthUpstreams.from_dict(obj["upstreams"]) if obj.get("upstreams") is not None else None
         })
         return _obj
 

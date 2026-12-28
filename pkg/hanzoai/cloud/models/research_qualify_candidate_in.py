@@ -30,11 +30,13 @@ class ResearchQualifyCandidateIn(BaseModel):
     """ # noqa: E501
     evidence_refs: Optional[List[StrictStr]] = Field(default=None, description="EvidenceRefs lists the holdout Evidence or Run digests establishing fitness.")
     evolution_fitness: Optional[ResearchEvolutionFitness] = Field(default=None, description="EvolutionFitness is the optional Level 2 meta-evolutionary fitness vector.")
+    holdout_influenced_selection: Optional[StrictBool] = Field(default=None, description="HoldoutInfluencedSelection is the qualifier's report that holdout data influenced selection. It can only fail the promotion gate closed.")
     id: Optional[StrictStr] = Field(default=None, description="ID is the target candidate's sha256:... candidate_id from the URL path.")
     product_fitness: Optional[ResearchProductFitness] = Field(default=None, description="ProductFitness is the verified Level 1 fitness vector measured by the qualifier.")
     promote: Optional[StrictBool] = Field(default=None, description="Promote is refused when true: qualification is evidence, and promotion is a person's act (POST /v1/research/candidates/{id}/promote).")
+    provenance_audit_ref: Optional[StrictStr] = Field(default=None, description="ProvenanceAuditRef names the decontamination record in the store, an artifact by its sha256 or a piece of evidence by its uri, hash or id.")
     signature: Optional[StrictStr] = Field(default=None, description="Signature is the qualifier's optional cryptographic signature over candidate_id.")
-    __properties: ClassVar[List[str]] = ["evidence_refs", "evolution_fitness", "id", "product_fitness", "promote", "signature"]
+    __properties: ClassVar[List[str]] = ["evidence_refs", "evolution_fitness", "holdout_influenced_selection", "id", "product_fitness", "promote", "provenance_audit_ref", "signature"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -95,9 +97,11 @@ class ResearchQualifyCandidateIn(BaseModel):
         _obj = cls.model_validate({
             "evidence_refs": obj.get("evidence_refs"),
             "evolution_fitness": ResearchEvolutionFitness.from_dict(obj["evolution_fitness"]) if obj.get("evolution_fitness") is not None else None,
+            "holdout_influenced_selection": obj.get("holdout_influenced_selection"),
             "id": obj.get("id"),
             "product_fitness": ResearchProductFitness.from_dict(obj["product_fitness"]) if obj.get("product_fitness") is not None else None,
             "promote": obj.get("promote"),
+            "provenance_audit_ref": obj.get("provenance_audit_ref"),
             "signature": obj.get("signature")
         })
         return _obj

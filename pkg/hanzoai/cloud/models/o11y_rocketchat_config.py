@@ -17,12 +17,10 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from hanzoai.cloud.models.o11y_http_client_config import O11yHTTPClientConfig
 from hanzoai.cloud.models.o11y_notifier_config import O11yNotifierConfig
-from hanzoai.cloud.models.o11y_rocketchat_attachment_action import O11yRocketchatAttachmentAction
-from hanzoai.cloud.models.o11y_rocketchat_attachment_field import O11yRocketchatAttachmentField
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -31,26 +29,16 @@ class O11yRocketchatConfig(BaseModel):
     O11yRocketchatConfig
     """ # noqa: E501
     notifier_config: Optional[O11yNotifierConfig] = Field(default=None, alias="NotifierConfig")
-    actions: Optional[List[O11yRocketchatAttachmentAction]] = None
     api_url: Optional[Any] = None
     channel: Optional[StrictStr] = Field(default=None, description="RocketChat channel override, (like #other-channel or @username).")
     color: Optional[StrictStr] = None
-    emoji: Optional[StrictStr] = None
-    fields: Optional[List[O11yRocketchatAttachmentField]] = None
     http_config: Optional[O11yHTTPClientConfig] = None
-    icon_url: Optional[StrictStr] = None
-    image_url: Optional[StrictStr] = None
-    link_names: Optional[StrictBool] = None
-    short_fields: Optional[StrictBool] = None
     text: Optional[StrictStr] = None
-    thumb_url: Optional[StrictStr] = None
     title: Optional[StrictStr] = None
     title_link: Optional[StrictStr] = None
     token: Optional[Any] = None
-    token_file: Optional[StrictStr] = None
     token_id: Optional[Any] = None
-    token_id_file: Optional[StrictStr] = None
-    __properties: ClassVar[List[str]] = ["NotifierConfig", "actions", "api_url", "channel", "color", "emoji", "fields", "http_config", "icon_url", "image_url", "link_names", "short_fields", "text", "thumb_url", "title", "title_link", "token", "token_file", "token_id", "token_id_file"]
+    __properties: ClassVar[List[str]] = ["NotifierConfig", "api_url", "channel", "color", "http_config", "text", "title", "title_link", "token", "token_id"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -94,20 +82,6 @@ class O11yRocketchatConfig(BaseModel):
         # override the default output from pydantic by calling `to_dict()` of notifier_config
         if self.notifier_config:
             _dict['NotifierConfig'] = self.notifier_config.to_dict()
-        # override the default output from pydantic by calling `to_dict()` of each item in actions (list)
-        _items = []
-        if self.actions:
-            for _item_actions in self.actions:
-                if _item_actions:
-                    _items.append(_item_actions.to_dict())
-            _dict['actions'] = _items
-        # override the default output from pydantic by calling `to_dict()` of each item in fields (list)
-        _items = []
-        if self.fields:
-            for _item_fields in self.fields:
-                if _item_fields:
-                    _items.append(_item_fields.to_dict())
-            _dict['fields'] = _items
         # override the default output from pydantic by calling `to_dict()` of http_config
         if self.http_config:
             _dict['http_config'] = self.http_config.to_dict()
@@ -139,25 +113,15 @@ class O11yRocketchatConfig(BaseModel):
 
         _obj = cls.model_validate({
             "NotifierConfig": O11yNotifierConfig.from_dict(obj["NotifierConfig"]) if obj.get("NotifierConfig") is not None else None,
-            "actions": [O11yRocketchatAttachmentAction.from_dict(_item) for _item in obj["actions"]] if obj.get("actions") is not None else None,
             "api_url": obj.get("api_url"),
             "channel": obj.get("channel"),
             "color": obj.get("color"),
-            "emoji": obj.get("emoji"),
-            "fields": [O11yRocketchatAttachmentField.from_dict(_item) for _item in obj["fields"]] if obj.get("fields") is not None else None,
             "http_config": O11yHTTPClientConfig.from_dict(obj["http_config"]) if obj.get("http_config") is not None else None,
-            "icon_url": obj.get("icon_url"),
-            "image_url": obj.get("image_url"),
-            "link_names": obj.get("link_names"),
-            "short_fields": obj.get("short_fields"),
             "text": obj.get("text"),
-            "thumb_url": obj.get("thumb_url"),
             "title": obj.get("title"),
             "title_link": obj.get("title_link"),
             "token": obj.get("token"),
-            "token_file": obj.get("token_file"),
-            "token_id": obj.get("token_id"),
-            "token_id_file": obj.get("token_id_file")
+            "token_id": obj.get("token_id")
         })
         return _obj
 

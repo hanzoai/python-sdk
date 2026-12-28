@@ -20,6 +20,7 @@ import json
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from hanzoai.cloud.models.science_integrity_attestation import ScienceIntegrityAttestation
+from hanzoai.cloud.models.science_recall_receipt import ScienceRecallReceipt
 from hanzoai.cloud.models.science_run_ref import ScienceRunRef
 from typing import Optional, Set
 from typing_extensions import Self
@@ -32,6 +33,7 @@ class ScienceOperationIn(BaseModel):
     discovery_kind: Optional[StrictStr] = Field(default=None, description="DiscoveryKind optionally tags this operation as a confirmed_improvement or a first-class falsification/audit discovery (contradicted_claim, leaked_holdout, contamination_finding, negative_control, verified_audit) for equal 1:1 credit.")
     integrity: Optional[ScienceIntegrityAttestation] = Field(default=None, description="Integrity supplies the 5-rule promotion integrity attestation evaluated fail-closed on confirmatory review/publish claims (per-question evidence, holdout blindness, training provenance, independent replication, safety/intelligence).")
     kind: StrictStr = Field(description="Kind is one of design, execute, observe, score, aggregate, compare, infer, review, or publish.")
+    memory_receipts: Optional[List[ScienceRecallReceipt]] = Field(default=None, description="MemoryReceipts attaches Pure-PQ ML-DSA-65 signed memory recall receipts verified fail-closed on write to prove exact memory commits and recall order seen by this run.", alias="memoryReceipts")
     metadata: Optional[Any] = None
     program_id: Optional[StrictStr] = Field(default=None, description="ProgramID names the governing program (inferred from studyId when omitted).", alias="programId")
     run_ref: ScienceRunRef = Field(description="Ref is the shared typed execution reference linking runId with distinct studyId, benchmarkId, candidateId, itemId, and traceId.", alias="runRef")
@@ -39,7 +41,7 @@ class ScienceOperationIn(BaseModel):
     summary: Optional[StrictStr] = Field(default=None, description="Summary is a concise description of this operation's outcome or failure reason.")
     surface: StrictStr = Field(description="Surface is the authoritative existing Hanzo API surface backing this operation (e.g. /v1/research, /v1/benchmark, /v1/eval). Must match the operation's allowed surfaces.")
     upstream_ref: Optional[StrictStr] = Field(default=None, description="UpstreamRef is the pointer/URI on Surface (e.g. /v1/research/runs?id=run-1).", alias="upstreamRef")
-    __properties: ClassVar[List[str]] = ["confirmatoryClaim", "discovery_kind", "integrity", "kind", "metadata", "programId", "runRef", "status", "summary", "surface", "upstreamRef"]
+    __properties: ClassVar[List[str]] = ["confirmatoryClaim", "discovery_kind", "integrity", "kind", "memoryReceipts", "metadata", "programId", "runRef", "status", "summary", "surface", "upstreamRef"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -83,6 +85,13 @@ class ScienceOperationIn(BaseModel):
         # override the default output from pydantic by calling `to_dict()` of integrity
         if self.integrity:
             _dict['integrity'] = self.integrity.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of each item in memory_receipts (list)
+        _items = []
+        if self.memory_receipts:
+            for _item_memory_receipts in self.memory_receipts:
+                if _item_memory_receipts:
+                    _items.append(_item_memory_receipts.to_dict())
+            _dict['memoryReceipts'] = _items
         # override the default output from pydantic by calling `to_dict()` of run_ref
         if self.run_ref:
             _dict['runRef'] = self.run_ref.to_dict()
@@ -107,6 +116,7 @@ class ScienceOperationIn(BaseModel):
             "discovery_kind": obj.get("discovery_kind"),
             "integrity": ScienceIntegrityAttestation.from_dict(obj["integrity"]) if obj.get("integrity") is not None else None,
             "kind": obj.get("kind"),
+            "memoryReceipts": [ScienceRecallReceipt.from_dict(_item) for _item in obj["memoryReceipts"]] if obj.get("memoryReceipts") is not None else None,
             "metadata": obj.get("metadata"),
             "programId": obj.get("programId"),
             "runRef": ScienceRunRef.from_dict(obj["runRef"]) if obj.get("runRef") is not None else None,

@@ -33,7 +33,7 @@ class ResearchHypothesisRecord(BaseModel):
     hypothesis_id: Optional[StrictStr] = Field(default=None, description="HypothesisID is the content-addressed sha256:<hex> digest of the canonical hypothesis specification, computed inside the trust boundary.")
     null_hypothesis: Optional[StrictStr] = Field(default=None, description="NullHypothesis states the condition under which the hypothesis is falsified.")
     project: Optional[StrictStr] = Field(default=None, description="Project is the sub-scope inside the org this hypothesis belongs to, set by the server from the caller's project scope on write.")
-    proposer: Optional[StrictStr] = Field(default=None, description="Proposer is the human or agent principal (did:hanzo:... or IAM user) filing the hypothesis; stamped from the authenticated caller when omitted.")
+    proposer: Optional[StrictStr] = Field(default=None, description="Proposer is the human or agent principal (did:hanzo:... or IAM user) filing the hypothesis: the authenticated caller, stamped when omitted. A write that names anyone else is refused.")
     registered_at: Optional[StrictStr] = Field(default=None, description="RegisteredAt is the RFC 3339 UTC server timestamp when this hypothesis was recorded.")
     seq: Optional[StrictInt] = Field(default=None, description="Seq is the store's monotone append sequence number establishing strict pre-registration ordering before confirmatory runs.")
     statement: Optional[StrictStr] = Field(default=None, description="Statement is the falsifiable claim predicting a measurable directional effect.")

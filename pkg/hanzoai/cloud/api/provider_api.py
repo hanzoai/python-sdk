@@ -65,6 +65,8 @@ from hanzoai.cloud.models.provider_github_user_connect_in import ProviderGithubU
 from hanzoai.cloud.models.provider_github_user_connect_out import ProviderGithubUserConnectOut
 from hanzoai.cloud.models.provider_github_user_disconnect_out import ProviderGithubUserDisconnectOut
 from hanzoai.cloud.models.provider_github_user_out import ProviderGithubUserOut
+from hanzoai.cloud.models.provider_gitlab_create_project_out import ProviderGitlabCreateProjectOut
+from hanzoai.cloud.models.provider_gitlab_create_project_req import ProviderGitlabCreateProjectReq
 from hanzoai.cloud.models.provider_gitlab_projects_out import ProviderGitlabProjectsOut
 from hanzoai.cloud.models.provider_google_calendar_create_event_in import ProviderGoogleCalendarCreateEventIn
 from hanzoai.cloud.models.provider_google_calendar_delete_event_out import ProviderGoogleCalendarDeleteEventOut
@@ -96,6 +98,8 @@ from hanzoai.cloud.models.provider_linear_claim_out import ProviderLinearClaimOu
 from hanzoai.cloud.models.provider_linear_comment_in import ProviderLinearCommentIn
 from hanzoai.cloud.models.provider_linear_comment_out import ProviderLinearCommentOut
 from hanzoai.cloud.models.provider_list_out import ProviderListOut
+from hanzoai.cloud.models.provider_mirror_setup_out import ProviderMirrorSetupOut
+from hanzoai.cloud.models.provider_mirror_setup_req import ProviderMirrorSetupReq
 from hanzoai.cloud.models.provider_provider_view import ProviderProviderView
 from hanzoai.cloud.models.provider_quickbooks_companies_out import ProviderQuickbooksCompaniesOut
 from hanzoai.cloud.models.provider_quickbooks_query_out import ProviderQuickbooksQueryOut
@@ -16952,7 +16956,7 @@ class ProviderApi:
     ) -> ForgeLaunched:
         """Forge workflow_job webhook
 
-        Receives the forge's workflow_job delivery. The signature over the raw body is checked against the secret at KMS forge.WebhookRef before anything is decoded; a queued job becomes one ephemeral runner Job on the cluster, minted a registration token for exactly that job. A job of a pull request, of any action, also writes what its commit's runs say to GitHub as the commit status hanzo/ci. Every other action is answered 200 and ignored.
+        Receives the forge's workflow_job delivery. The signature over the raw body is checked against the secret at KMS forge.WebhookRef before anything is decoded; a queued job becomes one ephemeral runner Job on the cluster, started for exactly that job: its runner takes that job and no other, under its org's own runner credential, which only the pod's broker holds. A job of a pull request, of any action, also writes what its commit's runs say to GitHub as the commit status hanzo/ci. Every other action is answered 200 and ignored.
 
         :param forge_job:
         :type forge_job: ForgeJob
@@ -17019,7 +17023,7 @@ class ProviderApi:
     ) -> ApiResponse[ForgeLaunched]:
         """Forge workflow_job webhook
 
-        Receives the forge's workflow_job delivery. The signature over the raw body is checked against the secret at KMS forge.WebhookRef before anything is decoded; a queued job becomes one ephemeral runner Job on the cluster, minted a registration token for exactly that job. A job of a pull request, of any action, also writes what its commit's runs say to GitHub as the commit status hanzo/ci. Every other action is answered 200 and ignored.
+        Receives the forge's workflow_job delivery. The signature over the raw body is checked against the secret at KMS forge.WebhookRef before anything is decoded; a queued job becomes one ephemeral runner Job on the cluster, started for exactly that job: its runner takes that job and no other, under its org's own runner credential, which only the pod's broker holds. A job of a pull request, of any action, also writes what its commit's runs say to GitHub as the commit status hanzo/ci. Every other action is answered 200 and ignored.
 
         :param forge_job:
         :type forge_job: ForgeJob
@@ -17086,7 +17090,7 @@ class ProviderApi:
     ) -> RESTResponseType:
         """Forge workflow_job webhook
 
-        Receives the forge's workflow_job delivery. The signature over the raw body is checked against the secret at KMS forge.WebhookRef before anything is decoded; a queued job becomes one ephemeral runner Job on the cluster, minted a registration token for exactly that job. A job of a pull request, of any action, also writes what its commit's runs say to GitHub as the commit status hanzo/ci. Every other action is answered 200 and ignored.
+        Receives the forge's workflow_job delivery. The signature over the raw body is checked against the secret at KMS forge.WebhookRef before anything is decoded; a queued job becomes one ephemeral runner Job on the cluster, started for exactly that job: its runner takes that job and no other, under its org's own runner credential, which only the pod's broker holds. A job of a pull request, of any action, also writes what its commit's runs say to GitHub as the commit status hanzo/ci. Every other action is answered 200 and ignored.
 
         :param forge_job:
         :type forge_job: ForgeJob
@@ -21113,6 +21117,281 @@ class ProviderApi:
 
 
     @validate_call
+    def post_provider_gitlab_projects(
+        self,
+        provider_gitlab_create_project_req: ProviderGitlabCreateProjectReq,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ProviderGitlabCreateProjectOut:
+        """Creates a project on GitLab under the org's connected GitLab personal namespace (when group is omitted) or under a GitLab group (when group is set).
+
+        Creates a project on GitLab under the org's connected GitLab personal namespace (when group is omitted) or under a GitLab group (when group is set).  The credential is read from the org's KMS-custodied GitLab OAuth token (/v1/provider/gitlab/connect) and is never echoed in responses or logs. If a project with the same path already exists in the target namespace (HTTP 400 \"has already been taken\"), the existing project is fetched and returned idempotently with existing:true. When link_repo is set, the project's HTTPS clone URL is registered as an outbound mirror target on that Hanzo Git repository; when sync_webhook is true (or link_repo is set with a configured webhook/sync secret), a GitLab webhook for push, tag_push, issues, merge_requests, note, and pipeline events to https://api.hanzo.ai/v1/provider/gitlab/webhook is ensured idempotently.
+
+        :param provider_gitlab_create_project_req: (required)
+        :type provider_gitlab_create_project_req: ProviderGitlabCreateProjectReq
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_provider_gitlab_projects_serialize(
+            provider_gitlab_create_project_req=provider_gitlab_create_project_req,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '201': "ProviderGitlabCreateProjectOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_provider_gitlab_projects_with_http_info(
+        self,
+        provider_gitlab_create_project_req: ProviderGitlabCreateProjectReq,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ProviderGitlabCreateProjectOut]:
+        """Creates a project on GitLab under the org's connected GitLab personal namespace (when group is omitted) or under a GitLab group (when group is set).
+
+        Creates a project on GitLab under the org's connected GitLab personal namespace (when group is omitted) or under a GitLab group (when group is set).  The credential is read from the org's KMS-custodied GitLab OAuth token (/v1/provider/gitlab/connect) and is never echoed in responses or logs. If a project with the same path already exists in the target namespace (HTTP 400 \"has already been taken\"), the existing project is fetched and returned idempotently with existing:true. When link_repo is set, the project's HTTPS clone URL is registered as an outbound mirror target on that Hanzo Git repository; when sync_webhook is true (or link_repo is set with a configured webhook/sync secret), a GitLab webhook for push, tag_push, issues, merge_requests, note, and pipeline events to https://api.hanzo.ai/v1/provider/gitlab/webhook is ensured idempotently.
+
+        :param provider_gitlab_create_project_req: (required)
+        :type provider_gitlab_create_project_req: ProviderGitlabCreateProjectReq
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_provider_gitlab_projects_serialize(
+            provider_gitlab_create_project_req=provider_gitlab_create_project_req,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '201': "ProviderGitlabCreateProjectOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_provider_gitlab_projects_without_preload_content(
+        self,
+        provider_gitlab_create_project_req: ProviderGitlabCreateProjectReq,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Creates a project on GitLab under the org's connected GitLab personal namespace (when group is omitted) or under a GitLab group (when group is set).
+
+        Creates a project on GitLab under the org's connected GitLab personal namespace (when group is omitted) or under a GitLab group (when group is set).  The credential is read from the org's KMS-custodied GitLab OAuth token (/v1/provider/gitlab/connect) and is never echoed in responses or logs. If a project with the same path already exists in the target namespace (HTTP 400 \"has already been taken\"), the existing project is fetched and returned idempotently with existing:true. When link_repo is set, the project's HTTPS clone URL is registered as an outbound mirror target on that Hanzo Git repository; when sync_webhook is true (or link_repo is set with a configured webhook/sync secret), a GitLab webhook for push, tag_push, issues, merge_requests, note, and pipeline events to https://api.hanzo.ai/v1/provider/gitlab/webhook is ensured idempotently.
+
+        :param provider_gitlab_create_project_req: (required)
+        :type provider_gitlab_create_project_req: ProviderGitlabCreateProjectReq
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_provider_gitlab_projects_serialize(
+            provider_gitlab_create_project_req=provider_gitlab_create_project_req,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '201': "ProviderGitlabCreateProjectOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_provider_gitlab_projects_serialize(
+        self,
+        provider_gitlab_create_project_req,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if provider_gitlab_create_project_req is not None:
+            _body_params = provider_gitlab_create_project_req
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/provider/gitlab/projects',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
     def post_provider_gitlab_webhook(
         self,
         _request_timeout: Union[
@@ -24856,6 +25135,281 @@ class ProviderApi:
         return self.api_client.param_serialize(
             method='POST',
             resource_path='/v1/provider/linear/webhook',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def post_provider_mirrors_setup(
+        self,
+        provider_mirror_setup_req: ProviderMirrorSetupReq,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ProviderMirrorSetupOut:
+        """Creates (or idempotently resolves) and links GitHub and/or GitLab outbound mirrors for a Hanzo Factory repository in one call.
+
+        Creates (or idempotently resolves) and links GitHub and/or GitLab outbound mirrors for a Hanzo Factory repository in one call.  At least one of github.enabled or gitlab.enabled must be true. Each enabled provider is invoked independently with link_repo set to the Factory repository, and per-provider outcomes are returned so partial success (for example GitHub created and linked while GitLab requires OAuth connect) is clearly reported without losing the successful mirror.
+
+        :param provider_mirror_setup_req: (required)
+        :type provider_mirror_setup_req: ProviderMirrorSetupReq
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_provider_mirrors_setup_serialize(
+            provider_mirror_setup_req=provider_mirror_setup_req,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderMirrorSetupOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_provider_mirrors_setup_with_http_info(
+        self,
+        provider_mirror_setup_req: ProviderMirrorSetupReq,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ProviderMirrorSetupOut]:
+        """Creates (or idempotently resolves) and links GitHub and/or GitLab outbound mirrors for a Hanzo Factory repository in one call.
+
+        Creates (or idempotently resolves) and links GitHub and/or GitLab outbound mirrors for a Hanzo Factory repository in one call.  At least one of github.enabled or gitlab.enabled must be true. Each enabled provider is invoked independently with link_repo set to the Factory repository, and per-provider outcomes are returned so partial success (for example GitHub created and linked while GitLab requires OAuth connect) is clearly reported without losing the successful mirror.
+
+        :param provider_mirror_setup_req: (required)
+        :type provider_mirror_setup_req: ProviderMirrorSetupReq
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_provider_mirrors_setup_serialize(
+            provider_mirror_setup_req=provider_mirror_setup_req,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderMirrorSetupOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_provider_mirrors_setup_without_preload_content(
+        self,
+        provider_mirror_setup_req: ProviderMirrorSetupReq,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Creates (or idempotently resolves) and links GitHub and/or GitLab outbound mirrors for a Hanzo Factory repository in one call.
+
+        Creates (or idempotently resolves) and links GitHub and/or GitLab outbound mirrors for a Hanzo Factory repository in one call.  At least one of github.enabled or gitlab.enabled must be true. Each enabled provider is invoked independently with link_repo set to the Factory repository, and per-provider outcomes are returned so partial success (for example GitHub created and linked while GitLab requires OAuth connect) is clearly reported without losing the successful mirror.
+
+        :param provider_mirror_setup_req: (required)
+        :type provider_mirror_setup_req: ProviderMirrorSetupReq
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_provider_mirrors_setup_serialize(
+            provider_mirror_setup_req=provider_mirror_setup_req,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProviderMirrorSetupOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_provider_mirrors_setup_serialize(
+        self,
+        provider_mirror_setup_req,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if provider_mirror_setup_req is not None:
+            _body_params = provider_mirror_setup_req
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/provider/mirrors/setup',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,

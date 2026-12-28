@@ -20,6 +20,7 @@ import json
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from hanzoai.cloud.models.content_channel_result import ContentChannelResult
+from hanzoai.cloud.models.content_zoo_bridge_result import ContentZooBridgeResult
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -31,7 +32,8 @@ class ContentPublishResult(BaseModel):
     external_ids: Optional[Dict[str, StrictStr]] = Field(default=None, description="ExternalIDs maps channel id → the post id that channel returned, merged with everything earlier publishes recorded. Successes only, and it is the idempotency ledger: a channel named here is skipped by every later publish of this item, so the map only ever grows.", alias="externalIds")
     results: Optional[List[ContentChannelResult]] = Field(default=None, description="Results is the outcome per channel — which went out, which did not and why — covering the whole fan-out including failures, so partial success is never flattened into one verdict. A channel the org has not connected appears here as failed with \"channel not connected\".")
     status: Optional[StrictStr] = Field(default=None, description="Status is the ONE headline, drawn from: \"distributed\" (something is on record and a provider answered it published), \"submitted\" (on record, accepted for delivery, outcome to come from the provider), \"scheduled\" (on record in social's scheduler for later), \"failed\" (nothing is on record — this fan-out missed entirely and no earlier one landed), \"in_progress\" (another publisher holds the item, so this call posted NOTHING and the caller retries), and \"not_configured\" (no distribution edge is wired; a transition records it instead of failing). A partial fan-out is \"distributed\"/\"scheduled\", never \"failed\" — the per-channel truth is in Results.")
-    __properties: ClassVar[List[str]] = ["channels", "externalIds", "results", "status"]
+    zoo: Optional[ContentZooBridgeResult] = Field(default=None, description="Zoo is the /v1/zoo curated citation claims dispatch outcome when publishing an explicitly Published cms.Paper or cms.Post with non-empty zoo_models. Absent for Draft/In Review/Approved items and marketing DocTypes.")
+    __properties: ClassVar[List[str]] = ["channels", "externalIds", "results", "status", "zoo"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -79,6 +81,9 @@ class ContentPublishResult(BaseModel):
                 if _item_results:
                     _items.append(_item_results.to_dict())
             _dict['results'] = _items
+        # override the default output from pydantic by calling `to_dict()` of zoo
+        if self.zoo:
+            _dict['zoo'] = self.zoo.to_dict()
         return _dict
 
     @classmethod
@@ -94,7 +99,8 @@ class ContentPublishResult(BaseModel):
             "channels": obj.get("channels"),
             "externalIds": obj.get("externalIds"),
             "results": [ContentChannelResult.from_dict(_item) for _item in obj["results"]] if obj.get("results") is not None else None,
-            "status": obj.get("status")
+            "status": obj.get("status"),
+            "zoo": ContentZooBridgeResult.from_dict(obj["zoo"]) if obj.get("zoo") is not None else None
         })
         return _obj
 

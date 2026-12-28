@@ -29,9 +29,11 @@ class BillingUsageReceipt(BaseModel):
     """ # noqa: E501
     account: Optional[StrictStr] = Field(default=None, description="Account is the wallet the debit drew from, the same key GET /v1/billing/balance reports for this caller.")
     amount: Optional[BillingMoney] = Field(default=None, description="Amount is the debit, exactly as recorded.")
+    finality: Optional[StrictStr] = Field(default=None, description="Finality is the receipt's settlement finality status.")
     id: Optional[StrictStr] = Field(default=None, description="ID is the act's name, echoed.")
     org: Optional[StrictStr] = Field(default=None, description="Org is the organization whose ledger holds the debit.")
-    __properties: ClassVar[List[str]] = ["account", "amount", "id", "org"]
+    receipt_id: Optional[StrictStr] = Field(default=None, description="ReceiptID is the deterministic canonical ReceiptEnvelopeV1 identifier bound to this settlement entry.")
+    __properties: ClassVar[List[str]] = ["account", "amount", "finality", "id", "org", "receipt_id"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -89,8 +91,10 @@ class BillingUsageReceipt(BaseModel):
         _obj = cls.model_validate({
             "account": obj.get("account"),
             "amount": BillingMoney.from_dict(obj["amount"]) if obj.get("amount") is not None else None,
+            "finality": obj.get("finality"),
             "id": obj.get("id"),
-            "org": obj.get("org")
+            "org": obj.get("org"),
+            "receipt_id": obj.get("receipt_id")
         })
         return _obj
 

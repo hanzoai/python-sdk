@@ -36,6 +36,7 @@ class Task(BaseModel):
     labels: Optional[List[StrictStr]] = None
     log: Optional[StrictStr] = None
     name: Optional[StrictStr] = None
+    organization: Optional[StrictStr] = None
     owner: Optional[StrictStr] = None
     path: Optional[StrictStr] = None
     provider: Optional[StrictStr] = None
@@ -45,7 +46,7 @@ class Task(BaseModel):
     subject: Optional[StrictStr] = None
     topic: Optional[StrictStr] = None
     type: Optional[StrictStr] = None
-    __properties: ClassVar[List[str]] = ["activity", "createdTime", "displayName", "documentText", "documentUrl", "example", "grade", "labels", "log", "name", "owner", "path", "provider", "result", "scale", "score", "subject", "topic", "type"]
+    __properties: ClassVar[List[str]] = ["activity", "createdTime", "displayName", "documentText", "documentUrl", "example", "grade", "labels", "log", "name", "organization", "owner", "path", "provider", "result", "scale", "score", "subject", "topic", "type"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -108,6 +109,7 @@ class Task(BaseModel):
             "labels": obj.get("labels"),
             "log": obj.get("log"),
             "name": obj.get("name"),
+            "organization": obj.get("organization"),
             "owner": obj.get("owner"),
             "path": obj.get("path"),
             "provider": obj.get("provider"),

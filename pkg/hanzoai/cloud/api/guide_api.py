@@ -1304,9 +1304,9 @@ class GuideApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> GuidePortfolioView:
-        """Returns the studio's portfolio operations rollup: stage, status, checklist progress, decisions waiting on people, latest evidence, failed runs, and spend for every venture in the studio the caller holds a seat on.
+        """Returns the studio's portfolio operations rollup: stage, status, checklist progress, decisions waiting on people, latest evidence, failed runs, and spend for every venture operated by the studio organization.
 
-        Returns the studio's portfolio operations rollup: stage, status, checklist progress, decisions waiting on people, latest evidence, failed runs, and spend for every venture in the studio the caller holds a seat on.
+        Returns the studio's portfolio operations rollup: stage, status, checklist progress, decisions waiting on people, latest evidence, failed runs, and spend for every venture operated by the studio organization.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -1367,9 +1367,9 @@ class GuideApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[GuidePortfolioView]:
-        """Returns the studio's portfolio operations rollup: stage, status, checklist progress, decisions waiting on people, latest evidence, failed runs, and spend for every venture in the studio the caller holds a seat on.
+        """Returns the studio's portfolio operations rollup: stage, status, checklist progress, decisions waiting on people, latest evidence, failed runs, and spend for every venture operated by the studio organization.
 
-        Returns the studio's portfolio operations rollup: stage, status, checklist progress, decisions waiting on people, latest evidence, failed runs, and spend for every venture in the studio the caller holds a seat on.
+        Returns the studio's portfolio operations rollup: stage, status, checklist progress, decisions waiting on people, latest evidence, failed runs, and spend for every venture operated by the studio organization.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -1430,9 +1430,9 @@ class GuideApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Returns the studio's portfolio operations rollup: stage, status, checklist progress, decisions waiting on people, latest evidence, failed runs, and spend for every venture in the studio the caller holds a seat on.
+        """Returns the studio's portfolio operations rollup: stage, status, checklist progress, decisions waiting on people, latest evidence, failed runs, and spend for every venture operated by the studio organization.
 
-        Returns the studio's portfolio operations rollup: stage, status, checklist progress, decisions waiting on people, latest evidence, failed runs, and spend for every venture in the studio the caller holds a seat on.
+        Returns the studio's portfolio operations rollup: stage, status, checklist progress, decisions waiting on people, latest evidence, failed runs, and spend for every venture operated by the studio organization.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -4429,7 +4429,7 @@ class GuideApi:
     ) -> GuideVentureRecord:
         """Creates or imports a venture under the caller studio's portfolio, captures its thesis, sponsor, owner, initial budget and seed evidence, and enrolls its isolated venture organization in a versioned Guide playbook (defaulting to venture).
 
-        Creates or imports a venture under the caller studio's portfolio, captures its thesis, sponsor, owner, initial budget and seed evidence, and enrolls its isolated venture organization in a versioned Guide playbook (defaulting to venture). Repeated or interrupted calls with the same slug resume idempotently without duplicating the venture, its team checkpoint, or its initial budget; resuming takes a seat on the venture, else 403, and never changes its sponsor, owner or seats.
+        Creates or imports a venture under the caller studio's portfolio, captures its thesis, sponsor, owner, initial budget and seed evidence, and enrolls its isolated venture organization in a versioned Guide playbook (defaulting to venture). Repeated or interrupted calls with the same slug resume idempotently without duplicating the venture, its team checkpoint, or its initial budget.
 
         :param guide_create_venture_in: (required)
         :type guide_create_venture_in: GuideCreateVentureIn
@@ -4496,7 +4496,7 @@ class GuideApi:
     ) -> ApiResponse[GuideVentureRecord]:
         """Creates or imports a venture under the caller studio's portfolio, captures its thesis, sponsor, owner, initial budget and seed evidence, and enrolls its isolated venture organization in a versioned Guide playbook (defaulting to venture).
 
-        Creates or imports a venture under the caller studio's portfolio, captures its thesis, sponsor, owner, initial budget and seed evidence, and enrolls its isolated venture organization in a versioned Guide playbook (defaulting to venture). Repeated or interrupted calls with the same slug resume idempotently without duplicating the venture, its team checkpoint, or its initial budget; resuming takes a seat on the venture, else 403, and never changes its sponsor, owner or seats.
+        Creates or imports a venture under the caller studio's portfolio, captures its thesis, sponsor, owner, initial budget and seed evidence, and enrolls its isolated venture organization in a versioned Guide playbook (defaulting to venture). Repeated or interrupted calls with the same slug resume idempotently without duplicating the venture, its team checkpoint, or its initial budget.
 
         :param guide_create_venture_in: (required)
         :type guide_create_venture_in: GuideCreateVentureIn
@@ -4563,7 +4563,7 @@ class GuideApi:
     ) -> RESTResponseType:
         """Creates or imports a venture under the caller studio's portfolio, captures its thesis, sponsor, owner, initial budget and seed evidence, and enrolls its isolated venture organization in a versioned Guide playbook (defaulting to venture).
 
-        Creates or imports a venture under the caller studio's portfolio, captures its thesis, sponsor, owner, initial budget and seed evidence, and enrolls its isolated venture organization in a versioned Guide playbook (defaulting to venture). Repeated or interrupted calls with the same slug resume idempotently without duplicating the venture, its team checkpoint, or its initial budget; resuming takes a seat on the venture, else 403, and never changes its sponsor, owner or seats.
+        Creates or imports a venture under the caller studio's portfolio, captures its thesis, sponsor, owner, initial budget and seed evidence, and enrolls its isolated venture organization in a versioned Guide playbook (defaulting to venture). Repeated or interrupted calls with the same slug resume idempotently without duplicating the venture, its team checkpoint, or its initial budget.
 
         :param guide_create_venture_in: (required)
         :type guide_create_venture_in: GuideCreateVentureIn
@@ -4703,9 +4703,9 @@ class GuideApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> GuideVentureLifecycleOut:
-        """Executes a portfolio lifecycle operation on a venture the caller holds a seat on (pause, resume, advance, form, export, sync, offboard, assign_member, or revoke_member) and updates its operational telemetry (spend, pending decisions, failed runs, latest evidence, or company formation ID).
+        """Executes a portfolio lifecycle operation on a venture (pause, resume, advance, form, export, sync, offboard, assign_member, or revoke_member) and updates its operational telemetry (spend, pending decisions, failed runs, latest evidence, or company formation ID).
 
-        Executes a portfolio lifecycle operation on a venture the caller holds a seat on (pause, resume, advance, form, export, sync, offboard, assign_member, or revoke_member) and updates its operational telemetry (spend, pending decisions, failed runs, latest evidence, or company formation ID). A caller without a seat gets 403.
+        Executes a portfolio lifecycle operation on a venture (pause, resume, advance, form, export, sync, offboard, assign_member, or revoke_member) and updates its operational telemetry (spend, pending decisions, failed runs, latest evidence, or company formation ID).
 
         :param slug: Slug is the venture handle from the URL path. (required)
         :type slug: str
@@ -4774,9 +4774,9 @@ class GuideApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[GuideVentureLifecycleOut]:
-        """Executes a portfolio lifecycle operation on a venture the caller holds a seat on (pause, resume, advance, form, export, sync, offboard, assign_member, or revoke_member) and updates its operational telemetry (spend, pending decisions, failed runs, latest evidence, or company formation ID).
+        """Executes a portfolio lifecycle operation on a venture (pause, resume, advance, form, export, sync, offboard, assign_member, or revoke_member) and updates its operational telemetry (spend, pending decisions, failed runs, latest evidence, or company formation ID).
 
-        Executes a portfolio lifecycle operation on a venture the caller holds a seat on (pause, resume, advance, form, export, sync, offboard, assign_member, or revoke_member) and updates its operational telemetry (spend, pending decisions, failed runs, latest evidence, or company formation ID). A caller without a seat gets 403.
+        Executes a portfolio lifecycle operation on a venture (pause, resume, advance, form, export, sync, offboard, assign_member, or revoke_member) and updates its operational telemetry (spend, pending decisions, failed runs, latest evidence, or company formation ID).
 
         :param slug: Slug is the venture handle from the URL path. (required)
         :type slug: str
@@ -4845,9 +4845,9 @@ class GuideApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Executes a portfolio lifecycle operation on a venture the caller holds a seat on (pause, resume, advance, form, export, sync, offboard, assign_member, or revoke_member) and updates its operational telemetry (spend, pending decisions, failed runs, latest evidence, or company formation ID).
+        """Executes a portfolio lifecycle operation on a venture (pause, resume, advance, form, export, sync, offboard, assign_member, or revoke_member) and updates its operational telemetry (spend, pending decisions, failed runs, latest evidence, or company formation ID).
 
-        Executes a portfolio lifecycle operation on a venture the caller holds a seat on (pause, resume, advance, form, export, sync, offboard, assign_member, or revoke_member) and updates its operational telemetry (spend, pending decisions, failed runs, latest evidence, or company formation ID). A caller without a seat gets 403.
+        Executes a portfolio lifecycle operation on a venture (pause, resume, advance, form, export, sync, offboard, assign_member, or revoke_member) and updates its operational telemetry (spend, pending decisions, failed runs, latest evidence, or company formation ID).
 
         :param slug: Slug is the venture handle from the URL path. (required)
         :type slug: str

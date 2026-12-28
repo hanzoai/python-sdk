@@ -20,6 +20,7 @@ import json
 from pydantic import BaseModel, ConfigDict, Field
 from typing import Any, ClassVar, Dict, List, Optional
 from hanzoai.cloud.models.compute_fleet_unit import ComputeFleetUnit
+from hanzoai.cloud.models.compute_source_failure import ComputeSourceFailure
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -27,8 +28,9 @@ class ComputeFleetBoard(BaseModel):
     """
     ComputeFleetBoard
     """ # noqa: E501
+    degraded: Optional[List[ComputeSourceFailure]] = Field(default=None, description="Degraded identifies unavailable sources. Queue counts for BYO workers are unknown when the queue is listed here.")
     units: Optional[List[ComputeFleetUnit]] = Field(default=None, description="Units is the union across sources — agent run-targets, BYO workers, BYO clusters and Visor machines — each row naming the source it came from.")
-    __properties: ClassVar[List[str]] = ["units"]
+    __properties: ClassVar[List[str]] = ["degraded", "units"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -69,6 +71,13 @@ class ComputeFleetBoard(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of each item in degraded (list)
+        _items = []
+        if self.degraded:
+            for _item_degraded in self.degraded:
+                if _item_degraded:
+                    _items.append(_item_degraded.to_dict())
+            _dict['degraded'] = _items
         # override the default output from pydantic by calling `to_dict()` of each item in units (list)
         _items = []
         if self.units:
@@ -88,6 +97,7 @@ class ComputeFleetBoard(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
+            "degraded": [ComputeSourceFailure.from_dict(_item) for _item in obj["degraded"]] if obj.get("degraded") is not None else None,
             "units": [ComputeFleetUnit.from_dict(_item) for _item in obj["units"]] if obj.get("units") is not None else None
         })
         return _obj

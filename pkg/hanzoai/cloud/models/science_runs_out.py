@@ -17,8 +17,9 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
+from hanzoai.cloud.models.science_run import ScienceRun
 from hanzoai.cloud.models.science_run_anti_forgery_summary import ScienceRunAntiForgerySummary
 from typing import Optional, Set
 from typing_extensions import Self
@@ -29,9 +30,10 @@ class ScienceRunsOut(BaseModel):
     """ # noqa: E501
     look_counts: Optional[Dict[str, StrictInt]] = None
     run_meta: Optional[Dict[str, ScienceRunAntiForgerySummary]] = None
+    runs: Optional[List[ScienceRun]] = Field(default=None, description="Runs are the commands on the fleet queue, newest first.")
     source: Optional[StrictStr] = None
     upstream: Optional[Any] = None
-    __properties: ClassVar[List[str]] = ["look_counts", "run_meta", "source", "upstream"]
+    __properties: ClassVar[List[str]] = ["look_counts", "run_meta", "runs", "source", "upstream"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -79,6 +81,13 @@ class ScienceRunsOut(BaseModel):
                 if self.run_meta[_key_run_meta]:
                     _field_dict[_key_run_meta] = self.run_meta[_key_run_meta].to_dict()
             _dict['run_meta'] = _field_dict
+        # override the default output from pydantic by calling `to_dict()` of each item in runs (list)
+        _items = []
+        if self.runs:
+            for _item_runs in self.runs:
+                if _item_runs:
+                    _items.append(_item_runs.to_dict())
+            _dict['runs'] = _items
         # set to None if upstream (nullable) is None
         # and model_fields_set contains the field
         if self.upstream is None and "upstream" in self.model_fields_set:
@@ -103,6 +112,7 @@ class ScienceRunsOut(BaseModel):
             )
             if obj.get("run_meta") is not None
             else None,
+            "runs": [ScienceRun.from_dict(_item) for _item in obj["runs"]] if obj.get("runs") is not None else None,
             "source": obj.get("source"),
             "upstream": obj.get("upstream")
         })

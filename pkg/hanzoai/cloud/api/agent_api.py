@@ -87,6 +87,7 @@ from hanzoai.cloud.models.agent_session_list import AgentSessionList
 from hanzoai.cloud.models.agent_session_progress import AgentSessionProgress
 from hanzoai.cloud.models.agent_session_view import AgentSessionView
 from hanzoai.cloud.models.agent_session_wait_out import AgentSessionWaitOut
+from hanzoai.cloud.models.agent_sessions_stream_out import AgentSessionsStreamOut
 from hanzoai.cloud.models.agent_spend_view import AgentSpendView
 from hanzoai.cloud.models.agent_submit_brief_in import AgentSubmitBriefIn
 from hanzoai.cloud.models.agent_talk_in import AgentTalkIn
@@ -11537,6 +11538,8 @@ class AgentApi:
     @validate_call
     def get_agent_sessions_stream(
         self,
+        root: Annotated[Optional[StrictStr], Field(description="Root optionally scopes replayed events to one subagent tree root session ID.")] = None,
+        after: Annotated[Optional[StrictStr], Field(description="After optionally replays only stored events with seq strictly greater than this integer.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -11549,11 +11552,15 @@ class AgentApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> None:
-        """Live session and event updates for the caller's org, as Server-Sent Events.
+    ) -> AgentSessionsStreamOut:
+        """Returns visibility-filtered session event replay (when ?after or Last-Event-ID is provided) plus the canonical binary ZAP realtime subscription metadata (/v1/zap + /v1/ws) for live session and event updates in the caller's validated org.
 
-        Holds the connection open as text/event-stream and pushes a frame each time the org's registry moves: an `event: session` frame carrying the same session shape the list and detail reads answer with (a registration, an update, or a login-manager revoke tearing a session down), and an `event: event` frame carrying one appended turn (with `id: <seq>`). Optional ?root=<session id> narrows the feed to a single subagent tree, and optional ?after=<seq> (or the `Last-Event-ID` request header) replays stored events with `seq > after` in order before streaming live updates without duplicates.  Requires a validated principal carrying an org: 401 without a principal, 403 without an org. Org-scoped fail-closed: the bus filters on tenant before it fans out, so a subscriber only ever receives its own org's updates, and ?root= narrows that further but can never widen it. Within the org a subscriber receives what GET /v1/agent/sessions/{id} would show them: a member the frames of the sessions they opened, an org admin or a SuperAdmin the org's.  Delivery is best-effort and the GET reads remain the source of truth. A subscriber that falls more than 256 frames behind is DROPPED — its channel is closed and the stream ends — so one stuck dashboard can never back-pressure a session write; the client reconnects and re-reads the session endpoints to resynchronise. A `: ping` comment every 25 seconds holds the connection open through proxies and is how a departed client is noticed.
+        Returns visibility-filtered session event replay (when ?after or Last-Event-ID is provided) plus the canonical binary ZAP realtime subscription metadata (/v1/zap + /v1/ws) for live session and event updates in the caller's validated org. Fail-closed: 401 without a principal, 403 without an org, 400 for an invalid cursor.
 
+        :param root: Root optionally scopes replayed events to one subagent tree root session ID.
+        :type root: str
+        :param after: After optionally replays only stored events with seq strictly greater than this integer.
+        :type after: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -11577,6 +11584,8 @@ class AgentApi:
         """ # noqa: E501
 
         _param = self._get_agent_sessions_stream_serialize(
+            root=root,
+            after=after,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -11584,6 +11593,7 @@ class AgentApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
+            '200': "AgentSessionsStreamOut",
         }
         response_data = self.api_client.call_api(
             *_param,
@@ -11599,6 +11609,8 @@ class AgentApi:
     @validate_call
     def get_agent_sessions_stream_with_http_info(
         self,
+        root: Annotated[Optional[StrictStr], Field(description="Root optionally scopes replayed events to one subagent tree root session ID.")] = None,
+        after: Annotated[Optional[StrictStr], Field(description="After optionally replays only stored events with seq strictly greater than this integer.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -11611,11 +11623,15 @@ class AgentApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[None]:
-        """Live session and event updates for the caller's org, as Server-Sent Events.
+    ) -> ApiResponse[AgentSessionsStreamOut]:
+        """Returns visibility-filtered session event replay (when ?after or Last-Event-ID is provided) plus the canonical binary ZAP realtime subscription metadata (/v1/zap + /v1/ws) for live session and event updates in the caller's validated org.
 
-        Holds the connection open as text/event-stream and pushes a frame each time the org's registry moves: an `event: session` frame carrying the same session shape the list and detail reads answer with (a registration, an update, or a login-manager revoke tearing a session down), and an `event: event` frame carrying one appended turn (with `id: <seq>`). Optional ?root=<session id> narrows the feed to a single subagent tree, and optional ?after=<seq> (or the `Last-Event-ID` request header) replays stored events with `seq > after` in order before streaming live updates without duplicates.  Requires a validated principal carrying an org: 401 without a principal, 403 without an org. Org-scoped fail-closed: the bus filters on tenant before it fans out, so a subscriber only ever receives its own org's updates, and ?root= narrows that further but can never widen it. Within the org a subscriber receives what GET /v1/agent/sessions/{id} would show them: a member the frames of the sessions they opened, an org admin or a SuperAdmin the org's.  Delivery is best-effort and the GET reads remain the source of truth. A subscriber that falls more than 256 frames behind is DROPPED — its channel is closed and the stream ends — so one stuck dashboard can never back-pressure a session write; the client reconnects and re-reads the session endpoints to resynchronise. A `: ping` comment every 25 seconds holds the connection open through proxies and is how a departed client is noticed.
+        Returns visibility-filtered session event replay (when ?after or Last-Event-ID is provided) plus the canonical binary ZAP realtime subscription metadata (/v1/zap + /v1/ws) for live session and event updates in the caller's validated org. Fail-closed: 401 without a principal, 403 without an org, 400 for an invalid cursor.
 
+        :param root: Root optionally scopes replayed events to one subagent tree root session ID.
+        :type root: str
+        :param after: After optionally replays only stored events with seq strictly greater than this integer.
+        :type after: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -11639,6 +11655,8 @@ class AgentApi:
         """ # noqa: E501
 
         _param = self._get_agent_sessions_stream_serialize(
+            root=root,
+            after=after,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -11646,6 +11664,7 @@ class AgentApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
+            '200': "AgentSessionsStreamOut",
         }
         response_data = self.api_client.call_api(
             *_param,
@@ -11661,6 +11680,8 @@ class AgentApi:
     @validate_call
     def get_agent_sessions_stream_without_preload_content(
         self,
+        root: Annotated[Optional[StrictStr], Field(description="Root optionally scopes replayed events to one subagent tree root session ID.")] = None,
+        after: Annotated[Optional[StrictStr], Field(description="After optionally replays only stored events with seq strictly greater than this integer.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -11674,10 +11695,14 @@ class AgentApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Live session and event updates for the caller's org, as Server-Sent Events.
+        """Returns visibility-filtered session event replay (when ?after or Last-Event-ID is provided) plus the canonical binary ZAP realtime subscription metadata (/v1/zap + /v1/ws) for live session and event updates in the caller's validated org.
 
-        Holds the connection open as text/event-stream and pushes a frame each time the org's registry moves: an `event: session` frame carrying the same session shape the list and detail reads answer with (a registration, an update, or a login-manager revoke tearing a session down), and an `event: event` frame carrying one appended turn (with `id: <seq>`). Optional ?root=<session id> narrows the feed to a single subagent tree, and optional ?after=<seq> (or the `Last-Event-ID` request header) replays stored events with `seq > after` in order before streaming live updates without duplicates.  Requires a validated principal carrying an org: 401 without a principal, 403 without an org. Org-scoped fail-closed: the bus filters on tenant before it fans out, so a subscriber only ever receives its own org's updates, and ?root= narrows that further but can never widen it. Within the org a subscriber receives what GET /v1/agent/sessions/{id} would show them: a member the frames of the sessions they opened, an org admin or a SuperAdmin the org's.  Delivery is best-effort and the GET reads remain the source of truth. A subscriber that falls more than 256 frames behind is DROPPED — its channel is closed and the stream ends — so one stuck dashboard can never back-pressure a session write; the client reconnects and re-reads the session endpoints to resynchronise. A `: ping` comment every 25 seconds holds the connection open through proxies and is how a departed client is noticed.
+        Returns visibility-filtered session event replay (when ?after or Last-Event-ID is provided) plus the canonical binary ZAP realtime subscription metadata (/v1/zap + /v1/ws) for live session and event updates in the caller's validated org. Fail-closed: 401 without a principal, 403 without an org, 400 for an invalid cursor.
 
+        :param root: Root optionally scopes replayed events to one subagent tree root session ID.
+        :type root: str
+        :param after: After optionally replays only stored events with seq strictly greater than this integer.
+        :type after: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -11701,6 +11726,8 @@ class AgentApi:
         """ # noqa: E501
 
         _param = self._get_agent_sessions_stream_serialize(
+            root=root,
+            after=after,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -11708,6 +11735,7 @@ class AgentApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
+            '200': "AgentSessionsStreamOut",
         }
         response_data = self.api_client.call_api(
             *_param,
@@ -11718,6 +11746,8 @@ class AgentApi:
 
     def _get_agent_sessions_stream_serialize(
         self,
+        root,
+        after,
         _request_auth,
         _content_type,
         _headers,
@@ -11740,11 +11770,27 @@ class AgentApi:
 
         # process the path parameters
         # process the query parameters
+        if root is not None:
+            
+            _query_params.append(('root', root))
+            
+        if after is not None:
+            
+            _query_params.append(('after', after))
+            
         # process the header parameters
         # process the form parameters
         # process the body parameter
 
 
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
 
 
         # authentication setting

@@ -64,7 +64,7 @@ class IamUser(BaseModel):
     box: Optional[StrictStr] = None
     cart: Optional[List[IamCartItem]] = None
     cloudfoundry: Optional[StrictStr] = None
-    confirmed: Optional[StrictBool] = None
+    confirmed: Optional[StrictBool] = Field(default=None, description="Confirmed says the account holds an email address a code proved: the one fact a leaderboard, a reward or a gate asks of whether a person is a person. It is DERIVED — from Email and EmailVerified — on every save (BeforeCreate, BeforeUpdate) and on every response (Mask), never stated by a writer, so no body can claim it and no row can drift from the fields it summarizes.")
     country_code: Optional[StrictStr] = Field(default=None, alias="countryCode")
     created_at: Optional[datetime] = Field(default=None, alias="createdAt")
     created_ip: Optional[StrictStr] = Field(default=None, description="Sign-in provenance.", alias="createdIp")

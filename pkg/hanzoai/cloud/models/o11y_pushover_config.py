@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from hanzoai.cloud.models.o11y_http_client_config import O11yHTTPClientConfig
 from hanzoai.cloud.models.o11y_notifier_config import O11yNotifierConfig
@@ -29,24 +29,21 @@ class O11yPushoverConfig(BaseModel):
     O11yPushoverConfig
     """ # noqa: E501
     notifier_config: Optional[O11yNotifierConfig] = Field(default=None, alias="NotifierConfig")
-    device: Optional[StrictStr] = None
-    expire: Optional[StrictInt] = None
+    expire: Optional[Any] = None
     html: Optional[StrictBool] = None
     http_config: Optional[O11yHTTPClientConfig] = None
     message: Optional[StrictStr] = None
-    monospace: Optional[StrictBool] = None
     priority: Optional[StrictStr] = None
-    retry: Optional[StrictInt] = None
+    retry: Optional[Any] = None
     sound: Optional[StrictStr] = None
     title: Optional[StrictStr] = None
     token: Optional[Any] = None
     token_file: Optional[StrictStr] = None
-    ttl: Optional[StrictInt] = None
     url: Optional[StrictStr] = None
     url_title: Optional[StrictStr] = None
     user_key: Optional[Any] = None
     user_key_file: Optional[StrictStr] = None
-    __properties: ClassVar[List[str]] = ["NotifierConfig", "device", "expire", "html", "http_config", "message", "monospace", "priority", "retry", "sound", "title", "token", "token_file", "ttl", "url", "url_title", "user_key", "user_key_file"]
+    __properties: ClassVar[List[str]] = ["NotifierConfig", "expire", "html", "http_config", "message", "priority", "retry", "sound", "title", "token", "token_file", "url", "url_title", "user_key", "user_key_file"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -93,6 +90,16 @@ class O11yPushoverConfig(BaseModel):
         # override the default output from pydantic by calling `to_dict()` of http_config
         if self.http_config:
             _dict['http_config'] = self.http_config.to_dict()
+        # set to None if expire (nullable) is None
+        # and model_fields_set contains the field
+        if self.expire is None and "expire" in self.model_fields_set:
+            _dict['expire'] = None
+
+        # set to None if retry (nullable) is None
+        # and model_fields_set contains the field
+        if self.retry is None and "retry" in self.model_fields_set:
+            _dict['retry'] = None
+
         # set to None if token (nullable) is None
         # and model_fields_set contains the field
         if self.token is None and "token" in self.model_fields_set:
@@ -116,19 +123,16 @@ class O11yPushoverConfig(BaseModel):
 
         _obj = cls.model_validate({
             "NotifierConfig": O11yNotifierConfig.from_dict(obj["NotifierConfig"]) if obj.get("NotifierConfig") is not None else None,
-            "device": obj.get("device"),
             "expire": obj.get("expire"),
             "html": obj.get("html"),
             "http_config": O11yHTTPClientConfig.from_dict(obj["http_config"]) if obj.get("http_config") is not None else None,
             "message": obj.get("message"),
-            "monospace": obj.get("monospace"),
             "priority": obj.get("priority"),
             "retry": obj.get("retry"),
             "sound": obj.get("sound"),
             "title": obj.get("title"),
             "token": obj.get("token"),
             "token_file": obj.get("token_file"),
-            "ttl": obj.get("ttl"),
             "url": obj.get("url"),
             "url_title": obj.get("url_title"),
             "user_key": obj.get("user_key"),

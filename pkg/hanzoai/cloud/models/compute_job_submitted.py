@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from typing import Optional, Set
 from typing_extensions import Self
@@ -26,12 +26,13 @@ class ComputeJobSubmitted(BaseModel):
     """
     ComputeJobSubmitted
     """ # noqa: E501
-    gpu: Optional[StrictStr] = Field(default=None, description="GPU is the targeted node id when pinned to \"gpu:<node>\", or omitted for the shared lane.")
-    id: Optional[StrictStr] = Field(default=None, description="ID is the job's activity id on the gpu-jobs namespace, used to poll or cancel it.")
+    fencing_token: Optional[StrictInt] = Field(default=None, description="FencingToken is the authoritative Quasar fencing epoch bound to this job when an active device lease authorizes it.")
+    gpu: Optional[StrictStr] = Field(default=None, description="GPU is the targeted device id when pinned to \"gpu:<id>\", or omitted for the shared lane.")
+    id: Optional[StrictStr] = Field(default=None, description="ID is the job's activity id on the gpu namespace, used to poll or cancel it.")
     run_id: Optional[StrictStr] = Field(default=None, description="RunID identifies this execution of the job in the durable engine.", alias="runId")
     status: Optional[StrictStr] = Field(default=None, description="Status is the job's current normalized lifecycle state (\"queued\" on fresh submission).")
     type: Optional[StrictStr] = Field(default=None, description="Type is the worker handler the job dispatches to (e.g. \"research.bench\").")
-    __properties: ClassVar[List[str]] = ["gpu", "id", "runId", "status", "type"]
+    __properties: ClassVar[List[str]] = ["fencing_token", "gpu", "id", "runId", "status", "type"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -84,6 +85,7 @@ class ComputeJobSubmitted(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
+            "fencing_token": obj.get("fencing_token"),
             "gpu": obj.get("gpu"),
             "id": obj.get("id"),
             "runId": obj.get("runId"),

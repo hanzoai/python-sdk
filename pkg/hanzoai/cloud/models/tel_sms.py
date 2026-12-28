@@ -26,14 +26,13 @@ class TelSMS(BaseModel):
     """
     TelSMS
     """ # noqa: E501
-    client_ref: Optional[StrictStr] = Field(default=None, description="ClientRef is the caller's own reference for this message, kept as given and listed by (GET /v1/tel/messages?clientRef=). It is the org's alone.", alias="clientRef")
     var_from: Optional[StrictStr] = Field(default=None, description="From is the sending number in E.164, and must be one this org holds.", alias="from")
     id: Optional[StrictStr] = Field(default=None, description="ID is the carrier's handle for the message.")
     org: Optional[StrictStr] = Field(default=None, description="Org is the tenant the message was sent for or received by.")
     status: Optional[StrictStr] = Field(default=None, description="Status is where the message is: \"queued\", \"sent\", \"delivered\" or \"failed\". \"sent\" means the carrier took it; \"delivered\" means the handset got it, and not every carrier or destination reports that.")
     text: Optional[StrictStr] = Field(default=None, description="Text is the message body. Empty is legal when the message carried only media.")
     to: Optional[StrictStr] = Field(default=None, description="To is the receiving number in E.164.")
-    __properties: ClassVar[List[str]] = ["clientRef", "from", "id", "org", "status", "text", "to"]
+    __properties: ClassVar[List[str]] = ["from", "id", "org", "status", "text", "to"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -86,7 +85,6 @@ class TelSMS(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
-            "clientRef": obj.get("clientRef"),
             "from": obj.get("from"),
             "id": obj.get("id"),
             "org": obj.get("org"),

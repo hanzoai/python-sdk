@@ -19,6 +19,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
+from hanzoai.cloud.models.research_derivation import ResearchDerivation
 from hanzoai.cloud.models.research_receipt_evidence import ResearchReceiptEvidence
 from typing import Optional, Set
 from typing_extensions import Self
@@ -32,6 +33,7 @@ class ResearchPromotionReceipt(BaseModel):
     at: Optional[StrictStr] = Field(default=None, description="At is when, RFC 3339 UTC.")
     candidate_id: Optional[StrictStr] = Field(default=None, description="CandidateID is the candidate acted on.")
     content_hash: Optional[StrictStr] = Field(default=None, description="ContentHash is the candidate state the approver read and approved.")
+    derived: Optional[List[ResearchDerivation]] = Field(default=None, description="Derived is what research derived about the candidate when it decided: holdout_blind, provenance_clean and was_replicated, each with its basis.")
     digest: Optional[StrictStr] = Field(default=None, description="Digest is sha256:<hex> of this receipt's RFC 8785 canonical JSON without the digest member.")
     evidence: Optional[List[ResearchReceiptEvidence]] = Field(default=None, description="Evidence is the review evidence a promotion rested on; empty for a rollback.")
     mutation_surface: Optional[StrictStr] = Field(default=None, description="MutationSurface is the surface the candidate changes.")
@@ -40,7 +42,7 @@ class ResearchPromotionReceipt(BaseModel):
     restored_hash: Optional[StrictStr] = Field(default=None, description="RestoredHash is the content_hash of the restored candidate's new state.")
     superseded: Optional[StrictStr] = Field(default=None, description="Superseded is the candidate a promotion retired from its surface.")
     unrestored: Optional[StrictStr] = Field(default=None, description="Unrestored says why a rollback promoted nothing again.")
-    __properties: ClassVar[List[str]] = ["act", "approver", "at", "candidate_id", "content_hash", "digest", "evidence", "mutation_surface", "project", "restored", "restored_hash", "superseded", "unrestored"]
+    __properties: ClassVar[List[str]] = ["act", "approver", "at", "candidate_id", "content_hash", "derived", "digest", "evidence", "mutation_surface", "project", "restored", "restored_hash", "superseded", "unrestored"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -81,6 +83,13 @@ class ResearchPromotionReceipt(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of each item in derived (list)
+        _items = []
+        if self.derived:
+            for _item_derived in self.derived:
+                if _item_derived:
+                    _items.append(_item_derived.to_dict())
+            _dict['derived'] = _items
         # override the default output from pydantic by calling `to_dict()` of each item in evidence (list)
         _items = []
         if self.evidence:
@@ -105,6 +114,7 @@ class ResearchPromotionReceipt(BaseModel):
             "at": obj.get("at"),
             "candidate_id": obj.get("candidate_id"),
             "content_hash": obj.get("content_hash"),
+            "derived": [ResearchDerivation.from_dict(_item) for _item in obj["derived"]] if obj.get("derived") is not None else None,
             "digest": obj.get("digest"),
             "evidence": [ResearchReceiptEvidence.from_dict(_item) for _item in obj["evidence"]] if obj.get("evidence") is not None else None,
             "mutation_surface": obj.get("mutation_surface"),

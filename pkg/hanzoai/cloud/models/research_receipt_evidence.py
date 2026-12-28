@@ -19,6 +19,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
+from hanzoai.cloud.models.research_derivation import ResearchDerivation
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -28,13 +29,15 @@ class ResearchReceiptEvidence(BaseModel):
     """ # noqa: E501
     baseline_filed_by: Optional[StrictStr] = Field(default=None, description="BaselineFiledBy is who recorded the baseline run's version the review read.")
     baseline_hash: Optional[StrictStr] = Field(default=None, description="BaselineHash pins the baseline run the review compared against.")
+    derived: Optional[List[ResearchDerivation]] = Field(default=None, description="Derived is what research derived about that run when it decided: holdout_blind and provenance_clean, each with its basis.")
     review: Optional[StrictStr] = Field(default=None, description="Review is the review action's id (improvement/<identity>).")
     review_hash: Optional[StrictStr] = Field(default=None, description="ReviewHash is the content hash of the review action's state that was read.")
+    run: Optional[StrictStr] = Field(default=None, description="Run is the candidate run whose review this is.")
     run_filed_by: Optional[StrictStr] = Field(default=None, description="RunFiledBy is who recorded the candidate run's version the review read.")
     run_hash: Optional[StrictStr] = Field(default=None, description="RunHash pins the candidate run, as the candidate's evidence_refs name it.")
     study: Optional[StrictStr] = Field(default=None, description="Study is the study whose ImprovementPolicy filed the review.")
     verdict: Optional[StrictStr] = Field(default=None, description="Verdict is the review's status: improved, regressed, inconclusive or blocked.")
-    __properties: ClassVar[List[str]] = ["baseline_filed_by", "baseline_hash", "review", "review_hash", "run_filed_by", "run_hash", "study", "verdict"]
+    __properties: ClassVar[List[str]] = ["baseline_filed_by", "baseline_hash", "derived", "review", "review_hash", "run", "run_filed_by", "run_hash", "study", "verdict"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -75,6 +78,13 @@ class ResearchReceiptEvidence(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of each item in derived (list)
+        _items = []
+        if self.derived:
+            for _item_derived in self.derived:
+                if _item_derived:
+                    _items.append(_item_derived.to_dict())
+            _dict['derived'] = _items
         return _dict
 
     @classmethod
@@ -89,8 +99,10 @@ class ResearchReceiptEvidence(BaseModel):
         _obj = cls.model_validate({
             "baseline_filed_by": obj.get("baseline_filed_by"),
             "baseline_hash": obj.get("baseline_hash"),
+            "derived": [ResearchDerivation.from_dict(_item) for _item in obj["derived"]] if obj.get("derived") is not None else None,
             "review": obj.get("review"),
             "review_hash": obj.get("review_hash"),
+            "run": obj.get("run"),
             "run_filed_by": obj.get("run_filed_by"),
             "run_hash": obj.get("run_hash"),
             "study": obj.get("study"),

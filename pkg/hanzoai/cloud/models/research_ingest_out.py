@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from typing import Optional, Set
 from typing_extensions import Self
@@ -34,8 +34,7 @@ class ResearchIngestOut(BaseModel):
     experiments_retained: Optional[StrictInt] = Field(default=None, description="ExperimentsRetained is the full versioned experiment history the store now holds.")
     project: Optional[StrictStr] = Field(default=None, description="Project is the project the batch was filed under — the SERVER's value, never the body's.")
     resolved_ids: Optional[Dict[str, StrictStr]] = Field(default=None, description="ResolvedIDs maps any requested experiment id that was deterministically disambiguated because another agent_model/agent_harness already owned that stable id in this project.")
-    rolled_up: Optional[StrictBool] = Field(default=None, description="RolledUp is false when the OLAP roll-up was skipped; the SQLite write still stands.")
-    __properties: ClassVar[List[str]] = ["attempts_ingested", "attempts_retained", "canonical_attempts", "canonical_experiments", "experiments_ingested", "experiments_retained", "project", "resolved_ids", "rolled_up"]
+    __properties: ClassVar[List[str]] = ["attempts_ingested", "attempts_retained", "canonical_attempts", "canonical_experiments", "experiments_ingested", "experiments_retained", "project", "resolved_ids"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -95,8 +94,7 @@ class ResearchIngestOut(BaseModel):
             "experiments_ingested": obj.get("experiments_ingested"),
             "experiments_retained": obj.get("experiments_retained"),
             "project": obj.get("project"),
-            "resolved_ids": obj.get("resolved_ids"),
-            "rolled_up": obj.get("rolled_up")
+            "resolved_ids": obj.get("resolved_ids")
         })
         return _obj
 

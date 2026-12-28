@@ -26,7 +26,7 @@ class IamPasswordBody(BaseModel):
     """
     IamPasswordBody
     """ # noqa: E501
-    challenge: Optional[StrictStr] = None
+    challenge: Optional[StrictStr] = Field(default=None, description="Challenge is a short-lived KindPasswordChange challenge issued when an account flagged needUpdatePassword=true signs in and must set a fresh password before receiving a full session or token.")
     code: Optional[StrictStr] = Field(default=None, description="Code is the one-time code delivered to the account's own address.")
     old_password: Optional[StrictStr] = Field(default=None, description="OldPassword is the credential being replaced, the proof a signed-in caller gives instead of a code.", alias="oldPassword")
     organization: Optional[StrictStr] = Field(default=None, description="The account being recovered, for a caller who cannot be signed in. Read on the CODE arm only — a signed-in caller is resolved from its own session or token, never from these.")

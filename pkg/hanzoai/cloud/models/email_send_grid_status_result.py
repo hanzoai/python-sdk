@@ -42,8 +42,8 @@ class EmailSendGridStatusResult(BaseModel):
     quota_error: Optional[StrictStr] = Field(default=None, description="QuotaError says why the account's credits could not be read; they are then 0.")
     reply_to: Optional[StrictStr] = Field(default=None, description="ReplyTo is the configured Reply-To address for outreach replies.")
     sent_last_24_hours: Optional[StrictInt] = Field(default=None, description="SentLast24Hours is what the org's ledger counts sent by SendGrid in the last 24 hours: through POST /v1/email, and every message SendGrid's events told of.")
-    separate_from_twilio_notify: Optional[StrictBool] = Field(default=None, description="SeparateFromTwilioNotify confirms that SendGrid outreach uses its own dedicated API key, sender identity, and IP pool distinct from standard Twilio transactional notifications.")
-    __properties: ClassVar[List[str]] = ["active_provider", "asm_group_id", "configured", "credits_remaining", "credits_total", "credits_used", "dns_records", "domain", "from_email", "from_name", "ip_pool", "org", "quota_error", "reply_to", "sent_last_24_hours", "separate_from_twilio_notify"]
+    separate_from_transactional: Optional[StrictBool] = Field(default=None, description="SeparateFromTransactional confirms that SendGrid outreach uses its own dedicated API key, sender identity, and IP pool distinct from standard Twilio transactional notifications.")
+    __properties: ClassVar[List[str]] = ["active_provider", "asm_group_id", "configured", "credits_remaining", "credits_total", "credits_used", "dns_records", "domain", "from_email", "from_name", "ip_pool", "org", "quota_error", "reply_to", "sent_last_24_hours", "separate_from_transactional"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -118,7 +118,7 @@ class EmailSendGridStatusResult(BaseModel):
             "quota_error": obj.get("quota_error"),
             "reply_to": obj.get("reply_to"),
             "sent_last_24_hours": obj.get("sent_last_24_hours"),
-            "separate_from_twilio_notify": obj.get("separate_from_twilio_notify")
+            "separate_from_transactional": obj.get("separate_from_transactional")
         })
         return _obj
 

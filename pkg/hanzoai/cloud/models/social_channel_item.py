@@ -28,11 +28,11 @@ class SocialChannelItem(BaseModel):
     """ # noqa: E501
     created_at: Optional[StrictInt] = Field(default=None, description="CreatedAt is when the channel was recorded, in unix seconds.", alias="createdAt")
     disabled: Optional[StrictBool] = Field(default=None, description="Disabled reports whether publishing to this channel is paused.")
-    external_id: Optional[StrictStr] = Field(default=None, description="ExternalID is the upstream platform or relay identifier bound to the sealed credential.", alias="externalId")
+    external_id: Optional[StrictStr] = Field(default=None, description="ExternalID is the upstream platform identifier bound to the sealed credential.", alias="externalId")
     group_id: Optional[StrictStr] = Field(default=None, description="GroupID is the identifier of the employee or brand group this channel belongs to.", alias="groupId")
     group_name: Optional[StrictStr] = Field(default=None, description="GroupName is the employee or brand group name (for example \"Antje Worring\", \"Zach Kelling\", or \"Hanzo AI\").", alias="groupName")
     handle: Optional[StrictStr] = Field(default=None, description="Handle is the public handle or account label on the network (for example \"@antje_worring\" or \"@hanzoai\").")
-    id: Optional[StrictStr] = Field(default=None, description="ID is the unique channel identifier used across /v1/channel, /v1/post, CLI, MCP, and post.hanzo.ai.")
+    id: Optional[StrictStr] = Field(default=None, description="ID is the unique channel identifier used across /v1/channel, /v1/post, CLI, and MCP.")
     name: Optional[StrictStr] = Field(default=None, description="Name is the human-readable display name of the channel profile or page.")
     picture: Optional[StrictStr] = Field(default=None, description="Picture is the avatar image URL of the connected channel.")
     profile: Optional[StrictStr] = Field(default=None, description="Profile is the upstream profile username or slug on the network.")

@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from typing import Optional, Set
 from typing_extensions import Self
@@ -27,12 +27,16 @@ class ComputeFleetSpec(BaseModel):
     ComputeFleetSpec
     """ # noqa: E501
     arch: Optional[StrictStr] = Field(default=None, description="Arch is the CPU architecture, amd64 or arm64, and it is what decides whether a binary built for the fleet will run here. Only the sources that report one carry it (a linked run-target, a BYO worker).")
+    attestation_ready: Optional[StrictBool] = Field(default=None, description="AttestationReady reports whether the unit holds a verified hardware attestation quote ready for confidential workloads.")
+    composite_attestation_root: Optional[StrictStr] = Field(default=None, description="CompositeAttestationRoot is the 64-hex (32-byte) composite hardware attestation root per LP-5626.")
     cpus: Optional[StrictInt] = Field(default=None, description="CPUs is logical cores on the unit.")
     gpu_model: Optional[StrictStr] = Field(default=None, description="GPUModel names the FIRST accelerator (\"NVIDIA GB10\") as the representative of the set; GPUs carries how many. Empty for a cluster, whose cards are counted rather than modelled, and for a unit with none.", alias="gpuModel")
     gpus: Optional[StrictInt] = Field(default=None, description="GPUs is how many accelerators the unit has. For a cluster it is the vendor totals summed across every node, so it counts cards, not machines.")
     memory: Optional[StrictInt] = Field(default=None, description="Memory is total system RAM in BYTES — not GB, and not what is free right now (fleetMetrics carries that). Absent when the source reports no RAM figure.")
     os: Optional[StrictStr] = Field(default=None, description="OS is the operating system the unit runs: linux, darwin or windows. Empty when the source does not report one — a cluster row does not.")
-    __properties: ClassVar[List[str]] = ["arch", "cpus", "gpuModel", "gpus", "memory", "os"]
+    tee_tier: Optional[StrictStr] = Field(default=None, description="TeeTier classifies the unit's hardware confidential-computing attestation tier: confidential-tee-io, confidential-cc, confidential-cpu, public, or unattested.")
+    workload_classes: Optional[List[StrictStr]] = Field(default=None, description="WorkloadClasses lists supported workload classes advertised by this unit.")
+    __properties: ClassVar[List[str]] = ["arch", "attestation_ready", "composite_attestation_root", "cpus", "gpuModel", "gpus", "memory", "os", "tee_tier", "workload_classes"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -86,11 +90,15 @@ class ComputeFleetSpec(BaseModel):
 
         _obj = cls.model_validate({
             "arch": obj.get("arch"),
+            "attestation_ready": obj.get("attestation_ready"),
+            "composite_attestation_root": obj.get("composite_attestation_root"),
             "cpus": obj.get("cpus"),
             "gpuModel": obj.get("gpuModel"),
             "gpus": obj.get("gpus"),
             "memory": obj.get("memory"),
-            "os": obj.get("os")
+            "os": obj.get("os"),
+            "tee_tier": obj.get("tee_tier"),
+            "workload_classes": obj.get("workload_classes")
         })
         return _obj
 

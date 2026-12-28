@@ -17,8 +17,9 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, StrictBool, StrictInt, StrictStr
-from typing import Any, ClassVar, Dict, List, Optional
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr
+from typing import Any, ClassVar, Dict, List, Optional, Union
+from hanzoai.cloud.models.science_acceptance_policy import ScienceAcceptancePolicy
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -26,14 +27,20 @@ class ScienceScienceProgram(BaseModel):
     """
     ScienceScienceProgram
     """ # noqa: E501
-    canonical: Optional[StrictBool] = None
-    description: Optional[StrictStr] = None
-    id: Optional[StrictStr] = None
-    lead: Optional[StrictStr] = None
-    name: Optional[StrictStr] = None
-    study_count: Optional[StrictInt] = None
-    tags: Optional[List[StrictStr]] = None
-    __properties: ClassVar[List[str]] = ["canonical", "description", "id", "lead", "name", "study_count", "tags"]
+    acceptance_policy: Optional[ScienceAcceptancePolicy] = Field(default=None, description="AcceptancePolicy defines the minimum rigor and approval gates for this program.", alias="acceptancePolicy")
+    built_in: Optional[StrictBool] = Field(default=None, description="BuiltIn is true when served from the canonical Hanzo Science default catalog and not yet overridden in the tenant's store.", alias="builtIn")
+    charter: Optional[StrictStr] = Field(default=None, description="Charter states the program's scientific scope and mission.")
+    compute_budget_usd: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="ComputeBudgetUSD is the approved compute budget ceiling in USD.", alias="computeBudgetUsd")
+    compute_spent_usd: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="ComputeSpentUSD is the cumulative compute spend attributed to this program.", alias="computeSpentUsd")
+    created_at: Optional[StrictStr] = Field(default=None, description="CreatedAt is when this program was registered, RFC3339 UTC.", alias="createdAt")
+    created_by: Optional[StrictStr] = Field(default=None, description="CreatedBy is the credential that registered or updated this program.", alias="createdBy")
+    id: Optional[StrictStr] = Field(default=None, description="ID is the program slug (e.g. zen, kai, enso, hanzo-engine, hanzo-agents).")
+    name: Optional[StrictStr] = Field(default=None, description="Name is the human-readable program title.")
+    owner: Optional[StrictStr] = Field(default=None, description="Owner is the accountable technical or research owner for this program.")
+    project: Optional[StrictStr] = Field(default=None, description="Project is the server-stamped project scope within the org.")
+    surfaces: Optional[List[StrictStr]] = Field(default=None, description="Surfaces lists the existing Hanzo API prefixes this program composes.")
+    updated_at: Optional[StrictStr] = Field(default=None, description="UpdatedAt is when this program was last updated, RFC3339 UTC.", alias="updatedAt")
+    __properties: ClassVar[List[str]] = ["acceptancePolicy", "builtIn", "charter", "computeBudgetUsd", "computeSpentUsd", "createdAt", "createdBy", "id", "name", "owner", "project", "surfaces", "updatedAt"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -74,6 +81,9 @@ class ScienceScienceProgram(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of acceptance_policy
+        if self.acceptance_policy:
+            _dict['acceptancePolicy'] = self.acceptance_policy.to_dict()
         return _dict
 
     @classmethod
@@ -86,13 +96,19 @@ class ScienceScienceProgram(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
-            "canonical": obj.get("canonical"),
-            "description": obj.get("description"),
+            "acceptancePolicy": ScienceAcceptancePolicy.from_dict(obj["acceptancePolicy"]) if obj.get("acceptancePolicy") is not None else None,
+            "builtIn": obj.get("builtIn"),
+            "charter": obj.get("charter"),
+            "computeBudgetUsd": obj.get("computeBudgetUsd"),
+            "computeSpentUsd": obj.get("computeSpentUsd"),
+            "createdAt": obj.get("createdAt"),
+            "createdBy": obj.get("createdBy"),
             "id": obj.get("id"),
-            "lead": obj.get("lead"),
             "name": obj.get("name"),
-            "study_count": obj.get("study_count"),
-            "tags": obj.get("tags")
+            "owner": obj.get("owner"),
+            "project": obj.get("project"),
+            "surfaces": obj.get("surfaces"),
+            "updatedAt": obj.get("updatedAt")
         })
         return _obj
 

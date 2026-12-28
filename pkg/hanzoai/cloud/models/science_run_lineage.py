@@ -31,13 +31,15 @@ class ScienceRunLineage(BaseModel):
     candidate_ids: Optional[List[StrictStr]] = Field(default=None, description="CandidateIDs lists distinct candidate digests linked to this run.", alias="candidateIds")
     has_failed_or_partial: Optional[StrictBool] = Field(default=None, description="HasFailedOrPartial is true if any linked operation recorded failed, partial, inconsistent, or aborted status.", alias="hasFailedOrPartial")
     item_ids: Optional[List[StrictStr]] = Field(default=None, description="ItemIDs lists distinct item identifiers linked to this run.", alias="itemIds")
+    memory_commits: Optional[List[StrictStr]] = Field(default=None, description="MemoryCommits lists the ordered memory_id@commit_hash commits proven by attached recall receipts.", alias="memoryCommits")
+    memory_receipt_ids: Optional[List[StrictStr]] = Field(default=None, description="MemoryReceiptIDs lists verified Pure-PQ ML-DSA-65 recall receipt IDs attached across this run.", alias="memoryReceiptIds")
     operations: Optional[List[ScienceOperation]] = Field(default=None, description="Operations are every append-only operation record linked to this run, chronological.")
     run_id: Optional[StrictStr] = Field(default=None, description="RunID is the shared execution identifier queried.", alias="runId")
     stages_covered: Optional[List[StrictStr]] = Field(default=None, description="StagesCovered lists the workflow operations observed for this run in canonical order.", alias="stagesCovered")
     study_ids: Optional[List[StrictStr]] = Field(default=None, description="StudyIDs lists distinct study identifiers linked to this run.", alias="studyIds")
     surfaces_touched: Optional[List[StrictStr]] = Field(default=None, description="SurfacesTouched lists the authoritative upstream Hanzo API surfaces referenced.", alias="surfacesTouched")
     trace_ids: Optional[List[StrictStr]] = Field(default=None, description="TraceIDs lists distinct trace identifiers linked to this run.", alias="traceIds")
-    __properties: ClassVar[List[str]] = ["benchmarkIds", "candidateIds", "hasFailedOrPartial", "itemIds", "operations", "runId", "stagesCovered", "studyIds", "surfacesTouched", "traceIds"]
+    __properties: ClassVar[List[str]] = ["benchmarkIds", "candidateIds", "hasFailedOrPartial", "itemIds", "memoryCommits", "memoryReceiptIds", "operations", "runId", "stagesCovered", "studyIds", "surfacesTouched", "traceIds"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -101,6 +103,8 @@ class ScienceRunLineage(BaseModel):
             "candidateIds": obj.get("candidateIds"),
             "hasFailedOrPartial": obj.get("hasFailedOrPartial"),
             "itemIds": obj.get("itemIds"),
+            "memoryCommits": obj.get("memoryCommits"),
+            "memoryReceiptIds": obj.get("memoryReceiptIds"),
             "operations": [ScienceOperation.from_dict(_item) for _item in obj["operations"]] if obj.get("operations") is not None else None,
             "runId": obj.get("runId"),
             "stagesCovered": obj.get("stagesCovered"),

@@ -28,7 +28,7 @@ class AiReceipt(BaseModel):
     """ # noqa: E501
     var_class: Optional[StrictStr] = Field(default=None, description="Class is the model's class as billed: premium, ours or free (X-Hanzo-Usage-Class).", alias="class")
     fallback: Optional[StrictStr] = Field(default=None, description="Fallback is the model that answered in place of the one asked, in limited mode (X-Hanzo-Fallback).")
-    jin_shadow: Optional[StrictStr] = None
+    jin_shadow: Optional[StrictStr] = Field(default=None, description="JinShadow is the validated non-mutating hanzo.enso.shadow_decision.v1 observation (X-Hanzo-Jin-Shadow), present only when shadow mode ran with route_override == false.")
     paid_by: Optional[StrictStr] = Field(default=None, description="PaidBy is plan, credits or free (X-Hanzo-Paid-By); absent when the answer named no payer, as a free model's does.")
     reason: Optional[StrictStr] = Field(default=None, description="Reason is the refusal code that sent the request to the fallback (X-Hanzo-Usage-Reason).")
     routed: Optional[StrictStr] = Field(default=None, description="Routed is the model `auto` resolved to (X-Routed-Model).")

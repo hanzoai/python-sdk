@@ -20,6 +20,7 @@ import json
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from hanzoai.cloud.models.billing_money import BillingMoney
+from hanzoai.cloud.models.billing_receipt_envelope_v1 import BillingReceiptEnvelopeV1
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -32,8 +33,9 @@ class BillingUsageReport(BaseModel):
     model: Optional[StrictStr] = Field(default=None, description="Model names the unit the amount prices (a machine size, a model id), and is recorded with the debit.")
     org: Optional[StrictStr] = Field(default=None, description="Org is the organization this usage is billed to. It must be the org the token acts in — the application's own, or one that granted it membership and is selected with X-Org-Id — and any other is refused before money moves.")
     project: Optional[StrictStr] = Field(default=None, description="Project attributes the debit to one project of the org. Empty is the org's default project.")
+    receipt: Optional[BillingReceiptEnvelopeV1] = Field(default=None, description="Receipt optionally carries a canonical signed ReceiptEnvelopeV1 binding commitments, Quasar fencing token, and ML-DSA-65 signature to this debit.")
     service: Optional[StrictStr] = Field(default=None, description="Service scopes the debit for spend caps and attributes it to a product, as a lowercase slug. Empty takes the reporting application's name.")
-    __properties: ClassVar[List[str]] = ["amount", "id", "model", "org", "project", "service"]
+    __properties: ClassVar[List[str]] = ["amount", "id", "model", "org", "project", "receipt", "service"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -77,6 +79,9 @@ class BillingUsageReport(BaseModel):
         # override the default output from pydantic by calling `to_dict()` of amount
         if self.amount:
             _dict['amount'] = self.amount.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of receipt
+        if self.receipt:
+            _dict['receipt'] = self.receipt.to_dict()
         return _dict
 
     @classmethod
@@ -94,6 +99,7 @@ class BillingUsageReport(BaseModel):
             "model": obj.get("model"),
             "org": obj.get("org"),
             "project": obj.get("project"),
+            "receipt": BillingReceiptEnvelopeV1.from_dict(obj["receipt"]) if obj.get("receipt") is not None else None,
             "service": obj.get("service")
         })
         return _obj

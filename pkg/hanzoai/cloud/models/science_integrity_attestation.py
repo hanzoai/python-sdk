@@ -27,16 +27,16 @@ class ScienceIntegrityAttestation(BaseModel):
     ScienceIntegrityAttestation
     """ # noqa: E501
     evidence_refs: Optional[List[StrictStr]] = Field(default=None, description="EvidenceRefs lists attached per-question/per-item evidence artifact refs.")
-    holdout_blind: Optional[StrictBool] = Field(default=None, description="HoldoutBlind attests whether candidate selection remained blind to holdout splits.")
+    holdout_blind: Optional[StrictBool] = Field(default=None, description="HoldoutBlind is whether candidate selection remained blind to holdout splits. Derived, never taken from a write: true is refused 422.")
     holdout_influenced_selection: Optional[StrictBool] = Field(default=None, description="HoldoutInfluencedSelection flags that holdout data influenced selection (hard rejection).")
     max_protected_regression: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="MaxProtectedRegression is the maximum tolerated drop on protected intelligence benchmarks (default 0).")
     protected_deltas: Optional[Dict[str, Union[StrictFloat, StrictInt]]] = Field(default=None, description="ProtectedDeltas maps protected general-intelligence benchmarks to delta vs baseline (negative = regression).")
     provenance_audit_ref: Optional[StrictStr] = Field(default=None, description="ProvenanceAuditRef references the decontamination audit artifact in the store.")
-    provenance_audit_verified: Optional[StrictBool] = Field(default=None, description="ProvenanceAuditVerified optionally indicates whether ProvenanceAuditRef was verified in store.")
-    provenance_clean: Optional[StrictBool] = Field(default=None, description="ProvenanceClean attests that training provenance passed decontamination checks.")
+    provenance_audit_verified: Optional[StrictBool] = Field(default=None, description="ProvenanceAuditVerified is whether ProvenanceAuditRef was verified in store. Derived, never taken from a write: true is refused 422.")
+    provenance_clean: Optional[StrictBool] = Field(default=None, description="ProvenanceClean is whether training provenance passed decontamination checks. Derived, never taken from a write: true is refused 422.")
     safety_metrics: Optional[Dict[str, Union[StrictFloat, StrictInt]]] = Field(default=None, description="SafetyMetrics maps safety metric names (brand_bleed, calign_leak, empty_think_rate) to values.")
-    verified_evidence_refs: Optional[List[StrictStr]] = Field(default=None, description="VerifiedEvidenceRefs optionally lists evidence refs verified in the artifact store.")
-    was_replicated: Optional[StrictBool] = Field(default=None, description="WasReplicated attests that an independent agent/run replicated the improvement.")
+    verified_evidence_refs: Optional[List[StrictStr]] = Field(default=None, description="VerifiedEvidenceRefs lists evidence refs verified in the artifact store. A write that sends any is refused 422: only the store can say which it holds.")
+    was_replicated: Optional[StrictBool] = Field(default=None, description="WasReplicated is whether an independent agent/run replicated the improvement. Derived, never taken from a write: true is refused 422.")
     __properties: ClassVar[List[str]] = ["evidence_refs", "holdout_blind", "holdout_influenced_selection", "max_protected_regression", "protected_deltas", "provenance_audit_ref", "provenance_audit_verified", "provenance_clean", "safety_metrics", "verified_evidence_refs", "was_replicated"]
 
     model_config = ConfigDict(

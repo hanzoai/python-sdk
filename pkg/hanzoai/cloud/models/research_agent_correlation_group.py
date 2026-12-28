@@ -31,8 +31,11 @@ class ResearchAgentCorrelationGroup(BaseModel):
     agent_model: Optional[StrictStr] = Field(default=None, description="AgentModel is the agent model identifier for this group (\"unattributed\" when empty).")
     benchmarks: Optional[List[StrictStr]] = Field(default=None, description="Benchmarks lists every distinct benchmark/task observed in this group.")
     complete_count: Optional[StrictInt] = Field(default=None, description="CompleteCount is how many matched runs/experiments reached complete status.")
+    confirmed_improvements: Optional[StrictInt] = Field(default=None, description="ConfirmedImprovements counts verified improvement runs/experiments credited to this agent.")
     delta_vs_baseline: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="DeltaVsBaseline is MeanScore minus the baseline group's MeanScore.")
     experiment_groups: Optional[List[StrictStr]] = Field(default=None, description="ExperimentGroups lists every distinct experiment_group observed in this group.")
+    falsification_breakdown: Optional[Dict[str, StrictInt]] = Field(default=None, description="FalsificationBreakdown breaks down FalsificationDiscoveries by discovery kind.")
+    falsification_discoveries: Optional[StrictInt] = Field(default=None, description="FalsificationDiscoveries counts first-class falsification and audit discoveries (contradicted claims, leaked holdouts, contamination findings, negative controls, verified audit runs) credited 1:1 alongside confirmed improvements.")
     improvement_pct: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="ImprovementPct is ((MeanScore - baseline) / |baseline|) * 100 when baseline != 0.")
     is_baseline: Optional[StrictBool] = Field(default=None, description="IsBaseline is true when this group served as the baseline for delta calculations.")
     max_score: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="MaxScore is the highest primary metric score observed in this group.")
@@ -46,9 +49,10 @@ class ResearchAgentCorrelationGroup(BaseModel):
     rank: Optional[StrictInt] = Field(default=None, description="Rank is the 1-based deterministic rank within this correlation query (1 = highest mean_score).")
     run_count: Optional[StrictInt] = Field(default=None, description="RunCount is the total number of canonical runs + experiments matched for this group.")
     run_ids: Optional[List[StrictStr]] = Field(default=None, description="RunIDs lists the canonical run and experiment IDs included in this group.")
+    scientific_credit: Optional[StrictInt] = Field(default=None, description="ScientificCredit is the equal-weight sum ConfirmedImprovements + FalsificationDiscoveries.")
     total_cost_usd: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="TotalCostUSD is the summed execution cost in USD across this group.")
     total_duration_ms: Optional[StrictInt] = Field(default=None, description="TotalDurationMS is the summed wall-clock duration in milliseconds across this group.")
-    __properties: ClassVar[List[str]] = ["agent_harness", "agent_model", "benchmarks", "complete_count", "delta_vs_baseline", "experiment_groups", "improvement_pct", "is_baseline", "max_score", "mcp_clients", "mean_cost_usd", "mean_duration_ms", "mean_score", "metrics", "min_score", "pass_rate", "rank", "run_count", "run_ids", "total_cost_usd", "total_duration_ms"]
+    __properties: ClassVar[List[str]] = ["agent_harness", "agent_model", "benchmarks", "complete_count", "confirmed_improvements", "delta_vs_baseline", "experiment_groups", "falsification_breakdown", "falsification_discoveries", "improvement_pct", "is_baseline", "max_score", "mcp_clients", "mean_cost_usd", "mean_duration_ms", "mean_score", "metrics", "min_score", "pass_rate", "rank", "run_count", "run_ids", "scientific_credit", "total_cost_usd", "total_duration_ms"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -112,8 +116,11 @@ class ResearchAgentCorrelationGroup(BaseModel):
             "agent_model": obj.get("agent_model"),
             "benchmarks": obj.get("benchmarks"),
             "complete_count": obj.get("complete_count"),
+            "confirmed_improvements": obj.get("confirmed_improvements"),
             "delta_vs_baseline": obj.get("delta_vs_baseline"),
             "experiment_groups": obj.get("experiment_groups"),
+            "falsification_breakdown": obj.get("falsification_breakdown"),
+            "falsification_discoveries": obj.get("falsification_discoveries"),
             "improvement_pct": obj.get("improvement_pct"),
             "is_baseline": obj.get("is_baseline"),
             "max_score": obj.get("max_score"),
@@ -132,6 +139,7 @@ class ResearchAgentCorrelationGroup(BaseModel):
             "rank": obj.get("rank"),
             "run_count": obj.get("run_count"),
             "run_ids": obj.get("run_ids"),
+            "scientific_credit": obj.get("scientific_credit"),
             "total_cost_usd": obj.get("total_cost_usd"),
             "total_duration_ms": obj.get("total_duration_ms")
         })

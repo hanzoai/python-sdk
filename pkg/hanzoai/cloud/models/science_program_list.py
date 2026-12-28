@@ -19,7 +19,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictInt
 from typing import Any, ClassVar, Dict, List, Optional
-from hanzoai.cloud.models.science_program import ScienceProgram
+from hanzoai.cloud.models.science_science_program import ScienceScienceProgram
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -27,7 +27,7 @@ class ScienceProgramList(BaseModel):
     """
     ScienceProgramList
     """ # noqa: E501
-    data: Optional[List[ScienceProgram]] = Field(default=None, description="Data holds the canonical and tenant-registered Hanzo Science programs, ordered by id.")
+    data: Optional[List[ScienceScienceProgram]] = Field(default=None, description="Data holds the canonical and tenant-registered Hanzo Science programs, ordered by id.")
     total: Optional[StrictInt] = Field(default=None, description="Total is the number of programs returned.")
     __properties: ClassVar[List[str]] = ["data", "total"]
 
@@ -89,7 +89,7 @@ class ScienceProgramList(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
-            "data": [ScienceProgram.from_dict(_item) for _item in obj["data"]] if obj.get("data") is not None else None,
+            "data": [ScienceScienceProgram.from_dict(_item) for _item in obj["data"]] if obj.get("data") is not None else None,
             "total": obj.get("total")
         })
         return _obj

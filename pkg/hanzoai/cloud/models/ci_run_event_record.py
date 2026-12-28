@@ -43,7 +43,7 @@ class CiRunEventRecord(BaseModel):
     repo: Optional[StrictStr] = Field(default=None, description="Repo is the full repository slug (\"owner/name\").")
     run_id: Optional[StrictInt] = Field(default=None, description="RunID is the Forge workflow run identifier.", alias="runId")
     sha: Optional[StrictStr] = Field(default=None, description="SHA is the git commit SHA.")
-    superseded_by: Optional[StrictInt] = Field(default=None, alias="supersededBy")
+    superseded_by: Optional[StrictInt] = Field(default=None, description="SupersededBy is the Forge run that superseded this one, or 0.", alias="supersededBy")
     workflow: Optional[StrictStr] = Field(default=None, description="Workflow is the workflow filename.")
     __properties: ClassVar[List[str]] = ["attempt", "attempts", "conclusion", "createdAt", "deliveredAt", "deliveryState", "event", "idempotencyKey", "lastError", "matchedFlows", "org", "provenance", "ref", "repo", "runId", "sha", "supersededBy", "workflow"]
 

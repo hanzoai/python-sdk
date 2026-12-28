@@ -30,6 +30,7 @@ class ScienceCreateRunIn(BaseModel):
     agent_harness: Optional[StrictStr] = None
     agent_model: Optional[StrictStr] = None
     answered: Optional[StrictInt] = None
+    artifact_paths: Optional[List[StrictStr]] = None
     attestation_level: Optional[StrictStr] = None
     base_model_sha256: Optional[StrictStr] = None
     benchmark_id: Optional[StrictStr] = None
@@ -54,11 +55,10 @@ class ScienceCreateRunIn(BaseModel):
     decontam_proof_sha256: Optional[StrictStr] = None
     design_hash: Optional[StrictStr] = None
     discovery_kind: Optional[StrictStr] = None
-    dispatch: Optional[StrictBool] = Field(default=None, description="Dispatch queues research.bench through /v1/compute/fleet/jobs AFTER pre-registering the expected run. Requires a command and backend.")
+    dispatch: Optional[StrictBool] = Field(default=None, description="Dispatch queues the command on a machine; a measured run is pre-registered first. Requires a command.")
     duration_ms: Optional[StrictInt] = None
     endpoint_url: Optional[StrictStr] = None
     evidence_refs: Optional[List[StrictStr]] = None
-    execution_pool: Optional[StrictStr] = Field(default=None, description="ExecutionPool names a backend, an MLX profile, shared capacity, or one fleet device id the org holds.")
     expected_questions: Optional[StrictInt] = None
     experiment_group: Optional[StrictStr] = None
     frozen_tensors_sha256: Optional[StrictStr] = Field(default=None, description="Neural edit specific fields.")
@@ -67,13 +67,14 @@ class ScienceCreateRunIn(BaseModel):
     hypothesis_id: Optional[StrictStr] = None
     idempotency_key: Optional[StrictStr] = None
     infra_errors: Optional[StrictInt] = None
-    kind: Optional[StrictStr] = Field(default=None, description="Anti-forgery & pre-registration linkage fields.")
+    kind: Optional[StrictStr] = Field(default=None, description="Anti-forgery & pre-registration linkage fields. Kind is build, test, bench, eval (the default), train or serve; dataset and neural_edit record an artifact and do not run.")
     license_partition: Optional[StrictStr] = None
     max_calign_leak: Optional[Union[StrictFloat, StrictInt]] = None
     max_rel_frob: Optional[Union[StrictFloat, StrictInt]] = None
     max_tokens: Optional[StrictInt] = None
     mcp_client: Optional[StrictStr] = None
     measures: Optional[List[ScienceRunMeasure]] = None
+    memory_gb: Optional[StrictInt] = Field(default=None, description="MemoryGB is the memory the command needs, in GiB.")
     mode: Optional[StrictStr] = None
     multi_token_live_verified: Optional[StrictBool] = None
     notes: Optional[StrictStr] = None
@@ -86,8 +87,10 @@ class ScienceCreateRunIn(BaseModel):
     receipt_sha256: Optional[StrictStr] = None
     receipt_source: Optional[StrictStr] = None
     recipe_sha256: Optional[StrictStr] = None
+    ref: Optional[StrictStr] = None
     replicated_from: Optional[StrictStr] = None
-    required_backend: Optional[StrictStr] = Field(default=None, description="RequiredBackend selects CPU, CUDA, NVFP4, METAL, ROCM or VULKAN. Required unless the pool specifies a backend.")
+    repo: Optional[StrictStr] = Field(default=None, description="Repo and Ref name the source the command is about.")
+    required_backend: Optional[StrictStr] = Field(default=None, description="RequiredBackend is CPU, CUDA, NVFP4, METAL, ROCM or VULKAN. Unasked, a build or test runs on the CPU and any other kind takes its machine's.")
     retry: Optional[StrictBool] = Field(default=None, description="Retry requests a fresh dispatch attempt without colliding on a prior Idempotency-Key.")
     run_id: Optional[StrictStr] = None
     sealed: Optional[StrictBool] = None
@@ -99,13 +102,15 @@ class ScienceCreateRunIn(BaseModel):
     started_at: Optional[StrictStr] = None
     study_id: Optional[StrictStr] = None
     system: Optional[StrictStr] = None
+    target: Optional[StrictStr] = Field(default=None, description="Target is a device id or a machine name; a name must belong to one live machine. Empty lets cloud choose one.")
     temperature: Optional[Union[StrictFloat, StrictInt]] = None
+    timeout_seconds: Optional[StrictInt] = Field(default=None, description="TimeoutSeconds bounds one attempt (default 3600, max 14400).")
     total_samples: Optional[StrictInt] = None
     trainable: Optional[StrictBool] = None
     url_class: Optional[StrictStr] = None
     verdict: Optional[StrictStr] = None
     version: Optional[StrictStr] = None
-    __properties: ClassVar[List[str]] = ["agent_harness", "agent_model", "answered", "attestation_level", "base_model_sha256", "benchmark_id", "bf16_nvfp4_delta_pp", "canary_regressions", "candidate_id", "chain_settle_time", "checkpoint_sha256", "code_commit", "code_dirty", "command", "commit", "completion", "confined", "contended", "cost_usd", "dataset_refs", "dataset_sha256", "declared_m", "decontam_13gram_hits", "decontam_max_cosine", "decontam_proof_sha256", "design_hash", "discovery_kind", "dispatch", "duration_ms", "endpoint_url", "evidence_refs", "execution_pool", "expected_questions", "experiment_group", "frozen_tensors_sha256", "holdout_blind", "holdout_influenced_selection", "hypothesis_id", "idempotency_key", "infra_errors", "kind", "license_partition", "max_calign_leak", "max_rel_frob", "max_tokens", "mcp_client", "measures", "mode", "multi_token_live_verified", "notes", "output_checkpoint_sha256", "p_value", "parent_checkpoint_sha256", "provenance_audit_ref", "provenance_clean", "publishable", "receipt_sha256", "receipt_source", "recipe_sha256", "replicated_from", "required_backend", "retry", "run_id", "sealed", "sealed_exclusion_manifest_checked", "shared_expert_ple_frozen", "significant", "source_commits", "split", "started_at", "study_id", "system", "temperature", "total_samples", "trainable", "url_class", "verdict", "version"]
+    __properties: ClassVar[List[str]] = ["agent_harness", "agent_model", "answered", "artifact_paths", "attestation_level", "base_model_sha256", "benchmark_id", "bf16_nvfp4_delta_pp", "canary_regressions", "candidate_id", "chain_settle_time", "checkpoint_sha256", "code_commit", "code_dirty", "command", "commit", "completion", "confined", "contended", "cost_usd", "dataset_refs", "dataset_sha256", "declared_m", "decontam_13gram_hits", "decontam_max_cosine", "decontam_proof_sha256", "design_hash", "discovery_kind", "dispatch", "duration_ms", "endpoint_url", "evidence_refs", "expected_questions", "experiment_group", "frozen_tensors_sha256", "holdout_blind", "holdout_influenced_selection", "hypothesis_id", "idempotency_key", "infra_errors", "kind", "license_partition", "max_calign_leak", "max_rel_frob", "max_tokens", "mcp_client", "measures", "memory_gb", "mode", "multi_token_live_verified", "notes", "output_checkpoint_sha256", "p_value", "parent_checkpoint_sha256", "provenance_audit_ref", "provenance_clean", "publishable", "receipt_sha256", "receipt_source", "recipe_sha256", "ref", "replicated_from", "repo", "required_backend", "retry", "run_id", "sealed", "sealed_exclusion_manifest_checked", "shared_expert_ple_frozen", "significant", "source_commits", "split", "started_at", "study_id", "system", "target", "temperature", "timeout_seconds", "total_samples", "trainable", "url_class", "verdict", "version"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -168,6 +173,7 @@ class ScienceCreateRunIn(BaseModel):
             "agent_harness": obj.get("agent_harness"),
             "agent_model": obj.get("agent_model"),
             "answered": obj.get("answered"),
+            "artifact_paths": obj.get("artifact_paths"),
             "attestation_level": obj.get("attestation_level"),
             "base_model_sha256": obj.get("base_model_sha256"),
             "benchmark_id": obj.get("benchmark_id"),
@@ -196,7 +202,6 @@ class ScienceCreateRunIn(BaseModel):
             "duration_ms": obj.get("duration_ms"),
             "endpoint_url": obj.get("endpoint_url"),
             "evidence_refs": obj.get("evidence_refs"),
-            "execution_pool": obj.get("execution_pool"),
             "expected_questions": obj.get("expected_questions"),
             "experiment_group": obj.get("experiment_group"),
             "frozen_tensors_sha256": obj.get("frozen_tensors_sha256"),
@@ -212,6 +217,7 @@ class ScienceCreateRunIn(BaseModel):
             "max_tokens": obj.get("max_tokens"),
             "mcp_client": obj.get("mcp_client"),
             "measures": [ScienceRunMeasure.from_dict(_item) for _item in obj["measures"]] if obj.get("measures") is not None else None,
+            "memory_gb": obj.get("memory_gb"),
             "mode": obj.get("mode"),
             "multi_token_live_verified": obj.get("multi_token_live_verified"),
             "notes": obj.get("notes"),
@@ -224,7 +230,9 @@ class ScienceCreateRunIn(BaseModel):
             "receipt_sha256": obj.get("receipt_sha256"),
             "receipt_source": obj.get("receipt_source"),
             "recipe_sha256": obj.get("recipe_sha256"),
+            "ref": obj.get("ref"),
             "replicated_from": obj.get("replicated_from"),
+            "repo": obj.get("repo"),
             "required_backend": obj.get("required_backend"),
             "retry": obj.get("retry"),
             "run_id": obj.get("run_id"),
@@ -237,7 +245,9 @@ class ScienceCreateRunIn(BaseModel):
             "started_at": obj.get("started_at"),
             "study_id": obj.get("study_id"),
             "system": obj.get("system"),
+            "target": obj.get("target"),
             "temperature": obj.get("temperature"),
+            "timeout_seconds": obj.get("timeout_seconds"),
             "total_samples": obj.get("total_samples"),
             "trainable": obj.get("trainable"),
             "url_class": obj.get("url_class"),

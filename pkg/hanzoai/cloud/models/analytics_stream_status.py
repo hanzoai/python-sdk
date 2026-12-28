@@ -26,8 +26,8 @@ class AnalyticsStreamStatus(BaseModel):
     """
     AnalyticsStreamStatus
     """ # noqa: E501
-    active_scopes: Optional[StrictInt] = Field(default=None, description="ActiveScopes is the number of scopes with an active background refresh ticker.", alias="activeScopes")
-    active_streams: Optional[StrictInt] = Field(default=None, description="ActiveStreams is the total number of currently connected SSE subscribers across all scopes.", alias="activeStreams")
+    active_scopes: Optional[StrictInt] = Field(default=None, description="ActiveScopes is the number of scopes that have published at least one revision onto /v1/zap.", alias="activeScopes")
+    active_streams: Optional[StrictInt] = Field(default=None, description="ActiveStreams is the count of legacy per-app SSE streams (always 0; live events ride /v1/zap and /v1/ws).", alias="activeStreams")
     __properties: ClassVar[List[str]] = ["activeScopes", "activeStreams"]
 
     model_config = ConfigDict(

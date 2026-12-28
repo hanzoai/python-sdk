@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, StrictBool, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from hanzoai.cloud.models.science_anti_forgery_reason import ScienceAntiForgeryReason
 from typing import Optional, Set
@@ -31,6 +31,7 @@ class ScienceCreateRunOut(BaseModel):
     agent_model: Optional[StrictStr] = None
     anti_forgery_reasons: Optional[List[ScienceAntiForgeryReason]] = None
     benchmark_id: Optional[StrictStr] = None
+    by: Optional[StrictStr] = Field(default=None, description="By is the verified caller who submitted or recorded the run.")
     candidate_id: Optional[StrictStr] = None
     design_hash: Optional[StrictStr] = None
     dispatched: Optional[StrictBool] = None
@@ -39,6 +40,7 @@ class ScienceCreateRunOut(BaseModel):
     factory_task_id: Optional[StrictStr] = None
     hypothesis_id: Optional[StrictStr] = None
     kind: Optional[StrictStr] = None
+    machine: Optional[StrictStr] = Field(default=None, description="Machine is the device id the run was queued for.")
     mcp_client: Optional[StrictStr] = None
     mode: Optional[StrictStr] = None
     pre_registered: Optional[StrictBool] = None
@@ -51,7 +53,8 @@ class ScienceCreateRunOut(BaseModel):
     study_id: Optional[StrictStr] = None
     unchecked_claims: Optional[List[StrictStr]] = None
     verified_checks: Optional[List[StrictStr]] = None
-    __properties: ClassVar[List[str]] = ["agent_harness", "agent_model", "anti_forgery_reasons", "benchmark_id", "candidate_id", "design_hash", "dispatched", "experiment_group", "factory_response", "factory_task_id", "hypothesis_id", "kind", "mcp_client", "mode", "pre_registered", "proposer", "qualification_status", "registered_at", "research_response", "run_id", "server_looks", "study_id", "unchecked_claims", "verified_checks"]
+    waiting: Optional[StrictStr] = Field(default=None, description="Waiting says why the run is not expected to start at once.")
+    __properties: ClassVar[List[str]] = ["agent_harness", "agent_model", "anti_forgery_reasons", "benchmark_id", "by", "candidate_id", "design_hash", "dispatched", "experiment_group", "factory_response", "factory_task_id", "hypothesis_id", "kind", "machine", "mcp_client", "mode", "pre_registered", "proposer", "qualification_status", "registered_at", "research_response", "run_id", "server_looks", "study_id", "unchecked_claims", "verified_checks", "waiting"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -125,6 +128,7 @@ class ScienceCreateRunOut(BaseModel):
             "agent_model": obj.get("agent_model"),
             "anti_forgery_reasons": [ScienceAntiForgeryReason.from_dict(_item) for _item in obj["anti_forgery_reasons"]] if obj.get("anti_forgery_reasons") is not None else None,
             "benchmark_id": obj.get("benchmark_id"),
+            "by": obj.get("by"),
             "candidate_id": obj.get("candidate_id"),
             "design_hash": obj.get("design_hash"),
             "dispatched": obj.get("dispatched"),
@@ -133,6 +137,7 @@ class ScienceCreateRunOut(BaseModel):
             "factory_task_id": obj.get("factory_task_id"),
             "hypothesis_id": obj.get("hypothesis_id"),
             "kind": obj.get("kind"),
+            "machine": obj.get("machine"),
             "mcp_client": obj.get("mcp_client"),
             "mode": obj.get("mode"),
             "pre_registered": obj.get("pre_registered"),
@@ -144,7 +149,8 @@ class ScienceCreateRunOut(BaseModel):
             "server_looks": obj.get("server_looks"),
             "study_id": obj.get("study_id"),
             "unchecked_claims": obj.get("unchecked_claims"),
-            "verified_checks": obj.get("verified_checks")
+            "verified_checks": obj.get("verified_checks"),
+            "waiting": obj.get("waiting")
         })
         return _obj
 

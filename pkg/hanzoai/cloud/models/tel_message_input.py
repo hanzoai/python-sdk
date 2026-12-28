@@ -26,12 +26,11 @@ class TelMessageInput(BaseModel):
     """
     TelMessageInput
     """ # noqa: E501
-    client_ref: Optional[StrictStr] = Field(default=None, description="ClientRef is your own reference for this message, kept as given: a short opaque string of at most 128 characters, returned on the message and found again with GET /v1/tel/messages?clientRef=. Optional.", alias="clientRef")
     var_from: Optional[StrictStr] = Field(default=None, description="From is the number to send FROM, in E.164. It must be one this org holds and it must be sms-capable.", alias="from")
     media: Optional[List[StrictStr]] = Field(default=None, description="Media are URLs to attach. A message with any is an MMS to the carrier — the distinction is the carrier's to make, not something the caller declares.")
     text: Optional[StrictStr] = Field(default=None, description="Text is the message body. It may be empty when Media carries the message.")
     to: Optional[StrictStr] = Field(default=None, description="To is the number to send to, in E.164.")
-    __properties: ClassVar[List[str]] = ["clientRef", "from", "media", "text", "to"]
+    __properties: ClassVar[List[str]] = ["from", "media", "text", "to"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -84,7 +83,6 @@ class TelMessageInput(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
-            "clientRef": obj.get("clientRef"),
             "from": obj.get("from"),
             "media": obj.get("media"),
             "text": obj.get("text"),

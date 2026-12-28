@@ -30,19 +30,23 @@ class ResearchResearchSummary(BaseModel):
     """ # noqa: E501
     active_runs: Optional[StrictInt] = Field(default=None, description="ActiveRuns counts in-flight experiments (planning or running) plus partial benchmark runs.")
     benchmarks: Optional[StrictInt] = Field(default=None, description="Benchmarks counts distinct benchmarks covered across benchmark definitions and canonical attempts.")
+    confirmed_improvements: Optional[StrictInt] = Field(default=None, description="ConfirmedImprovements counts verified improvement runs and experiments.")
     cost_usd: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="CostUSD is the total spend in US dollars summed across canonical answered experiments.")
     evidence: Optional[StrictInt] = Field(default=None, description="Evidence counts distinct evidence URIs filed in the org store.")
     evidence_versions: Optional[StrictInt] = Field(default=None, description="EvidenceVersions counts all retained evidence versions filed across every URI in the org store.")
     experiments: Optional[StrictInt] = Field(default=None, description="Experiments counts canonical answered experiments (faulted and failed excluded), matching /v1/research/totals.")
     experiments_retained: Optional[StrictInt] = Field(default=None, description="ExperimentsRetained counts every experiment version stored, including superseded and retracted versions.")
+    falsification_breakdown: Optional[Dict[str, StrictInt]] = Field(default=None, description="FalsificationBreakdown breaks down FalsificationDiscoveries by discovery kind.")
+    falsification_discoveries: Optional[StrictInt] = Field(default=None, description="FalsificationDiscoveries counts contradicted claims, leaked holdouts, contamination findings, negative controls, and verified audit runs (1:1 equal credit).")
     project: Optional[StrictStr] = Field(default=None, description="Project echoes the project filter when narrowed. Absent means the summary spans the whole org.")
     projects: Optional[StrictInt] = Field(default=None, description="Projects is the number of distinct projects represented across the org research records.")
     recent_verdicts: Optional[List[ResearchRecentVerdict]] = Field(default=None, description="RecentVerdicts lists up to 10 most recent canonical experiments ordered newest-first with classified verdicts.")
     runs: Optional[StrictInt] = Field(default=None, description="Runs counts canonical benchmark runs recorded in the scope.")
+    scientific_credit: Optional[StrictInt] = Field(default=None, description="ScientificCredit is the equal-weight total ConfirmedImprovements + FalsificationDiscoveries.")
     studies: Optional[StrictInt] = Field(default=None, description="Studies counts canonical studies recorded in the scope.")
     total_experiments: Optional[StrictInt] = Field(default=None, description="TotalExperiments counts all canonical non-retracted experiments regardless of execution status.")
     verdicts: Optional[ResearchSummaryVerdicts] = Field(default=None, description="Verdicts is the epistemic verdict breakdown across canonical experiments.")
-    __properties: ClassVar[List[str]] = ["active_runs", "benchmarks", "cost_usd", "evidence", "evidence_versions", "experiments", "experiments_retained", "project", "projects", "recent_verdicts", "runs", "studies", "total_experiments", "verdicts"]
+    __properties: ClassVar[List[str]] = ["active_runs", "benchmarks", "confirmed_improvements", "cost_usd", "evidence", "evidence_versions", "experiments", "experiments_retained", "falsification_breakdown", "falsification_discoveries", "project", "projects", "recent_verdicts", "runs", "scientific_credit", "studies", "total_experiments", "verdicts"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -107,15 +111,19 @@ class ResearchResearchSummary(BaseModel):
         _obj = cls.model_validate({
             "active_runs": obj.get("active_runs"),
             "benchmarks": obj.get("benchmarks"),
+            "confirmed_improvements": obj.get("confirmed_improvements"),
             "cost_usd": obj.get("cost_usd"),
             "evidence": obj.get("evidence"),
             "evidence_versions": obj.get("evidence_versions"),
             "experiments": obj.get("experiments"),
             "experiments_retained": obj.get("experiments_retained"),
+            "falsification_breakdown": obj.get("falsification_breakdown"),
+            "falsification_discoveries": obj.get("falsification_discoveries"),
             "project": obj.get("project"),
             "projects": obj.get("projects"),
             "recent_verdicts": [ResearchRecentVerdict.from_dict(_item) for _item in obj["recent_verdicts"]] if obj.get("recent_verdicts") is not None else None,
             "runs": obj.get("runs"),
+            "scientific_credit": obj.get("scientific_credit"),
             "studies": obj.get("studies"),
             "total_experiments": obj.get("total_experiments"),
             "verdicts": ResearchSummaryVerdicts.from_dict(obj["verdicts"]) if obj.get("verdicts") is not None else None

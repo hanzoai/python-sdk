@@ -20,9 +20,6 @@ import json
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from hanzoai.cloud.models.o11y_http_client_config import O11yHTTPClientConfig
-from hanzoai.cloud.models.o11y_mattermost_attachment import O11yMattermostAttachment
-from hanzoai.cloud.models.o11y_mattermost_priority import O11yMattermostPriority
-from hanzoai.cloud.models.o11y_mattermost_props import O11yMattermostProps
 from hanzoai.cloud.models.o11y_notifier_config import O11yNotifierConfig
 from typing import Optional, Set
 from typing_extensions import Self
@@ -32,19 +29,12 @@ class O11yMattermostConfig(BaseModel):
     O11yMattermostConfig
     """ # noqa: E501
     notifier_config: Optional[O11yNotifierConfig] = Field(default=None, alias="NotifierConfig")
-    attachments: Optional[List[O11yMattermostAttachment]] = None
     channel: Optional[StrictStr] = None
     http_config: Optional[O11yHTTPClientConfig] = None
-    icon_emoji: Optional[StrictStr] = None
-    icon_url: Optional[StrictStr] = None
-    priority: Optional[O11yMattermostPriority] = None
-    props: Optional[O11yMattermostProps] = None
     text: Optional[StrictStr] = None
-    type: Optional[StrictStr] = None
     username: Optional[StrictStr] = None
     webhook_url: Optional[Any] = None
-    webhook_url_file: Optional[StrictStr] = None
-    __properties: ClassVar[List[str]] = ["NotifierConfig", "attachments", "channel", "http_config", "icon_emoji", "icon_url", "priority", "props", "text", "type", "username", "webhook_url", "webhook_url_file"]
+    __properties: ClassVar[List[str]] = ["NotifierConfig", "channel", "http_config", "text", "username", "webhook_url"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -88,22 +78,9 @@ class O11yMattermostConfig(BaseModel):
         # override the default output from pydantic by calling `to_dict()` of notifier_config
         if self.notifier_config:
             _dict['NotifierConfig'] = self.notifier_config.to_dict()
-        # override the default output from pydantic by calling `to_dict()` of each item in attachments (list)
-        _items = []
-        if self.attachments:
-            for _item_attachments in self.attachments:
-                if _item_attachments:
-                    _items.append(_item_attachments.to_dict())
-            _dict['attachments'] = _items
         # override the default output from pydantic by calling `to_dict()` of http_config
         if self.http_config:
             _dict['http_config'] = self.http_config.to_dict()
-        # override the default output from pydantic by calling `to_dict()` of priority
-        if self.priority:
-            _dict['priority'] = self.priority.to_dict()
-        # override the default output from pydantic by calling `to_dict()` of props
-        if self.props:
-            _dict['props'] = self.props.to_dict()
         # set to None if webhook_url (nullable) is None
         # and model_fields_set contains the field
         if self.webhook_url is None and "webhook_url" in self.model_fields_set:
@@ -122,18 +99,11 @@ class O11yMattermostConfig(BaseModel):
 
         _obj = cls.model_validate({
             "NotifierConfig": O11yNotifierConfig.from_dict(obj["NotifierConfig"]) if obj.get("NotifierConfig") is not None else None,
-            "attachments": [O11yMattermostAttachment.from_dict(_item) for _item in obj["attachments"]] if obj.get("attachments") is not None else None,
             "channel": obj.get("channel"),
             "http_config": O11yHTTPClientConfig.from_dict(obj["http_config"]) if obj.get("http_config") is not None else None,
-            "icon_emoji": obj.get("icon_emoji"),
-            "icon_url": obj.get("icon_url"),
-            "priority": O11yMattermostPriority.from_dict(obj["priority"]) if obj.get("priority") is not None else None,
-            "props": O11yMattermostProps.from_dict(obj["props"]) if obj.get("props") is not None else None,
             "text": obj.get("text"),
-            "type": obj.get("type"),
             "username": obj.get("username"),
-            "webhook_url": obj.get("webhook_url"),
-            "webhook_url_file": obj.get("webhook_url_file")
+            "webhook_url": obj.get("webhook_url")
         })
         return _obj
 

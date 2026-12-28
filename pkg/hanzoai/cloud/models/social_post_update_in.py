@@ -31,7 +31,7 @@ class SocialPostUpdateIn(BaseModel):
     content: Optional[StrictStr] = Field(default=None, description="Content is the updated post body text (required).")
     media: Optional[List[StrictStr]] = Field(default=None, description="Media replaces the attached media URL list.")
     schedule_at: Optional[StrictInt] = Field(default=None, description="ScheduleAt is the scheduled unix timestamp in seconds.", alias="scheduleAt")
-    status: Optional[StrictStr] = Field(default=None, description="Status is the post lifecycle state (draft, scheduled, published, or failed; defaults to draft).")
+    status: Optional[StrictStr] = Field(default=None, description="Status is the post lifecycle state (draft or scheduled; defaults to draft).")
     __properties: ClassVar[List[str]] = ["accountId", "channel", "content", "media", "scheduleAt", "status"]
 
     model_config = ConfigDict(

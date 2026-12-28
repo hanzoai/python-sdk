@@ -27,12 +27,12 @@ class FormCRM(BaseModel):
     FormCRM
     """ # noqa: E501
     company: Optional[StrictStr] = Field(default=None, description="Company is the ref of the field whose answer is the person's company.")
-    consent: Optional[StrictStr] = Field(default=None, description="Consent is the ref of the yes_no field that is the respondent's consent to be contacted. Its answer reaches the CRM exactly as given; unanswered, the CRM is told nothing.")
+    consent: Optional[StrictStr] = None
     email: Optional[StrictStr] = Field(default=None, description="Email is the ref of the field whose answer is the person's address. Empty, the first email field is. A signed-in respondent is always the address their account holds.")
-    intake: Optional[StrictBool] = Field(default=None, description="Intake files each completed response on arrival as a person plus an opportunity, instead of only on an existing person's timeline. It needs a claimed identity and an address or phone to know the person by.")
+    intake: Optional[StrictBool] = None
     list: Optional[StrictStr] = Field(default=None, description="List is the CRM list the person joins, by name (a subscribe form's mailing list). Empty joins none.")
     name: Optional[StrictStr] = Field(default=None, description="Name is the ref of the field whose answer is the person's name.")
-    phone: Optional[StrictStr] = Field(default=None, description="Phone is the ref of the phone field whose answer is the person's phone.")
+    phone: Optional[StrictStr] = None
     __properties: ClassVar[List[str]] = ["company", "consent", "email", "intake", "list", "name", "phone"]
 
     model_config = ConfigDict(

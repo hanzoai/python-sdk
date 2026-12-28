@@ -36,6 +36,7 @@ from hanzoai.cloud.models.studio_flow_write import StudioFlowWrite
 from hanzoai.cloud.models.studio_gpu_list import StudioGpuList
 from hanzoai.cloud.models.studio_run import StudioRun
 from hanzoai.cloud.models.studio_run_create import StudioRunCreate
+from hanzoai.cloud.models.studio_run_events_out import StudioRunEventsOut
 from hanzoai.cloud.models.studio_run_page import StudioRunPage
 from hanzoai.cloud.models.studio_run_patch import StudioRunPatch
 from hanzoai.cloud.models.studio_template import StudioTemplate
@@ -3875,7 +3876,8 @@ class StudioApi:
     @validate_call
     def get_studio_runs_by_id_events(
         self,
-        id: StrictStr,
+        id: Annotated[StrictStr, Field(description="ID is the studio run identifier from the path.")],
+        after: Annotated[Optional[StrictStr], Field(description="After optionally returns only events with seq greater than this sequence number.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -3888,13 +3890,15 @@ class StudioApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> bytearray:
-        """Stream a run's progress as Server-Sent Events
+    ) -> StudioRunEventsOut:
+        """Returns the replayable event history for one readable run plus the canonical ZAP realtime subscription metadata (/v1/zap + /v1/ws) for live updates.
 
-        Holds text/event-stream open on one run you may read and writes one frame per change until the run ends, then a final `done` frame, and closes. Every frame carries `id:`, the event's sequence number in the run, so a client that reconnects with Last-Event-ID (or ?after=) receives exactly what it missed. A run that already ended replays its events and closes.  Frames (`event:` name, `data:` JSON): `run` {seq, run} on a status change; `step` {seq, run, step} when a step's status, attempt or progress moves; `asset` {seq, run, step, asset} when an output lands, as its Library item with fresh signed URLs; `log` {seq, run, step, text}; `done` {seq, run} when the run ended (succeeded, failed or canceled). Each carries the run, step or asset as it is now. A `: ping` comment every 15 seconds keeps intermediaries from closing the stream.  Authenticate with `Authorization: Bearer` (a fetch-based reader; a browser EventSource cannot set it) or the session cookie. 404 for a run you may not read; 429 when your org already holds 64 streams.
+        Returns the replayable event history for one readable run plus the canonical ZAP realtime subscription metadata (/v1/zap + /v1/ws) for live updates. Pass ?after=<seq> to fetch only events strictly after seq.
 
-        :param id: (required)
+        :param id: ID is the studio run identifier from the path. (required)
         :type id: str
+        :param after: After optionally returns only events with seq greater than this sequence number.
+        :type after: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -3919,6 +3923,7 @@ class StudioApi:
 
         _param = self._get_studio_runs_by_id_events_serialize(
             id=id,
+            after=after,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -3926,7 +3931,7 @@ class StudioApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '2XX': "bytearray",
+            '200': "StudioRunEventsOut",
         }
         response_data = self.api_client.call_api(
             *_param,
@@ -3942,7 +3947,8 @@ class StudioApi:
     @validate_call
     def get_studio_runs_by_id_events_with_http_info(
         self,
-        id: StrictStr,
+        id: Annotated[StrictStr, Field(description="ID is the studio run identifier from the path.")],
+        after: Annotated[Optional[StrictStr], Field(description="After optionally returns only events with seq greater than this sequence number.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -3955,13 +3961,15 @@ class StudioApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[bytearray]:
-        """Stream a run's progress as Server-Sent Events
+    ) -> ApiResponse[StudioRunEventsOut]:
+        """Returns the replayable event history for one readable run plus the canonical ZAP realtime subscription metadata (/v1/zap + /v1/ws) for live updates.
 
-        Holds text/event-stream open on one run you may read and writes one frame per change until the run ends, then a final `done` frame, and closes. Every frame carries `id:`, the event's sequence number in the run, so a client that reconnects with Last-Event-ID (or ?after=) receives exactly what it missed. A run that already ended replays its events and closes.  Frames (`event:` name, `data:` JSON): `run` {seq, run} on a status change; `step` {seq, run, step} when a step's status, attempt or progress moves; `asset` {seq, run, step, asset} when an output lands, as its Library item with fresh signed URLs; `log` {seq, run, step, text}; `done` {seq, run} when the run ended (succeeded, failed or canceled). Each carries the run, step or asset as it is now. A `: ping` comment every 15 seconds keeps intermediaries from closing the stream.  Authenticate with `Authorization: Bearer` (a fetch-based reader; a browser EventSource cannot set it) or the session cookie. 404 for a run you may not read; 429 when your org already holds 64 streams.
+        Returns the replayable event history for one readable run plus the canonical ZAP realtime subscription metadata (/v1/zap + /v1/ws) for live updates. Pass ?after=<seq> to fetch only events strictly after seq.
 
-        :param id: (required)
+        :param id: ID is the studio run identifier from the path. (required)
         :type id: str
+        :param after: After optionally returns only events with seq greater than this sequence number.
+        :type after: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -3986,6 +3994,7 @@ class StudioApi:
 
         _param = self._get_studio_runs_by_id_events_serialize(
             id=id,
+            after=after,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -3993,7 +4002,7 @@ class StudioApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '2XX': "bytearray",
+            '200': "StudioRunEventsOut",
         }
         response_data = self.api_client.call_api(
             *_param,
@@ -4009,7 +4018,8 @@ class StudioApi:
     @validate_call
     def get_studio_runs_by_id_events_without_preload_content(
         self,
-        id: StrictStr,
+        id: Annotated[StrictStr, Field(description="ID is the studio run identifier from the path.")],
+        after: Annotated[Optional[StrictStr], Field(description="After optionally returns only events with seq greater than this sequence number.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -4023,12 +4033,14 @@ class StudioApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Stream a run's progress as Server-Sent Events
+        """Returns the replayable event history for one readable run plus the canonical ZAP realtime subscription metadata (/v1/zap + /v1/ws) for live updates.
 
-        Holds text/event-stream open on one run you may read and writes one frame per change until the run ends, then a final `done` frame, and closes. Every frame carries `id:`, the event's sequence number in the run, so a client that reconnects with Last-Event-ID (or ?after=) receives exactly what it missed. A run that already ended replays its events and closes.  Frames (`event:` name, `data:` JSON): `run` {seq, run} on a status change; `step` {seq, run, step} when a step's status, attempt or progress moves; `asset` {seq, run, step, asset} when an output lands, as its Library item with fresh signed URLs; `log` {seq, run, step, text}; `done` {seq, run} when the run ended (succeeded, failed or canceled). Each carries the run, step or asset as it is now. A `: ping` comment every 15 seconds keeps intermediaries from closing the stream.  Authenticate with `Authorization: Bearer` (a fetch-based reader; a browser EventSource cannot set it) or the session cookie. 404 for a run you may not read; 429 when your org already holds 64 streams.
+        Returns the replayable event history for one readable run plus the canonical ZAP realtime subscription metadata (/v1/zap + /v1/ws) for live updates. Pass ?after=<seq> to fetch only events strictly after seq.
 
-        :param id: (required)
+        :param id: ID is the studio run identifier from the path. (required)
         :type id: str
+        :param after: After optionally returns only events with seq greater than this sequence number.
+        :type after: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -4053,6 +4065,7 @@ class StudioApi:
 
         _param = self._get_studio_runs_by_id_events_serialize(
             id=id,
+            after=after,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -4060,7 +4073,7 @@ class StudioApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '2XX': "bytearray",
+            '200': "StudioRunEventsOut",
         }
         response_data = self.api_client.call_api(
             *_param,
@@ -4072,6 +4085,7 @@ class StudioApi:
     def _get_studio_runs_by_id_events_serialize(
         self,
         id,
+        after,
         _request_auth,
         _content_type,
         _headers,
@@ -4096,6 +4110,10 @@ class StudioApi:
         if id is not None:
             _path_params['id'] = id
         # process the query parameters
+        if after is not None:
+            
+            _query_params.append(('after', after))
+            
         # process the header parameters
         # process the form parameters
         # process the body parameter
@@ -4105,7 +4123,8 @@ class StudioApi:
         if 'Accept' not in _header_params:
             _header_params['Accept'] = self.api_client.select_header_accept(
                 [
-                    'text/event-stream'
+                    'application/json', 
+                    'application/problem+json'
                 ]
             )
 

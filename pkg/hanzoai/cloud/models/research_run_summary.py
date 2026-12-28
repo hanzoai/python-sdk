@@ -20,6 +20,7 @@ import json
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from hanzoai.cloud.models.research_measure_summary import ResearchMeasureSummary
+from hanzoai.cloud.models.research_scientist import ResearchScientist
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -44,12 +45,13 @@ class ResearchRunSummary(BaseModel):
     project: Optional[StrictStr] = Field(default=None, description="Project is the sub-scope inside the org the run is filed under.")
     questions: Optional[StrictInt] = Field(default=None, description="Questions is how many questions the run set out to answer. Null means the record does not say.")
     revision: Optional[StrictStr] = Field(default=None, description="Revision is this version's declared kind: original, corrected or retracted.")
+    scientist: Optional[ResearchScientist] = Field(default=None, description="Scientist is the normalized structured scientist attribution block (harness, model, model_revision, host), when attributed.")
     split: Optional[StrictStr] = Field(default=None, description="Split is which of the benchmark's splits the run covered. Empty means the record does not say.")
     study: Optional[StrictStr] = Field(default=None, description="Study is the study the run belongs to, when it belongs to one.")
     system: Optional[StrictStr] = Field(default=None, description="System is what was under test. Empty means the record does not say.")
     version: Optional[StrictStr] = Field(default=None, description="Version is the system's version when it was measured. Empty means the record does not say.")
     visibility: Optional[StrictStr] = Field(default=None, description="Visibility is private, org or public.")
-    __properties: ClassVar[List[str]] = ["agent_harness", "agent_model", "answered", "baseline", "benchmark", "canonical", "commit", "completion", "ended", "experiment_group", "id", "mcp_client", "measures", "notes", "project", "questions", "revision", "split", "study", "system", "version", "visibility"]
+    __properties: ClassVar[List[str]] = ["agent_harness", "agent_model", "answered", "baseline", "benchmark", "canonical", "commit", "completion", "ended", "experiment_group", "id", "mcp_client", "measures", "notes", "project", "questions", "revision", "scientist", "split", "study", "system", "version", "visibility"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -97,6 +99,9 @@ class ResearchRunSummary(BaseModel):
                 if _item_measures:
                     _items.append(_item_measures.to_dict())
             _dict['measures'] = _items
+        # override the default output from pydantic by calling `to_dict()` of scientist
+        if self.scientist:
+            _dict['scientist'] = self.scientist.to_dict()
         return _dict
 
     @classmethod
@@ -126,6 +131,7 @@ class ResearchRunSummary(BaseModel):
             "project": obj.get("project"),
             "questions": obj.get("questions"),
             "revision": obj.get("revision"),
+            "scientist": ResearchScientist.from_dict(obj["scientist"]) if obj.get("scientist") is not None else None,
             "split": obj.get("split"),
             "study": obj.get("study"),
             "system": obj.get("system"),

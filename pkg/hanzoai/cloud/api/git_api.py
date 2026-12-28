@@ -49,6 +49,7 @@ from hanzoai.cloud.models.git_refs_json import GitRefsJSON
 from hanzoai.cloud.models.git_repo_list import GitRepoList
 from hanzoai.cloud.models.git_repo_view import GitRepoView
 from hanzoai.cloud.models.git_run_logs import GitRunLogs
+from hanzoai.cloud.models.git_run_ref import GitRunRef
 from hanzoai.cloud.models.git_run_start import GitRunStart
 from hanzoai.cloud.models.git_runner_list import GitRunnerList
 from hanzoai.cloud.models.git_status_in import GitStatusIn
@@ -108,9 +109,9 @@ class GitApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> None:
-        """Removes a key; a push or fetch with it fails from the next connection.
+        """Is retired (410 Gone); SSH authentication uses /v1/iam/ssh/ca.
 
-        Removes a key; a push or fetch with it fails from the next connection. Answers 204. The person who registered it or an org admin may remove it; any other caller, and an id that is not this org's, is not found.
+        Is retired (410 Gone); SSH authentication uses /v1/iam/ssh/ca.
 
         :param id: ID is the key's identifier, from the :id path segment. (required)
         :type id: str
@@ -175,9 +176,9 @@ class GitApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[None]:
-        """Removes a key; a push or fetch with it fails from the next connection.
+        """Is retired (410 Gone); SSH authentication uses /v1/iam/ssh/ca.
 
-        Removes a key; a push or fetch with it fails from the next connection. Answers 204. The person who registered it or an org admin may remove it; any other caller, and an id that is not this org's, is not found.
+        Is retired (410 Gone); SSH authentication uses /v1/iam/ssh/ca.
 
         :param id: ID is the key's identifier, from the :id path segment. (required)
         :type id: str
@@ -242,9 +243,9 @@ class GitApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Removes a key; a push or fetch with it fails from the next connection.
+        """Is retired (410 Gone); SSH authentication uses /v1/iam/ssh/ca.
 
-        Removes a key; a push or fetch with it fails from the next connection. Answers 204. The person who registered it or an org admin may remove it; any other caller, and an id that is not this org's, is not found.
+        Is retired (410 Gone); SSH authentication uses /v1/iam/ssh/ca.
 
         :param id: ID is the key's identifier, from the :id path segment. (required)
         :type id: str
@@ -1723,7 +1724,6 @@ class GitApi:
 
         # authentication setting
         _auth_settings: List[str] = [
-            'bearer'
         ]
 
         return self.api_client.param_serialize(
@@ -2308,9 +2308,9 @@ class GitApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> GitKeyList:
-        """Reads the keys the caller may see: their own, or every key of the org for an org admin.
+        """Is retired (410 Gone); SSH authentication uses /v1/iam/ssh/ca.
 
-        Reads the keys the caller may see: their own, or every key of the org for an org admin. `repo` narrows to one repository's deploy keys.
+        Is retired (410 Gone); SSH authentication uses /v1/iam/ssh/ca.
 
         :param repo: Repo narrows to one repository's deploy keys.
         :type repo: str
@@ -2375,9 +2375,9 @@ class GitApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[GitKeyList]:
-        """Reads the keys the caller may see: their own, or every key of the org for an org admin.
+        """Is retired (410 Gone); SSH authentication uses /v1/iam/ssh/ca.
 
-        Reads the keys the caller may see: their own, or every key of the org for an org admin. `repo` narrows to one repository's deploy keys.
+        Is retired (410 Gone); SSH authentication uses /v1/iam/ssh/ca.
 
         :param repo: Repo narrows to one repository's deploy keys.
         :type repo: str
@@ -2442,9 +2442,9 @@ class GitApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Reads the keys the caller may see: their own, or every key of the org for an org admin.
+        """Is retired (410 Gone); SSH authentication uses /v1/iam/ssh/ca.
 
-        Reads the keys the caller may see: their own, or every key of the org for an org admin. `repo` narrows to one repository's deploy keys.
+        Is retired (410 Gone); SSH authentication uses /v1/iam/ssh/ca.
 
         :param repo: Repo narrows to one repository's deploy keys.
         :type repo: str
@@ -9603,9 +9603,9 @@ class GitApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> GitKeyView:
-        """Registers an SSH public key: the caller's own, or — with `repo` — a deploy key for one repository.
+        """Is retired (410 Gone); SSH authentication uses /v1/iam/ssh/ca.
 
-        Registers an SSH public key: the caller's own, or — with `repo` — a deploy key for one repository. Answers 201. A key already registered anywhere is a 409, and a repository outside the caller's scope is not found. Deploy keys are an admin's to register; a user key authenticates its owner into this org only.
+        Is retired (410 Gone); SSH authentication uses /v1/iam/ssh/ca.
 
         :param git_key_in: (required)
         :type git_key_in: GitKeyIn
@@ -9670,9 +9670,9 @@ class GitApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[GitKeyView]:
-        """Registers an SSH public key: the caller's own, or — with `repo` — a deploy key for one repository.
+        """Is retired (410 Gone); SSH authentication uses /v1/iam/ssh/ca.
 
-        Registers an SSH public key: the caller's own, or — with `repo` — a deploy key for one repository. Answers 201. A key already registered anywhere is a 409, and a repository outside the caller's scope is not found. Deploy keys are an admin's to register; a user key authenticates its owner into this org only.
+        Is retired (410 Gone); SSH authentication uses /v1/iam/ssh/ca.
 
         :param git_key_in: (required)
         :type git_key_in: GitKeyIn
@@ -9737,9 +9737,9 @@ class GitApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Registers an SSH public key: the caller's own, or — with `repo` — a deploy key for one repository.
+        """Is retired (410 Gone); SSH authentication uses /v1/iam/ssh/ca.
 
-        Registers an SSH public key: the caller's own, or — with `repo` — a deploy key for one repository. Answers 201. A key already registered anywhere is a 409, and a repository outside the caller's scope is not found. Deploy keys are an admin's to register; a user key authenticates its owner into this org only.
+        Is retired (410 Gone); SSH authentication uses /v1/iam/ssh/ca.
 
         :param git_key_in: (required)
         :type git_key_in: GitKeyIn
@@ -11535,7 +11535,7 @@ class GitApi:
     ) -> GitRepoView:
         """Records that a repository's history lives on another host, making the repository first when the org has none of that name.
 
-        Records that a repository's history lives on another host, making the repository first when the org has none of that name. Nothing is copied: a read is served from a cache filled from the host, as the host lets the caller read, and a push goes to the host. A repository whose history is HERE is refused (409): a link would hide what only this store holds.
+        Records that a repository's history lives on another host, making the repository first when the org has none of that name. Nothing is copied: a read is served from a cache filled from the host, as the host lets the caller read, and a push goes to the host. A repository whose history is HERE is refused (409): a link would hide what only this store holds. It takes an org admin (403), as /link and /home do.
 
         :param name: Name is the repository, from the :name path segment. It is made when the org has none of that name. (required)
         :type name: str
@@ -11606,7 +11606,7 @@ class GitApi:
     ) -> ApiResponse[GitRepoView]:
         """Records that a repository's history lives on another host, making the repository first when the org has none of that name.
 
-        Records that a repository's history lives on another host, making the repository first when the org has none of that name. Nothing is copied: a read is served from a cache filled from the host, as the host lets the caller read, and a push goes to the host. A repository whose history is HERE is refused (409): a link would hide what only this store holds.
+        Records that a repository's history lives on another host, making the repository first when the org has none of that name. Nothing is copied: a read is served from a cache filled from the host, as the host lets the caller read, and a push goes to the host. A repository whose history is HERE is refused (409): a link would hide what only this store holds. It takes an org admin (403), as /link and /home do.
 
         :param name: Name is the repository, from the :name path segment. It is made when the org has none of that name. (required)
         :type name: str
@@ -11677,7 +11677,7 @@ class GitApi:
     ) -> RESTResponseType:
         """Records that a repository's history lives on another host, making the repository first when the org has none of that name.
 
-        Records that a repository's history lives on another host, making the repository first when the org has none of that name. Nothing is copied: a read is served from a cache filled from the host, as the host lets the caller read, and a push goes to the host. A repository whose history is HERE is refused (409): a link would hide what only this store holds.
+        Records that a repository's history lives on another host, making the repository first when the org has none of that name. Nothing is copied: a read is served from a cache filled from the host, as the host lets the caller read, and a push goes to the host. A repository whose history is HERE is refused (409): a link would hide what only this store holds. It takes an org admin (403), as /link and /home do.
 
         :param name: Name is the repository, from the :name path segment. It is made when the org has none of that name. (required)
         :type name: str
@@ -13502,6 +13502,586 @@ class GitApi:
         return self.api_client.param_serialize(
             method='POST',
             resource_path='/v1/git/runs',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def post_git_runs_by_id_cancel(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the run to read, from the :id path segment.")],
+        git_run_ref: GitRunRef,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> GitWorkflowRun:
+        """Stops a run of a forge repository that has not finished.
+
+        Stops a run of a forge repository that has not finished.  The forge's own ACL decides: it is the caller's write access to the repository, acting as the caller, that stops it. A run that already finished is 409.
+
+        :param id: ID is the run to read, from the :id path segment. (required)
+        :type id: str
+        :param git_run_ref: (required)
+        :type git_run_ref: GitRunRef
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_git_runs_by_id_cancel_serialize(
+            id=id,
+            git_run_ref=git_run_ref,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "GitWorkflowRun",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_git_runs_by_id_cancel_with_http_info(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the run to read, from the :id path segment.")],
+        git_run_ref: GitRunRef,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[GitWorkflowRun]:
+        """Stops a run of a forge repository that has not finished.
+
+        Stops a run of a forge repository that has not finished.  The forge's own ACL decides: it is the caller's write access to the repository, acting as the caller, that stops it. A run that already finished is 409.
+
+        :param id: ID is the run to read, from the :id path segment. (required)
+        :type id: str
+        :param git_run_ref: (required)
+        :type git_run_ref: GitRunRef
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_git_runs_by_id_cancel_serialize(
+            id=id,
+            git_run_ref=git_run_ref,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "GitWorkflowRun",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_git_runs_by_id_cancel_without_preload_content(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the run to read, from the :id path segment.")],
+        git_run_ref: GitRunRef,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Stops a run of a forge repository that has not finished.
+
+        Stops a run of a forge repository that has not finished.  The forge's own ACL decides: it is the caller's write access to the repository, acting as the caller, that stops it. A run that already finished is 409.
+
+        :param id: ID is the run to read, from the :id path segment. (required)
+        :type id: str
+        :param git_run_ref: (required)
+        :type git_run_ref: GitRunRef
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_git_runs_by_id_cancel_serialize(
+            id=id,
+            git_run_ref=git_run_ref,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "GitWorkflowRun",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_git_runs_by_id_cancel_serialize(
+        self,
+        id,
+        git_run_ref,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if id is not None:
+            _path_params['id'] = id
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if git_run_ref is not None:
+            _body_params = git_run_ref
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/git/runs/{id}/cancel',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def post_git_runs_by_id_rerun(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the run to read, from the :id path segment.")],
+        git_run_ref: GitRunRef,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> GitWorkflowRun:
+        """Starts a finished run of a forge repository again.
+
+        Starts a finished run of a forge repository again.  The same ACL as cancel: the caller's write access to the repository. A run still going is 409.
+
+        :param id: ID is the run to read, from the :id path segment. (required)
+        :type id: str
+        :param git_run_ref: (required)
+        :type git_run_ref: GitRunRef
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_git_runs_by_id_rerun_serialize(
+            id=id,
+            git_run_ref=git_run_ref,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "GitWorkflowRun",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_git_runs_by_id_rerun_with_http_info(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the run to read, from the :id path segment.")],
+        git_run_ref: GitRunRef,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[GitWorkflowRun]:
+        """Starts a finished run of a forge repository again.
+
+        Starts a finished run of a forge repository again.  The same ACL as cancel: the caller's write access to the repository. A run still going is 409.
+
+        :param id: ID is the run to read, from the :id path segment. (required)
+        :type id: str
+        :param git_run_ref: (required)
+        :type git_run_ref: GitRunRef
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_git_runs_by_id_rerun_serialize(
+            id=id,
+            git_run_ref=git_run_ref,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "GitWorkflowRun",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_git_runs_by_id_rerun_without_preload_content(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the run to read, from the :id path segment.")],
+        git_run_ref: GitRunRef,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Starts a finished run of a forge repository again.
+
+        Starts a finished run of a forge repository again.  The same ACL as cancel: the caller's write access to the repository. A run still going is 409.
+
+        :param id: ID is the run to read, from the :id path segment. (required)
+        :type id: str
+        :param git_run_ref: (required)
+        :type git_run_ref: GitRunRef
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_git_runs_by_id_rerun_serialize(
+            id=id,
+            git_run_ref=git_run_ref,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "GitWorkflowRun",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_git_runs_by_id_rerun_serialize(
+        self,
+        id,
+        git_run_ref,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if id is not None:
+            _path_params['id'] = id
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if git_run_ref is not None:
+            _body_params = git_run_ref
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/git/runs/{id}/rerun',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,

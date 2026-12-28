@@ -20,6 +20,7 @@ import json
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from hanzoai.cloud.models.science_integrity_attestation import ScienceIntegrityAttestation
+from hanzoai.cloud.models.science_recall_receipt import ScienceRecallReceipt
 from hanzoai.cloud.models.science_run_ref import ScienceRunRef
 from typing import Optional, Set
 from typing_extensions import Self
@@ -33,6 +34,7 @@ class ScienceOperation(BaseModel):
     id: Optional[StrictStr] = Field(default=None, description="ID is the unique append-only operation record identifier.")
     integrity: Optional[ScienceIntegrityAttestation] = Field(default=None, description="Integrity carries optional 5-rule promotion integrity attestation inputs.")
     kind: Optional[StrictStr] = Field(default=None, description="Kind is one of design, execute, observe, score, aggregate, compare, infer, review, or publish.")
+    memory_receipts: Optional[List[ScienceRecallReceipt]] = Field(default=None, description="MemoryReceipts holds Pure-PQ ML-DSA-65 signed recall receipts verified on write, proving which exact memory commits and order this operation observed.", alias="memoryReceipts")
     metadata: Optional[Any] = None
     program_id: Optional[StrictStr] = Field(default=None, description="ProgramID names the governing program for this operation.", alias="programId")
     project: Optional[StrictStr] = Field(default=None, description="Project is the server-stamped project scope within the org.")
@@ -43,7 +45,7 @@ class ScienceOperation(BaseModel):
     summary: Optional[StrictStr] = Field(default=None, description="Summary is a concise human-readable note about what this stage produced or why it failed.")
     surface: Optional[StrictStr] = Field(default=None, description="Surface is the authoritative existing Hanzo API surface (e.g. /v1/research, /v1/eval).")
     upstream_ref: Optional[StrictStr] = Field(default=None, description="UpstreamRef is the resource address or id on Surface (e.g. /v1/research/runs?id=...).", alias="upstreamRef")
-    __properties: ClassVar[List[str]] = ["confirmatoryClaim", "discovery_kind", "id", "integrity", "kind", "metadata", "programId", "project", "recordedAt", "recordedBy", "runRef", "status", "summary", "surface", "upstreamRef"]
+    __properties: ClassVar[List[str]] = ["confirmatoryClaim", "discovery_kind", "id", "integrity", "kind", "memoryReceipts", "metadata", "programId", "project", "recordedAt", "recordedBy", "runRef", "status", "summary", "surface", "upstreamRef"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -87,6 +89,13 @@ class ScienceOperation(BaseModel):
         # override the default output from pydantic by calling `to_dict()` of integrity
         if self.integrity:
             _dict['integrity'] = self.integrity.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of each item in memory_receipts (list)
+        _items = []
+        if self.memory_receipts:
+            for _item_memory_receipts in self.memory_receipts:
+                if _item_memory_receipts:
+                    _items.append(_item_memory_receipts.to_dict())
+            _dict['memoryReceipts'] = _items
         # override the default output from pydantic by calling `to_dict()` of run_ref
         if self.run_ref:
             _dict['runRef'] = self.run_ref.to_dict()
@@ -112,6 +121,7 @@ class ScienceOperation(BaseModel):
             "id": obj.get("id"),
             "integrity": ScienceIntegrityAttestation.from_dict(obj["integrity"]) if obj.get("integrity") is not None else None,
             "kind": obj.get("kind"),
+            "memoryReceipts": [ScienceRecallReceipt.from_dict(_item) for _item in obj["memoryReceipts"]] if obj.get("memoryReceipts") is not None else None,
             "metadata": obj.get("metadata"),
             "programId": obj.get("programId"),
             "project": obj.get("project"),

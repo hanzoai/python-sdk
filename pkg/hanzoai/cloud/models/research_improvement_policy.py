@@ -17,8 +17,8 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
-from typing import Any, ClassVar, Dict, List, Optional
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr
+from typing import Any, ClassVar, Dict, List, Optional, Union
 from hanzoai.cloud.models.research_improvement_metric import ResearchImprovementMetric
 from typing import Optional, Set
 from typing_extensions import Self
@@ -28,11 +28,13 @@ class ResearchImprovementPolicy(BaseModel):
     ResearchImprovementPolicy
     """ # noqa: E501
     baseline: Optional[StrictStr] = Field(default=None, description="Baseline is the reference run id, in this study's project and study.")
+    max_protected_regression: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="MaxProtectedRegression caps allowable accuracy drop on protected general-intelligence benchmarks vs baseline (defaults to 0.0: zero drop).")
     metrics: Optional[List[ResearchImprovementMetric]] = Field(default=None, description="Metrics are the objective followed by optional regression guardrails.")
     min_questions: Optional[StrictInt] = Field(default=None, description="MinQuestions is the minimum completed evaluation size (at least one).")
+    protected_benchmarks: Optional[List[StrictStr]] = Field(default=None, description="ProtectedBenchmarks lists additional general-intelligence or safety benchmarks whose regression beyond MaxProtectedRegression blocks promotion.")
     require_intervals: Optional[StrictBool] = Field(default=None, description="RequireIntervals blocks a verdict unless both runs report non-overlapping intervals for the primary metric. Intervals must use the same method.")
     target: Optional[StrictStr] = Field(default=None, description="Target names the harness, app, skill, connector or infrastructure under test.")
-    __properties: ClassVar[List[str]] = ["baseline", "metrics", "min_questions", "require_intervals", "target"]
+    __properties: ClassVar[List[str]] = ["baseline", "max_protected_regression", "metrics", "min_questions", "protected_benchmarks", "require_intervals", "target"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -93,8 +95,10 @@ class ResearchImprovementPolicy(BaseModel):
 
         _obj = cls.model_validate({
             "baseline": obj.get("baseline"),
+            "max_protected_regression": obj.get("max_protected_regression"),
             "metrics": [ResearchImprovementMetric.from_dict(_item) for _item in obj["metrics"]] if obj.get("metrics") is not None else None,
             "min_questions": obj.get("min_questions"),
+            "protected_benchmarks": obj.get("protected_benchmarks"),
             "require_intervals": obj.get("require_intervals"),
             "target": obj.get("target")
         })

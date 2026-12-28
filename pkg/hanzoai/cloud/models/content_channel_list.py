@@ -28,7 +28,8 @@ class ContentChannelList(BaseModel):
     ContentChannelList
     """ # noqa: E501
     data: Optional[List[ContentChannel]] = Field(default=None, description="Data is every social channel the caller's org has connected, disabled ones included (Disabled says which).")
-    __properties: ClassVar[List[str]] = ["data"]
+    research: Optional[List[ContentChannel]] = Field(default=None, description="Research is the canonical first-party Hanzo research and editorial publishing channels (cms.hanzo.ai, papers.hanzo.ai, blog.hanzo.ai, zenlm.io, zoo).")
+    __properties: ClassVar[List[str]] = ["data", "research"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -76,6 +77,13 @@ class ContentChannelList(BaseModel):
                 if _item_data:
                     _items.append(_item_data.to_dict())
             _dict['data'] = _items
+        # override the default output from pydantic by calling `to_dict()` of each item in research (list)
+        _items = []
+        if self.research:
+            for _item_research in self.research:
+                if _item_research:
+                    _items.append(_item_research.to_dict())
+            _dict['research'] = _items
         return _dict
 
     @classmethod
@@ -88,7 +96,8 @@ class ContentChannelList(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
-            "data": [ContentChannel.from_dict(_item) for _item in obj["data"]] if obj.get("data") is not None else None
+            "data": [ContentChannel.from_dict(_item) for _item in obj["data"]] if obj.get("data") is not None else None,
+            "research": [ContentChannel.from_dict(_item) for _item in obj["research"]] if obj.get("research") is not None else None
         })
         return _obj
 

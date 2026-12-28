@@ -26,11 +26,12 @@ class ForgeJobWorkflowJob(BaseModel):
     """
     ForgeJobWorkflowJob
     """ # noqa: E501
+    head_sha: Optional[StrictStr] = None
     id: Optional[StrictInt] = None
     labels: Optional[List[StrictStr]] = None
     name: Optional[StrictStr] = None
     run_id: Optional[StrictInt] = None
-    __properties: ClassVar[List[str]] = ["id", "labels", "name", "run_id"]
+    __properties: ClassVar[List[str]] = ["head_sha", "id", "labels", "name", "run_id"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -83,6 +84,7 @@ class ForgeJobWorkflowJob(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
+            "head_sha": obj.get("head_sha"),
             "id": obj.get("id"),
             "labels": obj.get("labels"),
             "name": obj.get("name"),
