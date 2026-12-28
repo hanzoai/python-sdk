@@ -356,9 +356,8 @@ def test_plural_nouns_query_limit_and_status(cli, server, tmp_path):
     assert code == 0, err
     assert len(out["data"]) == 2 and out["total"] == 3
 
-    code, job, err = cli("jobs", "submit", "--target", "dgx", "--command", "echo status-check")
+    code, made, err = cli("run", "--kind", "test", "--target", "dgx", "--command", "echo status-check")
     assert code == 0, err
-    server.fake.workflow_jobs[("runs", job["id"])]["forced_status"] = "ACTIVITY_TASK_STATE_SCHEDULED"
 
     code, out, err = cli("status", "demo-dev-c-s0")
     assert code == 0, err
@@ -367,6 +366,10 @@ def test_plural_nouns_query_limit_and_status(cli, server, tmp_path):
     code, out, err = cli("status", "study-1")
     assert code == 0, err
     assert out["kind"] == "study" and out["id"] == "study-1"
+
+    code, out, err = cli("status", made["run_id"])
+    assert code == 0, err
+    assert out["kind"] == "run" and out["id"] == made["run_id"] and out["data"]["state"] == "queued"
 
     code, out, err = cli("status", "missing-id-xyz")
     assert code == 1 and "no run or study" in err
