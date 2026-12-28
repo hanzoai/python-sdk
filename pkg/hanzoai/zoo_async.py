@@ -127,7 +127,7 @@ class AsyncZoo:
         body: Optional[UpdateGenerationBody] = None,
         **fields: Unpack[UpdateGenerationBody],
     ) -> GenerationDetailOut:
-        return await asyncio.to_thread(self._sync.update_generation, family, gen, body, **fields)
+        return await asyncio.to_thread(lambda: self._sync.update_generation(family, gen, body, **fields))
 
     async def post_update(
         self,
@@ -136,7 +136,7 @@ class AsyncZoo:
         body: Optional[PostUpdateBody] = None,
         **fields: Unpack[PostUpdateFields],
     ) -> PostUpdateOut:
-        return await asyncio.to_thread(self._sync.post_update, family, gen, body, **fields)
+        return await asyncio.to_thread(lambda: self._sync.post_update(family, gen, body, **fields))
 
     async def claim(
         self,
@@ -196,52 +196,52 @@ class AsyncZoo:
         return await asyncio.to_thread(self._sync.model, id, **kwargs)
 
     async def hypotheses(self, **opts: Unpack[IndexOpts]) -> IndexOut:
-        return await asyncio.to_thread(self._sync.hypotheses, **opts)
+        return await asyncio.to_thread(lambda: self._sync.hypotheses(**opts))
 
     async def experiments(self, **opts: Unpack[IndexOpts]) -> IndexOut:
-        return await asyncio.to_thread(self._sync.experiments, **opts)
+        return await asyncio.to_thread(lambda: self._sync.experiments(**opts))
 
     async def evaluations(self, **opts: Unpack[IndexOpts]) -> IndexOut:
-        return await asyncio.to_thread(self._sync.evaluations, **opts)
+        return await asyncio.to_thread(lambda: self._sync.evaluations(**opts))
 
     async def benchmarks(self, **opts: Unpack[IndexOpts]) -> IndexOut:
-        return await asyncio.to_thread(self._sync.benchmarks, **opts)
+        return await asyncio.to_thread(lambda: self._sync.benchmarks(**opts))
 
     async def papers(self, **opts: Unpack[IndexOpts]) -> IndexOut:
-        return await asyncio.to_thread(self._sync.papers, **opts)
+        return await asyncio.to_thread(lambda: self._sync.papers(**opts))
 
     async def claims(self, **opts: Unpack[IndexOpts]) -> IndexOut:
-        return await asyncio.to_thread(self._sync.claims, **opts)
+        return await asyncio.to_thread(lambda: self._sync.claims(**opts))
 
     async def replications(self, **opts: Unpack[IndexOpts]) -> IndexOut:
-        return await asyncio.to_thread(self._sync.replications, **opts)
+        return await asyncio.to_thread(lambda: self._sync.replications(**opts))
 
     async def fleet(self, **opts: Unpack[IndexOpts]) -> IndexOut:
-        return await asyncio.to_thread(self._sync.fleet, **opts)
+        return await asyncio.to_thread(lambda: self._sync.fleet(**opts))
 
     async def optimizations(self, **opts: Unpack[IndexOpts]) -> IndexOut:
-        return await asyncio.to_thread(self._sync.optimizations, **opts)
+        return await asyncio.to_thread(lambda: self._sync.optimizations(**opts))
 
     async def releases(self, **opts: Unpack[IndexOpts]) -> IndexOut:
-        return await asyncio.to_thread(self._sync.releases, **opts)
+        return await asyncio.to_thread(lambda: self._sync.releases(**opts))
 
     async def receipts(self, **opts: Unpack[IndexOpts]) -> IndexOut:
-        return await asyncio.to_thread(self._sync.receipts, **opts)
+        return await asyncio.to_thread(lambda: self._sync.receipts(**opts))
 
     async def network(self, **opts: Unpack[IndexOpts]) -> IndexOut:
-        return await asyncio.to_thread(self._sync.network, **opts)
+        return await asyncio.to_thread(lambda: self._sync.network(**opts))
 
     async def contributions(self, **opts: Unpack[IndexOpts]) -> IndexOut:
-        return await asyncio.to_thread(self._sync.contributions, **opts)
+        return await asyncio.to_thread(lambda: self._sync.contributions(**opts))
 
     async def challenges(self, **opts: Unpack[IndexOpts]) -> IndexOut:
-        return await asyncio.to_thread(self._sync.challenges, **opts)
+        return await asyncio.to_thread(lambda: self._sync.challenges(**opts))
 
     async def verifications(self, **opts: Unpack[IndexOpts]) -> IndexOut:
-        return await asyncio.to_thread(self._sync.verifications, **opts)
+        return await asyncio.to_thread(lambda: self._sync.verifications(**opts))
 
     async def rewards(self, **opts: Unpack[IndexOpts]) -> IndexOut:
-        return await asyncio.to_thread(self._sync.rewards, **opts)
+        return await asyncio.to_thread(lambda: self._sync.rewards(**opts))
 
     async def artifacts(self, id: str, *, org: str | None = None, include_private: bool | None = None) -> IndexOut:
         return await asyncio.to_thread(self._sync.artifacts, id, org=org, include_private=include_private)
