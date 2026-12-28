@@ -33,6 +33,9 @@ from urllib3.util.retry import Retry
 from hanzoai import wire
 from hanzoai.kb import Kb
 from hanzoai.zoo import Zoo
+from hanzoai.gpus import Gpus
+from hanzoai.post import Post
+from hanzoai.sync import Sync
 from hanzoai.audit import Audit
 from hanzoai.grant import Grant
 from hanzoai.graph import Graph
@@ -42,6 +45,8 @@ from hanzoai.answer import Held, held, value
 from hanzoai.budget import Budget
 from hanzoai.policy import Policy
 from hanzoai.search import Search
+from hanzoai.plugins import Plugins
+from hanzoai.autopilot import Autopilot
 from hanzoai.cloud.api_client import ApiClient
 from hanzoai.cloud.configuration import Configuration
 
@@ -133,6 +138,11 @@ class Client(ApiClient):
         self.kb = Kb(self)
         self.graph = Graph(self)
         self.zoo = Zoo(self)
+        self.post = Post(self)
+        self.plugins = Plugins(self)
+        self.sync = Sync(self)
+        self.autopilot = Autopilot(self)
+        self.gpus = Gpus(self)
 
     def as_(self, subject: str) -> "Client":
         """A client that acts as `subject` — a subject id, or an externalId.
