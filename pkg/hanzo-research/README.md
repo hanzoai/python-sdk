@@ -192,7 +192,7 @@ in this workspace may install one.
   `evo` / `dgx`) orchestration (`list_machines` merging `/v1/fleet/workers` and
   `/v1/agent/targets`, `dispatch_task`, `orchestrate_across_machines` with `--target evo,dgx`
   72h durable queuing and `--fanout`, busy deferral `release_gpu_job`, SSE event-driven
-  `wait_gpu_job` via `/v1/flow/events`, and `create_schedule` / `list_schedules` /
+  `wait_gpu_job` via binary ZAP v2 (`/v1/zap` + `/v1/ws`), and `create_schedule` / `list_schedules` /
   `describe_schedule` / `trigger_schedule` / `pause_schedule` / `resume_schedule` /
   `delete_schedule`).
 

@@ -721,14 +721,20 @@ def test_native_tasks_linked_machines_busy_deferral_schedules_and_remote_tick(
     assert rel["deferCount"] == 1
     assert rel["lastBusyReason"] == "active_dev_session"
 
-    # wait_gpu_job streams SSE from /v1/flow/events (activity.deferred -> activity.completed)
+    # wait_gpu_job streams binary ZAP v2 from /v1/ws (0x0001 Auth -> 0x0010 Subscribe -> 0x0013 EventPush -> 0x0012 Ack)
+    zap_before = server.fake.zap_ws_streams_opened
     sse_before = server.fake.sse_streams_opened
     done_mac = client.wait_gpu_job(
         "xarch-bench-macbook-hanzod",
         timeout_sec=5.0,
         poll_interval_sec=2.0,
     )
-    assert server.fake.sse_streams_opened > sse_before
+    assert server.fake.zap_ws_streams_opened > zap_before
+    assert server.fake.sse_streams_opened == sse_before
+    assert server.fake.zap_auths, "must authenticate /v1/ws with 0x0001 Auth"
+    assert any(s["topic"] == "t-hanzo-workflow.events" for s in server.fake.zap_subscribes)
+    assert any(s["topic"] == "t-hanzo-workflow.gpu" for s in server.fake.zap_subscribes)
+    assert server.fake.zap_acks, "must acknowledge received 0x0013 EventPush frames with 0x0012 Ack"
     assert done_mac["status"] == "ACTIVITY_TASK_STATE_COMPLETED"
     assert done_mac["deferCount"] >= 1
     assert done_mac["result"]["tok_per_sec"] == pytest.approx(182.4)
@@ -1185,12 +1191,16 @@ def test_wait_gpu_job_precheck_sse_timeout_and_401_refresh(server, monkeypatch) 
 
     client = _client(server)
 
-    # 1. Sub-50ms job that already completed BEFORE SSE connects returns immediately without opening SSE!
+    # 1. Sub-50ms job that already completed BEFORE ZAP connects returns immediately without opening ZAP/SSE!
     sub_fast = client.dispatch_task({"command": "echo fast"}, target="dgx", job_id="fast-sub50ms")
     server.fake.instant_complete_jobs.add("fast-sub50ms")
+    zap_before = server.fake.zap_ws_streams_opened
+    replays_before = len(server.fake.zap_replays)
     sse_before = server.fake.sse_streams_opened
     done_fast = client.wait_gpu_job("fast-sub50ms", run_id=sub_fast["runId"], timeout_sec=5.0)
     assert done_fast["status"] == "ACTIVITY_TASK_STATE_COMPLETED"
+    assert server.fake.zap_ws_streams_opened == zap_before, "sub-50ms completed job must return before opening ZAP WS"
+    assert len(server.fake.zap_replays) == replays_before, "sub-50ms completed job must return before ZAP replay"
     assert server.fake.sse_streams_opened == sse_before, "sub-50ms completed job must return before opening SSE"
 
     # 2. Missed SSE event + bounded per-SSE-read socket timeout re-checks activity status immediately!
