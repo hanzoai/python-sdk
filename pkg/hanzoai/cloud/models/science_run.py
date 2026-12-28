@@ -42,7 +42,7 @@ class ScienceRun(BaseModel):
     machine_name: Optional[StrictStr] = Field(default=None, description="MachineName is what that machine is called.")
     memory_gb: Optional[StrictInt] = None
     mode: Optional[StrictStr] = None
-    output_tail: Optional[StrictStr] = Field(default=None, description="OutputTail is the end of the output, there once the run has ended.")
+    output_tail: Optional[StrictStr] = Field(default=None, description="OutputTail is the end of the output, so far while the run is running.")
     ref: Optional[StrictStr] = None
     repo: Optional[StrictStr] = None
     required_backend: Optional[StrictStr] = None

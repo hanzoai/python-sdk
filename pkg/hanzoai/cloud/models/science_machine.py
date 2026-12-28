@@ -28,6 +28,7 @@ class ScienceMachine(BaseModel):
     """ # noqa: E501
     device_id: Optional[StrictStr] = None
     last_seen: Optional[StrictStr] = None
+    memory_free_gb: Optional[StrictInt] = Field(default=None, description="MemoryFreeGB is what its worker last reported a job could be admitted with, and is absent when the worker reports none.")
     memory_gb: Optional[StrictInt] = Field(default=None, description="MemoryGB is the machine's registered unified or accelerator memory.")
     name: Optional[StrictStr] = None
     online: Optional[StrictBool] = None
@@ -35,7 +36,7 @@ class ScienceMachine(BaseModel):
     owner: Optional[StrictStr] = None
     runs: Optional[List[StrictStr]] = Field(default=None, description="Runs are the ids of the runs it is executing.")
     waiting: Optional[StrictStr] = Field(default=None, description="Waiting says why a run sent now would not start at once: busy, reserved, machine offline, or no worker claims this id.")
-    __properties: ClassVar[List[str]] = ["device_id", "last_seen", "memory_gb", "name", "online", "os", "owner", "runs", "waiting"]
+    __properties: ClassVar[List[str]] = ["device_id", "last_seen", "memory_free_gb", "memory_gb", "name", "online", "os", "owner", "runs", "waiting"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -90,6 +91,7 @@ class ScienceMachine(BaseModel):
         _obj = cls.model_validate({
             "device_id": obj.get("device_id"),
             "last_seen": obj.get("last_seen"),
+            "memory_free_gb": obj.get("memory_free_gb"),
             "memory_gb": obj.get("memory_gb"),
             "name": obj.get("name"),
             "online": obj.get("online"),
