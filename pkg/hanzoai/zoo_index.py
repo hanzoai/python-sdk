@@ -41,6 +41,8 @@ class ScientificAttribution(_Record):
     model: str | None = None
     agent_id: str | None = None
     agent_model: str | None = None
+    agent_host: str | None = None
+    agent_model_revision: str | None = None
     agent_harness: str | None = None
     mcp_client: str | None = None
     worker: str | None = None

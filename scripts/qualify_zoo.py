@@ -84,8 +84,31 @@ def qualify(base: str) -> None:
     client = hanzo.zoo.Client(base=base, credential=Token("", ""))
     app = client.zoo
     require(isinstance(app, hanzo.zoo.Zoo), "wrong Zoo client binding")
+    declarations = hanzo.zoo.ScientificAttribution.model_fields
+    require(
+        {"agent_host", "agent_model", "agent_model_revision", "worker", "model"} <= declarations.keys(),
+        "missing scientist attribution fields",
+    )
+    restricted = {"agent_host", "agent_model_revision", "claimed_worker", "actor", "source", "autonomous"}
+    require(not restricted.intersection(hanzo.zoo.AgentHeartbeatIn.__annotations__), "heartbeat authority mismatch")
     home = app.home()
     require(home.visibility == "public", "unexpected home scope")
+    overview = app.overview()
+    rt = home.realtime
+    require(
+        overview.visibility == "public" and home.stream_url == "/v1/zoo/stream" and rt == overview.realtime,
+        "inconsistent Zoo event metadata",
+    )
+    if rt is not None:
+        require(
+            rt.protocol == "zap"
+            and rt.endpoint == "/v1/zap"
+            and rt.ws_endpoint == "/v1/ws"
+            and rt.subjects.public
+            and rt.subjects.private
+            and rt.subjects.public != rt.subjects.private,
+            "invalid Zoo event channels",
+        )
     definitions = policy(home.gate_specs)
     families = app.families()
     require(families.visibility == "public" and len(families.data) == families.total > 0, "incomplete family index")

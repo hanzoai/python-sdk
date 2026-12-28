@@ -12,6 +12,7 @@ from hanzoai.zoo import (
     QueueEntry,
     IndexRecord,
     WeightAudit,
+    ZooRealtime,
     FleetSummary,
     ActivityWorker,
     AgentDeleteOut,
@@ -27,6 +28,7 @@ from hanzoai.zoo import (
     AgentHeartbeatOut,
     ZooPublishClaimIn,
     ZooPublishUpdateIn,
+    ZooRealtimeSubjects,
     ScientificAttribution,
 )
 from hanzoai.client import Client
@@ -38,6 +40,8 @@ __all__ = [
     "AgentHeartbeatOut",
     "FleetAlert",
     "FleetOpts",
+    "ZooRealtime",
+    "ZooRealtimeSubjects",
     "FleetOut",
     "FleetSummary",
     "JobLink",

@@ -181,7 +181,22 @@ class ZooUpdateEntry(_Record):
     created_at: str
 
 
+class ZooRealtimeSubjects(_Record):
+    public: str
+    private: str
+
+
+class ZooRealtime(_Record):
+    """Native ZAP metadata. Use stream() for application events."""
+
+    protocol: str
+    endpoint: str
+    ws_endpoint: str
+    subjects: ZooRealtimeSubjects
+
+
 class ZooHomeOut(_Record):
+    realtime: ZooRealtime | None = None
     visibility: str
     generated_at: str
     dashboard_url: str

@@ -107,6 +107,7 @@ class OverviewOut:
     chain: Dict[str, Any] = field(default_factory=dict)
     raw: Dict[str, Any] = field(default_factory=dict)
     sources: records.SourceReport | None = field(default=None, kw_only=True)
+    realtime: records.ZooRealtime | None = field(default=None, kw_only=True)
     families_endpoint: str | None = field(default=None, kw_only=True)
     specimens_endpoint: str | None = field(default=None, kw_only=True)
     governance: records.GovernanceLinks | None = field(default=None, kw_only=True)
@@ -116,6 +117,7 @@ class OverviewOut:
         b = _dict(body)
         return cls(
             sources=records.SourceReport.model_validate(b["sources"]) if b.get("sources") is not None else None,
+            realtime=records.ZooRealtime.model_validate(b["realtime"]) if b.get("realtime") is not None else None,
             families_endpoint=_opt_str(b, "families_endpoint"),
             specimens_endpoint=_opt_str(b, "specimens_endpoint"),
             governance=records.GovernanceLinks.model_validate(b["governance"])

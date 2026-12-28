@@ -79,6 +79,7 @@ from hanzoai.zoo_records import (
     Revision,
     RevisionIn,
     ZooHomeOut,
+    ZooRealtime,
     RevisionsOut,
     PostUpdateBody,
     PublishedClaim,
@@ -94,6 +95,7 @@ from hanzoai.zoo_records import (
     ZooPublishClaimIn,
     ZooStatusUpdateIn,
     ZooPublishUpdateIn,
+    ZooRealtimeSubjects,
     UpdateGenerationBody,
 )
 from hanzoai.zoo_portfolio import DashboardOut, ZooGenerationDetailOut
@@ -125,6 +127,8 @@ __all__ = [
     "UpdateGenerationBody",
     "PostUpdateBody",
     "ZooHomeOut",
+    "ZooRealtime",
+    "ZooRealtimeSubjects",
     "DashboardOut",
     "ZooGenerationsOut",
     "ZooGenerationDetailOut",

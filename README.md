@@ -147,7 +147,7 @@ The `hanzo` package also exports these clients through `hanzo.zoo`. Python expos
 
 Read `sources`, `observed_at`, `history_truncated` and `next_cursor` before counting work. An unavailable source leaves activity unknown. A Science record marked `unverified_running` needs a fresh Compute observation. `historical_import` records describe past work.
 
-On a job, `target` is a requested placement and `claimed_worker` is the scheduler's binding. In Science attribution, `agent_model` describes the researcher and `model` identifies the subject when explicitly recorded. Treat declarations as unverified and skip conflicting attributions. An absent `autonomous` field means unknown.
+On a job, `target` is a requested placement and `claimed_worker` is the scheduler's binding. In Science attribution, `agent_host` identifies the reported research workstation. `agent_model` and `agent_model_revision` identify the software agent's model, while `model` identifies the research subject. Treat declarations as unverified and skip conflicting attributions. An absent `autonomous` field means unknown.
 
 Use the same filters with each returned cursor. Benchmarks support `compare`, `leaderboard` and `pareto` views. Keep protocols, cohorts, scoring modes and checkpoints separate.
 
