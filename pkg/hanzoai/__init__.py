@@ -95,6 +95,15 @@ _HOME = {
     "Zoo": "hanzoai.zoo",
     "AsyncZoo": "hanzoai.zoo",
     "ZooStreamEvent": "hanzoai.zoo",
+    "Post": "hanzoai.post",
+    "Plugins": "hanzoai.plugins",
+    "PLUGIN_KINDS": "hanzoai.plugins",
+    "Sync": "hanzoai.sync",
+    "Autopilot": "hanzoai.autopilot",
+    "Gpus": "hanzoai.gpus",
+    "GpuJob": "hanzoai.gpus",
+    "GpuProgress": "hanzoai.gpus",
+    "ResearchDispatchReceipt": "hanzoai.gpus",
 }
 
 #: The capability modules, reachable as `hanzoai.budget` and so on.
@@ -112,6 +121,11 @@ _MODULES = (
     "kb",
     "graph",
     "zoo",
+    "post",
+    "plugins",
+    "sync",
+    "autopilot",
+    "gpus",
     "usage",
     "stream",
 )
@@ -144,7 +158,16 @@ def __dir__() -> Any:
 if TYPE_CHECKING:  # what a type checker and an IDE see, without the import cost
     from hanzoai import cloud as cloud
     from hanzoai.kb import Doc as Doc, Links as Links, Connector as Connector
+    from hanzoai.zoo import Zoo as Zoo, AsyncZoo as AsyncZoo, ZooStreamEvent as ZooStreamEvent
+    from hanzoai.gpus import (
+        Gpus as Gpus,
+        GpuJob as GpuJob,
+        GpuProgress as GpuProgress,
+        ResearchDispatchReceipt as ResearchDispatchReceipt,
+    )
     from hanzoai.page import Page as Page
+    from hanzoai.post import Post as Post
+    from hanzoai.sync import Sync as Sync
     from hanzoai.wire import Reply as Reply
     from hanzoai.audit import Event as Event, Filter as Filter
     from hanzoai.grant import Grant as Grant
@@ -185,7 +208,6 @@ if TYPE_CHECKING:  # what a type checker and an IDE see, without the import cost
         Allowance as Allowance,
     )
     from hanzoai.client import Client as Client
-    from hanzoai.zoo import Zoo as Zoo, AsyncZoo as AsyncZoo, ZooStreamEvent as ZooStreamEvent
     from hanzoai.policy import Decision as Decision
     from hanzoai.search import Hit as Hit, Hits as Hits, Match as Match, Backend as Backend
     from hanzoai.stream import (
@@ -200,3 +222,5 @@ if TYPE_CHECKING:  # what a type checker and an IDE see, without the import cost
         stream_chat_completions as stream_chat_completions,
         astream_chat_completions as astream_chat_completions,
     )
+    from hanzoai.plugins import PLUGIN_KINDS as PLUGIN_KINDS, Plugins as Plugins
+    from hanzoai.autopilot import Autopilot as Autopilot

@@ -26,23 +26,23 @@ The token is HANZO_API_KEY, else `hanzo auth token`.
 
 from __future__ import annotations
 
-import argparse
-import json
 import os
-from pathlib import Path
 import re
 import sys
+import json
+import argparse
 from typing import Any, Iterable, NoReturn
+from pathlib import Path
 from urllib.parse import quote
 
-from .benchmark import Arena
-from .client import Research
-from .controller import AutonomousController, CampaignRegistry
-from .errors import Error, Missing
-from .protocol import LocalResearchLedger
-from .provenance import capture
-from .testing import impacted_benchmarks
 from .wire import dump, token
+from .client import Research
+from .errors import Error, Missing
+from .testing import impacted_benchmarks
+from .protocol import LocalResearchLedger
+from .benchmark import Arena
+from .controller import CampaignRegistry, AutonomousController
+from .provenance import capture
 
 KINDS = {"benchmark": "benchmarks", "study": "studies", "paper": "papers"}
 DEFAULT_LEDGER = os.path.expanduser("~/.hanzo/research")
@@ -334,6 +334,10 @@ def main(argv: Iterable[str] | None = None) -> int:
     s.add_argument("--ref", help="git ref, branch, or commit SHA")
     s.add_argument("--study", dest="study_id", help="study id to associate with this dispatch")
     s.add_argument("--experiment", dest="experiment_id", help="experiment id to associate with this dispatch")
+    s.add_argument("--zoo-family", dest="zoo_family", help="canonical Zoo model family (e.g. zen6, zen7, kai, satori)")
+    s.add_argument("--species", help="canonical Zoo top-level AI species (e.g. zen, kai, satori)")
+    s.add_argument("--lineage-id", dest="lineage_id", help="Zoo model lineage or specimen ancestry id")
+    s.add_argument("--hypothesis-id", dest="hypothesis_id", help="preregistered Science hypothesis id")
     s.add_argument("--budget-micro-usd", type=int, help="maximum budget in micro-USD (> 0)")
     s.add_argument("--timeout-seconds", type=int, help="maximum execution time in seconds (> 0)")
     s.add_argument("--idempotency-key", help="client-supplied key that prevents a duplicate launch")
@@ -793,6 +797,10 @@ def run(a: argparse.Namespace) -> Any:
             "ref": a.ref,
             "study_id": a.study_id,
             "experiment_id": a.experiment_id,
+            "zoo_family": a.zoo_family.strip().lower() if a.zoo_family else None,
+            "species": a.species.strip().lower() if a.species else None,
+            "lineage_id": a.lineage_id,
+            "hypothesis_id": a.hypothesis_id,
             "budget_micro_usd": a.budget_micro_usd,
             "timeout_seconds": a.timeout_seconds,
             "idempotency_key": a.idempotency_key,
