@@ -590,7 +590,7 @@ def recall_at_k(q: QueryEval, k: int) -> float:
     if not rel:
         return 0.0
     head = q.predicted[:k]
-    hits = sum(1 for p in head if p in rel)
+    hits = len(rel.intersection(head))
     return hits / len(rel)
 
 
@@ -599,7 +599,7 @@ def precision_at_k(q: QueryEval, k: int) -> float:
     head = q.predicted[:k]
     if not head:
         return 0.0
-    hits = sum(1 for p in head if p in rel)
+    hits = len(rel.intersection(head))
     return hits / len(head)
 
 
@@ -608,7 +608,11 @@ def ndcg_at_k(q: QueryEval, k: int) -> float:
 
     def dcg(slugs: list[str]) -> float:
         s = 0.0
+        seen: set[str] = set()
         for i, slug in enumerate(slugs):
+            if slug in seen:
+                continue
+            seen.add(slug)
             g = grades.get(slug, 0)
             s += (2 ** g - 1) / math.log2(i + 2)
         return s
