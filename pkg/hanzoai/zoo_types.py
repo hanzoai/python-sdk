@@ -7,6 +7,7 @@ from dataclasses import field, dataclass
 
 from hanzoai import zoo_records as records
 from hanzoai.wire import flag, rows, text, number, strings
+from hanzoai.zoo_chain import ChainOut as ChainOut, PoAIAnchor as PoAIAnchor
 from hanzoai.zoo_index import ScientificAttribution, run_page, run_attribution
 from hanzoai.zoo_records import SPECIES as SPECIES, ZooStreamEvent as ZooStreamEvent
 from hanzoai.zoo_release_types import (
@@ -831,38 +832,6 @@ class FederatedOut:
             total_rounds=number(b, "total_rounds"),
             aggregation=_dict(b.get("aggregation")),
             governance_url=text(b, "governance_url"),
-            raw=b,
-        )
-
-
-@dataclass(frozen=True)
-class ChainOut:
-    status: str = ""
-    cached: bool = False
-    fetched_at: str = ""
-    detail: str = ""
-    zoo_mainnet: Optional[Dict[str, Any]] = None
-    hanzo_mainnet: Optional[Dict[str, Any]] = None
-    qchain: Optional[Dict[str, Any]] = None
-    quasar: Optional[Dict[str, Any]] = None
-    poai_anchors: Tuple[Dict[str, Any], ...] = ()
-    governance: Dict[str, Any] = field(default_factory=dict)
-    raw: Dict[str, Any] = field(default_factory=dict)
-
-    @classmethod
-    def read(cls, body: Any) -> "ChainOut":
-        b = _dict(body)
-        return cls(
-            status=text(b, "status"),
-            cached=flag(b, "cached"),
-            fetched_at=text(b, "fetched_at"),
-            detail=text(b, "detail"),
-            zoo_mainnet=_dict(b.get("zoo_mainnet")) if isinstance(b.get("zoo_mainnet"), Mapping) else None,
-            hanzo_mainnet=_dict(b.get("hanzo_mainnet")) if isinstance(b.get("hanzo_mainnet"), Mapping) else None,
-            qchain=_dict(b.get("qchain")) if isinstance(b.get("qchain"), Mapping) else None,
-            quasar=_dict(b.get("quasar")) if isinstance(b.get("quasar"), Mapping) else None,
-            poai_anchors=tuple(_dict(a) for a in rows(b, "poai_anchors")),
-            governance=_dict(b.get("governance")),
             raw=b,
         )
 
