@@ -27,9 +27,10 @@ class O11yAlertStatus(BaseModel):
     O11yAlertStatus
     """ # noqa: E501
     inhibited_by: Optional[List[StrictStr]] = Field(default=None, alias="inhibitedBy")
+    muted_by: Optional[List[StrictStr]] = Field(default=None, alias="mutedBy")
     silenced_by: Optional[List[StrictStr]] = Field(default=None, alias="silencedBy")
     state: Optional[StrictStr] = None
-    __properties: ClassVar[List[str]] = ["inhibitedBy", "silencedBy", "state"]
+    __properties: ClassVar[List[str]] = ["inhibitedBy", "mutedBy", "silencedBy", "state"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -83,6 +84,7 @@ class O11yAlertStatus(BaseModel):
 
         _obj = cls.model_validate({
             "inhibitedBy": obj.get("inhibitedBy"),
+            "mutedBy": obj.get("mutedBy"),
             "silencedBy": obj.get("silencedBy"),
             "state": obj.get("state")
         })

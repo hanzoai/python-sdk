@@ -27,7 +27,7 @@ class ProjectProjectsRepo(BaseModel):
     ProjectProjectsRepo
     """ # noqa: E501
     branch: Optional[StrictStr] = Field(default=None, description="Branch is the ref a push has to touch for this project to rebuild. Pushes to any other branch are ignored.")
-    provider: Optional[StrictStr] = Field(default=None, description="Provider is the forge the URL was recognised as — it decides which webhook and which credential reach the repository, and is DERIVED from the URL rather than chosen by the caller.")
+    provider: Optional[StrictStr] = Field(default=None, description="Provider is Hanzo Factory the URL was recognised as — it decides which webhook and which credential reach the repository, and is DERIVED from the URL rather than chosen by the caller.")
     url: Optional[StrictStr] = Field(default=None, description="URL is the clone address of the repository this project builds from.")
     __properties: ClassVar[List[str]] = ["branch", "provider", "url"]
 

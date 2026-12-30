@@ -36,8 +36,8 @@ class AgentCodingChanges(BaseModel):
     head: Optional[StrictStr] = Field(default=None, description="Head is the run's own branch. Empty for a plan or a setup, which write none.")
     more_commits: Optional[StrictBool] = Field(default=None, description="MoreCommits says the branch carries more commits than the newest 250 that Commits lists.", alias="moreCommits")
     more_files: Optional[StrictBool] = Field(default=None, description="MoreFiles says the change is larger than one read answers — past 8 MiB of diff or 3000 files — so Files lists the files before that, and the last of them is marked truncated with the counts of the part read.", alias="moreFiles")
-    pull: Optional[AgentCodingPull] = Field(default=None, description="Pull is the run's pull request, or null while it has none. The forge's own is read whole; one proposed somewhere else — a repository the forge only mirrors from GitHub — is the address and number the run recorded, with its state, title and reviews empty.")
-    repo: Optional[StrictStr] = Field(default=None, description="Repo is the run's repository on the forge, owner/name.")
+    pull: Optional[AgentCodingPull] = Field(default=None, description="Pull is the run's pull request, or null while it has none. Hanzo Factory's own is read whole; one proposed somewhere else — a repository Hanzo Factory only mirrors from GitHub — is the address and number the run recorded, with its state, title and reviews empty.")
+    repo: Optional[StrictStr] = Field(default=None, description="Repo is the run's repository on Hanzo Factory, owner/name.")
     steers: Optional[List[AgentCodingSteered]] = Field(default=None, description="Steers are the instructions said to the run while no pod held it, oldest first, each queued until the run took it and delivered after. An instruction that reached a run directly is not here: its answer was the delivery.")
     __properties: ClassVar[List[str]] = ["base", "commits", "files", "head", "moreCommits", "moreFiles", "pull", "repo", "steers"]
 

@@ -17,8 +17,9 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
+from hanzoai.cloud.models.compute_compute_receipt_envelope import ComputeComputeReceiptEnvelope
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -27,8 +28,11 @@ class ComputeJobCanceled(BaseModel):
     ComputeJobCanceled
     """ # noqa: E501
     canceled: Optional[StrictStr] = Field(default=None, description="Canceled is the job id that was canceled.")
+    fencing_token: Optional[StrictInt] = Field(default=None, description="FencingToken is the authoritative post-cancel Quasar fencing epoch that fences out any active worker.")
+    lease_key: Optional[StrictStr] = Field(default=None, description="LeaseKey is the canonical Quasar job lease key that was fenced.")
+    receipt: Optional[ComputeComputeReceiptEnvelope] = Field(default=None, description="Receipt is the FIPS 204 ML-DSA-65 signed cancellation receipt.")
     run: Optional[StrictStr] = Field(default=None, description="Run is the run id the cancel was applied to.")
-    __properties: ClassVar[List[str]] = ["canceled", "run"]
+    __properties: ClassVar[List[str]] = ["canceled", "fencing_token", "lease_key", "receipt", "run"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -69,6 +73,9 @@ class ComputeJobCanceled(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of receipt
+        if self.receipt:
+            _dict['receipt'] = self.receipt.to_dict()
         return _dict
 
     @classmethod
@@ -82,6 +89,9 @@ class ComputeJobCanceled(BaseModel):
 
         _obj = cls.model_validate({
             "canceled": obj.get("canceled"),
+            "fencing_token": obj.get("fencing_token"),
+            "lease_key": obj.get("lease_key"),
+            "receipt": ComputeComputeReceiptEnvelope.from_dict(obj["receipt"]) if obj.get("receipt") is not None else None,
             "run": obj.get("run")
         })
         return _obj

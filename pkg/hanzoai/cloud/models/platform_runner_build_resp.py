@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from typing import Optional, Set
 from typing_extensions import Self
@@ -26,18 +26,29 @@ class PlatformRunnerBuildResp(BaseModel):
     """
     PlatformRunnerBuildResp
     """ # noqa: E501
+    artifacts: Optional[List[StrictStr]] = Field(default=None, description="Artifacts lists relative paths of files produced in OutputDir (bounded).")
     build_job_id: Optional[StrictStr] = Field(default=None, description="BuildJobID is the queued build's id, and what its progress is read by.", alias="buildJobId")
     digest: Optional[StrictStr] = Field(default=None, description="Digest is the pushed OCI manifest or index digest (`sha256:...`), populated once the build succeeds so callers can pin private and public images without a separate GHCR read:packages credential.")
+    duration_ms: Optional[StrictInt] = Field(default=None, description="DurationMS is the wall-clock duration of a native sandbox build in milliseconds.")
+    exit_code: Optional[StrictInt] = Field(default=None, description="ExitCode is the build process exit status on the native sandbox lane.")
     image: Optional[StrictStr] = Field(default=None, description="Image is the ref the image lane will push.")
     index: Optional[StrictStr] = Field(default=None, description="Index is the binaries.json URL the artifact lane will publish.")
+    lang: Optional[StrictStr] = Field(default=None, description="Lang is the canonical toolchain used on the native sandbox lane (bun, go, rust, or python).")
+    mode: Optional[StrictStr] = Field(default=None, description="Mode identifies the build execution lane: \"sandbox\" for warm native sandbox builds or \"buildkit\" for cluster BuildKit jobs.")
+    ok: Optional[StrictBool] = Field(default=None, description="Ok reports whether a synchronous native sandbox build exited with status 0. Omitted for asynchronous queued BuildKit jobs.")
+    output_dir: Optional[StrictStr] = Field(default=None, description="OutputDir is the detected output directory produced by a native sandbox build (for example out, dist, .next, build, target/release, or bin).")
+    peak_rss_kib: Optional[StrictInt] = Field(default=None, description="PeakRSSKiB is the peak resident set size of the build process in KiB when measurable inside the sandbox.")
     platforms: Optional[List[StrictStr]] = Field(default=None, description="Platforms are the architectures the image lane will publish, echoed back.")
     position: Optional[StrictInt] = Field(default=None, description="Position is the build's place in line while it is `queued`, from 1: how many builds start before it, and it, were nothing to finish meanwhile. Absent once it runs.")
     reason: Optional[StrictStr] = Field(default=None, description="Reason is why a failed build failed, as the cluster said it: the solve's error line (`error: failed to solve: ...`), a container waiting on what it cannot have, or the deadline.")
     runner_pool: Optional[StrictStr] = Field(default=None, description="RunnerPool is the runner class the build was placed on.", alias="runnerPool")
-    status: Optional[StrictStr] = Field(default=None, description="Status is `queued` while the build waits its turn, `building` once it runs, then `succeeded` or `failed`. The POST answers `queued`: a build that is accepted has not run. A build is never refused for the others running.")
+    session_id: Optional[StrictStr] = Field(default=None, description="SessionID is the warm tenant sandbox session id holding the build workspace and outputs for follow-up /v1/test or /v1/serve calls.")
+    status: Optional[StrictStr] = Field(default=None, description="Status is `queued` while the build waits its turn, `building` once it runs, then `succeeded` or `failed`. The POST answers `queued` on BuildKit or `succeeded`/`failed` on the synchronous sandbox lane.")
+    stderr: Optional[StrictStr] = Field(default=None, description="Stderr is the standard error captured from a native sandbox build.")
+    stdout: Optional[StrictStr] = Field(default=None, description="Stdout is the standard output captured from a native sandbox build.")
     tags: Optional[List[StrictStr]] = Field(default=None, description="Tags are the extra tags the image lane will write beside Image, onto the same manifest: the request's, deduplicated. This is the promise — a tag absent here will not be written.")
     target: Optional[StrictStr] = Field(default=None, description="Target is the multi-stage build target, echoed back.")
-    __properties: ClassVar[List[str]] = ["buildJobId", "digest", "image", "index", "platforms", "position", "reason", "runnerPool", "status", "tags", "target"]
+    __properties: ClassVar[List[str]] = ["artifacts", "buildJobId", "digest", "duration_ms", "exit_code", "image", "index", "lang", "mode", "ok", "output_dir", "peak_rss_kib", "platforms", "position", "reason", "runnerPool", "session_id", "status", "stderr", "stdout", "tags", "target"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -90,15 +101,26 @@ class PlatformRunnerBuildResp(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
+            "artifacts": obj.get("artifacts"),
             "buildJobId": obj.get("buildJobId"),
             "digest": obj.get("digest"),
+            "duration_ms": obj.get("duration_ms"),
+            "exit_code": obj.get("exit_code"),
             "image": obj.get("image"),
             "index": obj.get("index"),
+            "lang": obj.get("lang"),
+            "mode": obj.get("mode"),
+            "ok": obj.get("ok"),
+            "output_dir": obj.get("output_dir"),
+            "peak_rss_kib": obj.get("peak_rss_kib"),
             "platforms": obj.get("platforms"),
             "position": obj.get("position"),
             "reason": obj.get("reason"),
             "runnerPool": obj.get("runnerPool"),
+            "session_id": obj.get("session_id"),
             "status": obj.get("status"),
+            "stderr": obj.get("stderr"),
+            "stdout": obj.get("stdout"),
             "tags": obj.get("tags"),
             "target": obj.get("target")
         })

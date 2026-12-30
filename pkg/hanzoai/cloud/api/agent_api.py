@@ -22,6 +22,7 @@ from typing_extensions import Annotated
 from hanzoai.cloud.models.agent_activity_feed import AgentActivityFeed
 from hanzoai.cloud.models.agent_agent_detail import AgentAgentDetail
 from hanzoai.cloud.models.agent_agent_list import AgentAgentList
+from hanzoai.cloud.models.agent_agent_run_view import AgentAgentRunView
 from hanzoai.cloud.models.agent_agent_view import AgentAgentView
 from hanzoai.cloud.models.agent_answer_in import AgentAnswerIn
 from hanzoai.cloud.models.agent_answer_view import AgentAnswerView
@@ -85,6 +86,8 @@ from hanzoai.cloud.models.agent_session_detail import AgentSessionDetail
 from hanzoai.cloud.models.agent_session_list import AgentSessionList
 from hanzoai.cloud.models.agent_session_progress import AgentSessionProgress
 from hanzoai.cloud.models.agent_session_view import AgentSessionView
+from hanzoai.cloud.models.agent_session_wait_out import AgentSessionWaitOut
+from hanzoai.cloud.models.agent_sessions_stream_out import AgentSessionsStreamOut
 from hanzoai.cloud.models.agent_spend_view import AgentSpendView
 from hanzoai.cloud.models.agent_submit_brief_in import AgentSubmitBriefIn
 from hanzoai.cloud.models.agent_talk_in import AgentTalkIn
@@ -96,6 +99,7 @@ from hanzoai.cloud.models.agent_target_view import AgentTargetView
 from hanzoai.cloud.models.agent_tree_node import AgentTreeNode
 from hanzoai.cloud.models.agent_update_agent_in import AgentUpdateAgentIn
 from hanzoai.cloud.models.agent_update_group_in import AgentUpdateGroupIn
+from hanzoai.cloud.models.agent_wait_session_in import AgentWaitSessionIn
 
 from hanzoai.cloud.api_client import ApiClient, RequestSerialized
 from hanzoai.cloud.api_response import ApiResponse
@@ -4575,6 +4579,283 @@ class AgentApi:
 
 
     @validate_call
+    def get_agent_by_ref_runs_by_id(
+        self,
+        ref: Annotated[StrictStr, Field(description="Ref is the agent's public id or its org-unique name, from the path.")],
+        id: Annotated[StrictStr, Field(description="ID is the run's handle (\"run_...\"), from the path.")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> AgentAgentRunView:
+        """Returns one recorded run of a specific agent, scoped to the caller's own runs (the same visibility rule ListAgentRuns uses).
+
+        Returns one recorded run of a specific agent, scoped to the caller's own runs (the same visibility rule ListAgentRuns uses). Poll this after starting an async run with POST /v1/agent/{ref}/run {\"async\": true}.
+
+        :param ref: Ref is the agent's public id or its org-unique name, from the path. (required)
+        :type ref: str
+        :param id: ID is the run's handle (\"run_...\"), from the path. (required)
+        :type id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_agent_by_ref_runs_by_id_serialize(
+            ref=ref,
+            id=id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "AgentAgentRunView",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_agent_by_ref_runs_by_id_with_http_info(
+        self,
+        ref: Annotated[StrictStr, Field(description="Ref is the agent's public id or its org-unique name, from the path.")],
+        id: Annotated[StrictStr, Field(description="ID is the run's handle (\"run_...\"), from the path.")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[AgentAgentRunView]:
+        """Returns one recorded run of a specific agent, scoped to the caller's own runs (the same visibility rule ListAgentRuns uses).
+
+        Returns one recorded run of a specific agent, scoped to the caller's own runs (the same visibility rule ListAgentRuns uses). Poll this after starting an async run with POST /v1/agent/{ref}/run {\"async\": true}.
+
+        :param ref: Ref is the agent's public id or its org-unique name, from the path. (required)
+        :type ref: str
+        :param id: ID is the run's handle (\"run_...\"), from the path. (required)
+        :type id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_agent_by_ref_runs_by_id_serialize(
+            ref=ref,
+            id=id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "AgentAgentRunView",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_agent_by_ref_runs_by_id_without_preload_content(
+        self,
+        ref: Annotated[StrictStr, Field(description="Ref is the agent's public id or its org-unique name, from the path.")],
+        id: Annotated[StrictStr, Field(description="ID is the run's handle (\"run_...\"), from the path.")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Returns one recorded run of a specific agent, scoped to the caller's own runs (the same visibility rule ListAgentRuns uses).
+
+        Returns one recorded run of a specific agent, scoped to the caller's own runs (the same visibility rule ListAgentRuns uses). Poll this after starting an async run with POST /v1/agent/{ref}/run {\"async\": true}.
+
+        :param ref: Ref is the agent's public id or its org-unique name, from the path. (required)
+        :type ref: str
+        :param id: ID is the run's handle (\"run_...\"), from the path. (required)
+        :type id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_agent_by_ref_runs_by_id_serialize(
+            ref=ref,
+            id=id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "AgentAgentRunView",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_agent_by_ref_runs_by_id_serialize(
+        self,
+        ref,
+        id,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if ref is not None:
+            _path_params['ref'] = ref
+        if id is not None:
+            _path_params['id'] = id
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/agent/{ref}/runs/{id}',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
     def get_agent_by_ref_spend(
         self,
         ref: Annotated[StrictStr, Field(description="Ref is the agent's public id or its org-unique name.")],
@@ -7108,9 +7389,9 @@ class AgentApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> AgentCodingChanges:
-        """Returns what a coding run changed, read from the forge it pushed its branch to: the commits on its branch that the base does not have, newest first; the net change of the branch against its base, one entry per file with that file's patch; and its pull request with the reviews it has had, or null while it has none.
+        """Returns what a coding run changed, read from Hanzo Factory it pushed its branch to: the commits on its branch that the base does not have, newest first; the net change of the branch against its base, one entry per file with that file's patch; and its pull request with the reviews it has had, or null while it has none.
 
-        Returns what a coding run changed, read from the forge it pushed its branch to: the commits on its branch that the base does not have, newest first; the net change of the branch against its base, one entry per file with that file's patch; and its pull request with the reviews it has had, or null while it has none. `steers` lists the instructions said to the run while no pod held it, each queued until the run took it and delivered after.  A run whose branch is not on the forge yet — still working, or finished with nothing to change — answers with no commits, no files and no pull request. Every read is made as the caller, so a repository they cannot open on the forge is not found here either, whoever can see the run.  One answer is bounded, and says where it was cut rather than failing: the newest 250 commits (`moreCommits` when there are more), the change up to 8 MiB of diff or 3000 files (`moreFiles`, the last file marked truncated), and the first 50 reviews (`moreReviews`), each body up to 16 KiB and 256 KiB across them (`truncated` on a cut one). A caller has at most two of these reads in flight and is answered 429 past that; two asking for the same change at once share one read.
+        Returns what a coding run changed, read from Hanzo Factory it pushed its branch to: the commits on its branch that the base does not have, newest first; the net change of the branch against its base, one entry per file with that file's patch; and its pull request with the reviews it has had, or null while it has none. `steers` lists the instructions said to the run while no pod held it, each queued until the run took it and delivered after.  A run whose branch is not on Hanzo Factory yet — still working, or finished with nothing to change — answers with no commits, no files and no pull request. Every read is made as the caller, so a repository they cannot open on the forge is not found here either, whoever can see the run.  One answer is bounded, and says where it was cut rather than failing: the newest 250 commits (`moreCommits` when there are more), the change up to 8 MiB of diff or 3000 files (`moreFiles`, the last file marked truncated), and the first 50 reviews (`moreReviews`), each body up to 16 KiB and 256 KiB across them (`truncated` on a cut one). A caller has at most two of these reads in flight and is answered 429 past that; two asking for the same change at once share one read.
 
         :param session: Session is the run's handle — the sessionId POST /v1/agent/coding answered with — from the path. (required)
         :type session: str
@@ -7175,9 +7456,9 @@ class AgentApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[AgentCodingChanges]:
-        """Returns what a coding run changed, read from the forge it pushed its branch to: the commits on its branch that the base does not have, newest first; the net change of the branch against its base, one entry per file with that file's patch; and its pull request with the reviews it has had, or null while it has none.
+        """Returns what a coding run changed, read from Hanzo Factory it pushed its branch to: the commits on its branch that the base does not have, newest first; the net change of the branch against its base, one entry per file with that file's patch; and its pull request with the reviews it has had, or null while it has none.
 
-        Returns what a coding run changed, read from the forge it pushed its branch to: the commits on its branch that the base does not have, newest first; the net change of the branch against its base, one entry per file with that file's patch; and its pull request with the reviews it has had, or null while it has none. `steers` lists the instructions said to the run while no pod held it, each queued until the run took it and delivered after.  A run whose branch is not on the forge yet — still working, or finished with nothing to change — answers with no commits, no files and no pull request. Every read is made as the caller, so a repository they cannot open on the forge is not found here either, whoever can see the run.  One answer is bounded, and says where it was cut rather than failing: the newest 250 commits (`moreCommits` when there are more), the change up to 8 MiB of diff or 3000 files (`moreFiles`, the last file marked truncated), and the first 50 reviews (`moreReviews`), each body up to 16 KiB and 256 KiB across them (`truncated` on a cut one). A caller has at most two of these reads in flight and is answered 429 past that; two asking for the same change at once share one read.
+        Returns what a coding run changed, read from Hanzo Factory it pushed its branch to: the commits on its branch that the base does not have, newest first; the net change of the branch against its base, one entry per file with that file's patch; and its pull request with the reviews it has had, or null while it has none. `steers` lists the instructions said to the run while no pod held it, each queued until the run took it and delivered after.  A run whose branch is not on Hanzo Factory yet — still working, or finished with nothing to change — answers with no commits, no files and no pull request. Every read is made as the caller, so a repository they cannot open on the forge is not found here either, whoever can see the run.  One answer is bounded, and says where it was cut rather than failing: the newest 250 commits (`moreCommits` when there are more), the change up to 8 MiB of diff or 3000 files (`moreFiles`, the last file marked truncated), and the first 50 reviews (`moreReviews`), each body up to 16 KiB and 256 KiB across them (`truncated` on a cut one). A caller has at most two of these reads in flight and is answered 429 past that; two asking for the same change at once share one read.
 
         :param session: Session is the run's handle — the sessionId POST /v1/agent/coding answered with — from the path. (required)
         :type session: str
@@ -7242,9 +7523,9 @@ class AgentApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Returns what a coding run changed, read from the forge it pushed its branch to: the commits on its branch that the base does not have, newest first; the net change of the branch against its base, one entry per file with that file's patch; and its pull request with the reviews it has had, or null while it has none.
+        """Returns what a coding run changed, read from Hanzo Factory it pushed its branch to: the commits on its branch that the base does not have, newest first; the net change of the branch against its base, one entry per file with that file's patch; and its pull request with the reviews it has had, or null while it has none.
 
-        Returns what a coding run changed, read from the forge it pushed its branch to: the commits on its branch that the base does not have, newest first; the net change of the branch against its base, one entry per file with that file's patch; and its pull request with the reviews it has had, or null while it has none. `steers` lists the instructions said to the run while no pod held it, each queued until the run took it and delivered after.  A run whose branch is not on the forge yet — still working, or finished with nothing to change — answers with no commits, no files and no pull request. Every read is made as the caller, so a repository they cannot open on the forge is not found here either, whoever can see the run.  One answer is bounded, and says where it was cut rather than failing: the newest 250 commits (`moreCommits` when there are more), the change up to 8 MiB of diff or 3000 files (`moreFiles`, the last file marked truncated), and the first 50 reviews (`moreReviews`), each body up to 16 KiB and 256 KiB across them (`truncated` on a cut one). A caller has at most two of these reads in flight and is answered 429 past that; two asking for the same change at once share one read.
+        Returns what a coding run changed, read from Hanzo Factory it pushed its branch to: the commits on its branch that the base does not have, newest first; the net change of the branch against its base, one entry per file with that file's patch; and its pull request with the reviews it has had, or null while it has none. `steers` lists the instructions said to the run while no pod held it, each queued until the run took it and delivered after.  A run whose branch is not on Hanzo Factory yet — still working, or finished with nothing to change — answers with no commits, no files and no pull request. Every read is made as the caller, so a repository they cannot open on the forge is not found here either, whoever can see the run.  One answer is bounded, and says where it was cut rather than failing: the newest 250 commits (`moreCommits` when there are more), the change up to 8 MiB of diff or 3000 files (`moreFiles`, the last file marked truncated), and the first 50 reviews (`moreReviews`), each body up to 16 KiB and 256 KiB across them (`truncated` on a cut one). A caller has at most two of these reads in flight and is answered 429 past that; two asking for the same change at once share one read.
 
         :param session: Session is the run's handle — the sessionId POST /v1/agent/coding answered with — from the path. (required)
         :type session: str
@@ -7371,9 +7652,9 @@ class AgentApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> AgentCodingTree:
-        """Lists one directory of a coding run's repository, one level down with directories first: at the run's own branch once the forge holds it, and at the branch it started from until then — `ref` says which.
+        """Lists one directory of a coding run's repository, one level down with directories first: at the run's own branch once Hanzo Factory holds it, and at the branch it started from until then — `ref` says which.
 
-        Lists one directory of a coding run's repository, one level down with directories first: at the run's own branch once the forge holds it, and at the branch it started from until then — `ref` says which. Walk down a level at a time; an empty path is the root.
+        Lists one directory of a coding run's repository, one level down with directories first: at the run's own branch once Hanzo Factory holds it, and at the branch it started from until then — `ref` says which. Walk down a level at a time; an empty path is the root.
 
         :param session: Session is the run's handle, from the path. (required)
         :type session: str
@@ -7442,9 +7723,9 @@ class AgentApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[AgentCodingTree]:
-        """Lists one directory of a coding run's repository, one level down with directories first: at the run's own branch once the forge holds it, and at the branch it started from until then — `ref` says which.
+        """Lists one directory of a coding run's repository, one level down with directories first: at the run's own branch once Hanzo Factory holds it, and at the branch it started from until then — `ref` says which.
 
-        Lists one directory of a coding run's repository, one level down with directories first: at the run's own branch once the forge holds it, and at the branch it started from until then — `ref` says which. Walk down a level at a time; an empty path is the root.
+        Lists one directory of a coding run's repository, one level down with directories first: at the run's own branch once Hanzo Factory holds it, and at the branch it started from until then — `ref` says which. Walk down a level at a time; an empty path is the root.
 
         :param session: Session is the run's handle, from the path. (required)
         :type session: str
@@ -7513,9 +7794,9 @@ class AgentApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Lists one directory of a coding run's repository, one level down with directories first: at the run's own branch once the forge holds it, and at the branch it started from until then — `ref` says which.
+        """Lists one directory of a coding run's repository, one level down with directories first: at the run's own branch once Hanzo Factory holds it, and at the branch it started from until then — `ref` says which.
 
-        Lists one directory of a coding run's repository, one level down with directories first: at the run's own branch once the forge holds it, and at the branch it started from until then — `ref` says which. Walk down a level at a time; an empty path is the root.
+        Lists one directory of a coding run's repository, one level down with directories first: at the run's own branch once Hanzo Factory holds it, and at the branch it started from until then — `ref` says which. Walk down a level at a time; an empty path is the root.
 
         :param session: Session is the run's handle, from the path. (required)
         :type session: str
@@ -8937,7 +9218,7 @@ class AgentApi:
     def get_agent_runs(
         self,
         limit: Annotated[Optional[StrictInt], Field(description="Limit caps how many runs come back, newest first. Absent, zero or out of range (1..200) reads as 50.")] = None,
-        status: Annotated[Optional[StrictStr], Field(description="Status keeps only runs with this outcome (\"ok\" or \"error\"). Empty keeps both. It is the filter an operator reaches for first — \"show me what broke\" — and answering it here rather than by paging the whole history client-side is the difference between a usable feed and a download.")] = None,
+        status: Annotated[Optional[StrictStr], Field(description="Status keeps only runs with this state (\"running\", \"ok\", or \"error\"). Empty keeps all. It is the filter an operator reaches for first — \"show me what broke\" — and answering it here rather than by paging the whole history client-side is the difference between a usable feed and a download.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -8957,7 +9238,7 @@ class AgentApi:
 
         :param limit: Limit caps how many runs come back, newest first. Absent, zero or out of range (1..200) reads as 50.
         :type limit: int
-        :param status: Status keeps only runs with this outcome (\"ok\" or \"error\"). Empty keeps both. It is the filter an operator reaches for first — \"show me what broke\" — and answering it here rather than by paging the whole history client-side is the difference between a usable feed and a download.
+        :param status: Status keeps only runs with this state (\"running\", \"ok\", or \"error\"). Empty keeps all. It is the filter an operator reaches for first — \"show me what broke\" — and answering it here rather than by paging the whole history client-side is the difference between a usable feed and a download.
         :type status: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -9008,7 +9289,7 @@ class AgentApi:
     def get_agent_runs_with_http_info(
         self,
         limit: Annotated[Optional[StrictInt], Field(description="Limit caps how many runs come back, newest first. Absent, zero or out of range (1..200) reads as 50.")] = None,
-        status: Annotated[Optional[StrictStr], Field(description="Status keeps only runs with this outcome (\"ok\" or \"error\"). Empty keeps both. It is the filter an operator reaches for first — \"show me what broke\" — and answering it here rather than by paging the whole history client-side is the difference between a usable feed and a download.")] = None,
+        status: Annotated[Optional[StrictStr], Field(description="Status keeps only runs with this state (\"running\", \"ok\", or \"error\"). Empty keeps all. It is the filter an operator reaches for first — \"show me what broke\" — and answering it here rather than by paging the whole history client-side is the difference between a usable feed and a download.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -9028,7 +9309,7 @@ class AgentApi:
 
         :param limit: Limit caps how many runs come back, newest first. Absent, zero or out of range (1..200) reads as 50.
         :type limit: int
-        :param status: Status keeps only runs with this outcome (\"ok\" or \"error\"). Empty keeps both. It is the filter an operator reaches for first — \"show me what broke\" — and answering it here rather than by paging the whole history client-side is the difference between a usable feed and a download.
+        :param status: Status keeps only runs with this state (\"running\", \"ok\", or \"error\"). Empty keeps all. It is the filter an operator reaches for first — \"show me what broke\" — and answering it here rather than by paging the whole history client-side is the difference between a usable feed and a download.
         :type status: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -9079,7 +9360,7 @@ class AgentApi:
     def get_agent_runs_without_preload_content(
         self,
         limit: Annotated[Optional[StrictInt], Field(description="Limit caps how many runs come back, newest first. Absent, zero or out of range (1..200) reads as 50.")] = None,
-        status: Annotated[Optional[StrictStr], Field(description="Status keeps only runs with this outcome (\"ok\" or \"error\"). Empty keeps both. It is the filter an operator reaches for first — \"show me what broke\" — and answering it here rather than by paging the whole history client-side is the difference between a usable feed and a download.")] = None,
+        status: Annotated[Optional[StrictStr], Field(description="Status keeps only runs with this state (\"running\", \"ok\", or \"error\"). Empty keeps all. It is the filter an operator reaches for first — \"show me what broke\" — and answering it here rather than by paging the whole history client-side is the difference between a usable feed and a download.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -9099,7 +9380,7 @@ class AgentApi:
 
         :param limit: Limit caps how many runs come back, newest first. Absent, zero or out of range (1..200) reads as 50.
         :type limit: int
-        :param status: Status keeps only runs with this outcome (\"ok\" or \"error\"). Empty keeps both. It is the filter an operator reaches for first — \"show me what broke\" — and answering it here rather than by paging the whole history client-side is the difference between a usable feed and a download.
+        :param status: Status keeps only runs with this state (\"running\", \"ok\", or \"error\"). Empty keeps all. It is the filter an operator reaches for first — \"show me what broke\" — and answering it here rather than by paging the whole history client-side is the difference between a usable feed and a download.
         :type status: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -9199,6 +9480,268 @@ class AgentApi:
         return self.api_client.param_serialize(
             method='GET',
             resource_path='/v1/agent/runs',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_agent_runs_by_id(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the run's handle (\"run_...\"), from the path.")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> AgentAgentRunView:
+        """Returns one recorded agent run by id in the caller's org, scoped to the caller's own runs.
+
+        Returns one recorded agent run by id in the caller's org, scoped to the caller's own runs. Poll this after starting an async run with POST /v1/agent/{ref}/run {\"async\": true}.
+
+        :param id: ID is the run's handle (\"run_...\"), from the path. (required)
+        :type id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_agent_runs_by_id_serialize(
+            id=id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "AgentAgentRunView",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_agent_runs_by_id_with_http_info(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the run's handle (\"run_...\"), from the path.")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[AgentAgentRunView]:
+        """Returns one recorded agent run by id in the caller's org, scoped to the caller's own runs.
+
+        Returns one recorded agent run by id in the caller's org, scoped to the caller's own runs. Poll this after starting an async run with POST /v1/agent/{ref}/run {\"async\": true}.
+
+        :param id: ID is the run's handle (\"run_...\"), from the path. (required)
+        :type id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_agent_runs_by_id_serialize(
+            id=id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "AgentAgentRunView",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_agent_runs_by_id_without_preload_content(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the run's handle (\"run_...\"), from the path.")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Returns one recorded agent run by id in the caller's org, scoped to the caller's own runs.
+
+        Returns one recorded agent run by id in the caller's org, scoped to the caller's own runs. Poll this after starting an async run with POST /v1/agent/{ref}/run {\"async\": true}.
+
+        :param id: ID is the run's handle (\"run_...\"), from the path. (required)
+        :type id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_agent_runs_by_id_serialize(
+            id=id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "AgentAgentRunView",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_agent_runs_by_id_serialize(
+        self,
+        id,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if id is not None:
+            _path_params['id'] = id
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/agent/runs/{id}',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
@@ -10995,6 +11538,8 @@ class AgentApi:
     @validate_call
     def get_agent_sessions_stream(
         self,
+        root: Annotated[Optional[StrictStr], Field(description="Root optionally scopes replayed events to one subagent tree root session ID.")] = None,
+        after: Annotated[Optional[StrictStr], Field(description="After optionally replays only stored events with seq strictly greater than this integer.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -11007,11 +11552,15 @@ class AgentApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> None:
-        """Live session and event updates for the caller's org, as Server-Sent Events.
+    ) -> AgentSessionsStreamOut:
+        """Returns visibility-filtered session event replay (when ?after or Last-Event-ID is provided) plus the canonical binary ZAP realtime subscription metadata (/v1/zap + /v1/ws) for live session and event updates in the caller's validated org.
 
-        Holds the connection open as text/event-stream and pushes a frame each time the org's registry moves: an `event: session` frame carrying the same session shape the list and detail reads answer with (a registration, an update, or a login-manager revoke tearing a session down), and an `event: event` frame carrying one appended turn (with `id: <seq>`). Optional ?root=<session id> narrows the feed to a single subagent tree, and optional ?after=<seq> (or the `Last-Event-ID` request header) replays stored events with `seq > after` in order before streaming live updates without duplicates.  Requires a validated principal carrying an org: 401 without a principal, 403 without an org. Org-scoped fail-closed: the bus filters on tenant before it fans out, so a subscriber only ever receives its own org's updates, and ?root= narrows that further but can never widen it. Within the org a subscriber receives what GET /v1/agent/sessions/{id} would show them: a member the frames of the sessions they opened, an org admin or a SuperAdmin the org's.  Delivery is best-effort and the GET reads remain the source of truth. A subscriber that falls more than 256 frames behind is DROPPED — its channel is closed and the stream ends — so one stuck dashboard can never back-pressure a session write; the client reconnects and re-reads the session endpoints to resynchronise. A `: ping` comment every 25 seconds holds the connection open through proxies and is how a departed client is noticed.
+        Returns visibility-filtered session event replay (when ?after or Last-Event-ID is provided) plus the canonical binary ZAP realtime subscription metadata (/v1/zap + /v1/ws) for live session and event updates in the caller's validated org. Fail-closed: 401 without a principal, 403 without an org, 400 for an invalid cursor.
 
+        :param root: Root optionally scopes replayed events to one subagent tree root session ID.
+        :type root: str
+        :param after: After optionally replays only stored events with seq strictly greater than this integer.
+        :type after: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -11035,6 +11584,8 @@ class AgentApi:
         """ # noqa: E501
 
         _param = self._get_agent_sessions_stream_serialize(
+            root=root,
+            after=after,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -11042,6 +11593,7 @@ class AgentApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
+            '200': "AgentSessionsStreamOut",
         }
         response_data = self.api_client.call_api(
             *_param,
@@ -11057,6 +11609,8 @@ class AgentApi:
     @validate_call
     def get_agent_sessions_stream_with_http_info(
         self,
+        root: Annotated[Optional[StrictStr], Field(description="Root optionally scopes replayed events to one subagent tree root session ID.")] = None,
+        after: Annotated[Optional[StrictStr], Field(description="After optionally replays only stored events with seq strictly greater than this integer.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -11069,11 +11623,15 @@ class AgentApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[None]:
-        """Live session and event updates for the caller's org, as Server-Sent Events.
+    ) -> ApiResponse[AgentSessionsStreamOut]:
+        """Returns visibility-filtered session event replay (when ?after or Last-Event-ID is provided) plus the canonical binary ZAP realtime subscription metadata (/v1/zap + /v1/ws) for live session and event updates in the caller's validated org.
 
-        Holds the connection open as text/event-stream and pushes a frame each time the org's registry moves: an `event: session` frame carrying the same session shape the list and detail reads answer with (a registration, an update, or a login-manager revoke tearing a session down), and an `event: event` frame carrying one appended turn (with `id: <seq>`). Optional ?root=<session id> narrows the feed to a single subagent tree, and optional ?after=<seq> (or the `Last-Event-ID` request header) replays stored events with `seq > after` in order before streaming live updates without duplicates.  Requires a validated principal carrying an org: 401 without a principal, 403 without an org. Org-scoped fail-closed: the bus filters on tenant before it fans out, so a subscriber only ever receives its own org's updates, and ?root= narrows that further but can never widen it. Within the org a subscriber receives what GET /v1/agent/sessions/{id} would show them: a member the frames of the sessions they opened, an org admin or a SuperAdmin the org's.  Delivery is best-effort and the GET reads remain the source of truth. A subscriber that falls more than 256 frames behind is DROPPED — its channel is closed and the stream ends — so one stuck dashboard can never back-pressure a session write; the client reconnects and re-reads the session endpoints to resynchronise. A `: ping` comment every 25 seconds holds the connection open through proxies and is how a departed client is noticed.
+        Returns visibility-filtered session event replay (when ?after or Last-Event-ID is provided) plus the canonical binary ZAP realtime subscription metadata (/v1/zap + /v1/ws) for live session and event updates in the caller's validated org. Fail-closed: 401 without a principal, 403 without an org, 400 for an invalid cursor.
 
+        :param root: Root optionally scopes replayed events to one subagent tree root session ID.
+        :type root: str
+        :param after: After optionally replays only stored events with seq strictly greater than this integer.
+        :type after: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -11097,6 +11655,8 @@ class AgentApi:
         """ # noqa: E501
 
         _param = self._get_agent_sessions_stream_serialize(
+            root=root,
+            after=after,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -11104,6 +11664,7 @@ class AgentApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
+            '200': "AgentSessionsStreamOut",
         }
         response_data = self.api_client.call_api(
             *_param,
@@ -11119,6 +11680,8 @@ class AgentApi:
     @validate_call
     def get_agent_sessions_stream_without_preload_content(
         self,
+        root: Annotated[Optional[StrictStr], Field(description="Root optionally scopes replayed events to one subagent tree root session ID.")] = None,
+        after: Annotated[Optional[StrictStr], Field(description="After optionally replays only stored events with seq strictly greater than this integer.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -11132,10 +11695,14 @@ class AgentApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Live session and event updates for the caller's org, as Server-Sent Events.
+        """Returns visibility-filtered session event replay (when ?after or Last-Event-ID is provided) plus the canonical binary ZAP realtime subscription metadata (/v1/zap + /v1/ws) for live session and event updates in the caller's validated org.
 
-        Holds the connection open as text/event-stream and pushes a frame each time the org's registry moves: an `event: session` frame carrying the same session shape the list and detail reads answer with (a registration, an update, or a login-manager revoke tearing a session down), and an `event: event` frame carrying one appended turn (with `id: <seq>`). Optional ?root=<session id> narrows the feed to a single subagent tree, and optional ?after=<seq> (or the `Last-Event-ID` request header) replays stored events with `seq > after` in order before streaming live updates without duplicates.  Requires a validated principal carrying an org: 401 without a principal, 403 without an org. Org-scoped fail-closed: the bus filters on tenant before it fans out, so a subscriber only ever receives its own org's updates, and ?root= narrows that further but can never widen it. Within the org a subscriber receives what GET /v1/agent/sessions/{id} would show them: a member the frames of the sessions they opened, an org admin or a SuperAdmin the org's.  Delivery is best-effort and the GET reads remain the source of truth. A subscriber that falls more than 256 frames behind is DROPPED — its channel is closed and the stream ends — so one stuck dashboard can never back-pressure a session write; the client reconnects and re-reads the session endpoints to resynchronise. A `: ping` comment every 25 seconds holds the connection open through proxies and is how a departed client is noticed.
+        Returns visibility-filtered session event replay (when ?after or Last-Event-ID is provided) plus the canonical binary ZAP realtime subscription metadata (/v1/zap + /v1/ws) for live session and event updates in the caller's validated org. Fail-closed: 401 without a principal, 403 without an org, 400 for an invalid cursor.
 
+        :param root: Root optionally scopes replayed events to one subagent tree root session ID.
+        :type root: str
+        :param after: After optionally replays only stored events with seq strictly greater than this integer.
+        :type after: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -11159,6 +11726,8 @@ class AgentApi:
         """ # noqa: E501
 
         _param = self._get_agent_sessions_stream_serialize(
+            root=root,
+            after=after,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -11166,6 +11735,7 @@ class AgentApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
+            '200': "AgentSessionsStreamOut",
         }
         response_data = self.api_client.call_api(
             *_param,
@@ -11176,6 +11746,8 @@ class AgentApi:
 
     def _get_agent_sessions_stream_serialize(
         self,
+        root,
+        after,
         _request_auth,
         _content_type,
         _headers,
@@ -11198,11 +11770,27 @@ class AgentApi:
 
         # process the path parameters
         # process the query parameters
+        if root is not None:
+            
+            _query_params.append(('root', root))
+            
+        if after is not None:
+            
+            _query_params.append(('after', after))
+            
         # process the header parameters
         # process the form parameters
         # process the body parameter
 
 
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
 
 
         # authentication setting
@@ -16795,7 +17383,7 @@ class AgentApi:
     ) -> AgentCodingMerged:
         """Merges a coding run's pull request into the branch it proposes into, on the forge the run pushed to, and answers the pull request after.
 
-        Merges a coding run's pull request into the branch it proposes into, on the forge the run pushed to, and answers the pull request after.  The caller must be able to read the run: its person, or an admin of its org. What lands is the run's branch at the commit the forge holds when this asks — a push after that is refused, not merged unseen — and nothing is forced: a pull request that conflicts, was closed, or that a rule on its base keeps from merging is 409 with the forge's reason. One already merged answers as it is. `requestId`, or the Idempotency-Key header, makes a retry the same request, answered as the first was; the same id with another request is 422.
+        Merges a coding run's pull request into the branch it proposes into, on the forge the run pushed to, and answers the pull request after.  The caller must be able to read the run: its person, or an admin of its org. What lands is the run's branch at the commit Hanzo Factory holds when this asks — a push after that is refused, not merged unseen — and nothing is forced: a pull request that conflicts, was closed, or that a rule on its base keeps from merging is 409 with Hanzo Factory's reason. One already merged answers as it is. `requestId`, or the Idempotency-Key header, makes a retry the same request, answered as the first was; the same id with another request is 422.
 
         :param session: Session is the run's handle, from the path. (required)
         :type session: str
@@ -16870,7 +17458,7 @@ class AgentApi:
     ) -> ApiResponse[AgentCodingMerged]:
         """Merges a coding run's pull request into the branch it proposes into, on the forge the run pushed to, and answers the pull request after.
 
-        Merges a coding run's pull request into the branch it proposes into, on the forge the run pushed to, and answers the pull request after.  The caller must be able to read the run: its person, or an admin of its org. What lands is the run's branch at the commit the forge holds when this asks — a push after that is refused, not merged unseen — and nothing is forced: a pull request that conflicts, was closed, or that a rule on its base keeps from merging is 409 with the forge's reason. One already merged answers as it is. `requestId`, or the Idempotency-Key header, makes a retry the same request, answered as the first was; the same id with another request is 422.
+        Merges a coding run's pull request into the branch it proposes into, on the forge the run pushed to, and answers the pull request after.  The caller must be able to read the run: its person, or an admin of its org. What lands is the run's branch at the commit Hanzo Factory holds when this asks — a push after that is refused, not merged unseen — and nothing is forced: a pull request that conflicts, was closed, or that a rule on its base keeps from merging is 409 with Hanzo Factory's reason. One already merged answers as it is. `requestId`, or the Idempotency-Key header, makes a retry the same request, answered as the first was; the same id with another request is 422.
 
         :param session: Session is the run's handle, from the path. (required)
         :type session: str
@@ -16945,7 +17533,7 @@ class AgentApi:
     ) -> RESTResponseType:
         """Merges a coding run's pull request into the branch it proposes into, on the forge the run pushed to, and answers the pull request after.
 
-        Merges a coding run's pull request into the branch it proposes into, on the forge the run pushed to, and answers the pull request after.  The caller must be able to read the run: its person, or an admin of its org. What lands is the run's branch at the commit the forge holds when this asks — a push after that is refused, not merged unseen — and nothing is forced: a pull request that conflicts, was closed, or that a rule on its base keeps from merging is 409 with the forge's reason. One already merged answers as it is. `requestId`, or the Idempotency-Key header, makes a retry the same request, answered as the first was; the same id with another request is 422.
+        Merges a coding run's pull request into the branch it proposes into, on the forge the run pushed to, and answers the pull request after.  The caller must be able to read the run: its person, or an admin of its org. What lands is the run's branch at the commit Hanzo Factory holds when this asks — a push after that is refused, not merged unseen — and nothing is forced: a pull request that conflicts, was closed, or that a rule on its base keeps from merging is 409 with Hanzo Factory's reason. One already merged answers as it is. `requestId`, or the Idempotency-Key header, makes a retry the same request, answered as the first was; the same id with another request is 422.
 
         :param session: Session is the run's handle, from the path. (required)
         :type session: str
@@ -21635,6 +22223,296 @@ class AgentApi:
         return self.api_client.param_serialize(
             method='POST',
             resource_path='/v1/agent/sessions/{id}/stop',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def post_agent_sessions_by_id_wait(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the session to wait on, from the path (also accepts sessionId, session_id, or session in JSON).")],
+        agent_wait_session_in: AgentWaitSessionIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> AgentSessionWaitOut:
+        """Waits for a session to reach a terminal status (done, error, or stopped) or until timeoutSeconds elapses (default 50s, max 55s), then returns the session's status, final summary, latest assistant message, and any error.
+
+        Waits for a session to reach a terminal status (done, error, or stopped) or until timeoutSeconds elapses (default 50s, max 55s), then returns the session's status, final summary, latest assistant message, and any error. Use this after create_agent_coding instead of tight polling loops.
+
+        :param id: ID is the session to wait on, from the path (also accepts sessionId, session_id, or session in JSON). (required)
+        :type id: str
+        :param agent_wait_session_in: (required)
+        :type agent_wait_session_in: AgentWaitSessionIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_agent_sessions_by_id_wait_serialize(
+            id=id,
+            agent_wait_session_in=agent_wait_session_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "AgentSessionWaitOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_agent_sessions_by_id_wait_with_http_info(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the session to wait on, from the path (also accepts sessionId, session_id, or session in JSON).")],
+        agent_wait_session_in: AgentWaitSessionIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[AgentSessionWaitOut]:
+        """Waits for a session to reach a terminal status (done, error, or stopped) or until timeoutSeconds elapses (default 50s, max 55s), then returns the session's status, final summary, latest assistant message, and any error.
+
+        Waits for a session to reach a terminal status (done, error, or stopped) or until timeoutSeconds elapses (default 50s, max 55s), then returns the session's status, final summary, latest assistant message, and any error. Use this after create_agent_coding instead of tight polling loops.
+
+        :param id: ID is the session to wait on, from the path (also accepts sessionId, session_id, or session in JSON). (required)
+        :type id: str
+        :param agent_wait_session_in: (required)
+        :type agent_wait_session_in: AgentWaitSessionIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_agent_sessions_by_id_wait_serialize(
+            id=id,
+            agent_wait_session_in=agent_wait_session_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "AgentSessionWaitOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_agent_sessions_by_id_wait_without_preload_content(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the session to wait on, from the path (also accepts sessionId, session_id, or session in JSON).")],
+        agent_wait_session_in: AgentWaitSessionIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Waits for a session to reach a terminal status (done, error, or stopped) or until timeoutSeconds elapses (default 50s, max 55s), then returns the session's status, final summary, latest assistant message, and any error.
+
+        Waits for a session to reach a terminal status (done, error, or stopped) or until timeoutSeconds elapses (default 50s, max 55s), then returns the session's status, final summary, latest assistant message, and any error. Use this after create_agent_coding instead of tight polling loops.
+
+        :param id: ID is the session to wait on, from the path (also accepts sessionId, session_id, or session in JSON). (required)
+        :type id: str
+        :param agent_wait_session_in: (required)
+        :type agent_wait_session_in: AgentWaitSessionIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_agent_sessions_by_id_wait_serialize(
+            id=id,
+            agent_wait_session_in=agent_wait_session_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "AgentSessionWaitOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_agent_sessions_by_id_wait_serialize(
+        self,
+        id,
+        agent_wait_session_in,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if id is not None:
+            _path_params['id'] = id
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if agent_wait_session_in is not None:
+            _body_params = agent_wait_session_in
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/agent/sessions/{id}/wait',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,

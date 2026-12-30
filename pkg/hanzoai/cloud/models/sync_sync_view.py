@@ -33,13 +33,14 @@ class SyncSyncView(BaseModel):
     direction: Optional[StrictStr] = Field(default=None, description="Direction is which way work flows: \"both\", \"pull\" (target ← source), \"push\" (source → target), or \"off\" — which keeps the link declared and moves nothing.")
     id: Optional[StrictStr] = Field(default=None, description="ID is the link's handle, derived from its source and target — which is what makes re-declaring the same pair an update rather than a duplicate.")
     kind: Optional[StrictStr] = Field(default=None, description="Kind is what is being synced. \"git\" today; the field exists so a storage or database link is a value here rather than a second route family.")
-    native: Optional[SyncNativeView] = Field(default=None, description="Native is the repo link's copy on the forge: where it lives and how it stands. Absent for an account link, and absent when the forge could not be read — an unread forge is not reported as a healthy one.")
+    native: Optional[SyncNativeView] = Field(default=None, description="Native is the repo link's copy on Hanzo Factory: where it lives and how it stands. Absent for an account link, and absent when Hanzo Factory could not be read — an unread forge is not reported as a healthy one.")
+    refused: Optional[StrictStr] = Field(default=None, description="Refused is why the engine would not reach one of the link's endpoints the last time it tried, as \"source: \" or \"target: \" and one of a fixed set of reasons — a locator naming another host, a namespace that is not the org's — so the link moves nothing until it is fixed. Absent once a reconcile reaches both.")
     scope: Optional[StrictStr] = Field(default=None, description="Scope is \"repo\" for a link to one repository, or \"account\" for a link to a whole GitHub account, which declares a repo link for every repository the account holds — the ones created later included.")
     source: Optional[SyncEndpointView] = Field(default=None, description="Source is the side read FROM on a pull.")
     target: Optional[SyncEndpointView] = Field(default=None, description="Target is the side written TO on a push.")
-    trigger: Optional[StrictStr] = Field(default=None, description="Trigger is what starts a reconcile: \"webhook\" (the provider tells us), \"poll\" (we ask on a schedule), or \"manual\" (only an explicit call).")
+    trigger: Optional[StrictStr] = Field(default=None, description="Trigger is what starts a reconcile: \"webhook\" (the provider tells us) or \"manual\" (only an explicit /run or on-demand refresh=true call).")
     updated_at: Optional[StrictStr] = Field(default=None, description="UpdatedAt is bumped by every reconcile, so it reads as the LAST-SYNCED time rather than the last edit. Absent until the first one runs.", alias="updatedAt")
-    __properties: ClassVar[List[str]] = ["actor", "createdAt", "direction", "id", "kind", "native", "scope", "source", "target", "trigger", "updatedAt"]
+    __properties: ClassVar[List[str]] = ["actor", "createdAt", "direction", "id", "kind", "native", "refused", "scope", "source", "target", "trigger", "updatedAt"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -107,6 +108,7 @@ class SyncSyncView(BaseModel):
             "id": obj.get("id"),
             "kind": obj.get("kind"),
             "native": SyncNativeView.from_dict(obj["native"]) if obj.get("native") is not None else None,
+            "refused": obj.get("refused"),
             "scope": obj.get("scope"),
             "source": SyncEndpointView.from_dict(obj["source"]) if obj.get("source") is not None else None,
             "target": SyncEndpointView.from_dict(obj["target"]) if obj.get("target") is not None else None,

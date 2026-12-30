@@ -27,12 +27,14 @@ class SandboxSandboxIn(BaseModel):
     SandboxSandboxIn
     """ # noqa: E501
     var_class: Optional[StrictStr] = Field(default=None, description="Class is what the sandbox is FOR: \"exec\" for a code-interpreter call, \"dev\" for a workspace bound to a project, \"desktop\" for one with a screen. It decides the image, the working directory and the isolation.", alias="class")
-    cluster: Optional[StrictStr] = Field(default=None, description="Cluster names one of the org's attached clusters to run the sandbox on — the fleet-local name it was registered under. Empty runs on the home cluster. The named cluster must carry the sandbox namespace and the visor runtime class; a name the org has not attached is 404.")
+    cluster: Optional[StrictStr] = Field(default=None, description="Cluster names one of the org's attached clusters to run the sandbox on — the fleet-local name it was registered under. Empty runs on the home cluster. The named cluster must carry the sandbox namespace and the required vm runtime class. An unknown cluster returns 404.")
     image: Optional[StrictStr] = Field(default=None, description="Image overrides the image the class would pick. Honoured only for a caller the policy admits, and the sandbox that comes back names the image it GOT.")
+    network: Optional[StrictStr] = Field(default=None, description="Network selects the sandbox's networking mode: \"\" for the standard isolated sandbox, or \"zt\" for a native Hanzo Zero Trust dark microVM mediated by an ephemeral zt-tunnel sidecar. Empty falls back to the deployment default.")
     project: Optional[StrictStr] = Field(default=None, description="Project binds the sandbox to one of the org's projects. Required for a dev or desktop class, which are single-attach per project; an exec sandbox carries none.")
-    runtime: Optional[StrictStr] = Field(default=None, description="Runtime asks for an isolation: runc, visor, kata-clh or kata-fc. It is a REQUEST, not a guarantee — the sandbox that comes back carries the runtime it was actually given, which is the field to read.")
+    runtime: Optional[StrictStr] = Field(default=None, description="Runtime must be canonical \"vm\" (handler hanzo-vm). Visor, raw runsc, and Kata are retired.")
     ttl_sec: Optional[StrictInt] = Field(default=None, description="TTLSec is how long the lease runs before the reaper may take it, in seconds. Zero takes the class's own default.", alias="ttlSec")
-    __properties: ClassVar[List[str]] = ["class", "cluster", "image", "project", "runtime", "ttlSec"]
+    zt_services: Optional[List[StrictStr]] = Field(default=None, description="ZTServices lists the org-scoped .zt service names (for example \"api.myorg\" or \"api.myorg.zt\") the sandbox is permitted to dial through its zt-tunnel sidecar. Refused when network is not \"zt\".", alias="ztServices")
+    __properties: ClassVar[List[str]] = ["class", "cluster", "image", "network", "project", "runtime", "ttlSec", "ztServices"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -88,9 +90,11 @@ class SandboxSandboxIn(BaseModel):
             "class": obj.get("class"),
             "cluster": obj.get("cluster"),
             "image": obj.get("image"),
+            "network": obj.get("network"),
             "project": obj.get("project"),
             "runtime": obj.get("runtime"),
-            "ttlSec": obj.get("ttlSec")
+            "ttlSec": obj.get("ttlSec"),
+            "ztServices": obj.get("ztServices")
         })
         return _obj
 

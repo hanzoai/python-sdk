@@ -29,9 +29,10 @@ class FormOptions(BaseModel):
     identity: Optional[StrictStr] = Field(default=None, description="Identity is who a response is from when nobody is signed in. claimed (the default): an address typed into an email field is the respondent's CLAIM, filed on the CRM marked unverified, on the person it names only when the CRM already holds them and without changing them; it joins no list and is mailed no welcome, and a list's consent is asked by the double opt-in instead. verified: only a signed-in respondent (their token) is anyone; a typed address is an answer and nothing more. A signed-in respondent is verified under either.")
     language: Optional[StrictStr] = Field(default=None, description="Language is the form's language, a tag like en or pt-BR. Default en.")
     mode: Optional[StrictStr] = Field(default=None, description="Mode is one (a question at a time, the default) or all (every question at once).")
+    origins: Optional[List[StrictStr]] = None
     progress: Optional[StrictBool] = Field(default=None, description="Progress is whether the renderer shows a progress bar.")
     visibility: Optional[StrictStr] = Field(default=None, description="Visibility is public (answerable at its public address by anyone) or private (not served there). Default public.")
-    __properties: ClassVar[List[str]] = ["identity", "language", "mode", "progress", "visibility"]
+    __properties: ClassVar[List[str]] = ["identity", "language", "mode", "origins", "progress", "visibility"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -87,6 +88,7 @@ class FormOptions(BaseModel):
             "identity": obj.get("identity"),
             "language": obj.get("language"),
             "mode": obj.get("mode"),
+            "origins": obj.get("origins"),
             "progress": obj.get("progress"),
             "visibility": obj.get("visibility")
         })

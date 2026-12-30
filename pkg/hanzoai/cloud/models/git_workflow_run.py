@@ -29,7 +29,7 @@ class GitWorkflowRun(BaseModel):
     GitWorkflowRun
     """ # noqa: E501
     actor: Optional[StrictStr] = Field(default=None, description="Actor is who caused it.")
-    attempt: Optional[StrictInt] = Field(default=None, description="Attempt counts the forge's re-runs of this run, from 1.")
+    attempt: Optional[StrictInt] = Field(default=None, description="Attempt counts Hanzo Factory's re-runs of this run, from 1.")
     commit: Optional[StrictStr] = Field(default=None, description="Commit is the commit being run, in full.")
     created_at: Optional[StrictInt] = Field(default=None, description="CreatedAt is when the run was opened, in unix seconds.", alias="createdAt")
     ended_at: Optional[datetime] = Field(default=None, description="EndedAt is when it finished, RFC 3339; absent until it has.", alias="endedAt")
@@ -40,10 +40,10 @@ class GitWorkflowRun(BaseModel):
     ref: Optional[StrictStr] = Field(default=None, description="Ref is the full ref, e.g. \"refs/heads/main\".")
     repo: Optional[StrictStr] = Field(default=None, description="Repo is the repository the run is for.")
     started_at: Optional[datetime] = Field(default=None, description="StartedAt is when it started executing, RFC 3339; absent until it has.", alias="startedAt")
-    status: Optional[StrictStr] = Field(default=None, description="Status is waiting, running, success, failure, cancelled or skipped: waiting until a runner takes it (or, on the forge, while a job it needs is still going), running while it executes, and then how it ended.")
-    title: Optional[StrictStr] = Field(default=None, description="Title is the run's display title on the forge, usually its commit's subject.")
+    status: Optional[StrictStr] = Field(default=None, description="Status is waiting, running, success, failure, cancelled or skipped: waiting until a runner takes it (or, on Hanzo Factory, while a job it needs is still going), running while it executes, and then how it ended.")
+    title: Optional[StrictStr] = Field(default=None, description="Title is the run's display title on Hanzo Factory, usually its commit's subject.")
     updated_at: Optional[StrictInt] = Field(default=None, description="UpdatedAt is when its status last changed, in unix seconds.", alias="updatedAt")
-    url: Optional[StrictStr] = Field(default=None, description="URL is the run's page on the forge.")
+    url: Optional[StrictStr] = Field(default=None, description="URL is the run's page on Hanzo Factory.")
     workflow: Optional[StrictStr] = Field(default=None, description="Workflow is the path of the document being run, e.g. \".hanzo/workflows/ci.yml\".")
     __properties: ClassVar[List[str]] = ["actor", "attempt", "commit", "createdAt", "endedAt", "event", "id", "jobs", "number", "ref", "repo", "startedAt", "status", "title", "updatedAt", "url", "workflow"]
 

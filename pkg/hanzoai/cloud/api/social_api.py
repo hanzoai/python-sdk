@@ -35,6 +35,7 @@ from hanzoai.cloud.models.social_post_create_in import SocialPostCreateIn
 from hanzoai.cloud.models.social_post_create_out import SocialPostCreateOut
 from hanzoai.cloud.models.social_post_item import SocialPostItem
 from hanzoai.cloud.models.social_post_list import SocialPostList
+from hanzoai.cloud.models.social_post_patch_in import SocialPostPatchIn
 from hanzoai.cloud.models.social_post_update_in import SocialPostUpdateIn
 from hanzoai.cloud.models.social_social_account import SocialSocialAccount
 from hanzoai.cloud.models.social_social_account_body import SocialSocialAccountBody
@@ -343,9 +344,9 @@ class SocialApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> None:
-        """Removes one social post record from the caller's organization.
+        """Removes one post record from the caller's organization.
 
-        Removes one social post record from the caller's organization.
+        Removes one post record from the caller's organization.
 
         :param id: ID is the post identifier from the URL path. (required)
         :type id: str
@@ -410,9 +411,9 @@ class SocialApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[None]:
-        """Removes one social post record from the caller's organization.
+        """Removes one post record from the caller's organization.
 
-        Removes one social post record from the caller's organization.
+        Removes one post record from the caller's organization.
 
         :param id: ID is the post identifier from the URL path. (required)
         :type id: str
@@ -477,9 +478,9 @@ class SocialApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Removes one social post record from the caller's organization.
+        """Removes one post record from the caller's organization.
 
-        Removes one social post record from the caller's organization.
+        Removes one post record from the caller's organization.
 
         :param id: ID is the post identifier from the URL path. (required)
         :type id: str
@@ -2445,7 +2446,7 @@ class SocialApi:
     @validate_call
     def get_post(
         self,
-        status: Annotated[Optional[StrictStr], Field(description="Status keeps only posts in one state (draft, scheduled, published, failed, or mirrored).")] = None,
+        status: Annotated[Optional[StrictStr], Field(description="Status keeps only posts in one state (draft, scheduled, published, or failed).")] = None,
         channel: Annotated[Optional[StrictStr], Field(description="Channel keeps only posts targeting one social network (for example \"x\" or \"linkedin\").")] = None,
         account_id: Annotated[Optional[StrictStr], Field(description="AccountID keeps only posts targeting or published by one specific connected channel ID.")] = None,
         group: Annotated[Optional[StrictStr], Field(description="Group keeps only posts belonging to one employee or brand channel group (for example \"Antje Worring\" or \"Hanzo AI\").")] = None,
@@ -2463,11 +2464,11 @@ class SocialApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> SocialPostList:
-        """Returns the caller organization's social posts, optionally filtered by status, network channel, specific channel ID (`accountId`), or employee/brand `group`.
+        """Returns the caller organization's posts, optionally filtered by status, network channel, specific channel ID (`accountId`), or employee/brand `group`.
 
-        Returns the caller organization's social posts, optionally filtered by status, network channel, specific channel ID (`accountId`), or employee/brand `group`.
+        Returns the caller organization's posts, optionally filtered by status, network channel, specific channel ID (`accountId`), or employee/brand `group`.
 
-        :param status: Status keeps only posts in one state (draft, scheduled, published, failed, or mirrored).
+        :param status: Status keeps only posts in one state (draft, scheduled, published, or failed).
         :type status: str
         :param channel: Channel keeps only posts targeting one social network (for example \"x\" or \"linkedin\").
         :type channel: str
@@ -2528,7 +2529,7 @@ class SocialApi:
     @validate_call
     def get_post_with_http_info(
         self,
-        status: Annotated[Optional[StrictStr], Field(description="Status keeps only posts in one state (draft, scheduled, published, failed, or mirrored).")] = None,
+        status: Annotated[Optional[StrictStr], Field(description="Status keeps only posts in one state (draft, scheduled, published, or failed).")] = None,
         channel: Annotated[Optional[StrictStr], Field(description="Channel keeps only posts targeting one social network (for example \"x\" or \"linkedin\").")] = None,
         account_id: Annotated[Optional[StrictStr], Field(description="AccountID keeps only posts targeting or published by one specific connected channel ID.")] = None,
         group: Annotated[Optional[StrictStr], Field(description="Group keeps only posts belonging to one employee or brand channel group (for example \"Antje Worring\" or \"Hanzo AI\").")] = None,
@@ -2546,11 +2547,11 @@ class SocialApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[SocialPostList]:
-        """Returns the caller organization's social posts, optionally filtered by status, network channel, specific channel ID (`accountId`), or employee/brand `group`.
+        """Returns the caller organization's posts, optionally filtered by status, network channel, specific channel ID (`accountId`), or employee/brand `group`.
 
-        Returns the caller organization's social posts, optionally filtered by status, network channel, specific channel ID (`accountId`), or employee/brand `group`.
+        Returns the caller organization's posts, optionally filtered by status, network channel, specific channel ID (`accountId`), or employee/brand `group`.
 
-        :param status: Status keeps only posts in one state (draft, scheduled, published, failed, or mirrored).
+        :param status: Status keeps only posts in one state (draft, scheduled, published, or failed).
         :type status: str
         :param channel: Channel keeps only posts targeting one social network (for example \"x\" or \"linkedin\").
         :type channel: str
@@ -2611,7 +2612,7 @@ class SocialApi:
     @validate_call
     def get_post_without_preload_content(
         self,
-        status: Annotated[Optional[StrictStr], Field(description="Status keeps only posts in one state (draft, scheduled, published, failed, or mirrored).")] = None,
+        status: Annotated[Optional[StrictStr], Field(description="Status keeps only posts in one state (draft, scheduled, published, or failed).")] = None,
         channel: Annotated[Optional[StrictStr], Field(description="Channel keeps only posts targeting one social network (for example \"x\" or \"linkedin\").")] = None,
         account_id: Annotated[Optional[StrictStr], Field(description="AccountID keeps only posts targeting or published by one specific connected channel ID.")] = None,
         group: Annotated[Optional[StrictStr], Field(description="Group keeps only posts belonging to one employee or brand channel group (for example \"Antje Worring\" or \"Hanzo AI\").")] = None,
@@ -2629,11 +2630,11 @@ class SocialApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Returns the caller organization's social posts, optionally filtered by status, network channel, specific channel ID (`accountId`), or employee/brand `group`.
+        """Returns the caller organization's posts, optionally filtered by status, network channel, specific channel ID (`accountId`), or employee/brand `group`.
 
-        Returns the caller organization's social posts, optionally filtered by status, network channel, specific channel ID (`accountId`), or employee/brand `group`.
+        Returns the caller organization's posts, optionally filtered by status, network channel, specific channel ID (`accountId`), or employee/brand `group`.
 
-        :param status: Status keeps only posts in one state (draft, scheduled, published, failed, or mirrored).
+        :param status: Status keeps only posts in one state (draft, scheduled, published, or failed).
         :type status: str
         :param channel: Channel keeps only posts targeting one social network (for example \"x\" or \"linkedin\").
         :type channel: str
@@ -2791,9 +2792,9 @@ class SocialApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> SocialPostItem:
-        """Returns one social post by id for the caller's organization.
+        """Returns one post by id for the caller's organization.
 
-        Returns one social post by id for the caller's organization.
+        Returns one post by id for the caller's organization.
 
         :param id: ID is the post identifier from the URL path. (required)
         :type id: str
@@ -2858,9 +2859,9 @@ class SocialApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[SocialPostItem]:
-        """Returns one social post by id for the caller's organization.
+        """Returns one post by id for the caller's organization.
 
-        Returns one social post by id for the caller's organization.
+        Returns one post by id for the caller's organization.
 
         :param id: ID is the post identifier from the URL path. (required)
         :type id: str
@@ -2925,9 +2926,9 @@ class SocialApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Returns one social post by id for the caller's organization.
+        """Returns one post by id for the caller's organization.
 
-        Returns one social post by id for the caller's organization.
+        Returns one post by id for the caller's organization.
 
         :param id: ID is the post identifier from the URL path. (required)
         :type id: str
@@ -3283,6 +3284,304 @@ class SocialApi:
         return self.api_client.param_serialize(
             method='GET',
             resource_path='/v1/post/{id}/analytics',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_post_channels(
+        self,
+        provider: Annotated[Optional[StrictStr], Field(description="Provider keeps only channels on the named network (for example \"x\" or \"linkedin\"). Omit for all networks.")] = None,
+        group: Annotated[Optional[StrictStr], Field(description="Group keeps only channels belonging to the named employee or brand group (matching groupId or case-insensitive groupName).")] = None,
+        limit: Annotated[Optional[StrictStr], Field(description="Limit bounds the maximum number of channels returned (default 200, max 1000).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> SocialChannelList:
+        """Returns the caller organization's connected publishing channels, optionally filtered by provider (`?provider=x`) or employee/brand group (`?group=Hanzo%20AI`).
+
+        Returns the caller organization's connected publishing channels, optionally filtered by provider (`?provider=x`) or employee/brand group (`?group=Hanzo%20AI`).
+
+        :param provider: Provider keeps only channels on the named network (for example \"x\" or \"linkedin\"). Omit for all networks.
+        :type provider: str
+        :param group: Group keeps only channels belonging to the named employee or brand group (matching groupId or case-insensitive groupName).
+        :type group: str
+        :param limit: Limit bounds the maximum number of channels returned (default 200, max 1000).
+        :type limit: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_post_channels_serialize(
+            provider=provider,
+            group=group,
+            limit=limit,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "SocialChannelList",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_post_channels_with_http_info(
+        self,
+        provider: Annotated[Optional[StrictStr], Field(description="Provider keeps only channels on the named network (for example \"x\" or \"linkedin\"). Omit for all networks.")] = None,
+        group: Annotated[Optional[StrictStr], Field(description="Group keeps only channels belonging to the named employee or brand group (matching groupId or case-insensitive groupName).")] = None,
+        limit: Annotated[Optional[StrictStr], Field(description="Limit bounds the maximum number of channels returned (default 200, max 1000).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[SocialChannelList]:
+        """Returns the caller organization's connected publishing channels, optionally filtered by provider (`?provider=x`) or employee/brand group (`?group=Hanzo%20AI`).
+
+        Returns the caller organization's connected publishing channels, optionally filtered by provider (`?provider=x`) or employee/brand group (`?group=Hanzo%20AI`).
+
+        :param provider: Provider keeps only channels on the named network (for example \"x\" or \"linkedin\"). Omit for all networks.
+        :type provider: str
+        :param group: Group keeps only channels belonging to the named employee or brand group (matching groupId or case-insensitive groupName).
+        :type group: str
+        :param limit: Limit bounds the maximum number of channels returned (default 200, max 1000).
+        :type limit: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_post_channels_serialize(
+            provider=provider,
+            group=group,
+            limit=limit,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "SocialChannelList",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_post_channels_without_preload_content(
+        self,
+        provider: Annotated[Optional[StrictStr], Field(description="Provider keeps only channels on the named network (for example \"x\" or \"linkedin\"). Omit for all networks.")] = None,
+        group: Annotated[Optional[StrictStr], Field(description="Group keeps only channels belonging to the named employee or brand group (matching groupId or case-insensitive groupName).")] = None,
+        limit: Annotated[Optional[StrictStr], Field(description="Limit bounds the maximum number of channels returned (default 200, max 1000).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Returns the caller organization's connected publishing channels, optionally filtered by provider (`?provider=x`) or employee/brand group (`?group=Hanzo%20AI`).
+
+        Returns the caller organization's connected publishing channels, optionally filtered by provider (`?provider=x`) or employee/brand group (`?group=Hanzo%20AI`).
+
+        :param provider: Provider keeps only channels on the named network (for example \"x\" or \"linkedin\"). Omit for all networks.
+        :type provider: str
+        :param group: Group keeps only channels belonging to the named employee or brand group (matching groupId or case-insensitive groupName).
+        :type group: str
+        :param limit: Limit bounds the maximum number of channels returned (default 200, max 1000).
+        :type limit: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_post_channels_serialize(
+            provider=provider,
+            group=group,
+            limit=limit,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "SocialChannelList",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_post_channels_serialize(
+        self,
+        provider,
+        group,
+        limit,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        if provider is not None:
+            
+            _query_params.append(('provider', provider))
+            
+        if group is not None:
+            
+            _query_params.append(('group', group))
+            
+        if limit is not None:
+            
+            _query_params.append(('limit', limit))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/post/channels',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
@@ -5126,6 +5425,296 @@ class SocialApi:
 
 
     @validate_call
+    def patch_post_by_id(
+        self,
+        id: StrictStr,
+        social_post_patch_in: SocialPostPatchIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> SocialPostItem:
+        """Partially updates one post's content, target channel, schedule, status, or media while preserving omitted fields.
+
+        Partially updates one post's content, target channel, schedule, status, or media while preserving omitted fields.
+
+        :param id: (required)
+        :type id: str
+        :param social_post_patch_in: (required)
+        :type social_post_patch_in: SocialPostPatchIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._patch_post_by_id_serialize(
+            id=id,
+            social_post_patch_in=social_post_patch_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "SocialPostItem",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def patch_post_by_id_with_http_info(
+        self,
+        id: StrictStr,
+        social_post_patch_in: SocialPostPatchIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[SocialPostItem]:
+        """Partially updates one post's content, target channel, schedule, status, or media while preserving omitted fields.
+
+        Partially updates one post's content, target channel, schedule, status, or media while preserving omitted fields.
+
+        :param id: (required)
+        :type id: str
+        :param social_post_patch_in: (required)
+        :type social_post_patch_in: SocialPostPatchIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._patch_post_by_id_serialize(
+            id=id,
+            social_post_patch_in=social_post_patch_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "SocialPostItem",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def patch_post_by_id_without_preload_content(
+        self,
+        id: StrictStr,
+        social_post_patch_in: SocialPostPatchIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Partially updates one post's content, target channel, schedule, status, or media while preserving omitted fields.
+
+        Partially updates one post's content, target channel, schedule, status, or media while preserving omitted fields.
+
+        :param id: (required)
+        :type id: str
+        :param social_post_patch_in: (required)
+        :type social_post_patch_in: SocialPostPatchIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._patch_post_by_id_serialize(
+            id=id,
+            social_post_patch_in=social_post_patch_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "SocialPostItem",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _patch_post_by_id_serialize(
+        self,
+        id,
+        social_post_patch_in,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if id is not None:
+            _path_params['id'] = id
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if social_post_patch_in is not None:
+            _body_params = social_post_patch_in
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='PATCH',
+            resource_path='/v1/post/{id}',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
     def post_channel_connect(
         self,
         social_channel_connect_in: SocialChannelConnectIn,
@@ -6213,257 +6802,6 @@ class SocialApi:
 
 
     @validate_call
-    def post_social_ingest_postiz_by_ingesttoken(
-        self,
-        ingest_token: StrictStr,
-        _request_timeout: Union[
-            None,
-            Annotated[StrictFloat, Field(gt=0)],
-            Tuple[
-                Annotated[StrictFloat, Field(gt=0)],
-                Annotated[StrictFloat, Field(gt=0)]
-            ]
-        ] = None,
-        _request_auth: Optional[Dict[StrictStr, Any]] = None,
-        _content_type: Optional[StrictStr] = None,
-        _headers: Optional[Dict[StrictStr, Any]] = None,
-        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> None:
-        """Adapts ingestPostiz to a zip handler: it reads the bearer-free path token, decodes the body, and delegates.
-
-        Adapts ingestPostiz to a zip handler: it reads the bearer-free path token, decodes the body, and delegates. It runs outside Bridge auth because the token IS the credential — no org, no bearer, nothing to validate upstream.
-
-        :param ingest_token: (required)
-        :type ingest_token: str
-        :param _request_timeout: timeout setting for this request. If one
-                                 number provided, it will be total request
-                                 timeout. It can also be a pair (tuple) of
-                                 (connection, read) timeouts.
-        :type _request_timeout: int, tuple(int, int), optional
-        :param _request_auth: set to override the auth_settings for an a single
-                              request; this effectively ignores the
-                              authentication in the spec for a single request.
-        :type _request_auth: dict, optional
-        :param _content_type: force content-type for the request.
-        :type _content_type: str, Optional
-        :param _headers: set to override the headers for a single
-                         request; this effectively ignores the headers
-                         in the spec for a single request.
-        :type _headers: dict, optional
-        :param _host_index: set to override the host_index for a single
-                            request; this effectively ignores the host_index
-                            in the spec for a single request.
-        :type _host_index: int, optional
-        :return: Returns the result object.
-        """ # noqa: E501
-
-        _param = self._post_social_ingest_postiz_by_ingesttoken_serialize(
-            ingest_token=ingest_token,
-            _request_auth=_request_auth,
-            _content_type=_content_type,
-            _headers=_headers,
-            _host_index=_host_index
-        )
-
-        _response_types_map: Dict[str, Optional[str]] = {
-        }
-        response_data = self.api_client.call_api(
-            *_param,
-            _request_timeout=_request_timeout
-        )
-        response_data.read()
-        return self.api_client.response_deserialize(
-            response_data=response_data,
-            response_types_map=_response_types_map,
-        ).data
-
-
-    @validate_call
-    def post_social_ingest_postiz_by_ingesttoken_with_http_info(
-        self,
-        ingest_token: StrictStr,
-        _request_timeout: Union[
-            None,
-            Annotated[StrictFloat, Field(gt=0)],
-            Tuple[
-                Annotated[StrictFloat, Field(gt=0)],
-                Annotated[StrictFloat, Field(gt=0)]
-            ]
-        ] = None,
-        _request_auth: Optional[Dict[StrictStr, Any]] = None,
-        _content_type: Optional[StrictStr] = None,
-        _headers: Optional[Dict[StrictStr, Any]] = None,
-        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[None]:
-        """Adapts ingestPostiz to a zip handler: it reads the bearer-free path token, decodes the body, and delegates.
-
-        Adapts ingestPostiz to a zip handler: it reads the bearer-free path token, decodes the body, and delegates. It runs outside Bridge auth because the token IS the credential — no org, no bearer, nothing to validate upstream.
-
-        :param ingest_token: (required)
-        :type ingest_token: str
-        :param _request_timeout: timeout setting for this request. If one
-                                 number provided, it will be total request
-                                 timeout. It can also be a pair (tuple) of
-                                 (connection, read) timeouts.
-        :type _request_timeout: int, tuple(int, int), optional
-        :param _request_auth: set to override the auth_settings for an a single
-                              request; this effectively ignores the
-                              authentication in the spec for a single request.
-        :type _request_auth: dict, optional
-        :param _content_type: force content-type for the request.
-        :type _content_type: str, Optional
-        :param _headers: set to override the headers for a single
-                         request; this effectively ignores the headers
-                         in the spec for a single request.
-        :type _headers: dict, optional
-        :param _host_index: set to override the host_index for a single
-                            request; this effectively ignores the host_index
-                            in the spec for a single request.
-        :type _host_index: int, optional
-        :return: Returns the result object.
-        """ # noqa: E501
-
-        _param = self._post_social_ingest_postiz_by_ingesttoken_serialize(
-            ingest_token=ingest_token,
-            _request_auth=_request_auth,
-            _content_type=_content_type,
-            _headers=_headers,
-            _host_index=_host_index
-        )
-
-        _response_types_map: Dict[str, Optional[str]] = {
-        }
-        response_data = self.api_client.call_api(
-            *_param,
-            _request_timeout=_request_timeout
-        )
-        response_data.read()
-        return self.api_client.response_deserialize(
-            response_data=response_data,
-            response_types_map=_response_types_map,
-        )
-
-
-    @validate_call
-    def post_social_ingest_postiz_by_ingesttoken_without_preload_content(
-        self,
-        ingest_token: StrictStr,
-        _request_timeout: Union[
-            None,
-            Annotated[StrictFloat, Field(gt=0)],
-            Tuple[
-                Annotated[StrictFloat, Field(gt=0)],
-                Annotated[StrictFloat, Field(gt=0)]
-            ]
-        ] = None,
-        _request_auth: Optional[Dict[StrictStr, Any]] = None,
-        _content_type: Optional[StrictStr] = None,
-        _headers: Optional[Dict[StrictStr, Any]] = None,
-        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> RESTResponseType:
-        """Adapts ingestPostiz to a zip handler: it reads the bearer-free path token, decodes the body, and delegates.
-
-        Adapts ingestPostiz to a zip handler: it reads the bearer-free path token, decodes the body, and delegates. It runs outside Bridge auth because the token IS the credential — no org, no bearer, nothing to validate upstream.
-
-        :param ingest_token: (required)
-        :type ingest_token: str
-        :param _request_timeout: timeout setting for this request. If one
-                                 number provided, it will be total request
-                                 timeout. It can also be a pair (tuple) of
-                                 (connection, read) timeouts.
-        :type _request_timeout: int, tuple(int, int), optional
-        :param _request_auth: set to override the auth_settings for an a single
-                              request; this effectively ignores the
-                              authentication in the spec for a single request.
-        :type _request_auth: dict, optional
-        :param _content_type: force content-type for the request.
-        :type _content_type: str, Optional
-        :param _headers: set to override the headers for a single
-                         request; this effectively ignores the headers
-                         in the spec for a single request.
-        :type _headers: dict, optional
-        :param _host_index: set to override the host_index for a single
-                            request; this effectively ignores the host_index
-                            in the spec for a single request.
-        :type _host_index: int, optional
-        :return: Returns the result object.
-        """ # noqa: E501
-
-        _param = self._post_social_ingest_postiz_by_ingesttoken_serialize(
-            ingest_token=ingest_token,
-            _request_auth=_request_auth,
-            _content_type=_content_type,
-            _headers=_headers,
-            _host_index=_host_index
-        )
-
-        _response_types_map: Dict[str, Optional[str]] = {
-        }
-        response_data = self.api_client.call_api(
-            *_param,
-            _request_timeout=_request_timeout
-        )
-        return response_data.response
-
-
-    def _post_social_ingest_postiz_by_ingesttoken_serialize(
-        self,
-        ingest_token,
-        _request_auth,
-        _content_type,
-        _headers,
-        _host_index,
-    ) -> RequestSerialized:
-
-        _host = None
-
-        _collection_formats: Dict[str, str] = {
-        }
-
-        _path_params: Dict[str, str] = {}
-        _query_params: List[Tuple[str, str]] = []
-        _header_params: Dict[str, Optional[str]] = _headers or {}
-        _form_params: List[Tuple[str, str]] = []
-        _files: Dict[
-            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
-        ] = {}
-        _body_params: Optional[bytes] = None
-
-        # process the path parameters
-        if ingest_token is not None:
-            _path_params['ingestToken'] = ingest_token
-        # process the query parameters
-        # process the header parameters
-        # process the form parameters
-        # process the body parameter
-
-
-
-
-        # authentication setting
-        _auth_settings: List[str] = [
-            'bearer'
-        ]
-
-        return self.api_client.param_serialize(
-            method='POST',
-            resource_path='/v1/social/ingest/postiz/{ingestToken}',
-            path_params=_path_params,
-            query_params=_query_params,
-            header_params=_header_params,
-            body=_body_params,
-            post_params=_form_params,
-            files=_files,
-            auth_settings=_auth_settings,
-            collection_formats=_collection_formats,
-            _host=_host,
-            _request_auth=_request_auth
-        )
-
-
-
-
-    @validate_call
     def post_social_posts(
         self,
         social_social_post_body: SocialSocialPostBody,
@@ -7308,9 +7646,9 @@ class SocialApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> SocialChannelItem:
-        """Assigns a channel to an employee or brand group (or clears the group when empty), keeping /v1/channel and post.hanzo.ai sidebar groups synchronized.
+        """Assigns a channel to an employee or brand group (or clears the group when empty).
 
-        Assigns a channel to an employee or brand group (or clears the group when empty), keeping /v1/channel and post.hanzo.ai sidebar groups synchronized.
+        Assigns a channel to an employee or brand group (or clears the group when empty).
 
         :param id: (required)
         :type id: str
@@ -7379,9 +7717,9 @@ class SocialApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[SocialChannelItem]:
-        """Assigns a channel to an employee or brand group (or clears the group when empty), keeping /v1/channel and post.hanzo.ai sidebar groups synchronized.
+        """Assigns a channel to an employee or brand group (or clears the group when empty).
 
-        Assigns a channel to an employee or brand group (or clears the group when empty), keeping /v1/channel and post.hanzo.ai sidebar groups synchronized.
+        Assigns a channel to an employee or brand group (or clears the group when empty).
 
         :param id: (required)
         :type id: str
@@ -7450,9 +7788,9 @@ class SocialApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Assigns a channel to an employee or brand group (or clears the group when empty), keeping /v1/channel and post.hanzo.ai sidebar groups synchronized.
+        """Assigns a channel to an employee or brand group (or clears the group when empty).
 
-        Assigns a channel to an employee or brand group (or clears the group when empty), keeping /v1/channel and post.hanzo.ai sidebar groups synchronized.
+        Assigns a channel to an employee or brand group (or clears the group when empty).
 
         :param id: (required)
         :type id: str
@@ -7598,9 +7936,9 @@ class SocialApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> SocialPostItem:
-        """Replaces one social post's content, target channel, schedule, status, and media.
+        """Replaces one post's content, target channel, schedule, status, and media.
 
-        Replaces one social post's content, target channel, schedule, status, and media.
+        Replaces one post's content, target channel, schedule, status, and media.
 
         :param id: (required)
         :type id: str
@@ -7669,9 +8007,9 @@ class SocialApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[SocialPostItem]:
-        """Replaces one social post's content, target channel, schedule, status, and media.
+        """Replaces one post's content, target channel, schedule, status, and media.
 
-        Replaces one social post's content, target channel, schedule, status, and media.
+        Replaces one post's content, target channel, schedule, status, and media.
 
         :param id: (required)
         :type id: str
@@ -7740,9 +8078,9 @@ class SocialApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Replaces one social post's content, target channel, schedule, status, and media.
+        """Replaces one post's content, target channel, schedule, status, and media.
 
-        Replaces one social post's content, target channel, schedule, status, and media.
+        Replaces one post's content, target channel, schedule, status, and media.
 
         :param id: (required)
         :type id: str
@@ -8179,7 +8517,7 @@ class SocialApi:
     ) -> SocialOrgApps:
         """Seals the apps in the body.
 
-        Seals the apps in the body. A network left out is unchanged.
+        Seals the apps in the body. A network left out is unchanged.  Pass a JSON object with an \"apps\" array of provider credentials. Empty clientId clears the app; omitting clientSecret preserves the sealed secret.
 
         :param social_org_apps_write: (required)
         :type social_org_apps_write: SocialOrgAppsWrite
@@ -8246,7 +8584,7 @@ class SocialApi:
     ) -> ApiResponse[SocialOrgApps]:
         """Seals the apps in the body.
 
-        Seals the apps in the body. A network left out is unchanged.
+        Seals the apps in the body. A network left out is unchanged.  Pass a JSON object with an \"apps\" array of provider credentials. Empty clientId clears the app; omitting clientSecret preserves the sealed secret.
 
         :param social_org_apps_write: (required)
         :type social_org_apps_write: SocialOrgAppsWrite
@@ -8313,7 +8651,7 @@ class SocialApi:
     ) -> RESTResponseType:
         """Seals the apps in the body.
 
-        Seals the apps in the body. A network left out is unchanged.
+        Seals the apps in the body. A network left out is unchanged.  Pass a JSON object with an \"apps\" array of provider credentials. Empty clientId clears the app; omitting clientSecret preserves the sealed secret.
 
         :param social_org_apps_write: (required)
         :type social_org_apps_write: SocialOrgAppsWrite

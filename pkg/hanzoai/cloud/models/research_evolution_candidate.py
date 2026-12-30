@@ -21,6 +21,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, Strict
 from typing import Any, ClassVar, Dict, List, Optional
 from hanzoai.cloud.models.research_attribution_share import ResearchAttributionShare
 from hanzoai.cloud.models.research_candidate_attestation import ResearchCandidateAttestation
+from hanzoai.cloud.models.research_derivation import ResearchDerivation
 from hanzoai.cloud.models.research_evolution_fitness import ResearchEvolutionFitness
 from hanzoai.cloud.models.research_product_fitness import ResearchProductFitness
 from typing import Optional, Set
@@ -33,17 +34,24 @@ class ResearchEvolutionCandidate(BaseModel):
     artifact_digest: Optional[StrictStr] = Field(default=None, description="ArtifactDigest is the content-addressed digest (sha256:...) of the mutated artifact bundle.")
     attestations: Optional[List[ResearchCandidateAttestation]] = Field(default=None, description="Attestations lists independent verification and qualification attestations.")
     candidate_id: Optional[StrictStr] = Field(default=None, description="CandidateID is the sha256:<hex> digest of the canonical candidate payload (excluding signature, attestations, and mutable lifecycle fields).")
+    content_hash: Optional[StrictStr] = Field(default=None, description="ContentHash is the hash of this state of the candidate; a promotion or a rollback names the state it acts on by it.")
     contributors: Optional[List[ResearchAttributionShare]] = Field(default=None, description="Contributors holds fractional attribution shares summing to 1.0 for XP projection.")
     created_at: Optional[StrictStr] = Field(default=None, description="CreatedAt is the RFC 3339 UTC timestamp when the candidate was proposed.")
+    derived: Optional[List[ResearchDerivation]] = Field(default=None, description="Derived is how the server decided holdout_blind, provenance_clean and was_replicated: each value with its rule, its basis and the records it read. A listing derives them over the ledger as it stands, so runs filed since the candidate was written count. Qualification and promotion derive them again, and a promotion receipt keeps what it rested on.")
     diff_ref: Optional[StrictStr] = Field(default=None, description="DiffRef is the content-addressed unified diff or patch bundle against parent_ids[0].")
     evidence_refs: Optional[List[StrictStr]] = Field(default=None, description="EvidenceRefs lists content-addressed Evidence or Run digests produced by evaluating this candidate.")
     evolution_fitness: Optional[ResearchEvolutionFitness] = Field(default=None, description="EvolutionFitness holds optional Level 2 meta-evolutionary yield and lift metrics.")
+    filed_by: Optional[StrictStr] = Field(default=None, description="FiledBy is the validated caller who filed the candidate.")
     gate_ref: Optional[StrictStr] = Field(default=None, description="GateRef names the evaluation benchmark or conformance suite version gating this candidate.")
+    holdout_blind: Optional[StrictBool] = Field(default=None, description="HoldoutBlind is DERIVED, never taken from a write: true only when at least one run names this candidate and every run that does derives holdout_blind (see Run). A value sent in a write is ignored; `derived` carries the basis.")
+    holdout_influenced_selection: Optional[StrictBool] = Field(default=None, description="HoldoutInfluencedSelection is the filer's own report that holdout data influenced selection. It can only fail the promotion gate closed.")
     mutation_surface: Optional[StrictStr] = Field(default=None, description="MutationSurface names the single permitted architectural surface modified: harness.policy, engine.strategy, router.cascade, model.adapter, or research.protocol.")
     parent_ids: Optional[List[StrictStr]] = Field(default=None, description="ParentIDs lists one or more parent candidate_ids (or [\"root\"] for genesis baselines), forming a directed acyclic lineage graph.")
     product_fitness: Optional[ResearchProductFitness] = Field(default=None, description="ProductFitness holds the Level 1 multi-objective task metrics once evaluated.")
     project: Optional[StrictStr] = Field(default=None, description="Project is the sub-scope inside the org this candidate belongs to, set by the server on write.")
     proposer: Optional[StrictStr] = Field(default=None, description="Proposer is the principal (did:hanzo:... or IAM user) proposing the candidate.")
+    provenance_audit_ref: Optional[StrictStr] = Field(default=None, description="ProvenanceAuditRef names the decontamination record in the store, an artifact by its sha256 or a piece of evidence by its uri, hash or id. Its runs fall back to it when they name none.")
+    provenance_clean: Optional[StrictBool] = Field(default=None, description="ProvenanceClean is DERIVED, never taken from a write: true only when at least one run names this candidate and every run that does derives provenance_clean from the decontamination record it or this candidate names. A value sent in a write is ignored; `derived` carries the basis.")
     qualified_at: Optional[StrictStr] = Field(default=None, description="QualifiedAt is the RFC 3339 UTC timestamp when the candidate was qualified.")
     qualified_by: Optional[StrictStr] = Field(default=None, description="QualifiedBy is the independent principal who qualified or promoted the candidate.")
     retracted_by: Optional[StrictStr] = Field(default=None, description="RetractedBy holds the CounterEvidence digest when status is retracted.")
@@ -52,8 +60,10 @@ class ResearchEvolutionCandidate(BaseModel):
     signature: Optional[StrictStr] = Field(default=None, description="Signature is the proposer's optional cryptographic signature over candidate_id.")
     spec_version: Optional[StrictStr] = Field(default=None, description="SpecVersion is the target Hanzo OS standard.json semantic version (for example \"1.0.0\").")
     status: Optional[StrictStr] = Field(default=None, description="Status is proposed, qualified, promoted, retired, or retracted.")
+    training_data_refs: Optional[List[StrictStr]] = Field(default=None, description="TrainingDataRefs are the sha256:<hex> digests of the data this candidate was trained, tuned or selected on. The decontamination record must name every one of them, among the dev_digests it compared against the scored dataset, or provenance_clean derives false. They are fixed when the candidate is first filed; a candidate that names none cannot derive provenance_clean.")
     was_qualified: Optional[StrictBool] = Field(default=None, description="WasQualified records whether this candidate passed independent qualification before any subsequent retraction, enabling exact XP reversal.")
-    __properties: ClassVar[List[str]] = ["artifact_digest", "attestations", "candidate_id", "contributors", "created_at", "diff_ref", "evidence_refs", "evolution_fitness", "gate_ref", "mutation_surface", "parent_ids", "product_fitness", "project", "proposer", "qualified_at", "qualified_by", "retracted_by", "rollback_target", "seq", "signature", "spec_version", "status", "was_qualified"]
+    was_replicated: Optional[StrictBool] = Field(default=None, description="WasReplicated is DERIVED, never taken from a write: true only when two runs that name this candidate, over one study, benchmark, split and dataset digest, were each filed by a person signed in as themselves, under identities that share nothing with each other or with this candidate's filer. A value sent in a write is ignored; `derived` carries the basis.")
+    __properties: ClassVar[List[str]] = ["artifact_digest", "attestations", "candidate_id", "content_hash", "contributors", "created_at", "derived", "diff_ref", "evidence_refs", "evolution_fitness", "filed_by", "gate_ref", "holdout_blind", "holdout_influenced_selection", "mutation_surface", "parent_ids", "product_fitness", "project", "proposer", "provenance_audit_ref", "provenance_clean", "qualified_at", "qualified_by", "retracted_by", "rollback_target", "seq", "signature", "spec_version", "status", "training_data_refs", "was_qualified", "was_replicated"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -108,6 +118,13 @@ class ResearchEvolutionCandidate(BaseModel):
                 if _item_contributors:
                     _items.append(_item_contributors.to_dict())
             _dict['contributors'] = _items
+        # override the default output from pydantic by calling `to_dict()` of each item in derived (list)
+        _items = []
+        if self.derived:
+            for _item_derived in self.derived:
+                if _item_derived:
+                    _items.append(_item_derived.to_dict())
+            _dict['derived'] = _items
         # override the default output from pydantic by calling `to_dict()` of evolution_fitness
         if self.evolution_fitness:
             _dict['evolution_fitness'] = self.evolution_fitness.to_dict()
@@ -129,17 +146,24 @@ class ResearchEvolutionCandidate(BaseModel):
             "artifact_digest": obj.get("artifact_digest"),
             "attestations": [ResearchCandidateAttestation.from_dict(_item) for _item in obj["attestations"]] if obj.get("attestations") is not None else None,
             "candidate_id": obj.get("candidate_id"),
+            "content_hash": obj.get("content_hash"),
             "contributors": [ResearchAttributionShare.from_dict(_item) for _item in obj["contributors"]] if obj.get("contributors") is not None else None,
             "created_at": obj.get("created_at"),
+            "derived": [ResearchDerivation.from_dict(_item) for _item in obj["derived"]] if obj.get("derived") is not None else None,
             "diff_ref": obj.get("diff_ref"),
             "evidence_refs": obj.get("evidence_refs"),
             "evolution_fitness": ResearchEvolutionFitness.from_dict(obj["evolution_fitness"]) if obj.get("evolution_fitness") is not None else None,
+            "filed_by": obj.get("filed_by"),
             "gate_ref": obj.get("gate_ref"),
+            "holdout_blind": obj.get("holdout_blind"),
+            "holdout_influenced_selection": obj.get("holdout_influenced_selection"),
             "mutation_surface": obj.get("mutation_surface"),
             "parent_ids": obj.get("parent_ids"),
             "product_fitness": ResearchProductFitness.from_dict(obj["product_fitness"]) if obj.get("product_fitness") is not None else None,
             "project": obj.get("project"),
             "proposer": obj.get("proposer"),
+            "provenance_audit_ref": obj.get("provenance_audit_ref"),
+            "provenance_clean": obj.get("provenance_clean"),
             "qualified_at": obj.get("qualified_at"),
             "qualified_by": obj.get("qualified_by"),
             "retracted_by": obj.get("retracted_by"),
@@ -148,7 +172,9 @@ class ResearchEvolutionCandidate(BaseModel):
             "signature": obj.get("signature"),
             "spec_version": obj.get("spec_version"),
             "status": obj.get("status"),
-            "was_qualified": obj.get("was_qualified")
+            "training_data_refs": obj.get("training_data_refs"),
+            "was_qualified": obj.get("was_qualified"),
+            "was_replicated": obj.get("was_replicated")
         })
         return _obj
 

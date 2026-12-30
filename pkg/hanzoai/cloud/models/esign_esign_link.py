@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from typing import Optional, Set
 from typing_extensions import Self
@@ -26,12 +26,15 @@ class EsignEsignLink(BaseModel):
     """
     EsignEsignLink
     """ # noqa: E501
-    email: Optional[StrictStr] = Field(default=None, description="Email is the address this link is meant for.")
+    delivered: Optional[StrictBool] = Field(default=None, description="Delivered is whether the invitation email was handed to the org's mail provider for this signer. It says the provider took it, not that it was read. False when the mail failed or was not attempted, and error says why; the link is still valid and yours to pass on.")
+    email: Optional[StrictStr] = Field(default=None, description="Email is the address this link is meant for, and the one it was mailed to.")
+    error: Optional[StrictStr] = Field(default=None, description="Error is why the invitation was not delivered — no mail provider configured for the org, the provider's refusal, no signing page for the deployment, or the signer having already signed. Null when it was delivered. A failure here never undoes the send.")
     recipient_id: Optional[StrictStr] = Field(default=None, description="RecipientID is the recipient the link identifies.", alias="recipientId")
     role: Optional[StrictStr] = Field(default=None, description="Role is their role — only a SIGNER or an APPROVER gets a link, because only they are asked to act.")
-    signing_path: Optional[StrictStr] = Field(default=None, description="SigningPath is the tail of the address to send them, relative to wherever the signing page is served.", alias="signingPath")
+    signing_path: Optional[StrictStr] = Field(default=None, description="SigningPath is the signer's API path: the address the signing page itself calls, relative to the API host.", alias="signingPath")
+    signing_url: Optional[StrictStr] = Field(default=None, description="SigningURL is the address of the signing page for this signer — the link that is mailed. It is the deployment's signing page (CLOUD_SIGN_URL, else the brand console's /sign) with the org and the token as the o and t parameters. Null when the deployment has no signing page.", alias="signingUrl")
     token: Optional[StrictStr] = Field(default=None, description="Token is the crypto-random signing capability. It is the entire credential, so treat it as a secret and give each one only to the recipient it names.")
-    __properties: ClassVar[List[str]] = ["email", "recipientId", "role", "signingPath", "token"]
+    __properties: ClassVar[List[str]] = ["delivered", "email", "error", "recipientId", "role", "signingPath", "signingUrl", "token"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -84,10 +87,13 @@ class EsignEsignLink(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
+            "delivered": obj.get("delivered"),
             "email": obj.get("email"),
+            "error": obj.get("error"),
             "recipientId": obj.get("recipientId"),
             "role": obj.get("role"),
             "signingPath": obj.get("signingPath"),
+            "signingUrl": obj.get("signingUrl"),
             "token": obj.get("token")
         })
         return _obj

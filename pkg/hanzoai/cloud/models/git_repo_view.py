@@ -44,7 +44,7 @@ class GitRepoView(BaseModel):
     size_bytes: Optional[StrictInt] = Field(default=None, description="SizeBytes is the repo's measured on-disk size, re-measured on create, after each push, and after a gc. This is the number billing meters.", alias="sizeBytes")
     ssh_url: Optional[StrictStr] = Field(default=None, description="SSHURL is the scp-style SSH remote (git@host:org/repo.git).", alias="sshUrl")
     updated_at: Optional[StrictStr] = Field(default=None, description="UpdatedAt is RFC 3339 UTC, empty until the first write.", alias="updatedAt")
-    upstream: Optional[StrictStr] = Field(default=None, description="Upstream is the GitHub repository this one follows, as github.com/<owner>/<repo>: what it is linked to, or what the forge mirrors it from. Absent for a repository with no GitHub source.")
+    upstream: Optional[StrictStr] = Field(default=None, description="Upstream is the GitHub repository this one follows, as github.com/<owner>/<repo>: what it is linked to, or what Hanzo Factory mirrors it from. Absent for a repository with no GitHub source.")
     __properties: ClassVar[List[str]] = ["branches", "cloneUrl", "createdAt", "defaultBranch", "description", "head", "id", "link", "name", "org", "packages", "project", "public", "sizeBytes", "sshUrl", "updatedAt", "upstream"]
 
     model_config = ConfigDict(

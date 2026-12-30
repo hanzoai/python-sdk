@@ -44,6 +44,7 @@ class IamToken(BaseModel):
     expires_in: Optional[StrictInt] = Field(default=None, alias="expiresIn")
     id: Optional[StrictStr] = Field(default=None, description="Persisted fields")
     login_hint: Optional[StrictStr] = Field(default=None, description="LoginHint is the address an agent registration (internal/oidc agent.go) named as the person it acts for, normalized. Only the account whose VERIFIED email is this address may approve the registration; empty on every other row.", alias="loginHint")
+    minter: Optional[StrictStr] = Field(default=None, description="Minter is the account (\"owner/name\") whose administrator filed a runner credential (internal/oidc runner.go). Every exchange of the credential asks again whether it still holds the owner role of the organization the runner is for; empty on every other row, and a credential that names none exchanges for nothing.")
     name: Optional[StrictStr] = None
     nonce: Optional[StrictStr] = Field(default=None, description="Nonce is the OIDC authorize nonce, stored on the code and echoed into the id_token minted at the exchange (OIDC Core §3.1.3.6) so a relying party binds the id_token to its own request and detects replay.")
     organization: Optional[StrictStr] = None
@@ -66,7 +67,7 @@ class IamToken(BaseModel):
     updated_at: Optional[datetime] = Field(default=None, alias="updatedAt")
     user: Optional[StrictStr] = None
     user_code: Optional[StrictStr] = Field(default=None, alias="userCode")
-    __properties: ClassVar[List[str]] = ["accessToken", "accessTokenHash", "actor", "application", "code", "codeChallenge", "codeChallengeMethod", "codeExpireIn", "codeIsUsed", "createdAt", "createdTime", "deleted", "denied", "device", "expiresIn", "id", "loginHint", "name", "nonce", "organization", "owner", "polled", "publicGrant", "reason", "redirectUri", "refreshConsumed", "refreshExpireIn", "refreshFamily", "refreshToken", "refreshTokenHash", "requestCountry", "requestIp", "requested", "resource", "scope", "tokenType", "updatedAt", "user", "userCode"]
+    __properties: ClassVar[List[str]] = ["accessToken", "accessTokenHash", "actor", "application", "code", "codeChallenge", "codeChallengeMethod", "codeExpireIn", "codeIsUsed", "createdAt", "createdTime", "deleted", "denied", "device", "expiresIn", "id", "loginHint", "minter", "name", "nonce", "organization", "owner", "polled", "publicGrant", "reason", "redirectUri", "refreshConsumed", "refreshExpireIn", "refreshFamily", "refreshToken", "refreshTokenHash", "requestCountry", "requestIp", "requested", "resource", "scope", "tokenType", "updatedAt", "user", "userCode"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -136,6 +137,7 @@ class IamToken(BaseModel):
             "expiresIn": obj.get("expiresIn"),
             "id": obj.get("id"),
             "loginHint": obj.get("loginHint"),
+            "minter": obj.get("minter"),
             "name": obj.get("name"),
             "nonce": obj.get("nonce"),
             "organization": obj.get("organization"),

@@ -19,10 +19,23 @@ from typing_extensions import Annotated
 from pydantic import Field, StrictInt, StrictStr
 from typing import Optional
 from typing_extensions import Annotated
+from hanzoai.cloud.models.content_arxiv_package_input import ContentArxivPackageInput
+from hanzoai.cloud.models.content_arxiv_package_result import ContentArxivPackageResult
+from hanzoai.cloud.models.content_audit_input import ContentAuditInput
+from hanzoai.cloud.models.content_audit_result import ContentAuditResult
 from hanzoai.cloud.models.content_board_page import ContentBoardPage
 from hanzoai.cloud.models.content_channel_list import ContentChannelList
+from hanzoai.cloud.models.content_feed_model_card import ContentFeedModelCard
+from hanzoai.cloud.models.content_feed_paper import ContentFeedPaper
+from hanzoai.cloud.models.content_feed_paper_list import ContentFeedPaperList
+from hanzoai.cloud.models.content_feed_post import ContentFeedPost
+from hanzoai.cloud.models.content_feed_post_list import ContentFeedPostList
 from hanzoai.cloud.models.content_generate_input import ContentGenerateInput
 from hanzoai.cloud.models.content_generate_result import ContentGenerateResult
+from hanzoai.cloud.models.content_import_request import ContentImportRequest
+from hanzoai.cloud.models.content_import_result import ContentImportResult
+from hanzoai.cloud.models.content_latex_render_input import ContentLatexRenderInput
+from hanzoai.cloud.models.content_latex_render_result import ContentLatexRenderResult
 from hanzoai.cloud.models.content_publish_input import ContentPublishInput
 from hanzoai.cloud.models.content_publish_result import ContentPublishResult
 from hanzoai.cloud.models.content_state_graph import ContentStateGraph
@@ -610,6 +623,1519 @@ class ContentApi:
 
 
     @validate_call
+    def get_content_feed_model_cards_by_model_id(
+        self,
+        model_id: Annotated[StrictStr, Field(description="ModelID is the /v1/zoo/models/{id} model slug from the path.")],
+        org: Annotated[Optional[StrictStr], Field(description="Org optionally selects the tenant org; defaults to CONTENT_PUBLIC_ORG or brand.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ContentFeedModelCard:
+        """Assembles a unified live Model Card for model_id (spec.Open) combining all Published cms.Paper manuscripts, Published cms.Post articles, verified citation claims, BibTeX entries, and canonical repository links.
+
+        Assembles a unified live Model Card for model_id (spec.Open) combining all Published cms.Paper manuscripts, Published cms.Post articles, verified citation claims, BibTeX entries, and canonical repository links.
+
+        :param model_id: ModelID is the /v1/zoo/models/{id} model slug from the path. (required)
+        :type model_id: str
+        :param org: Org optionally selects the tenant org; defaults to CONTENT_PUBLIC_ORG or brand.
+        :type org: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_content_feed_model_cards_by_model_id_serialize(
+            model_id=model_id,
+            org=org,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ContentFeedModelCard",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_content_feed_model_cards_by_model_id_with_http_info(
+        self,
+        model_id: Annotated[StrictStr, Field(description="ModelID is the /v1/zoo/models/{id} model slug from the path.")],
+        org: Annotated[Optional[StrictStr], Field(description="Org optionally selects the tenant org; defaults to CONTENT_PUBLIC_ORG or brand.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ContentFeedModelCard]:
+        """Assembles a unified live Model Card for model_id (spec.Open) combining all Published cms.Paper manuscripts, Published cms.Post articles, verified citation claims, BibTeX entries, and canonical repository links.
+
+        Assembles a unified live Model Card for model_id (spec.Open) combining all Published cms.Paper manuscripts, Published cms.Post articles, verified citation claims, BibTeX entries, and canonical repository links.
+
+        :param model_id: ModelID is the /v1/zoo/models/{id} model slug from the path. (required)
+        :type model_id: str
+        :param org: Org optionally selects the tenant org; defaults to CONTENT_PUBLIC_ORG or brand.
+        :type org: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_content_feed_model_cards_by_model_id_serialize(
+            model_id=model_id,
+            org=org,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ContentFeedModelCard",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_content_feed_model_cards_by_model_id_without_preload_content(
+        self,
+        model_id: Annotated[StrictStr, Field(description="ModelID is the /v1/zoo/models/{id} model slug from the path.")],
+        org: Annotated[Optional[StrictStr], Field(description="Org optionally selects the tenant org; defaults to CONTENT_PUBLIC_ORG or brand.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Assembles a unified live Model Card for model_id (spec.Open) combining all Published cms.Paper manuscripts, Published cms.Post articles, verified citation claims, BibTeX entries, and canonical repository links.
+
+        Assembles a unified live Model Card for model_id (spec.Open) combining all Published cms.Paper manuscripts, Published cms.Post articles, verified citation claims, BibTeX entries, and canonical repository links.
+
+        :param model_id: ModelID is the /v1/zoo/models/{id} model slug from the path. (required)
+        :type model_id: str
+        :param org: Org optionally selects the tenant org; defaults to CONTENT_PUBLIC_ORG or brand.
+        :type org: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_content_feed_model_cards_by_model_id_serialize(
+            model_id=model_id,
+            org=org,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ContentFeedModelCard",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_content_feed_model_cards_by_model_id_serialize(
+        self,
+        model_id,
+        org,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if model_id is not None:
+            _path_params['model_id'] = model_id
+        # process the query parameters
+        if org is not None:
+            
+            _query_params.append(('org', org))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/content/feed/model-cards/{model_id}',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_content_feed_papers(
+        self,
+        org: Annotated[Optional[StrictStr], Field(description="Org optionally selects the tenant org; defaults to CONTENT_PUBLIC_ORG or brand.")] = None,
+        project: Annotated[Optional[StrictStr], Field(description="Project optionally filters papers to one brand/site sub-scope.")] = None,
+        track: Annotated[Optional[StrictStr], Field(description="Track optionally filters papers by HIP-0311 track (architecture, weight_only, adaptive_zen8, efficiency, safety, systems).")] = None,
+        zoo_model: Annotated[Optional[StrictStr], Field(description="ZooModel optionally filters papers linked to a specific /v1/zoo/models/{id}.")] = None,
+        tag: Annotated[Optional[StrictStr], Field(description="Tag optionally filters papers containing a matching tag.")] = None,
+        limit: Annotated[Optional[StrictInt], Field(description="Limit caps the number of returned papers (default 100, max 1000).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ContentFeedPaperList:
+        """Serves the public feed of Published cms.Paper manuscripts (spec.Open).
+
+        Serves the public feed of Published cms.Paper manuscripts (spec.Open). Draft, In Review, and Approved manuscripts are strictly excluded.
+
+        :param org: Org optionally selects the tenant org; defaults to CONTENT_PUBLIC_ORG or brand.
+        :type org: str
+        :param project: Project optionally filters papers to one brand/site sub-scope.
+        :type project: str
+        :param track: Track optionally filters papers by HIP-0311 track (architecture, weight_only, adaptive_zen8, efficiency, safety, systems).
+        :type track: str
+        :param zoo_model: ZooModel optionally filters papers linked to a specific /v1/zoo/models/{id}.
+        :type zoo_model: str
+        :param tag: Tag optionally filters papers containing a matching tag.
+        :type tag: str
+        :param limit: Limit caps the number of returned papers (default 100, max 1000).
+        :type limit: int
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_content_feed_papers_serialize(
+            org=org,
+            project=project,
+            track=track,
+            zoo_model=zoo_model,
+            tag=tag,
+            limit=limit,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ContentFeedPaperList",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_content_feed_papers_with_http_info(
+        self,
+        org: Annotated[Optional[StrictStr], Field(description="Org optionally selects the tenant org; defaults to CONTENT_PUBLIC_ORG or brand.")] = None,
+        project: Annotated[Optional[StrictStr], Field(description="Project optionally filters papers to one brand/site sub-scope.")] = None,
+        track: Annotated[Optional[StrictStr], Field(description="Track optionally filters papers by HIP-0311 track (architecture, weight_only, adaptive_zen8, efficiency, safety, systems).")] = None,
+        zoo_model: Annotated[Optional[StrictStr], Field(description="ZooModel optionally filters papers linked to a specific /v1/zoo/models/{id}.")] = None,
+        tag: Annotated[Optional[StrictStr], Field(description="Tag optionally filters papers containing a matching tag.")] = None,
+        limit: Annotated[Optional[StrictInt], Field(description="Limit caps the number of returned papers (default 100, max 1000).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ContentFeedPaperList]:
+        """Serves the public feed of Published cms.Paper manuscripts (spec.Open).
+
+        Serves the public feed of Published cms.Paper manuscripts (spec.Open). Draft, In Review, and Approved manuscripts are strictly excluded.
+
+        :param org: Org optionally selects the tenant org; defaults to CONTENT_PUBLIC_ORG or brand.
+        :type org: str
+        :param project: Project optionally filters papers to one brand/site sub-scope.
+        :type project: str
+        :param track: Track optionally filters papers by HIP-0311 track (architecture, weight_only, adaptive_zen8, efficiency, safety, systems).
+        :type track: str
+        :param zoo_model: ZooModel optionally filters papers linked to a specific /v1/zoo/models/{id}.
+        :type zoo_model: str
+        :param tag: Tag optionally filters papers containing a matching tag.
+        :type tag: str
+        :param limit: Limit caps the number of returned papers (default 100, max 1000).
+        :type limit: int
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_content_feed_papers_serialize(
+            org=org,
+            project=project,
+            track=track,
+            zoo_model=zoo_model,
+            tag=tag,
+            limit=limit,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ContentFeedPaperList",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_content_feed_papers_without_preload_content(
+        self,
+        org: Annotated[Optional[StrictStr], Field(description="Org optionally selects the tenant org; defaults to CONTENT_PUBLIC_ORG or brand.")] = None,
+        project: Annotated[Optional[StrictStr], Field(description="Project optionally filters papers to one brand/site sub-scope.")] = None,
+        track: Annotated[Optional[StrictStr], Field(description="Track optionally filters papers by HIP-0311 track (architecture, weight_only, adaptive_zen8, efficiency, safety, systems).")] = None,
+        zoo_model: Annotated[Optional[StrictStr], Field(description="ZooModel optionally filters papers linked to a specific /v1/zoo/models/{id}.")] = None,
+        tag: Annotated[Optional[StrictStr], Field(description="Tag optionally filters papers containing a matching tag.")] = None,
+        limit: Annotated[Optional[StrictInt], Field(description="Limit caps the number of returned papers (default 100, max 1000).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Serves the public feed of Published cms.Paper manuscripts (spec.Open).
+
+        Serves the public feed of Published cms.Paper manuscripts (spec.Open). Draft, In Review, and Approved manuscripts are strictly excluded.
+
+        :param org: Org optionally selects the tenant org; defaults to CONTENT_PUBLIC_ORG or brand.
+        :type org: str
+        :param project: Project optionally filters papers to one brand/site sub-scope.
+        :type project: str
+        :param track: Track optionally filters papers by HIP-0311 track (architecture, weight_only, adaptive_zen8, efficiency, safety, systems).
+        :type track: str
+        :param zoo_model: ZooModel optionally filters papers linked to a specific /v1/zoo/models/{id}.
+        :type zoo_model: str
+        :param tag: Tag optionally filters papers containing a matching tag.
+        :type tag: str
+        :param limit: Limit caps the number of returned papers (default 100, max 1000).
+        :type limit: int
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_content_feed_papers_serialize(
+            org=org,
+            project=project,
+            track=track,
+            zoo_model=zoo_model,
+            tag=tag,
+            limit=limit,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ContentFeedPaperList",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_content_feed_papers_serialize(
+        self,
+        org,
+        project,
+        track,
+        zoo_model,
+        tag,
+        limit,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        if org is not None:
+            
+            _query_params.append(('org', org))
+            
+        if project is not None:
+            
+            _query_params.append(('project', project))
+            
+        if track is not None:
+            
+            _query_params.append(('track', track))
+            
+        if zoo_model is not None:
+            
+            _query_params.append(('zoo_model', zoo_model))
+            
+        if tag is not None:
+            
+            _query_params.append(('tag', tag))
+            
+        if limit is not None:
+            
+            _query_params.append(('limit', limit))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/content/feed/papers',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_content_feed_papers_by_slug(
+        self,
+        slug: Annotated[StrictStr, Field(description="Slug is the published cms.Paper URL slug from the path.")],
+        org: Annotated[Optional[StrictStr], Field(description="Org optionally selects the tenant org; defaults to CONTENT_PUBLIC_ORG or brand.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ContentFeedPaper:
+        """Serves one Published cms.Paper by slug (spec.Open).
+
+        Serves one Published cms.Paper by slug (spec.Open). Unpublished or missing manuscripts answer 404.
+
+        :param slug: Slug is the published cms.Paper URL slug from the path. (required)
+        :type slug: str
+        :param org: Org optionally selects the tenant org; defaults to CONTENT_PUBLIC_ORG or brand.
+        :type org: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_content_feed_papers_by_slug_serialize(
+            slug=slug,
+            org=org,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ContentFeedPaper",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_content_feed_papers_by_slug_with_http_info(
+        self,
+        slug: Annotated[StrictStr, Field(description="Slug is the published cms.Paper URL slug from the path.")],
+        org: Annotated[Optional[StrictStr], Field(description="Org optionally selects the tenant org; defaults to CONTENT_PUBLIC_ORG or brand.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ContentFeedPaper]:
+        """Serves one Published cms.Paper by slug (spec.Open).
+
+        Serves one Published cms.Paper by slug (spec.Open). Unpublished or missing manuscripts answer 404.
+
+        :param slug: Slug is the published cms.Paper URL slug from the path. (required)
+        :type slug: str
+        :param org: Org optionally selects the tenant org; defaults to CONTENT_PUBLIC_ORG or brand.
+        :type org: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_content_feed_papers_by_slug_serialize(
+            slug=slug,
+            org=org,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ContentFeedPaper",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_content_feed_papers_by_slug_without_preload_content(
+        self,
+        slug: Annotated[StrictStr, Field(description="Slug is the published cms.Paper URL slug from the path.")],
+        org: Annotated[Optional[StrictStr], Field(description="Org optionally selects the tenant org; defaults to CONTENT_PUBLIC_ORG or brand.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Serves one Published cms.Paper by slug (spec.Open).
+
+        Serves one Published cms.Paper by slug (spec.Open). Unpublished or missing manuscripts answer 404.
+
+        :param slug: Slug is the published cms.Paper URL slug from the path. (required)
+        :type slug: str
+        :param org: Org optionally selects the tenant org; defaults to CONTENT_PUBLIC_ORG or brand.
+        :type org: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_content_feed_papers_by_slug_serialize(
+            slug=slug,
+            org=org,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ContentFeedPaper",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_content_feed_papers_by_slug_serialize(
+        self,
+        slug,
+        org,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if slug is not None:
+            _path_params['slug'] = slug
+        # process the query parameters
+        if org is not None:
+            
+            _query_params.append(('org', org))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/content/feed/papers/{slug}',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_content_feed_posts(
+        self,
+        org: Annotated[Optional[StrictStr], Field(description="Org optionally selects the tenant org to read published posts from; defaults to CONTENT_PUBLIC_ORG or the deployment brand.")] = None,
+        project: Annotated[Optional[StrictStr], Field(description="Project optionally filters posts to one brand/site sub-scope.")] = None,
+        tag: Annotated[Optional[StrictStr], Field(description="Tag optionally filters posts containing a matching tag (case-insensitive).")] = None,
+        zoo_model: Annotated[Optional[StrictStr], Field(description="ZooModel optionally filters posts linked to a specific /v1/zoo/models/{id}.")] = None,
+        limit: Annotated[Optional[StrictInt], Field(description="Limit caps the number of returned posts (default 100, max 1000).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ContentFeedPostList:
+        """Serves the public feed of Published cms.Post and cms.Article documents (spec.Open).
+
+        Serves the public feed of Published cms.Post and cms.Article documents (spec.Open). Drafts and internal fields are strictly excluded.
+
+        :param org: Org optionally selects the tenant org to read published posts from; defaults to CONTENT_PUBLIC_ORG or the deployment brand.
+        :type org: str
+        :param project: Project optionally filters posts to one brand/site sub-scope.
+        :type project: str
+        :param tag: Tag optionally filters posts containing a matching tag (case-insensitive).
+        :type tag: str
+        :param zoo_model: ZooModel optionally filters posts linked to a specific /v1/zoo/models/{id}.
+        :type zoo_model: str
+        :param limit: Limit caps the number of returned posts (default 100, max 1000).
+        :type limit: int
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_content_feed_posts_serialize(
+            org=org,
+            project=project,
+            tag=tag,
+            zoo_model=zoo_model,
+            limit=limit,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ContentFeedPostList",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_content_feed_posts_with_http_info(
+        self,
+        org: Annotated[Optional[StrictStr], Field(description="Org optionally selects the tenant org to read published posts from; defaults to CONTENT_PUBLIC_ORG or the deployment brand.")] = None,
+        project: Annotated[Optional[StrictStr], Field(description="Project optionally filters posts to one brand/site sub-scope.")] = None,
+        tag: Annotated[Optional[StrictStr], Field(description="Tag optionally filters posts containing a matching tag (case-insensitive).")] = None,
+        zoo_model: Annotated[Optional[StrictStr], Field(description="ZooModel optionally filters posts linked to a specific /v1/zoo/models/{id}.")] = None,
+        limit: Annotated[Optional[StrictInt], Field(description="Limit caps the number of returned posts (default 100, max 1000).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ContentFeedPostList]:
+        """Serves the public feed of Published cms.Post and cms.Article documents (spec.Open).
+
+        Serves the public feed of Published cms.Post and cms.Article documents (spec.Open). Drafts and internal fields are strictly excluded.
+
+        :param org: Org optionally selects the tenant org to read published posts from; defaults to CONTENT_PUBLIC_ORG or the deployment brand.
+        :type org: str
+        :param project: Project optionally filters posts to one brand/site sub-scope.
+        :type project: str
+        :param tag: Tag optionally filters posts containing a matching tag (case-insensitive).
+        :type tag: str
+        :param zoo_model: ZooModel optionally filters posts linked to a specific /v1/zoo/models/{id}.
+        :type zoo_model: str
+        :param limit: Limit caps the number of returned posts (default 100, max 1000).
+        :type limit: int
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_content_feed_posts_serialize(
+            org=org,
+            project=project,
+            tag=tag,
+            zoo_model=zoo_model,
+            limit=limit,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ContentFeedPostList",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_content_feed_posts_without_preload_content(
+        self,
+        org: Annotated[Optional[StrictStr], Field(description="Org optionally selects the tenant org to read published posts from; defaults to CONTENT_PUBLIC_ORG or the deployment brand.")] = None,
+        project: Annotated[Optional[StrictStr], Field(description="Project optionally filters posts to one brand/site sub-scope.")] = None,
+        tag: Annotated[Optional[StrictStr], Field(description="Tag optionally filters posts containing a matching tag (case-insensitive).")] = None,
+        zoo_model: Annotated[Optional[StrictStr], Field(description="ZooModel optionally filters posts linked to a specific /v1/zoo/models/{id}.")] = None,
+        limit: Annotated[Optional[StrictInt], Field(description="Limit caps the number of returned posts (default 100, max 1000).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Serves the public feed of Published cms.Post and cms.Article documents (spec.Open).
+
+        Serves the public feed of Published cms.Post and cms.Article documents (spec.Open). Drafts and internal fields are strictly excluded.
+
+        :param org: Org optionally selects the tenant org to read published posts from; defaults to CONTENT_PUBLIC_ORG or the deployment brand.
+        :type org: str
+        :param project: Project optionally filters posts to one brand/site sub-scope.
+        :type project: str
+        :param tag: Tag optionally filters posts containing a matching tag (case-insensitive).
+        :type tag: str
+        :param zoo_model: ZooModel optionally filters posts linked to a specific /v1/zoo/models/{id}.
+        :type zoo_model: str
+        :param limit: Limit caps the number of returned posts (default 100, max 1000).
+        :type limit: int
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_content_feed_posts_serialize(
+            org=org,
+            project=project,
+            tag=tag,
+            zoo_model=zoo_model,
+            limit=limit,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ContentFeedPostList",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_content_feed_posts_serialize(
+        self,
+        org,
+        project,
+        tag,
+        zoo_model,
+        limit,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        if org is not None:
+            
+            _query_params.append(('org', org))
+            
+        if project is not None:
+            
+            _query_params.append(('project', project))
+            
+        if tag is not None:
+            
+            _query_params.append(('tag', tag))
+            
+        if zoo_model is not None:
+            
+            _query_params.append(('zoo_model', zoo_model))
+            
+        if limit is not None:
+            
+            _query_params.append(('limit', limit))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/content/feed/posts',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_content_feed_posts_by_slug(
+        self,
+        slug: Annotated[StrictStr, Field(description="Slug is the published post or article URL slug from the path.")],
+        org: Annotated[Optional[StrictStr], Field(description="Org optionally selects the tenant org; defaults to CONTENT_PUBLIC_ORG or brand.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ContentFeedPost:
+        """Serves one Published cms.Post or cms.Article by slug (spec.Open).
+
+        Serves one Published cms.Post or cms.Article by slug (spec.Open). Unpublished or missing items answer 404.
+
+        :param slug: Slug is the published post or article URL slug from the path. (required)
+        :type slug: str
+        :param org: Org optionally selects the tenant org; defaults to CONTENT_PUBLIC_ORG or brand.
+        :type org: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_content_feed_posts_by_slug_serialize(
+            slug=slug,
+            org=org,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ContentFeedPost",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_content_feed_posts_by_slug_with_http_info(
+        self,
+        slug: Annotated[StrictStr, Field(description="Slug is the published post or article URL slug from the path.")],
+        org: Annotated[Optional[StrictStr], Field(description="Org optionally selects the tenant org; defaults to CONTENT_PUBLIC_ORG or brand.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ContentFeedPost]:
+        """Serves one Published cms.Post or cms.Article by slug (spec.Open).
+
+        Serves one Published cms.Post or cms.Article by slug (spec.Open). Unpublished or missing items answer 404.
+
+        :param slug: Slug is the published post or article URL slug from the path. (required)
+        :type slug: str
+        :param org: Org optionally selects the tenant org; defaults to CONTENT_PUBLIC_ORG or brand.
+        :type org: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_content_feed_posts_by_slug_serialize(
+            slug=slug,
+            org=org,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ContentFeedPost",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_content_feed_posts_by_slug_without_preload_content(
+        self,
+        slug: Annotated[StrictStr, Field(description="Slug is the published post or article URL slug from the path.")],
+        org: Annotated[Optional[StrictStr], Field(description="Org optionally selects the tenant org; defaults to CONTENT_PUBLIC_ORG or brand.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Serves one Published cms.Post or cms.Article by slug (spec.Open).
+
+        Serves one Published cms.Post or cms.Article by slug (spec.Open). Unpublished or missing items answer 404.
+
+        :param slug: Slug is the published post or article URL slug from the path. (required)
+        :type slug: str
+        :param org: Org optionally selects the tenant org; defaults to CONTENT_PUBLIC_ORG or brand.
+        :type org: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_content_feed_posts_by_slug_serialize(
+            slug=slug,
+            org=org,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ContentFeedPost",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_content_feed_posts_by_slug_serialize(
+        self,
+        slug,
+        org,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if slug is not None:
+            _path_params['slug'] = slug
+        # process the query parameters
+        if org is not None:
+            
+            _query_params.append(('org', org))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/content/feed/posts/{slug}',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
     def get_content_lifecycle(
         self,
         _request_timeout: Union[
@@ -841,6 +2367,556 @@ class ContentApi:
         return self.api_client.param_serialize(
             method='GET',
             resource_path='/v1/content/lifecycle',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def post_content_arxiv_package(
+        self,
+        content_arxiv_package_input: ContentArxivPackageInput,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ContentArxivPackageResult:
+        """Builds a clean, standalone arXiv source bundle (.tar.gz) separated from hanzocover review editions, running LaTeX safety checks, arXiv category validation, required metadata checks, and the pre-publish audit gate.
+
+        Builds a clean, standalone arXiv source bundle (.tar.gz) separated from hanzocover review editions, running LaTeX safety checks, arXiv category validation, required metadata checks, and the pre-publish audit gate.
+
+        :param content_arxiv_package_input: (required)
+        :type content_arxiv_package_input: ContentArxivPackageInput
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_content_arxiv_package_serialize(
+            content_arxiv_package_input=content_arxiv_package_input,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ContentArxivPackageResult",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_content_arxiv_package_with_http_info(
+        self,
+        content_arxiv_package_input: ContentArxivPackageInput,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ContentArxivPackageResult]:
+        """Builds a clean, standalone arXiv source bundle (.tar.gz) separated from hanzocover review editions, running LaTeX safety checks, arXiv category validation, required metadata checks, and the pre-publish audit gate.
+
+        Builds a clean, standalone arXiv source bundle (.tar.gz) separated from hanzocover review editions, running LaTeX safety checks, arXiv category validation, required metadata checks, and the pre-publish audit gate.
+
+        :param content_arxiv_package_input: (required)
+        :type content_arxiv_package_input: ContentArxivPackageInput
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_content_arxiv_package_serialize(
+            content_arxiv_package_input=content_arxiv_package_input,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ContentArxivPackageResult",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_content_arxiv_package_without_preload_content(
+        self,
+        content_arxiv_package_input: ContentArxivPackageInput,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Builds a clean, standalone arXiv source bundle (.tar.gz) separated from hanzocover review editions, running LaTeX safety checks, arXiv category validation, required metadata checks, and the pre-publish audit gate.
+
+        Builds a clean, standalone arXiv source bundle (.tar.gz) separated from hanzocover review editions, running LaTeX safety checks, arXiv category validation, required metadata checks, and the pre-publish audit gate.
+
+        :param content_arxiv_package_input: (required)
+        :type content_arxiv_package_input: ContentArxivPackageInput
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_content_arxiv_package_serialize(
+            content_arxiv_package_input=content_arxiv_package_input,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ContentArxivPackageResult",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_content_arxiv_package_serialize(
+        self,
+        content_arxiv_package_input,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if content_arxiv_package_input is not None:
+            _body_params = content_arxiv_package_input
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/content/arxiv/package',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def post_content_audit(
+        self,
+        content_audit_input: ContentAuditInput,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ContentAuditResult:
+        """Runs the fail-closed privacy/ops leak guard, brand & taxonomy guard, and HIP-0311 scientific honesty guard on inline text or a stored CMS item.
+
+        Runs the fail-closed privacy/ops leak guard, brand & taxonomy guard, and HIP-0311 scientific honesty guard on inline text or a stored CMS item.
+
+        :param content_audit_input: (required)
+        :type content_audit_input: ContentAuditInput
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_content_audit_serialize(
+            content_audit_input=content_audit_input,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ContentAuditResult",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_content_audit_with_http_info(
+        self,
+        content_audit_input: ContentAuditInput,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ContentAuditResult]:
+        """Runs the fail-closed privacy/ops leak guard, brand & taxonomy guard, and HIP-0311 scientific honesty guard on inline text or a stored CMS item.
+
+        Runs the fail-closed privacy/ops leak guard, brand & taxonomy guard, and HIP-0311 scientific honesty guard on inline text or a stored CMS item.
+
+        :param content_audit_input: (required)
+        :type content_audit_input: ContentAuditInput
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_content_audit_serialize(
+            content_audit_input=content_audit_input,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ContentAuditResult",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_content_audit_without_preload_content(
+        self,
+        content_audit_input: ContentAuditInput,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Runs the fail-closed privacy/ops leak guard, brand & taxonomy guard, and HIP-0311 scientific honesty guard on inline text or a stored CMS item.
+
+        Runs the fail-closed privacy/ops leak guard, brand & taxonomy guard, and HIP-0311 scientific honesty guard on inline text or a stored CMS item.
+
+        :param content_audit_input: (required)
+        :type content_audit_input: ContentAuditInput
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_content_audit_serialize(
+            content_audit_input=content_audit_input,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ContentAuditResult",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_content_audit_serialize(
+        self,
+        content_audit_input,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if content_audit_input is not None:
+            _body_params = content_audit_input
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/content/audit',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
@@ -1424,6 +3500,556 @@ class ContentApi:
         return self.api_client.param_serialize(
             method='POST',
             resource_path='/v1/content/generate',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def post_content_import(
+        self,
+        content_import_request: ContentImportRequest,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ContentImportResult:
+        """Idempotently bulk-imports Markdown/MDX blog posts (cms.Post) and native LaTeX manuscripts (cms.Paper), auto-upserting cms.Author records and enforcing LaTeX safety validation.
+
+        Idempotently bulk-imports Markdown/MDX blog posts (cms.Post) and native LaTeX manuscripts (cms.Paper), auto-upserting cms.Author records and enforcing LaTeX safety validation. Items default to Draft unless publish=true is explicitly requested.
+
+        :param content_import_request: (required)
+        :type content_import_request: ContentImportRequest
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_content_import_serialize(
+            content_import_request=content_import_request,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ContentImportResult",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_content_import_with_http_info(
+        self,
+        content_import_request: ContentImportRequest,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ContentImportResult]:
+        """Idempotently bulk-imports Markdown/MDX blog posts (cms.Post) and native LaTeX manuscripts (cms.Paper), auto-upserting cms.Author records and enforcing LaTeX safety validation.
+
+        Idempotently bulk-imports Markdown/MDX blog posts (cms.Post) and native LaTeX manuscripts (cms.Paper), auto-upserting cms.Author records and enforcing LaTeX safety validation. Items default to Draft unless publish=true is explicitly requested.
+
+        :param content_import_request: (required)
+        :type content_import_request: ContentImportRequest
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_content_import_serialize(
+            content_import_request=content_import_request,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ContentImportResult",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_content_import_without_preload_content(
+        self,
+        content_import_request: ContentImportRequest,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Idempotently bulk-imports Markdown/MDX blog posts (cms.Post) and native LaTeX manuscripts (cms.Paper), auto-upserting cms.Author records and enforcing LaTeX safety validation.
+
+        Idempotently bulk-imports Markdown/MDX blog posts (cms.Post) and native LaTeX manuscripts (cms.Paper), auto-upserting cms.Author records and enforcing LaTeX safety validation. Items default to Draft unless publish=true is explicitly requested.
+
+        :param content_import_request: (required)
+        :type content_import_request: ContentImportRequest
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_content_import_serialize(
+            content_import_request=content_import_request,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ContentImportResult",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_content_import_serialize(
+        self,
+        content_import_request,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if content_import_request is not None:
+            _body_params = content_import_request
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/content/import',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def post_content_latex_render(
+        self,
+        content_latex_render_input: ContentLatexRenderInput,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ContentLatexRenderResult:
+        """Validates a LaTeX manuscript for safety (fail-closed 422 on shell-escape or filesystem-traversal primitives), extracts structured metadata and outline, produces a sanitized KaTeX/MathJax-ready HTML preview, and optionally compiles a sandboxed PDF with tectonic when installed.
+
+        Validates a LaTeX manuscript for safety (fail-closed 422 on shell-escape or filesystem-traversal primitives), extracts structured metadata and outline, produces a sanitized KaTeX/MathJax-ready HTML preview, and optionally compiles a sandboxed PDF with tectonic when installed.
+
+        :param content_latex_render_input: (required)
+        :type content_latex_render_input: ContentLatexRenderInput
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_content_latex_render_serialize(
+            content_latex_render_input=content_latex_render_input,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ContentLatexRenderResult",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_content_latex_render_with_http_info(
+        self,
+        content_latex_render_input: ContentLatexRenderInput,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ContentLatexRenderResult]:
+        """Validates a LaTeX manuscript for safety (fail-closed 422 on shell-escape or filesystem-traversal primitives), extracts structured metadata and outline, produces a sanitized KaTeX/MathJax-ready HTML preview, and optionally compiles a sandboxed PDF with tectonic when installed.
+
+        Validates a LaTeX manuscript for safety (fail-closed 422 on shell-escape or filesystem-traversal primitives), extracts structured metadata and outline, produces a sanitized KaTeX/MathJax-ready HTML preview, and optionally compiles a sandboxed PDF with tectonic when installed.
+
+        :param content_latex_render_input: (required)
+        :type content_latex_render_input: ContentLatexRenderInput
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_content_latex_render_serialize(
+            content_latex_render_input=content_latex_render_input,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ContentLatexRenderResult",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_content_latex_render_without_preload_content(
+        self,
+        content_latex_render_input: ContentLatexRenderInput,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Validates a LaTeX manuscript for safety (fail-closed 422 on shell-escape or filesystem-traversal primitives), extracts structured metadata and outline, produces a sanitized KaTeX/MathJax-ready HTML preview, and optionally compiles a sandboxed PDF with tectonic when installed.
+
+        Validates a LaTeX manuscript for safety (fail-closed 422 on shell-escape or filesystem-traversal primitives), extracts structured metadata and outline, produces a sanitized KaTeX/MathJax-ready HTML preview, and optionally compiles a sandboxed PDF with tectonic when installed.
+
+        :param content_latex_render_input: (required)
+        :type content_latex_render_input: ContentLatexRenderInput
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_content_latex_render_serialize(
+            content_latex_render_input=content_latex_render_input,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ContentLatexRenderResult",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_content_latex_render_serialize(
+        self,
+        content_latex_render_input,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if content_latex_render_input is not None:
+            _body_params = content_latex_render_input
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/content/latex/render',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,

@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from typing import Optional, Set
 from typing_extensions import Self
@@ -33,9 +33,10 @@ class ProviderConnectionView(BaseModel):
     id: Optional[StrictStr] = Field(default=None, description="ID is provider + \":\" + label, the address every connection route takes. Empty on the org plane, where a provider's connection is addressed by the provider alone.")
     kind: Optional[StrictStr] = Field(default=None, description="Kind is personal or page for a social account that has one. Empty for every other connector.")
     label: Optional[StrictStr] = Field(default=None, description="Label is the caller's own name for this connection (\"default\", \"work\").")
+    personal: Optional[StrictBool] = Field(default=None, description="Personal is true when this connection belongs exclusively to the calling user rather than the shared organization slot.")
     provider: Optional[StrictStr] = Field(default=None, description="Provider is the connected provider's registry id. Empty where the reader already knows it, which is every org-plane card.")
     scopes: Optional[List[StrictStr]] = Field(default=None, description="Scopes are the permissions the provider granted. Never null; [] when none.")
-    __properties: ClassVar[List[str]] = ["account", "connectedAt", "expiresAt", "externalId", "id", "kind", "label", "provider", "scopes"]
+    __properties: ClassVar[List[str]] = ["account", "connectedAt", "expiresAt", "externalId", "id", "kind", "label", "personal", "provider", "scopes"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -95,6 +96,7 @@ class ProviderConnectionView(BaseModel):
             "id": obj.get("id"),
             "kind": obj.get("kind"),
             "label": obj.get("label"),
+            "personal": obj.get("personal"),
             "provider": obj.get("provider"),
             "scopes": obj.get("scopes")
         })

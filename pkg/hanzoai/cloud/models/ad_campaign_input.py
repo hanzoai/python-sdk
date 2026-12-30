@@ -17,8 +17,8 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
-from typing import Any, ClassVar, Dict, List, Optional
+from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr
+from typing import Any, ClassVar, Dict, List, Optional, Union
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -26,14 +26,22 @@ class AdCampaignInput(BaseModel):
     """
     AdCampaignInput
     """ # noqa: E501
-    account: Optional[StrictStr] = Field(default=None, description="Account is the provider ad-account this campaign runs on (Meta act_<id>). Optional.")
+    account: Optional[StrictStr] = Field(default=None, description="Account is the provider ad-account this campaign runs on (Meta act_<id>, Reddit account id, LinkedIn sponsored account). Optional.")
+    adset_id: Optional[StrictStr] = Field(default=None, description="AdSetID is an existing provider ad set or ad group identifier. Optional.")
     budget: Optional[StrictInt] = Field(default=None, description="Budget is the campaign budget in MINOR units (cents). Negative values clamp to 0.")
+    creative_id: Optional[StrictStr] = Field(default=None, description="CreativeID is an existing provider creative identifier. Optional.")
+    landing_url: Optional[StrictStr] = Field(default=None, description="LandingURL is the destination URL promoted by the campaign's ad creatives. Optional.")
+    max_daily_budget_cents: Optional[StrictInt] = Field(default=None, description="MaxDailyBudgetCents is the hard ceiling on daily budget in MINOR units (cents) during scaling. Optional.")
     name: Optional[StrictStr] = Field(default=None, description="Name is the campaign's display label. Required; trimmed and bounded to 1024 bytes.")
     objective: Optional[StrictStr] = Field(default=None, description="Objective is the campaign goal as the provider names it. Optional, bounded to 1024 bytes.")
-    platform: Optional[StrictStr] = Field(default=None, description="Platform is the ad network: meta, google, tiktok or x. Empty defaults to meta.")
+    page_id: Optional[StrictStr] = Field(default=None, description="PageID is the Facebook Page identifier used to publish Meta ad creatives. Optional.")
+    placements: Optional[List[StrictStr]] = Field(default=None, description="Placements lists target ad surfaces (e.g. facebook, instagram, reddit). Optional.")
+    platform: Optional[StrictStr] = Field(default=None, description="Platform is the ad network: meta, google, tiktok, x, reddit or linkedin. Empty defaults to meta.")
+    scale_factor: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="ScaleFactor is the multiplier applied when scaling budget up or down (e.g. 1.20). Optional.")
     spend: Optional[StrictInt] = Field(default=None, description="Spend is the amount spent so far in MINOR units (cents). Negative values clamp to 0.")
     status: Optional[StrictStr] = Field(default=None, description="Status is the lifecycle state: draft, active, paused or completed. Empty defaults to draft.")
-    __properties: ClassVar[List[str]] = ["account", "budget", "name", "objective", "platform", "spend", "status"]
+    target_cpa_cents: Optional[StrictInt] = Field(default=None, description="TargetCPACents is the target CPA threshold in MINOR units (cents) for automated scaling rules. Optional.")
+    __properties: ClassVar[List[str]] = ["account", "adset_id", "budget", "creative_id", "landing_url", "max_daily_budget_cents", "name", "objective", "page_id", "placements", "platform", "scale_factor", "spend", "status", "target_cpa_cents"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -87,12 +95,20 @@ class AdCampaignInput(BaseModel):
 
         _obj = cls.model_validate({
             "account": obj.get("account"),
+            "adset_id": obj.get("adset_id"),
             "budget": obj.get("budget"),
+            "creative_id": obj.get("creative_id"),
+            "landing_url": obj.get("landing_url"),
+            "max_daily_budget_cents": obj.get("max_daily_budget_cents"),
             "name": obj.get("name"),
             "objective": obj.get("objective"),
+            "page_id": obj.get("page_id"),
+            "placements": obj.get("placements"),
             "platform": obj.get("platform"),
+            "scale_factor": obj.get("scale_factor"),
             "spend": obj.get("spend"),
-            "status": obj.get("status")
+            "status": obj.get("status"),
+            "target_cpa_cents": obj.get("target_cpa_cents")
         })
         return _obj
 

@@ -17,8 +17,8 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
-from typing import Any, ClassVar, Dict, List, Optional
+from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr
+from typing import Any, ClassVar, Dict, List, Optional, Union
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -26,18 +26,26 @@ class AdAdCampaign(BaseModel):
     """
     AdAdCampaign
     """ # noqa: E501
-    account: Optional[StrictStr] = Field(default=None, description="Account is the provider ad-account the campaign runs under, in Meta's act_<id> form. Empty until the org supplies one or a launch resolves it.")
-    budget: Optional[StrictInt] = Field(default=None, description="Budget is the campaign's authorized spend in MINOR units (cents). Negative clamps to 0. It is the org's stored plan: a Meta launch creates the campaign object only, and the delivering budget lives on the ad set.")
+    account: Optional[StrictStr] = Field(default=None, description="Account is the provider ad-account the campaign runs under (e.g. Meta act_<id>, Reddit account id, LinkedIn sponsored account). Empty until supplied or resolved at launch.")
+    adset_id: Optional[StrictStr] = Field(default=None, description="AdSetID is the provider-side ad set (Meta) or ad group (Reddit) identifier recorded when a launch creates or attaches delivery targeting.")
+    budget: Optional[StrictInt] = Field(default=None, description="Budget is the campaign's authorized spend in MINOR units (cents). Negative clamps to 0.")
     created_at: Optional[StrictInt] = Field(default=None, description="CreatedAt is when the campaign was first stored, in unix seconds. It never changes, including across a full-replace update.", alias="createdAt")
+    creative_id: Optional[StrictStr] = Field(default=None, description="CreativeID is the provider-side ad creative identifier attached at launch or supplied ahead of launch.")
     external_id: Optional[StrictStr] = Field(default=None, description="ExternalID is the ad network's own campaign id, written by a successful launch and by nothing else — an update never touches it. Empty means this campaign has never reached its network.", alias="externalId")
     id: Optional[StrictStr] = Field(default=None, description="ID is the campaign's server-minted handle, \"camp_\" + 32 hex. A create body cannot choose it, and it is the id every other route addresses.")
-    name: Optional[StrictStr] = Field(default=None, description="Name is the campaign's display label, and the name Meta creates the campaign object under at launch. Required; trimmed and bounded to 1024 bytes.")
+    landing_url: Optional[StrictStr] = Field(default=None, description="LandingURL is the destination URL promoted by newly created ad creatives.")
+    max_daily_budget_cents: Optional[StrictInt] = Field(default=None, description="MaxDailyBudgetCents is the hard upper ceiling on daily budget in MINOR units (cents) enforced during scaling. 0 applies bounded step protection.")
+    name: Optional[StrictStr] = Field(default=None, description="Name is the campaign's display label, and the name the network creates the campaign object under at launch. Required; trimmed and bounded to 1024 bytes.")
     objective: Optional[StrictStr] = Field(default=None, description="Objective is the campaign goal spelled as the provider names it (\"conversions\", \"OUTCOME_TRAFFIC\"), passed through to the network verbatim at launch — Meta defaults an empty one to OUTCOME_TRAFFIC. Free text, bounded to 1024 bytes; no vocabulary is enforced here.")
-    platform: Optional[StrictStr] = Field(default=None, description="Platform is the ad network: meta, google, tiktok or x, and nothing else — a write naming another is 400. Empty stores as meta. Only meta executes today; launching any of the other three is 501.")
+    page_id: Optional[StrictStr] = Field(default=None, description="PageID is the Facebook Page identifier used when publishing Meta ad creatives alongside an AdSet.")
+    placements: Optional[List[StrictStr]] = Field(default=None, description="Placements selects the ad surfaces this campaign targets (for example facebook, instagram, reddit). Empty defaults to the provider's standard mix.")
+    platform: Optional[StrictStr] = Field(default=None, description="Platform is the ad network: meta, google, tiktok, x, reddit or linkedin, and nothing else — a write naming another is 400. Empty stores as meta.")
+    scale_factor: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="ScaleFactor is the bounded multiplier applied when scaling daily budget up or down (for example 1.20 for +20%). 0 defaults to 1.20 on scale-up.")
     spend: Optional[StrictInt] = Field(default=None, description="Spend is spend-to-date in MINOR units (cents), as last written through create or update. Negative clamps to 0. It is NOT read back from the network — that is a separate insights call — so 0 means nothing was recorded here, not that nothing was spent.")
     status: Optional[StrictStr] = Field(default=None, description="Status is the lifecycle: draft, active, paused or completed, and nothing else — a write naming another is 400. Empty stores as draft; a successful launch sets active. It records what this deployment did, not what the ad network currently reports.")
-    updated_at: Optional[StrictInt] = Field(default=None, description="UpdatedAt is when the row was last written, in unix seconds — set by create, update and launch. Listings are ordered by it, newest first.", alias="updatedAt")
-    __properties: ClassVar[List[str]] = ["account", "budget", "createdAt", "externalId", "id", "name", "objective", "platform", "spend", "status", "updatedAt"]
+    target_cpa_cents: Optional[StrictInt] = Field(default=None, description="TargetCPACents is the target cost-per-acquisition in MINOR units (cents) evaluated by automated scaling rules. 0 leaves CPA scaling disabled.")
+    updated_at: Optional[StrictInt] = Field(default=None, description="UpdatedAt is when the row was last written, in unix seconds — set by create, update, launch and scale. Listings are ordered by it, newest first.", alias="updatedAt")
+    __properties: ClassVar[List[str]] = ["account", "adset_id", "budget", "createdAt", "creative_id", "externalId", "id", "landing_url", "max_daily_budget_cents", "name", "objective", "page_id", "placements", "platform", "scale_factor", "spend", "status", "target_cpa_cents", "updatedAt"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -91,15 +99,23 @@ class AdAdCampaign(BaseModel):
 
         _obj = cls.model_validate({
             "account": obj.get("account"),
+            "adset_id": obj.get("adset_id"),
             "budget": obj.get("budget"),
             "createdAt": obj.get("createdAt"),
+            "creative_id": obj.get("creative_id"),
             "externalId": obj.get("externalId"),
             "id": obj.get("id"),
+            "landing_url": obj.get("landing_url"),
+            "max_daily_budget_cents": obj.get("max_daily_budget_cents"),
             "name": obj.get("name"),
             "objective": obj.get("objective"),
+            "page_id": obj.get("page_id"),
+            "placements": obj.get("placements"),
             "platform": obj.get("platform"),
+            "scale_factor": obj.get("scale_factor"),
             "spend": obj.get("spend"),
             "status": obj.get("status"),
+            "target_cpa_cents": obj.get("target_cpa_cents"),
             "updatedAt": obj.get("updatedAt")
         })
         return _obj

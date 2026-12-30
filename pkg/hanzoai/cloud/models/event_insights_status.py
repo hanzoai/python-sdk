@@ -17,8 +17,8 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr
-from typing import Any, ClassVar, Dict, List, Optional
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr
+from typing import Any, ClassVar, Dict, List, Optional, Union
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -27,9 +27,16 @@ class EventInsightsStatus(BaseModel):
     EventInsightsStatus
     """ # noqa: E501
     engine: Optional[StrictStr] = Field(default=None, description="Engine names the engine serving the surface: hanzo-analytics.")
-    ok: Optional[StrictBool] = Field(default=None, description="OK is always true — reaching this route is the liveness fact it reports.")
+    error: Optional[StrictStr] = Field(default=None, description="Error carries the human-readable failure or staleness reason when not OK.")
+    fresh: Optional[StrictBool] = Field(default=None, description="Fresh reports whether the latest stored fact is within the freshness threshold (or the table is freshly empty).")
+    lag_seconds: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="LagSeconds is the elapsed seconds between now and LatestFactAt, present when the store answered the readiness query.")
+    latest_fact_at: Optional[StrictStr] = Field(default=None, description="LatestFactAt is the RFC3339 UTC timestamp of the newest stored fact, omitted when the table is empty or unreachable.")
+    live: Optional[StrictBool] = Field(default=None, description="Live is always true — reaching this handler proves the process is serving.")
+    ok: Optional[StrictBool] = Field(default=None, description="OK is true when the requested check passed: always true for liveness, and true for readiness when storage is reachable and data is fresh (or empty).")
+    ready: Optional[StrictBool] = Field(default=None, description="Ready reports whether the underlying analytics Datastore answered the bounded readiness query. False on readiness checks yields HTTP 503.")
+    status: Optional[StrictStr] = Field(default=None, description="Status summarizes the surface state: \"ok\" when healthy and fresh, \"degraded\" when stale or storage is unreachable.")
     surface: Optional[StrictStr] = Field(default=None, description="Surface is the path prefix this status covers: /v1/event/insights.")
-    __properties: ClassVar[List[str]] = ["engine", "ok", "surface"]
+    __properties: ClassVar[List[str]] = ["engine", "error", "fresh", "lag_seconds", "latest_fact_at", "live", "ok", "ready", "status", "surface"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -83,7 +90,14 @@ class EventInsightsStatus(BaseModel):
 
         _obj = cls.model_validate({
             "engine": obj.get("engine"),
+            "error": obj.get("error"),
+            "fresh": obj.get("fresh"),
+            "lag_seconds": obj.get("lag_seconds"),
+            "latest_fact_at": obj.get("latest_fact_at"),
+            "live": obj.get("live"),
             "ok": obj.get("ok"),
+            "ready": obj.get("ready"),
+            "status": obj.get("status"),
             "surface": obj.get("surface")
         })
         return _obj

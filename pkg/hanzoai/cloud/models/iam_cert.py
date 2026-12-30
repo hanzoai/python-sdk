@@ -41,13 +41,14 @@ class IamCert(BaseModel):
     expire_in_years: Optional[StrictInt] = Field(default=None, alias="expireInYears")
     expire_time: Optional[StrictStr] = Field(default=None, alias="expireTime")
     id: Optional[StrictStr] = Field(default=None, description="Persisted fields")
+    legacy_interop: Optional[StrictBool] = Field(default=None, description="LegacyInterop explicitly opts a signing Cert into a legacy classical algorithm (RS256, RS512, ES256, ES384, ES512).  WARNING: Enabling legacy classical cryptography exposes tokens signed by this Cert to quantum-vulnerable algorithms (Shor's algorithm against RSA/ECDSA). Omit this field (default false) to enforce native post-quantum ML-DSA-65 (FIPS 204).", alias="legacyInterop")
     name: Optional[StrictStr] = None
     owner: Optional[StrictStr] = None
     provider: Optional[StrictStr] = None
     scope: Optional[StrictStr] = None
     type: Optional[StrictStr] = None
     updated_at: Optional[datetime] = Field(default=None, alias="updatedAt")
-    __properties: ClassVar[List[str]] = ["accessKey", "accessSecret", "account", "bitSize", "certificate", "createdAt", "createdTime", "cryptoAlgorithm", "deleted", "displayName", "domainExpireTime", "expireInYears", "expireTime", "id", "name", "owner", "provider", "scope", "type", "updatedAt"]
+    __properties: ClassVar[List[str]] = ["accessKey", "accessSecret", "account", "bitSize", "certificate", "createdAt", "createdTime", "cryptoAlgorithm", "deleted", "displayName", "domainExpireTime", "expireInYears", "expireTime", "id", "legacyInterop", "name", "owner", "provider", "scope", "type", "updatedAt"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -114,6 +115,7 @@ class IamCert(BaseModel):
             "expireInYears": obj.get("expireInYears"),
             "expireTime": obj.get("expireTime"),
             "id": obj.get("id"),
+            "legacyInterop": obj.get("legacyInterop"),
             "name": obj.get("name"),
             "owner": obj.get("owner"),
             "provider": obj.get("provider"),

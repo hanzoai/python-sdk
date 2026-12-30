@@ -16,13 +16,16 @@ from pydantic import validate_call, Field, StrictFloat, StrictStr, StrictInt
 from typing import Any, Dict, List, Optional, Tuple, Union
 from typing_extensions import Annotated
 
-from pydantic import Field, StrictStr
+from pydantic import Field, StrictBool, StrictInt, StrictStr
+from typing import Optional
 from typing_extensions import Annotated
 from hanzoai.cloud.models.sync_patch_sync_in import SyncPatchSyncIn
 from hanzoai.cloud.models.sync_sync_list import SyncSyncList
 from hanzoai.cloud.models.sync_sync_queued import SyncSyncQueued
 from hanzoai.cloud.models.sync_sync_req import SyncSyncReq
 from hanzoai.cloud.models.sync_sync_view import SyncSyncView
+from hanzoai.cloud.models.sync_sync_webhook_in import SyncSyncWebhookIn
+from hanzoai.cloud.models.sync_sync_webhook_out import SyncSyncWebhookOut
 
 from hanzoai.cloud.api_client import ApiClient, RequestSerialized
 from hanzoai.cloud.api_response import ApiResponse
@@ -306,6 +309,9 @@ class SyncApi:
     @validate_call
     def get_sync(
         self,
+        refresh: Annotated[Optional[StrictBool], Field(description="Refresh triggers an on-demand, non-blocking, idempotent reconcile for matching active syncs (coalesced per sync with a short cooldown).")] = None,
+        limit: Annotated[Optional[StrictInt], Field(description="Limit bounds how many syncs are returned and enriched. Zero returns every sync in the org; positive values are capped at 500.")] = None,
+        offset: Annotated[Optional[StrictInt], Field(description="Offset skips the first Offset syncs in the org's listing before applying Limit. Negative values are treated as zero.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -319,10 +325,16 @@ class SyncApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> SyncSyncList:
-        """Returns every sync link the caller's org has, each with its two endpoints, its direction and trigger policy, the time it last reconciled, and for a repo link its native copy on the forge — the address to clone it from, its default branch and whether it is in step.
+        """Returns every sync link the caller's org has, each with its two endpoints, its direction and trigger policy, the time it last reconciled, and for a repo link its native copy on Hanzo Factory — the address to clone it from, its default branch and whether it is in step.
 
-        Returns every sync link the caller's org has, each with its two endpoints, its direction and trigger policy, the time it last reconciled, and for a repo link its native copy on the forge — the address to clone it from, its default branch and whether it is in step. Scoped to the caller's own org — another tenant's links are structurally unreachable.
+        Returns every sync link the caller's org has, each with its two endpoints, its direction and trigger policy, the time it last reconciled, and for a repo link its native copy on Hanzo Factory — the address to clone it from, its default branch and whether it is in step. Scoped to the caller's own org — another tenant's links are structurally unreachable. When refresh=true is passed, an on-demand, non-blocking, coalesced reconcile is triggered for each active sync without polling.
 
+        :param refresh: Refresh triggers an on-demand, non-blocking, idempotent reconcile for matching active syncs (coalesced per sync with a short cooldown).
+        :type refresh: bool
+        :param limit: Limit bounds how many syncs are returned and enriched. Zero returns every sync in the org; positive values are capped at 500.
+        :type limit: int
+        :param offset: Offset skips the first Offset syncs in the org's listing before applying Limit. Negative values are treated as zero.
+        :type offset: int
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -346,6 +358,9 @@ class SyncApi:
         """ # noqa: E501
 
         _param = self._get_sync_serialize(
+            refresh=refresh,
+            limit=limit,
+            offset=offset,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -369,6 +384,9 @@ class SyncApi:
     @validate_call
     def get_sync_with_http_info(
         self,
+        refresh: Annotated[Optional[StrictBool], Field(description="Refresh triggers an on-demand, non-blocking, idempotent reconcile for matching active syncs (coalesced per sync with a short cooldown).")] = None,
+        limit: Annotated[Optional[StrictInt], Field(description="Limit bounds how many syncs are returned and enriched. Zero returns every sync in the org; positive values are capped at 500.")] = None,
+        offset: Annotated[Optional[StrictInt], Field(description="Offset skips the first Offset syncs in the org's listing before applying Limit. Negative values are treated as zero.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -382,10 +400,16 @@ class SyncApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[SyncSyncList]:
-        """Returns every sync link the caller's org has, each with its two endpoints, its direction and trigger policy, the time it last reconciled, and for a repo link its native copy on the forge — the address to clone it from, its default branch and whether it is in step.
+        """Returns every sync link the caller's org has, each with its two endpoints, its direction and trigger policy, the time it last reconciled, and for a repo link its native copy on Hanzo Factory — the address to clone it from, its default branch and whether it is in step.
 
-        Returns every sync link the caller's org has, each with its two endpoints, its direction and trigger policy, the time it last reconciled, and for a repo link its native copy on the forge — the address to clone it from, its default branch and whether it is in step. Scoped to the caller's own org — another tenant's links are structurally unreachable.
+        Returns every sync link the caller's org has, each with its two endpoints, its direction and trigger policy, the time it last reconciled, and for a repo link its native copy on Hanzo Factory — the address to clone it from, its default branch and whether it is in step. Scoped to the caller's own org — another tenant's links are structurally unreachable. When refresh=true is passed, an on-demand, non-blocking, coalesced reconcile is triggered for each active sync without polling.
 
+        :param refresh: Refresh triggers an on-demand, non-blocking, idempotent reconcile for matching active syncs (coalesced per sync with a short cooldown).
+        :type refresh: bool
+        :param limit: Limit bounds how many syncs are returned and enriched. Zero returns every sync in the org; positive values are capped at 500.
+        :type limit: int
+        :param offset: Offset skips the first Offset syncs in the org's listing before applying Limit. Negative values are treated as zero.
+        :type offset: int
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -409,6 +433,9 @@ class SyncApi:
         """ # noqa: E501
 
         _param = self._get_sync_serialize(
+            refresh=refresh,
+            limit=limit,
+            offset=offset,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -432,6 +459,9 @@ class SyncApi:
     @validate_call
     def get_sync_without_preload_content(
         self,
+        refresh: Annotated[Optional[StrictBool], Field(description="Refresh triggers an on-demand, non-blocking, idempotent reconcile for matching active syncs (coalesced per sync with a short cooldown).")] = None,
+        limit: Annotated[Optional[StrictInt], Field(description="Limit bounds how many syncs are returned and enriched. Zero returns every sync in the org; positive values are capped at 500.")] = None,
+        offset: Annotated[Optional[StrictInt], Field(description="Offset skips the first Offset syncs in the org's listing before applying Limit. Negative values are treated as zero.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -445,10 +475,16 @@ class SyncApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Returns every sync link the caller's org has, each with its two endpoints, its direction and trigger policy, the time it last reconciled, and for a repo link its native copy on the forge — the address to clone it from, its default branch and whether it is in step.
+        """Returns every sync link the caller's org has, each with its two endpoints, its direction and trigger policy, the time it last reconciled, and for a repo link its native copy on Hanzo Factory — the address to clone it from, its default branch and whether it is in step.
 
-        Returns every sync link the caller's org has, each with its two endpoints, its direction and trigger policy, the time it last reconciled, and for a repo link its native copy on the forge — the address to clone it from, its default branch and whether it is in step. Scoped to the caller's own org — another tenant's links are structurally unreachable.
+        Returns every sync link the caller's org has, each with its two endpoints, its direction and trigger policy, the time it last reconciled, and for a repo link its native copy on Hanzo Factory — the address to clone it from, its default branch and whether it is in step. Scoped to the caller's own org — another tenant's links are structurally unreachable. When refresh=true is passed, an on-demand, non-blocking, coalesced reconcile is triggered for each active sync without polling.
 
+        :param refresh: Refresh triggers an on-demand, non-blocking, idempotent reconcile for matching active syncs (coalesced per sync with a short cooldown).
+        :type refresh: bool
+        :param limit: Limit bounds how many syncs are returned and enriched. Zero returns every sync in the org; positive values are capped at 500.
+        :type limit: int
+        :param offset: Offset skips the first Offset syncs in the org's listing before applying Limit. Negative values are treated as zero.
+        :type offset: int
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -472,6 +508,9 @@ class SyncApi:
         """ # noqa: E501
 
         _param = self._get_sync_serialize(
+            refresh=refresh,
+            limit=limit,
+            offset=offset,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -490,6 +529,9 @@ class SyncApi:
 
     def _get_sync_serialize(
         self,
+        refresh,
+        limit,
+        offset,
         _request_auth,
         _content_type,
         _headers,
@@ -512,6 +554,18 @@ class SyncApi:
 
         # process the path parameters
         # process the query parameters
+        if refresh is not None:
+            
+            _query_params.append(('refresh', refresh))
+            
+        if limit is not None:
+            
+            _query_params.append(('limit', limit))
+            
+        if offset is not None:
+            
+            _query_params.append(('offset', offset))
+            
         # process the header parameters
         # process the form parameters
         # process the body parameter
@@ -553,7 +607,8 @@ class SyncApi:
     @validate_call
     def get_sync_by_id(
         self,
-        id: Annotated[StrictStr, Field(description="ID is the sync to act on, from the path.")],
+        id: Annotated[StrictStr, Field(description="ID is the sync to read, from the path.")],
+        refresh: Annotated[Optional[StrictBool], Field(description="Refresh triggers an on-demand, non-blocking, idempotent reconcile for this sync when active (coalesced with a short cooldown).")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -569,10 +624,12 @@ class SyncApi:
     ) -> SyncSyncView:
         """Returns one sync by id.
 
-        Returns one sync by id. It is org-scoped: an id belonging to another tenant is the same 404 an unknown id gives, so a probe learns nothing about what exists.
+        Returns one sync by id. It is org-scoped: an id belonging to another tenant is the same 404 an unknown id gives, so a probe learns nothing about what exists. When refresh=true is passed, an on-demand, non-blocking, coalesced reconcile is triggered for this sync when active.
 
-        :param id: ID is the sync to act on, from the path. (required)
+        :param id: ID is the sync to read, from the path. (required)
         :type id: str
+        :param refresh: Refresh triggers an on-demand, non-blocking, idempotent reconcile for this sync when active (coalesced with a short cooldown).
+        :type refresh: bool
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -597,6 +654,7 @@ class SyncApi:
 
         _param = self._get_sync_by_id_serialize(
             id=id,
+            refresh=refresh,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -620,7 +678,8 @@ class SyncApi:
     @validate_call
     def get_sync_by_id_with_http_info(
         self,
-        id: Annotated[StrictStr, Field(description="ID is the sync to act on, from the path.")],
+        id: Annotated[StrictStr, Field(description="ID is the sync to read, from the path.")],
+        refresh: Annotated[Optional[StrictBool], Field(description="Refresh triggers an on-demand, non-blocking, idempotent reconcile for this sync when active (coalesced with a short cooldown).")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -636,10 +695,12 @@ class SyncApi:
     ) -> ApiResponse[SyncSyncView]:
         """Returns one sync by id.
 
-        Returns one sync by id. It is org-scoped: an id belonging to another tenant is the same 404 an unknown id gives, so a probe learns nothing about what exists.
+        Returns one sync by id. It is org-scoped: an id belonging to another tenant is the same 404 an unknown id gives, so a probe learns nothing about what exists. When refresh=true is passed, an on-demand, non-blocking, coalesced reconcile is triggered for this sync when active.
 
-        :param id: ID is the sync to act on, from the path. (required)
+        :param id: ID is the sync to read, from the path. (required)
         :type id: str
+        :param refresh: Refresh triggers an on-demand, non-blocking, idempotent reconcile for this sync when active (coalesced with a short cooldown).
+        :type refresh: bool
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -664,6 +725,7 @@ class SyncApi:
 
         _param = self._get_sync_by_id_serialize(
             id=id,
+            refresh=refresh,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -687,7 +749,8 @@ class SyncApi:
     @validate_call
     def get_sync_by_id_without_preload_content(
         self,
-        id: Annotated[StrictStr, Field(description="ID is the sync to act on, from the path.")],
+        id: Annotated[StrictStr, Field(description="ID is the sync to read, from the path.")],
+        refresh: Annotated[Optional[StrictBool], Field(description="Refresh triggers an on-demand, non-blocking, idempotent reconcile for this sync when active (coalesced with a short cooldown).")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -703,10 +766,12 @@ class SyncApi:
     ) -> RESTResponseType:
         """Returns one sync by id.
 
-        Returns one sync by id. It is org-scoped: an id belonging to another tenant is the same 404 an unknown id gives, so a probe learns nothing about what exists.
+        Returns one sync by id. It is org-scoped: an id belonging to another tenant is the same 404 an unknown id gives, so a probe learns nothing about what exists. When refresh=true is passed, an on-demand, non-blocking, coalesced reconcile is triggered for this sync when active.
 
-        :param id: ID is the sync to act on, from the path. (required)
+        :param id: ID is the sync to read, from the path. (required)
         :type id: str
+        :param refresh: Refresh triggers an on-demand, non-blocking, idempotent reconcile for this sync when active (coalesced with a short cooldown).
+        :type refresh: bool
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -731,6 +796,7 @@ class SyncApi:
 
         _param = self._get_sync_by_id_serialize(
             id=id,
+            refresh=refresh,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -750,6 +816,7 @@ class SyncApi:
     def _get_sync_by_id_serialize(
         self,
         id,
+        refresh,
         _request_auth,
         _content_type,
         _headers,
@@ -774,6 +841,10 @@ class SyncApi:
         if id is not None:
             _path_params['id'] = id
         # process the query parameters
+        if refresh is not None:
+            
+            _query_params.append(('refresh', refresh))
+            
         # process the header parameters
         # process the form parameters
         # process the body parameter
@@ -1624,6 +1695,281 @@ class SyncApi:
         return self.api_client.param_serialize(
             method='POST',
             resource_path='/v1/sync/{id}/run',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def post_sync_webhook(
+        self,
+        sync_sync_webhook_in: SyncSyncWebhookIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> SyncSyncWebhookOut:
+        """Ingests one event-driven webhook notification for any sync kind (git, collab, ci, drive, mail, crm, cms) scoped to the validated org.
+
+        Ingests one event-driven webhook notification for any sync kind (git, collab, ci, drive, mail, crm, cms) scoped to the validated org. Duplicate deliveries sharing a cursor position, sourceEventId, idempotencyKey, or item content hash are deduplicated durably with zero duplicate writes.
+
+        :param sync_sync_webhook_in: (required)
+        :type sync_sync_webhook_in: SyncSyncWebhookIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_sync_webhook_serialize(
+            sync_sync_webhook_in=sync_sync_webhook_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "SyncSyncWebhookOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_sync_webhook_with_http_info(
+        self,
+        sync_sync_webhook_in: SyncSyncWebhookIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[SyncSyncWebhookOut]:
+        """Ingests one event-driven webhook notification for any sync kind (git, collab, ci, drive, mail, crm, cms) scoped to the validated org.
+
+        Ingests one event-driven webhook notification for any sync kind (git, collab, ci, drive, mail, crm, cms) scoped to the validated org. Duplicate deliveries sharing a cursor position, sourceEventId, idempotencyKey, or item content hash are deduplicated durably with zero duplicate writes.
+
+        :param sync_sync_webhook_in: (required)
+        :type sync_sync_webhook_in: SyncSyncWebhookIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_sync_webhook_serialize(
+            sync_sync_webhook_in=sync_sync_webhook_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "SyncSyncWebhookOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_sync_webhook_without_preload_content(
+        self,
+        sync_sync_webhook_in: SyncSyncWebhookIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Ingests one event-driven webhook notification for any sync kind (git, collab, ci, drive, mail, crm, cms) scoped to the validated org.
+
+        Ingests one event-driven webhook notification for any sync kind (git, collab, ci, drive, mail, crm, cms) scoped to the validated org. Duplicate deliveries sharing a cursor position, sourceEventId, idempotencyKey, or item content hash are deduplicated durably with zero duplicate writes.
+
+        :param sync_sync_webhook_in: (required)
+        :type sync_sync_webhook_in: SyncSyncWebhookIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_sync_webhook_serialize(
+            sync_sync_webhook_in=sync_sync_webhook_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "SyncSyncWebhookOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_sync_webhook_serialize(
+        self,
+        sync_sync_webhook_in,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if sync_sync_webhook_in is not None:
+            _body_params = sync_sync_webhook_in
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/sync/webhook',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,

@@ -21,6 +21,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from hanzoai.cloud.models.analytics_freshness import AnalyticsFreshness
 from hanzoai.cloud.models.analytics_overview_kpis import AnalyticsOverviewKPIs
+from hanzoai.cloud.models.analytics_realtime import AnalyticsRealtime
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -31,9 +32,10 @@ class AnalyticsAnalyticsOverviewData(BaseModel):
     freshness: Optional[AnalyticsFreshness] = Field(default=None, description="Freshness reports snapshot timestamp, lag, staleness, source, and accuracy.")
     kpis: Optional[AnalyticsOverviewKPIs] = Field(default=None, description="KPIs holds the constant-cost executive KPI figures.")
     org: Optional[StrictStr] = Field(default=None, description="Org is the target organization slug when org-scoped, empty when global.")
+    realtime: Optional[AnalyticsRealtime] = Field(default=None, description="Realtime advertises the unified binary ZAP primary endpoint (/v1/zap), binary WebSocket fallback (/v1/ws), and canonical tenant subject for live updates.")
     scope: Optional[StrictStr] = Field(default=None, description="Scope is the enforced tenant scope (\"global\" or \"org:<slug>\").")
     window: Optional[StrictStr] = Field(default=None, description="Window is the normalized lookback window for movement KPIs.")
-    __properties: ClassVar[List[str]] = ["freshness", "kpis", "org", "scope", "window"]
+    __properties: ClassVar[List[str]] = ["freshness", "kpis", "org", "realtime", "scope", "window"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -80,6 +82,9 @@ class AnalyticsAnalyticsOverviewData(BaseModel):
         # override the default output from pydantic by calling `to_dict()` of kpis
         if self.kpis:
             _dict['kpis'] = self.kpis.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of realtime
+        if self.realtime:
+            _dict['realtime'] = self.realtime.to_dict()
         return _dict
 
     @classmethod
@@ -95,6 +100,7 @@ class AnalyticsAnalyticsOverviewData(BaseModel):
             "freshness": AnalyticsFreshness.from_dict(obj["freshness"]) if obj.get("freshness") is not None else None,
             "kpis": AnalyticsOverviewKPIs.from_dict(obj["kpis"]) if obj.get("kpis") is not None else None,
             "org": obj.get("org"),
+            "realtime": AnalyticsRealtime.from_dict(obj["realtime"]) if obj.get("realtime") is not None else None,
             "scope": obj.get("scope"),
             "window": obj.get("window")
         })

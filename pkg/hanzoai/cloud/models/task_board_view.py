@@ -26,13 +26,13 @@ class TaskBoardView(BaseModel):
     """
     TaskBoardView
     """ # noqa: E501
-    created_at: Optional[StrictInt] = Field(default=None, description="CreatedAt is when the board was created, in unix seconds. 0 on a forge board for the same reason Description is absent.", alias="createdAt")
-    description: Optional[StrictStr] = Field(default=None, description="Description is whatever an index board was created with. Absent on a forge board: this projection takes the repository's name and nothing else about the repository.")
-    id: Optional[StrictStr] = Field(default=None, description="ID is the board's opaque handle, and it is NOT how you address it — Key is. Its shape says which source answered: a forge board's is the repository's full name (\"hanzoai/cloud\"), an index board's a minted \"prj_\" id.")
-    key: Optional[StrictStr] = Field(default=None, description="Key addresses the board everywhere else — /v1/task/projects/<key>/issues — and prefixes every issue identifier on it. An index board's key is 2-8 uppercase alphanumerics starting with a letter (\"ENG\", \"OPS2\") and is matched case-insensitively; a forge board's is the repository name as the forge spells it.")
-    name: Optional[StrictStr] = Field(default=None, description="Name is the board's display name. For a forge board it is the repository name, so it equals Key; an index board carries its own.")
+    created_at: Optional[StrictInt] = Field(default=None, description="CreatedAt is when the board was created, in unix seconds. 0 on Hanzo Factory board for the same reason Description is absent.", alias="createdAt")
+    description: Optional[StrictStr] = Field(default=None, description="Description is whatever an index board was created with. Absent on Hanzo Factory board: this projection takes the repository's name and nothing else about the repository.")
+    id: Optional[StrictStr] = Field(default=None, description="ID is the board's opaque handle, and it is NOT how you address it — Key is. Its shape says which source answered: Hanzo Factory board's is the repository's full name (\"hanzoai/cloud\"), an index board's a minted \"prj_\" id.")
+    key: Optional[StrictStr] = Field(default=None, description="Key addresses the board everywhere else — /v1/task/projects/<key>/issues — and prefixes every issue identifier on it. An index board's key is 2-8 uppercase alphanumerics starting with a letter (\"ENG\", \"OPS2\") and is matched case-insensitively; Hanzo Factory board's is the repository name as Hanzo Factory spells it.")
+    name: Optional[StrictStr] = Field(default=None, description="Name is the board's display name. For Hanzo Factory board it is the repository name, so it equals Key; an index board carries its own.")
     org: Optional[StrictStr] = Field(default=None, description="Org is the IAM org the board belongs to, taken from the validated principal and never from the request. Every board a caller can see is in it.")
-    updated_at: Optional[StrictInt] = Field(default=None, description="UpdatedAt is when the board record last changed, in unix seconds — the BOARD, not the work on it, so filing an issue does not move it. 0 on a forge board.", alias="updatedAt")
+    updated_at: Optional[StrictInt] = Field(default=None, description="UpdatedAt is when the board record last changed, in unix seconds — the BOARD, not the work on it, so filing an issue does not move it. 0 on Hanzo Factory board.", alias="updatedAt")
     __properties: ClassVar[List[str]] = ["createdAt", "description", "id", "key", "name", "org", "updatedAt"]
 
     model_config = ConfigDict(

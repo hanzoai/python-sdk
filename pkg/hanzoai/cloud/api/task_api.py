@@ -63,9 +63,9 @@ class TaskApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> None:
-        """Refused — a board is a repository on the forge
+        """Refused — a board is a repository on Hanzo Factory
 
-        Answers 405. A task board IS a repository on this deployment's forge, so creating, renaming and deleting one is a FORGE operation carried out with FORGE permissions.  Offering it here would put a second endpoint on the same object, guarded by this surface instead of by the forge — a weaker guard on the same thing. So the route exists and refuses, rather than 404ing: \"not this service's job\" and \"no such thing\" are different facts, and the body names the forge so a caller knows where the job IS done.  What this surface DOES own is the work on a board: list the boards you can see, read and file their issues, move a card between columns, and read the schedule a milestone is. Those are the routes beside this one.
+        Answers 405. A task board IS a repository on Hanzo Factory, so creating, renaming and deleting one is a Factory operation carried out with Factory permissions.  Offering it here would put a second endpoint on the same object, guarded by this surface instead of by Hanzo Factory — a weaker guard on the same thing. So the route exists and refuses, rather than 404ing: \"not this service's job\" and \"no such thing\" are different facts, and the body names Hanzo Factory so a caller knows where the job IS done.  What this surface DOES own is the work on a board: list the boards you can see, read and file their issues, move a card between columns, and read the schedule a milestone is. Those are the routes beside this one.
 
         :param key: (required)
         :type key: str
@@ -129,9 +129,9 @@ class TaskApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[None]:
-        """Refused — a board is a repository on the forge
+        """Refused — a board is a repository on Hanzo Factory
 
-        Answers 405. A task board IS a repository on this deployment's forge, so creating, renaming and deleting one is a FORGE operation carried out with FORGE permissions.  Offering it here would put a second endpoint on the same object, guarded by this surface instead of by the forge — a weaker guard on the same thing. So the route exists and refuses, rather than 404ing: \"not this service's job\" and \"no such thing\" are different facts, and the body names the forge so a caller knows where the job IS done.  What this surface DOES own is the work on a board: list the boards you can see, read and file their issues, move a card between columns, and read the schedule a milestone is. Those are the routes beside this one.
+        Answers 405. A task board IS a repository on Hanzo Factory, so creating, renaming and deleting one is a Factory operation carried out with Factory permissions.  Offering it here would put a second endpoint on the same object, guarded by this surface instead of by Hanzo Factory — a weaker guard on the same thing. So the route exists and refuses, rather than 404ing: \"not this service's job\" and \"no such thing\" are different facts, and the body names Hanzo Factory so a caller knows where the job IS done.  What this surface DOES own is the work on a board: list the boards you can see, read and file their issues, move a card between columns, and read the schedule a milestone is. Those are the routes beside this one.
 
         :param key: (required)
         :type key: str
@@ -195,9 +195,9 @@ class TaskApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Refused — a board is a repository on the forge
+        """Refused — a board is a repository on Hanzo Factory
 
-        Answers 405. A task board IS a repository on this deployment's forge, so creating, renaming and deleting one is a FORGE operation carried out with FORGE permissions.  Offering it here would put a second endpoint on the same object, guarded by this surface instead of by the forge — a weaker guard on the same thing. So the route exists and refuses, rather than 404ing: \"not this service's job\" and \"no such thing\" are different facts, and the body names the forge so a caller knows where the job IS done.  What this surface DOES own is the work on a board: list the boards you can see, read and file their issues, move a card between columns, and read the schedule a milestone is. Those are the routes beside this one.
+        Answers 405. A task board IS a repository on Hanzo Factory, so creating, renaming and deleting one is a Factory operation carried out with Factory permissions.  Offering it here would put a second endpoint on the same object, guarded by this surface instead of by Hanzo Factory — a weaker guard on the same thing. So the route exists and refuses, rather than 404ing: \"not this service's job\" and \"no such thing\" are different facts, and the body names Hanzo Factory so a caller knows where the job IS done.  What this surface DOES own is the work on a board: list the boards you can see, read and file their issues, move a card between columns, and read the schedule a milestone is. Those are the routes beside this one.
 
         :param key: (required)
         :type key: str
@@ -307,6 +307,8 @@ class TaskApi:
         label: Annotated[Optional[StrictStr], Field(description="Label keeps only issues carrying that label, compared case-insensitively.  This is how a board narrows to something SMALLER than a repository — the one mechanism for it. An estate whose apps are directories inside one repository (hanzoai/cloud carries ~140 of them) has no repository per app to address, so the app is a label: `label=app/meet` is the meet board. Nothing is provisioned to make one exist; a board is the query.")] = None,
         source: Annotated[Optional[StrictStr], Field(description="Source keeps only issues opened from that surface: team, git, crm, helpdesk, cms or agent. An unknown value is refused with 400.")] = None,
         scheduled: Annotated[Optional[StrictBool], Field(description="Scheduled keeps only issues that carry a date — a start, a due date or both. This is the timeline's slice of the board: pass scheduled=true to get exactly the rows a gantt has somewhere to draw, instead of fetching every issue and discarding the undated ones client-side.")] = None,
+        workflow_id: Annotated[Optional[StrictStr], Field(description="WorkflowID optionally filters durable stage checkpoints to one exact workflow id.")] = None,
+        opportunity_id: Annotated[Optional[StrictStr], Field(description="OpportunityID optionally filters durable stage checkpoints to one exact opportunity id.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -322,7 +324,7 @@ class TaskApi:
     ) -> List[TaskIssueView]:
         """Returns a board's issues — work items with their column, priority, assignee, labels and schedule.
 
-        Returns a board's issues — work items with their column, priority, assignee, labels and schedule.  WHICH board is a filter, not an address. Bound to a repository (the key from the path) it is that project's board; left unbound it is the org's whole board; narrowed by label it is a board smaller than any repository — which is the only way an app that lives as a directory inside a shared repository can have one. Every combination is the same rows through the same projection, so no two boards can disagree about what a column means.  The column is a LABEL on the forge, so the board and the forge web UI are the same object seen twice: relabelling in either moves the card in both. A closed issue reads as done whatever its labels say.
+        Returns a board's issues — work items with their column, priority, assignee, labels and schedule.  WHICH board is a filter, not an address. Bound to a repository (the key from the path) it is that project's board; left unbound it is the org's whole board; narrowed by label it is a board smaller than any repository — which is the only way an app that lives as a directory inside a shared repository can have one. Every combination is the same rows through the same projection, so no two boards can disagree about what a column means.  The column is a LABEL on Hanzo Factory, so the board and Hanzo Factory web UI are the same object seen twice: relabelling in either moves the card in both. A closed issue reads as done whatever its labels say.
 
         :param key: Key is the project whose issues to list, from the path. EMPTY means every project in the org — the global board. It is a filter like the rest of this struct rather than an address, which is what lets one op answer both \"this board\" and \"all the work\" without a second surface disagreeing with the first about what a column is.
         :type key: str
@@ -338,6 +340,10 @@ class TaskApi:
         :type source: str
         :param scheduled: Scheduled keeps only issues that carry a date — a start, a due date or both. This is the timeline's slice of the board: pass scheduled=true to get exactly the rows a gantt has somewhere to draw, instead of fetching every issue and discarding the undated ones client-side.
         :type scheduled: bool
+        :param workflow_id: WorkflowID optionally filters durable stage checkpoints to one exact workflow id.
+        :type workflow_id: str
+        :param opportunity_id: OpportunityID optionally filters durable stage checkpoints to one exact opportunity id.
+        :type opportunity_id: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -368,6 +374,8 @@ class TaskApi:
             label=label,
             source=source,
             scheduled=scheduled,
+            workflow_id=workflow_id,
+            opportunity_id=opportunity_id,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -398,6 +406,8 @@ class TaskApi:
         label: Annotated[Optional[StrictStr], Field(description="Label keeps only issues carrying that label, compared case-insensitively.  This is how a board narrows to something SMALLER than a repository — the one mechanism for it. An estate whose apps are directories inside one repository (hanzoai/cloud carries ~140 of them) has no repository per app to address, so the app is a label: `label=app/meet` is the meet board. Nothing is provisioned to make one exist; a board is the query.")] = None,
         source: Annotated[Optional[StrictStr], Field(description="Source keeps only issues opened from that surface: team, git, crm, helpdesk, cms or agent. An unknown value is refused with 400.")] = None,
         scheduled: Annotated[Optional[StrictBool], Field(description="Scheduled keeps only issues that carry a date — a start, a due date or both. This is the timeline's slice of the board: pass scheduled=true to get exactly the rows a gantt has somewhere to draw, instead of fetching every issue and discarding the undated ones client-side.")] = None,
+        workflow_id: Annotated[Optional[StrictStr], Field(description="WorkflowID optionally filters durable stage checkpoints to one exact workflow id.")] = None,
+        opportunity_id: Annotated[Optional[StrictStr], Field(description="OpportunityID optionally filters durable stage checkpoints to one exact opportunity id.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -413,7 +423,7 @@ class TaskApi:
     ) -> ApiResponse[List[TaskIssueView]]:
         """Returns a board's issues — work items with their column, priority, assignee, labels and schedule.
 
-        Returns a board's issues — work items with their column, priority, assignee, labels and schedule.  WHICH board is a filter, not an address. Bound to a repository (the key from the path) it is that project's board; left unbound it is the org's whole board; narrowed by label it is a board smaller than any repository — which is the only way an app that lives as a directory inside a shared repository can have one. Every combination is the same rows through the same projection, so no two boards can disagree about what a column means.  The column is a LABEL on the forge, so the board and the forge web UI are the same object seen twice: relabelling in either moves the card in both. A closed issue reads as done whatever its labels say.
+        Returns a board's issues — work items with their column, priority, assignee, labels and schedule.  WHICH board is a filter, not an address. Bound to a repository (the key from the path) it is that project's board; left unbound it is the org's whole board; narrowed by label it is a board smaller than any repository — which is the only way an app that lives as a directory inside a shared repository can have one. Every combination is the same rows through the same projection, so no two boards can disagree about what a column means.  The column is a LABEL on Hanzo Factory, so the board and Hanzo Factory web UI are the same object seen twice: relabelling in either moves the card in both. A closed issue reads as done whatever its labels say.
 
         :param key: Key is the project whose issues to list, from the path. EMPTY means every project in the org — the global board. It is a filter like the rest of this struct rather than an address, which is what lets one op answer both \"this board\" and \"all the work\" without a second surface disagreeing with the first about what a column is.
         :type key: str
@@ -429,6 +439,10 @@ class TaskApi:
         :type source: str
         :param scheduled: Scheduled keeps only issues that carry a date — a start, a due date or both. This is the timeline's slice of the board: pass scheduled=true to get exactly the rows a gantt has somewhere to draw, instead of fetching every issue and discarding the undated ones client-side.
         :type scheduled: bool
+        :param workflow_id: WorkflowID optionally filters durable stage checkpoints to one exact workflow id.
+        :type workflow_id: str
+        :param opportunity_id: OpportunityID optionally filters durable stage checkpoints to one exact opportunity id.
+        :type opportunity_id: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -459,6 +473,8 @@ class TaskApi:
             label=label,
             source=source,
             scheduled=scheduled,
+            workflow_id=workflow_id,
+            opportunity_id=opportunity_id,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -489,6 +505,8 @@ class TaskApi:
         label: Annotated[Optional[StrictStr], Field(description="Label keeps only issues carrying that label, compared case-insensitively.  This is how a board narrows to something SMALLER than a repository — the one mechanism for it. An estate whose apps are directories inside one repository (hanzoai/cloud carries ~140 of them) has no repository per app to address, so the app is a label: `label=app/meet` is the meet board. Nothing is provisioned to make one exist; a board is the query.")] = None,
         source: Annotated[Optional[StrictStr], Field(description="Source keeps only issues opened from that surface: team, git, crm, helpdesk, cms or agent. An unknown value is refused with 400.")] = None,
         scheduled: Annotated[Optional[StrictBool], Field(description="Scheduled keeps only issues that carry a date — a start, a due date or both. This is the timeline's slice of the board: pass scheduled=true to get exactly the rows a gantt has somewhere to draw, instead of fetching every issue and discarding the undated ones client-side.")] = None,
+        workflow_id: Annotated[Optional[StrictStr], Field(description="WorkflowID optionally filters durable stage checkpoints to one exact workflow id.")] = None,
+        opportunity_id: Annotated[Optional[StrictStr], Field(description="OpportunityID optionally filters durable stage checkpoints to one exact opportunity id.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -504,7 +522,7 @@ class TaskApi:
     ) -> RESTResponseType:
         """Returns a board's issues — work items with their column, priority, assignee, labels and schedule.
 
-        Returns a board's issues — work items with their column, priority, assignee, labels and schedule.  WHICH board is a filter, not an address. Bound to a repository (the key from the path) it is that project's board; left unbound it is the org's whole board; narrowed by label it is a board smaller than any repository — which is the only way an app that lives as a directory inside a shared repository can have one. Every combination is the same rows through the same projection, so no two boards can disagree about what a column means.  The column is a LABEL on the forge, so the board and the forge web UI are the same object seen twice: relabelling in either moves the card in both. A closed issue reads as done whatever its labels say.
+        Returns a board's issues — work items with their column, priority, assignee, labels and schedule.  WHICH board is a filter, not an address. Bound to a repository (the key from the path) it is that project's board; left unbound it is the org's whole board; narrowed by label it is a board smaller than any repository — which is the only way an app that lives as a directory inside a shared repository can have one. Every combination is the same rows through the same projection, so no two boards can disagree about what a column means.  The column is a LABEL on Hanzo Factory, so the board and Hanzo Factory web UI are the same object seen twice: relabelling in either moves the card in both. A closed issue reads as done whatever its labels say.
 
         :param key: Key is the project whose issues to list, from the path. EMPTY means every project in the org — the global board. It is a filter like the rest of this struct rather than an address, which is what lets one op answer both \"this board\" and \"all the work\" without a second surface disagreeing with the first about what a column is.
         :type key: str
@@ -520,6 +538,10 @@ class TaskApi:
         :type source: str
         :param scheduled: Scheduled keeps only issues that carry a date — a start, a due date or both. This is the timeline's slice of the board: pass scheduled=true to get exactly the rows a gantt has somewhere to draw, instead of fetching every issue and discarding the undated ones client-side.
         :type scheduled: bool
+        :param workflow_id: WorkflowID optionally filters durable stage checkpoints to one exact workflow id.
+        :type workflow_id: str
+        :param opportunity_id: OpportunityID optionally filters durable stage checkpoints to one exact opportunity id.
+        :type opportunity_id: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -550,6 +572,8 @@ class TaskApi:
             label=label,
             source=source,
             scheduled=scheduled,
+            workflow_id=workflow_id,
+            opportunity_id=opportunity_id,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -575,6 +599,8 @@ class TaskApi:
         label,
         source,
         scheduled,
+        workflow_id,
+        opportunity_id,
         _request_auth,
         _content_type,
         _headers,
@@ -624,6 +650,14 @@ class TaskApi:
         if scheduled is not None:
             
             _query_params.append(('scheduled', scheduled))
+            
+        if workflow_id is not None:
+            
+            _query_params.append(('workflow_id', workflow_id))
+            
+        if opportunity_id is not None:
+            
+            _query_params.append(('opportunity_id', opportunity_id))
             
         # process the header parameters
         # process the form parameters
@@ -1343,7 +1377,7 @@ class TaskApi:
     ) -> List[TaskBoardView]:
         """Returns the boards of your org — the places your work actually is.
 
-        Returns the boards of your org — the places your work actually is. The key addresses the board's issues.  A BOARD IS A PLACE WORK IS, not an object somebody provisioned. So the list is assembled from the work itself: the repositories your org has filed issues on, plus the boards the index holds. A repository with nothing on it is not in the list and is still perfectly addressable — GET /projects/<name> reads it and a create files into it — so nothing is lost by leaving it out.  Measured, which is why: reading the forge's whole repository inventory put 745 boards here, of which all but a handful were vendored forks and mirrors (.github, .profile, DOMPurify, BoatAttack) that will never carry this org's work. A list that long is not a list — the estate's real roadmap was in it somewhere and no one could see it.  The forge half is the FORGE's answer for your own account, so two people in one org can legitimately see different boards.
+        Returns the boards of your org — the places your work actually is. The key addresses the board's issues.  A BOARD IS A PLACE WORK IS, not an object somebody provisioned. So the list is assembled from the work itself: the repositories your org has filed issues on, plus the boards the index holds. A repository with nothing on it is not in the list and is still perfectly addressable — GET /projects/<name> reads it and a create files into it — so nothing is lost by leaving it out.  Measured, which is why: reading Hanzo Factory's whole repository inventory put 745 boards here, of which all but a handful were vendored forks and mirrors (.github, .profile, DOMPurify, BoatAttack) that will never carry this org's work. A list that long is not a list — the estate's real roadmap was in it somewhere and no one could see it.  Hanzo Factory half is Hanzo Factory's answer for your own account, so two people in one org can legitimately see different boards.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -1406,7 +1440,7 @@ class TaskApi:
     ) -> ApiResponse[List[TaskBoardView]]:
         """Returns the boards of your org — the places your work actually is.
 
-        Returns the boards of your org — the places your work actually is. The key addresses the board's issues.  A BOARD IS A PLACE WORK IS, not an object somebody provisioned. So the list is assembled from the work itself: the repositories your org has filed issues on, plus the boards the index holds. A repository with nothing on it is not in the list and is still perfectly addressable — GET /projects/<name> reads it and a create files into it — so nothing is lost by leaving it out.  Measured, which is why: reading the forge's whole repository inventory put 745 boards here, of which all but a handful were vendored forks and mirrors (.github, .profile, DOMPurify, BoatAttack) that will never carry this org's work. A list that long is not a list — the estate's real roadmap was in it somewhere and no one could see it.  The forge half is the FORGE's answer for your own account, so two people in one org can legitimately see different boards.
+        Returns the boards of your org — the places your work actually is. The key addresses the board's issues.  A BOARD IS A PLACE WORK IS, not an object somebody provisioned. So the list is assembled from the work itself: the repositories your org has filed issues on, plus the boards the index holds. A repository with nothing on it is not in the list and is still perfectly addressable — GET /projects/<name> reads it and a create files into it — so nothing is lost by leaving it out.  Measured, which is why: reading Hanzo Factory's whole repository inventory put 745 boards here, of which all but a handful were vendored forks and mirrors (.github, .profile, DOMPurify, BoatAttack) that will never carry this org's work. A list that long is not a list — the estate's real roadmap was in it somewhere and no one could see it.  Hanzo Factory half is Hanzo Factory's answer for your own account, so two people in one org can legitimately see different boards.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -1469,7 +1503,7 @@ class TaskApi:
     ) -> RESTResponseType:
         """Returns the boards of your org — the places your work actually is.
 
-        Returns the boards of your org — the places your work actually is. The key addresses the board's issues.  A BOARD IS A PLACE WORK IS, not an object somebody provisioned. So the list is assembled from the work itself: the repositories your org has filed issues on, plus the boards the index holds. A repository with nothing on it is not in the list and is still perfectly addressable — GET /projects/<name> reads it and a create files into it — so nothing is lost by leaving it out.  Measured, which is why: reading the forge's whole repository inventory put 745 boards here, of which all but a handful were vendored forks and mirrors (.github, .profile, DOMPurify, BoatAttack) that will never carry this org's work. A list that long is not a list — the estate's real roadmap was in it somewhere and no one could see it.  The forge half is the FORGE's answer for your own account, so two people in one org can legitimately see different boards.
+        Returns the boards of your org — the places your work actually is. The key addresses the board's issues.  A BOARD IS A PLACE WORK IS, not an object somebody provisioned. So the list is assembled from the work itself: the repositories your org has filed issues on, plus the boards the index holds. A repository with nothing on it is not in the list and is still perfectly addressable — GET /projects/<name> reads it and a create files into it — so nothing is lost by leaving it out.  Measured, which is why: reading Hanzo Factory's whole repository inventory put 745 boards here, of which all but a handful were vendored forks and mirrors (.github, .profile, DOMPurify, BoatAttack) that will never carry this org's work. A list that long is not a list — the estate's real roadmap was in it somewhere and no one could see it.  Hanzo Factory half is Hanzo Factory's answer for your own account, so two people in one org can legitimately see different boards.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -1844,6 +1878,8 @@ class TaskApi:
         label: Annotated[Optional[StrictStr], Field(description="Label keeps only issues carrying that label, compared case-insensitively.  This is how a board narrows to something SMALLER than a repository — the one mechanism for it. An estate whose apps are directories inside one repository (hanzoai/cloud carries ~140 of them) has no repository per app to address, so the app is a label: `label=app/meet` is the meet board. Nothing is provisioned to make one exist; a board is the query.")] = None,
         source: Annotated[Optional[StrictStr], Field(description="Source keeps only issues opened from that surface: team, git, crm, helpdesk, cms or agent. An unknown value is refused with 400.")] = None,
         scheduled: Annotated[Optional[StrictBool], Field(description="Scheduled keeps only issues that carry a date — a start, a due date or both. This is the timeline's slice of the board: pass scheduled=true to get exactly the rows a gantt has somewhere to draw, instead of fetching every issue and discarding the undated ones client-side.")] = None,
+        workflow_id: Annotated[Optional[StrictStr], Field(description="WorkflowID optionally filters durable stage checkpoints to one exact workflow id.")] = None,
+        opportunity_id: Annotated[Optional[StrictStr], Field(description="OpportunityID optionally filters durable stage checkpoints to one exact opportunity id.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1859,7 +1895,7 @@ class TaskApi:
     ) -> List[TaskIssueView]:
         """Returns a board's issues — work items with their column, priority, assignee, labels and schedule.
 
-        Returns a board's issues — work items with their column, priority, assignee, labels and schedule.  WHICH board is a filter, not an address. Bound to a repository (the key from the path) it is that project's board; left unbound it is the org's whole board; narrowed by label it is a board smaller than any repository — which is the only way an app that lives as a directory inside a shared repository can have one. Every combination is the same rows through the same projection, so no two boards can disagree about what a column means.  The column is a LABEL on the forge, so the board and the forge web UI are the same object seen twice: relabelling in either moves the card in both. A closed issue reads as done whatever its labels say.
+        Returns a board's issues — work items with their column, priority, assignee, labels and schedule.  WHICH board is a filter, not an address. Bound to a repository (the key from the path) it is that project's board; left unbound it is the org's whole board; narrowed by label it is a board smaller than any repository — which is the only way an app that lives as a directory inside a shared repository can have one. Every combination is the same rows through the same projection, so no two boards can disagree about what a column means.  The column is a LABEL on Hanzo Factory, so the board and Hanzo Factory web UI are the same object seen twice: relabelling in either moves the card in both. A closed issue reads as done whatever its labels say.
 
         :param key: Key is the project whose issues to list, from the path. EMPTY means every project in the org — the global board. It is a filter like the rest of this struct rather than an address, which is what lets one op answer both \"this board\" and \"all the work\" without a second surface disagreeing with the first about what a column is. (required)
         :type key: str
@@ -1875,6 +1911,10 @@ class TaskApi:
         :type source: str
         :param scheduled: Scheduled keeps only issues that carry a date — a start, a due date or both. This is the timeline's slice of the board: pass scheduled=true to get exactly the rows a gantt has somewhere to draw, instead of fetching every issue and discarding the undated ones client-side.
         :type scheduled: bool
+        :param workflow_id: WorkflowID optionally filters durable stage checkpoints to one exact workflow id.
+        :type workflow_id: str
+        :param opportunity_id: OpportunityID optionally filters durable stage checkpoints to one exact opportunity id.
+        :type opportunity_id: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -1905,6 +1945,8 @@ class TaskApi:
             label=label,
             source=source,
             scheduled=scheduled,
+            workflow_id=workflow_id,
+            opportunity_id=opportunity_id,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -1935,6 +1977,8 @@ class TaskApi:
         label: Annotated[Optional[StrictStr], Field(description="Label keeps only issues carrying that label, compared case-insensitively.  This is how a board narrows to something SMALLER than a repository — the one mechanism for it. An estate whose apps are directories inside one repository (hanzoai/cloud carries ~140 of them) has no repository per app to address, so the app is a label: `label=app/meet` is the meet board. Nothing is provisioned to make one exist; a board is the query.")] = None,
         source: Annotated[Optional[StrictStr], Field(description="Source keeps only issues opened from that surface: team, git, crm, helpdesk, cms or agent. An unknown value is refused with 400.")] = None,
         scheduled: Annotated[Optional[StrictBool], Field(description="Scheduled keeps only issues that carry a date — a start, a due date or both. This is the timeline's slice of the board: pass scheduled=true to get exactly the rows a gantt has somewhere to draw, instead of fetching every issue and discarding the undated ones client-side.")] = None,
+        workflow_id: Annotated[Optional[StrictStr], Field(description="WorkflowID optionally filters durable stage checkpoints to one exact workflow id.")] = None,
+        opportunity_id: Annotated[Optional[StrictStr], Field(description="OpportunityID optionally filters durable stage checkpoints to one exact opportunity id.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1950,7 +1994,7 @@ class TaskApi:
     ) -> ApiResponse[List[TaskIssueView]]:
         """Returns a board's issues — work items with their column, priority, assignee, labels and schedule.
 
-        Returns a board's issues — work items with their column, priority, assignee, labels and schedule.  WHICH board is a filter, not an address. Bound to a repository (the key from the path) it is that project's board; left unbound it is the org's whole board; narrowed by label it is a board smaller than any repository — which is the only way an app that lives as a directory inside a shared repository can have one. Every combination is the same rows through the same projection, so no two boards can disagree about what a column means.  The column is a LABEL on the forge, so the board and the forge web UI are the same object seen twice: relabelling in either moves the card in both. A closed issue reads as done whatever its labels say.
+        Returns a board's issues — work items with their column, priority, assignee, labels and schedule.  WHICH board is a filter, not an address. Bound to a repository (the key from the path) it is that project's board; left unbound it is the org's whole board; narrowed by label it is a board smaller than any repository — which is the only way an app that lives as a directory inside a shared repository can have one. Every combination is the same rows through the same projection, so no two boards can disagree about what a column means.  The column is a LABEL on Hanzo Factory, so the board and Hanzo Factory web UI are the same object seen twice: relabelling in either moves the card in both. A closed issue reads as done whatever its labels say.
 
         :param key: Key is the project whose issues to list, from the path. EMPTY means every project in the org — the global board. It is a filter like the rest of this struct rather than an address, which is what lets one op answer both \"this board\" and \"all the work\" without a second surface disagreeing with the first about what a column is. (required)
         :type key: str
@@ -1966,6 +2010,10 @@ class TaskApi:
         :type source: str
         :param scheduled: Scheduled keeps only issues that carry a date — a start, a due date or both. This is the timeline's slice of the board: pass scheduled=true to get exactly the rows a gantt has somewhere to draw, instead of fetching every issue and discarding the undated ones client-side.
         :type scheduled: bool
+        :param workflow_id: WorkflowID optionally filters durable stage checkpoints to one exact workflow id.
+        :type workflow_id: str
+        :param opportunity_id: OpportunityID optionally filters durable stage checkpoints to one exact opportunity id.
+        :type opportunity_id: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -1996,6 +2044,8 @@ class TaskApi:
             label=label,
             source=source,
             scheduled=scheduled,
+            workflow_id=workflow_id,
+            opportunity_id=opportunity_id,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -2026,6 +2076,8 @@ class TaskApi:
         label: Annotated[Optional[StrictStr], Field(description="Label keeps only issues carrying that label, compared case-insensitively.  This is how a board narrows to something SMALLER than a repository — the one mechanism for it. An estate whose apps are directories inside one repository (hanzoai/cloud carries ~140 of them) has no repository per app to address, so the app is a label: `label=app/meet` is the meet board. Nothing is provisioned to make one exist; a board is the query.")] = None,
         source: Annotated[Optional[StrictStr], Field(description="Source keeps only issues opened from that surface: team, git, crm, helpdesk, cms or agent. An unknown value is refused with 400.")] = None,
         scheduled: Annotated[Optional[StrictBool], Field(description="Scheduled keeps only issues that carry a date — a start, a due date or both. This is the timeline's slice of the board: pass scheduled=true to get exactly the rows a gantt has somewhere to draw, instead of fetching every issue and discarding the undated ones client-side.")] = None,
+        workflow_id: Annotated[Optional[StrictStr], Field(description="WorkflowID optionally filters durable stage checkpoints to one exact workflow id.")] = None,
+        opportunity_id: Annotated[Optional[StrictStr], Field(description="OpportunityID optionally filters durable stage checkpoints to one exact opportunity id.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -2041,7 +2093,7 @@ class TaskApi:
     ) -> RESTResponseType:
         """Returns a board's issues — work items with their column, priority, assignee, labels and schedule.
 
-        Returns a board's issues — work items with their column, priority, assignee, labels and schedule.  WHICH board is a filter, not an address. Bound to a repository (the key from the path) it is that project's board; left unbound it is the org's whole board; narrowed by label it is a board smaller than any repository — which is the only way an app that lives as a directory inside a shared repository can have one. Every combination is the same rows through the same projection, so no two boards can disagree about what a column means.  The column is a LABEL on the forge, so the board and the forge web UI are the same object seen twice: relabelling in either moves the card in both. A closed issue reads as done whatever its labels say.
+        Returns a board's issues — work items with their column, priority, assignee, labels and schedule.  WHICH board is a filter, not an address. Bound to a repository (the key from the path) it is that project's board; left unbound it is the org's whole board; narrowed by label it is a board smaller than any repository — which is the only way an app that lives as a directory inside a shared repository can have one. Every combination is the same rows through the same projection, so no two boards can disagree about what a column means.  The column is a LABEL on Hanzo Factory, so the board and Hanzo Factory web UI are the same object seen twice: relabelling in either moves the card in both. A closed issue reads as done whatever its labels say.
 
         :param key: Key is the project whose issues to list, from the path. EMPTY means every project in the org — the global board. It is a filter like the rest of this struct rather than an address, which is what lets one op answer both \"this board\" and \"all the work\" without a second surface disagreeing with the first about what a column is. (required)
         :type key: str
@@ -2057,6 +2109,10 @@ class TaskApi:
         :type source: str
         :param scheduled: Scheduled keeps only issues that carry a date — a start, a due date or both. This is the timeline's slice of the board: pass scheduled=true to get exactly the rows a gantt has somewhere to draw, instead of fetching every issue and discarding the undated ones client-side.
         :type scheduled: bool
+        :param workflow_id: WorkflowID optionally filters durable stage checkpoints to one exact workflow id.
+        :type workflow_id: str
+        :param opportunity_id: OpportunityID optionally filters durable stage checkpoints to one exact opportunity id.
+        :type opportunity_id: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -2087,6 +2143,8 @@ class TaskApi:
             label=label,
             source=source,
             scheduled=scheduled,
+            workflow_id=workflow_id,
+            opportunity_id=opportunity_id,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -2112,6 +2170,8 @@ class TaskApi:
         label,
         source,
         scheduled,
+        workflow_id,
+        opportunity_id,
         _request_auth,
         _content_type,
         _headers,
@@ -2159,6 +2219,14 @@ class TaskApi:
         if scheduled is not None:
             
             _query_params.append(('scheduled', scheduled))
+            
+        if workflow_id is not None:
+            
+            _query_params.append(('workflow_id', workflow_id))
+            
+        if opportunity_id is not None:
+            
+            _query_params.append(('opportunity_id', opportunity_id))
             
         # process the header parameters
         # process the form parameters
@@ -2218,7 +2286,7 @@ class TaskApi:
     ) -> TaskIssueView:
         """Returns ONE work item in full — its description included.
 
-        Returns ONE work item in full — its description included.  The list reads answer a board, and a board is a summary: the description is where the actual content of a work item lives — what an issue asks for, what an epic's acceptance criteria are — and no read on this surface returned it. The address is the one PATCH already accepts, so an item you can move is now an item you can read.  It reads the forge directly rather than filtering the org fan-out, then falls back to the index for a board the forge has never heard of — the same order, and the same reason, as GetProject: a row is one kind of thing however it came to exist, so a caller does not have to know which store it is in to fetch it.
+        Returns ONE work item in full — its description included.  The list reads answer a board, and a board is a summary: the description is where the actual content of a work item lives — what an issue asks for, what an epic's acceptance criteria are — and no read on this surface returned it. The address is the one PATCH already accepts, so an item you can move is now an item you can read.  It reads Hanzo Factory directly rather than filtering the org fan-out, then falls back to the index for a board Hanzo Factory has never heard of — the same order, and the same reason, as GetProject: a row is one kind of thing however it came to exist, so a caller does not have to know which store it is in to fetch it.
 
         :param key: Key is the board — the repository name, or an index board's key. (required)
         :type key: str
@@ -2289,7 +2357,7 @@ class TaskApi:
     ) -> ApiResponse[TaskIssueView]:
         """Returns ONE work item in full — its description included.
 
-        Returns ONE work item in full — its description included.  The list reads answer a board, and a board is a summary: the description is where the actual content of a work item lives — what an issue asks for, what an epic's acceptance criteria are — and no read on this surface returned it. The address is the one PATCH already accepts, so an item you can move is now an item you can read.  It reads the forge directly rather than filtering the org fan-out, then falls back to the index for a board the forge has never heard of — the same order, and the same reason, as GetProject: a row is one kind of thing however it came to exist, so a caller does not have to know which store it is in to fetch it.
+        Returns ONE work item in full — its description included.  The list reads answer a board, and a board is a summary: the description is where the actual content of a work item lives — what an issue asks for, what an epic's acceptance criteria are — and no read on this surface returned it. The address is the one PATCH already accepts, so an item you can move is now an item you can read.  It reads Hanzo Factory directly rather than filtering the org fan-out, then falls back to the index for a board Hanzo Factory has never heard of — the same order, and the same reason, as GetProject: a row is one kind of thing however it came to exist, so a caller does not have to know which store it is in to fetch it.
 
         :param key: Key is the board — the repository name, or an index board's key. (required)
         :type key: str
@@ -2360,7 +2428,7 @@ class TaskApi:
     ) -> RESTResponseType:
         """Returns ONE work item in full — its description included.
 
-        Returns ONE work item in full — its description included.  The list reads answer a board, and a board is a summary: the description is where the actual content of a work item lives — what an issue asks for, what an epic's acceptance criteria are — and no read on this surface returned it. The address is the one PATCH already accepts, so an item you can move is now an item you can read.  It reads the forge directly rather than filtering the org fan-out, then falls back to the index for a board the forge has never heard of — the same order, and the same reason, as GetProject: a row is one kind of thing however it came to exist, so a caller does not have to know which store it is in to fetch it.
+        Returns ONE work item in full — its description included.  The list reads answer a board, and a board is a summary: the description is where the actual content of a work item lives — what an issue asks for, what an epic's acceptance criteria are — and no read on this surface returned it. The address is the one PATCH already accepts, so an item you can move is now an item you can read.  It reads Hanzo Factory directly rather than filtering the org fan-out, then falls back to the index for a board Hanzo Factory has never heard of — the same order, and the same reason, as GetProject: a row is one kind of thing however it came to exist, so a caller does not have to know which store it is in to fetch it.
 
         :param key: Key is the board — the repository name, or an index board's key. (required)
         :type key: str
@@ -2769,9 +2837,9 @@ class TaskApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> None:
-        """Refused — a board is a repository on the forge
+        """Refused — a board is a repository on Hanzo Factory
 
-        Answers 405. A task board IS a repository on this deployment's forge, so creating, renaming and deleting one is a FORGE operation carried out with FORGE permissions.  Offering it here would put a second endpoint on the same object, guarded by this surface instead of by the forge — a weaker guard on the same thing. So the route exists and refuses, rather than 404ing: \"not this service's job\" and \"no such thing\" are different facts, and the body names the forge so a caller knows where the job IS done.  What this surface DOES own is the work on a board: list the boards you can see, read and file their issues, move a card between columns, and read the schedule a milestone is. Those are the routes beside this one.
+        Answers 405. A task board IS a repository on Hanzo Factory, so creating, renaming and deleting one is a Factory operation carried out with Factory permissions.  Offering it here would put a second endpoint on the same object, guarded by this surface instead of by Hanzo Factory — a weaker guard on the same thing. So the route exists and refuses, rather than 404ing: \"not this service's job\" and \"no such thing\" are different facts, and the body names Hanzo Factory so a caller knows where the job IS done.  What this surface DOES own is the work on a board: list the boards you can see, read and file their issues, move a card between columns, and read the schedule a milestone is. Those are the routes beside this one.
 
         :param key: (required)
         :type key: str
@@ -2835,9 +2903,9 @@ class TaskApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[None]:
-        """Refused — a board is a repository on the forge
+        """Refused — a board is a repository on Hanzo Factory
 
-        Answers 405. A task board IS a repository on this deployment's forge, so creating, renaming and deleting one is a FORGE operation carried out with FORGE permissions.  Offering it here would put a second endpoint on the same object, guarded by this surface instead of by the forge — a weaker guard on the same thing. So the route exists and refuses, rather than 404ing: \"not this service's job\" and \"no such thing\" are different facts, and the body names the forge so a caller knows where the job IS done.  What this surface DOES own is the work on a board: list the boards you can see, read and file their issues, move a card between columns, and read the schedule a milestone is. Those are the routes beside this one.
+        Answers 405. A task board IS a repository on Hanzo Factory, so creating, renaming and deleting one is a Factory operation carried out with Factory permissions.  Offering it here would put a second endpoint on the same object, guarded by this surface instead of by Hanzo Factory — a weaker guard on the same thing. So the route exists and refuses, rather than 404ing: \"not this service's job\" and \"no such thing\" are different facts, and the body names Hanzo Factory so a caller knows where the job IS done.  What this surface DOES own is the work on a board: list the boards you can see, read and file their issues, move a card between columns, and read the schedule a milestone is. Those are the routes beside this one.
 
         :param key: (required)
         :type key: str
@@ -2901,9 +2969,9 @@ class TaskApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Refused — a board is a repository on the forge
+        """Refused — a board is a repository on Hanzo Factory
 
-        Answers 405. A task board IS a repository on this deployment's forge, so creating, renaming and deleting one is a FORGE operation carried out with FORGE permissions.  Offering it here would put a second endpoint on the same object, guarded by this surface instead of by the forge — a weaker guard on the same thing. So the route exists and refuses, rather than 404ing: \"not this service's job\" and \"no such thing\" are different facts, and the body names the forge so a caller knows where the job IS done.  What this surface DOES own is the work on a board: list the boards you can see, read and file their issues, move a card between columns, and read the schedule a milestone is. Those are the routes beside this one.
+        Answers 405. A task board IS a repository on Hanzo Factory, so creating, renaming and deleting one is a Factory operation carried out with Factory permissions.  Offering it here would put a second endpoint on the same object, guarded by this surface instead of by Hanzo Factory — a weaker guard on the same thing. So the route exists and refuses, rather than 404ing: \"not this service's job\" and \"no such thing\" are different facts, and the body names Hanzo Factory so a caller knows where the job IS done.  What this surface DOES own is the work on a board: list the boards you can see, read and file their issues, move a card between columns, and read the schedule a milestone is. Those are the routes beside this one.
 
         :param key: (required)
         :type key: str
@@ -3024,7 +3092,7 @@ class TaskApi:
     ) -> TaskIssueView:
         """Edits a work item — rename it, rewrite it, move it to another column, re-prioritise it, hand it to somebody, or comment on it.
 
-        Edits a work item — rename it, rewrite it, move it to another column, re-prioritise it, hand it to somebody, or comment on it. Absent fields are left alone. An issue on GitHub is edited there.  MOVING A CARD IS A RELABEL. The column lives in the forge's label set, so the move replaces that set rather than writing a status column here that a forge-side change could contradict. Moving to `done` also CLOSES the issue, because a done card and an open issue are a contradiction.  Assigning it to `agent` hands it to the coding agent: see `assignee`.
+        Edits a work item — rename it, rewrite it, move it to another column, re-prioritise it, hand it to somebody, or comment on it. Absent fields are left alone. An issue on GitHub is edited there.  MOVING A CARD IS A RELABEL. The column lives in Hanzo Factory's label set, so the move replaces that set rather than writing a status column here that a Factory-side change could contradict. Moving to `done` also CLOSES the issue, because a done card and an open issue are a contradiction.  Assigning it to `agent` hands it to the coding agent: see `assignee`.
 
         :param key: Key is the board — the repository name, from the path. (required)
         :type key: str
@@ -3099,7 +3167,7 @@ class TaskApi:
     ) -> ApiResponse[TaskIssueView]:
         """Edits a work item — rename it, rewrite it, move it to another column, re-prioritise it, hand it to somebody, or comment on it.
 
-        Edits a work item — rename it, rewrite it, move it to another column, re-prioritise it, hand it to somebody, or comment on it. Absent fields are left alone. An issue on GitHub is edited there.  MOVING A CARD IS A RELABEL. The column lives in the forge's label set, so the move replaces that set rather than writing a status column here that a forge-side change could contradict. Moving to `done` also CLOSES the issue, because a done card and an open issue are a contradiction.  Assigning it to `agent` hands it to the coding agent: see `assignee`.
+        Edits a work item — rename it, rewrite it, move it to another column, re-prioritise it, hand it to somebody, or comment on it. Absent fields are left alone. An issue on GitHub is edited there.  MOVING A CARD IS A RELABEL. The column lives in Hanzo Factory's label set, so the move replaces that set rather than writing a status column here that a Factory-side change could contradict. Moving to `done` also CLOSES the issue, because a done card and an open issue are a contradiction.  Assigning it to `agent` hands it to the coding agent: see `assignee`.
 
         :param key: Key is the board — the repository name, from the path. (required)
         :type key: str
@@ -3174,7 +3242,7 @@ class TaskApi:
     ) -> RESTResponseType:
         """Edits a work item — rename it, rewrite it, move it to another column, re-prioritise it, hand it to somebody, or comment on it.
 
-        Edits a work item — rename it, rewrite it, move it to another column, re-prioritise it, hand it to somebody, or comment on it. Absent fields are left alone. An issue on GitHub is edited there.  MOVING A CARD IS A RELABEL. The column lives in the forge's label set, so the move replaces that set rather than writing a status column here that a forge-side change could contradict. Moving to `done` also CLOSES the issue, because a done card and an open issue are a contradiction.  Assigning it to `agent` hands it to the coding agent: see `assignee`.
+        Edits a work item — rename it, rewrite it, move it to another column, re-prioritise it, hand it to somebody, or comment on it. Absent fields are left alone. An issue on GitHub is edited there.  MOVING A CARD IS A RELABEL. The column lives in Hanzo Factory's label set, so the move replaces that set rather than writing a status column here that a Factory-side change could contradict. Moving to `done` also CLOSES the issue, because a done card and an open issue are a contradiction.  Assigning it to `agent` hands it to the coding agent: see `assignee`.
 
         :param key: Key is the board — the repository name, from the path. (required)
         :type key: str
@@ -3324,9 +3392,9 @@ class TaskApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> None:
-        """Refused — a board is a repository on the forge
+        """Refused — a board is a repository on Hanzo Factory
 
-        Answers 405. A task board IS a repository on this deployment's forge, so creating, renaming and deleting one is a FORGE operation carried out with FORGE permissions.  Offering it here would put a second endpoint on the same object, guarded by this surface instead of by the forge — a weaker guard on the same thing. So the route exists and refuses, rather than 404ing: \"not this service's job\" and \"no such thing\" are different facts, and the body names the forge so a caller knows where the job IS done.  What this surface DOES own is the work on a board: list the boards you can see, read and file their issues, move a card between columns, and read the schedule a milestone is. Those are the routes beside this one.
+        Answers 405. A task board IS a repository on Hanzo Factory, so creating, renaming and deleting one is a Factory operation carried out with Factory permissions.  Offering it here would put a second endpoint on the same object, guarded by this surface instead of by Hanzo Factory — a weaker guard on the same thing. So the route exists and refuses, rather than 404ing: \"not this service's job\" and \"no such thing\" are different facts, and the body names Hanzo Factory so a caller knows where the job IS done.  What this surface DOES own is the work on a board: list the boards you can see, read and file their issues, move a card between columns, and read the schedule a milestone is. Those are the routes beside this one.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -3386,9 +3454,9 @@ class TaskApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[None]:
-        """Refused — a board is a repository on the forge
+        """Refused — a board is a repository on Hanzo Factory
 
-        Answers 405. A task board IS a repository on this deployment's forge, so creating, renaming and deleting one is a FORGE operation carried out with FORGE permissions.  Offering it here would put a second endpoint on the same object, guarded by this surface instead of by the forge — a weaker guard on the same thing. So the route exists and refuses, rather than 404ing: \"not this service's job\" and \"no such thing\" are different facts, and the body names the forge so a caller knows where the job IS done.  What this surface DOES own is the work on a board: list the boards you can see, read and file their issues, move a card between columns, and read the schedule a milestone is. Those are the routes beside this one.
+        Answers 405. A task board IS a repository on Hanzo Factory, so creating, renaming and deleting one is a Factory operation carried out with Factory permissions.  Offering it here would put a second endpoint on the same object, guarded by this surface instead of by Hanzo Factory — a weaker guard on the same thing. So the route exists and refuses, rather than 404ing: \"not this service's job\" and \"no such thing\" are different facts, and the body names Hanzo Factory so a caller knows where the job IS done.  What this surface DOES own is the work on a board: list the boards you can see, read and file their issues, move a card between columns, and read the schedule a milestone is. Those are the routes beside this one.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -3448,9 +3516,9 @@ class TaskApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Refused — a board is a repository on the forge
+        """Refused — a board is a repository on Hanzo Factory
 
-        Answers 405. A task board IS a repository on this deployment's forge, so creating, renaming and deleting one is a FORGE operation carried out with FORGE permissions.  Offering it here would put a second endpoint on the same object, guarded by this surface instead of by the forge — a weaker guard on the same thing. So the route exists and refuses, rather than 404ing: \"not this service's job\" and \"no such thing\" are different facts, and the body names the forge so a caller knows where the job IS done.  What this surface DOES own is the work on a board: list the boards you can see, read and file their issues, move a card between columns, and read the schedule a milestone is. Those are the routes beside this one.
+        Answers 405. A task board IS a repository on Hanzo Factory, so creating, renaming and deleting one is a Factory operation carried out with Factory permissions.  Offering it here would put a second endpoint on the same object, guarded by this surface instead of by Hanzo Factory — a weaker guard on the same thing. So the route exists and refuses, rather than 404ing: \"not this service's job\" and \"no such thing\" are different facts, and the body names Hanzo Factory so a caller knows where the job IS done.  What this surface DOES own is the work on a board: list the boards you can see, read and file their issues, move a card between columns, and read the schedule a milestone is. Those are the routes beside this one.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -3549,6 +3617,7 @@ class TaskApi:
         self,
         key: Annotated[StrictStr, Field(description="Key is the board — the repository name, from the path. `owner/name`, or `github.com/owner/name`, names a repository on GitHub that no board on the forge stands for.")],
         task_new_issue: TaskNewIssue,
+        idempotency_key: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -3562,14 +3631,16 @@ class TaskApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> TaskIssueView:
-        """Opens a work item on the board, filed as YOU, where the repository lives: an issue on the deployment's forge, or on GitHub for a repository the forge mirrors from there or does not hold at all.
+        """Opens a work item on the board, filed as YOU, where the repository lives: an issue on the deployment's forge, or on GitHub for a repository Hanzo Factory mirrors from there or does not hold at all.
 
-        Opens a work item on the board, filed as YOU, where the repository lives: an issue on the deployment's forge, or on GitHub for a repository the forge mirrors from there or does not hold at all. Answers 201 with the card: its `number`, its `id`, and the issue's address as `url`. A create that cannot say what it made answers 502, never an empty 2xx.  The column and priority are written as LABELS, which is what makes the card and the issue the same object: someone relabelling in the web UI has moved your card.  Asked for in a chat thread, the issue is bound to that thread, and what happens to it on GitHub is said there.
+        Opens a work item on the board, filed as YOU, where the repository lives: an issue on the deployment's forge, or on GitHub for a repository Hanzo Factory mirrors from there or does not hold at all. Answers 201 with the card: its `number`, its `id`, and the issue's address as `url`. A create that cannot say what it made answers 502, never an empty 2xx.  The column and priority are written as LABELS, which is what makes the card and the issue the same object: someone relabelling in the web UI has moved your card.  Asked for in a chat thread, the issue is bound to that thread, and what happens to it on GitHub is said there.
 
         :param key: Key is the board — the repository name, from the path. `owner/name`, or `github.com/owner/name`, names a repository on GitHub that no board on the forge stands for. (required)
         :type key: str
         :param task_new_issue: (required)
         :type task_new_issue: TaskNewIssue
+        :param idempotency_key:
+        :type idempotency_key: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -3595,6 +3666,7 @@ class TaskApi:
         _param = self._post_task_projects_by_key_issues_serialize(
             key=key,
             task_new_issue=task_new_issue,
+            idempotency_key=idempotency_key,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -3620,6 +3692,7 @@ class TaskApi:
         self,
         key: Annotated[StrictStr, Field(description="Key is the board — the repository name, from the path. `owner/name`, or `github.com/owner/name`, names a repository on GitHub that no board on the forge stands for.")],
         task_new_issue: TaskNewIssue,
+        idempotency_key: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -3633,14 +3706,16 @@ class TaskApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[TaskIssueView]:
-        """Opens a work item on the board, filed as YOU, where the repository lives: an issue on the deployment's forge, or on GitHub for a repository the forge mirrors from there or does not hold at all.
+        """Opens a work item on the board, filed as YOU, where the repository lives: an issue on the deployment's forge, or on GitHub for a repository Hanzo Factory mirrors from there or does not hold at all.
 
-        Opens a work item on the board, filed as YOU, where the repository lives: an issue on the deployment's forge, or on GitHub for a repository the forge mirrors from there or does not hold at all. Answers 201 with the card: its `number`, its `id`, and the issue's address as `url`. A create that cannot say what it made answers 502, never an empty 2xx.  The column and priority are written as LABELS, which is what makes the card and the issue the same object: someone relabelling in the web UI has moved your card.  Asked for in a chat thread, the issue is bound to that thread, and what happens to it on GitHub is said there.
+        Opens a work item on the board, filed as YOU, where the repository lives: an issue on the deployment's forge, or on GitHub for a repository Hanzo Factory mirrors from there or does not hold at all. Answers 201 with the card: its `number`, its `id`, and the issue's address as `url`. A create that cannot say what it made answers 502, never an empty 2xx.  The column and priority are written as LABELS, which is what makes the card and the issue the same object: someone relabelling in the web UI has moved your card.  Asked for in a chat thread, the issue is bound to that thread, and what happens to it on GitHub is said there.
 
         :param key: Key is the board — the repository name, from the path. `owner/name`, or `github.com/owner/name`, names a repository on GitHub that no board on the forge stands for. (required)
         :type key: str
         :param task_new_issue: (required)
         :type task_new_issue: TaskNewIssue
+        :param idempotency_key:
+        :type idempotency_key: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -3666,6 +3741,7 @@ class TaskApi:
         _param = self._post_task_projects_by_key_issues_serialize(
             key=key,
             task_new_issue=task_new_issue,
+            idempotency_key=idempotency_key,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -3691,6 +3767,7 @@ class TaskApi:
         self,
         key: Annotated[StrictStr, Field(description="Key is the board — the repository name, from the path. `owner/name`, or `github.com/owner/name`, names a repository on GitHub that no board on the forge stands for.")],
         task_new_issue: TaskNewIssue,
+        idempotency_key: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -3704,14 +3781,16 @@ class TaskApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Opens a work item on the board, filed as YOU, where the repository lives: an issue on the deployment's forge, or on GitHub for a repository the forge mirrors from there or does not hold at all.
+        """Opens a work item on the board, filed as YOU, where the repository lives: an issue on the deployment's forge, or on GitHub for a repository Hanzo Factory mirrors from there or does not hold at all.
 
-        Opens a work item on the board, filed as YOU, where the repository lives: an issue on the deployment's forge, or on GitHub for a repository the forge mirrors from there or does not hold at all. Answers 201 with the card: its `number`, its `id`, and the issue's address as `url`. A create that cannot say what it made answers 502, never an empty 2xx.  The column and priority are written as LABELS, which is what makes the card and the issue the same object: someone relabelling in the web UI has moved your card.  Asked for in a chat thread, the issue is bound to that thread, and what happens to it on GitHub is said there.
+        Opens a work item on the board, filed as YOU, where the repository lives: an issue on the deployment's forge, or on GitHub for a repository Hanzo Factory mirrors from there or does not hold at all. Answers 201 with the card: its `number`, its `id`, and the issue's address as `url`. A create that cannot say what it made answers 502, never an empty 2xx.  The column and priority are written as LABELS, which is what makes the card and the issue the same object: someone relabelling in the web UI has moved your card.  Asked for in a chat thread, the issue is bound to that thread, and what happens to it on GitHub is said there.
 
         :param key: Key is the board — the repository name, from the path. `owner/name`, or `github.com/owner/name`, names a repository on GitHub that no board on the forge stands for. (required)
         :type key: str
         :param task_new_issue: (required)
         :type task_new_issue: TaskNewIssue
+        :param idempotency_key:
+        :type idempotency_key: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -3737,6 +3816,7 @@ class TaskApi:
         _param = self._post_task_projects_by_key_issues_serialize(
             key=key,
             task_new_issue=task_new_issue,
+            idempotency_key=idempotency_key,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -3757,6 +3837,7 @@ class TaskApi:
         self,
         key,
         task_new_issue,
+        idempotency_key,
         _request_auth,
         _content_type,
         _headers,
@@ -3782,6 +3863,8 @@ class TaskApi:
             _path_params['key'] = key
         # process the query parameters
         # process the header parameters
+        if idempotency_key is not None:
+            _header_params['Idempotency-Key'] = idempotency_key
         # process the form parameters
         # process the body parameter
         if task_new_issue is not None:

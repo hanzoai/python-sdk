@@ -19,6 +19,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional, Union
+from hanzoai.cloud.models.studio_library_provenance import StudioLibraryProvenance
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -40,13 +41,14 @@ class StudioItem(BaseModel):
     owner: Optional[StrictStr] = None
     pages: Optional[StrictInt] = None
     preview: Optional[StrictStr] = None
+    provenance: Optional[StudioLibraryProvenance] = Field(default=None, description="Provenance is what made it and that it is synthetic, for a file a run made.")
     ref: Optional[StrictStr] = None
     seconds: Optional[Union[StrictFloat, StrictInt]] = None
     shared: Optional[StrictBool] = None
     source: Optional[StrictStr] = None
     url: Optional[StrictStr] = Field(default=None, description="URL opens the file inline; Download saves it; Preview is its still.")
     width: Optional[StrictInt] = None
-    __properties: ClassVar[List[str]] = ["bytes", "created", "download", "expires", "height", "id", "kind", "mime", "mine", "name", "origin", "owner", "pages", "preview", "ref", "seconds", "shared", "source", "url", "width"]
+    __properties: ClassVar[List[str]] = ["bytes", "created", "download", "expires", "height", "id", "kind", "mime", "mine", "name", "origin", "owner", "pages", "preview", "provenance", "ref", "seconds", "shared", "source", "url", "width"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -87,6 +89,9 @@ class StudioItem(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of provenance
+        if self.provenance:
+            _dict['provenance'] = self.provenance.to_dict()
         return _dict
 
     @classmethod
@@ -113,6 +118,7 @@ class StudioItem(BaseModel):
             "owner": obj.get("owner"),
             "pages": obj.get("pages"),
             "preview": obj.get("preview"),
+            "provenance": StudioLibraryProvenance.from_dict(obj["provenance"]) if obj.get("provenance") is not None else None,
             "ref": obj.get("ref"),
             "seconds": obj.get("seconds"),
             "shared": obj.get("shared"),

@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from hanzoai.cloud.models.marketing_beta_answer import MarketingBetaAnswer
 from typing import Optional, Set
@@ -29,9 +29,17 @@ class MarketingBetaIn(BaseModel):
     """ # noqa: E501
     answers: Optional[List[MarketingBetaAnswer]] = Field(default=None, description="Answers replace the record's answers.")
     betas: Optional[List[StrictStr]] = Field(default=None, description="Betas replace the ids of the unreleased products the account asked for.")
+    chipset: Optional[StrictStr] = Field(default=None, description="Chipset names the applicant's processor or accelerator chipset (e.g., Apple M4 Max, NVIDIA B200, NVIDIA GB10, AMD Instinct).")
+    cluster_capacity: Optional[StrictStr] = Field(default=None, description="ClusterCapacity describes workstation or cluster scale (e.g., single workstation, multi-GPU node, cluster scale).")
+    hardware: Optional[StrictStr] = Field(default=None, description="Hardware describes the applicant's primary compute hardware (e.g., Apple Mac Studio, 8x NVIDIA H100).")
+    intended_use_cases: Optional[StrictStr] = Field(default=None, description="IntendedUseCases describes the applicant's intended research or evaluation use cases.")
     lead: Optional[StrictStr] = Field(default=None, description="Lead is the reference the application was filed under as a lead (POST /v1/marketing/leads), so the record and the lead are one person's.")
-    program: Optional[StrictStr] = Field(default=None, description="Program is the program applied to: beta, research or partner.")
-    __properties: ClassVar[List[str]] = ["answers", "betas", "lead", "program"]
+    memory: Optional[StrictStr] = Field(default=None, description="Memory describes total system or GPU memory capacity (e.g., 128GB unified, 640GB VRAM).")
+    memory_gb: Optional[StrictInt] = Field(default=None, description="MemoryGB is the applicant's numeric system or GPU memory capacity in gigabytes.")
+    program: Optional[StrictStr] = Field(default=None, description="Program is the program applied to: beta, research, partner, mugen, satori, or zen8.")
+    requested_tracks: Optional[List[StrictStr]] = Field(default=None, description="RequestedTracks lists specific research or model tracks requested by the applicant (e.g., zen8, satori, mugen).")
+    research_interests: Optional[List[StrictStr]] = Field(default=None, description="ResearchInterests lists the applicant's research interests and focus areas.")
+    __properties: ClassVar[List[str]] = ["answers", "betas", "chipset", "cluster_capacity", "hardware", "intended_use_cases", "lead", "memory", "memory_gb", "program", "requested_tracks", "research_interests"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -93,8 +101,16 @@ class MarketingBetaIn(BaseModel):
         _obj = cls.model_validate({
             "answers": [MarketingBetaAnswer.from_dict(_item) for _item in obj["answers"]] if obj.get("answers") is not None else None,
             "betas": obj.get("betas"),
+            "chipset": obj.get("chipset"),
+            "cluster_capacity": obj.get("cluster_capacity"),
+            "hardware": obj.get("hardware"),
+            "intended_use_cases": obj.get("intended_use_cases"),
             "lead": obj.get("lead"),
-            "program": obj.get("program")
+            "memory": obj.get("memory"),
+            "memory_gb": obj.get("memory_gb"),
+            "program": obj.get("program"),
+            "requested_tracks": obj.get("requested_tracks"),
+            "research_interests": obj.get("research_interests")
         })
         return _obj
 

@@ -27,12 +27,12 @@ class SyncNativeView(BaseModel):
     SyncNativeView
     """ # noqa: E501
     advanced_at: Optional[StrictStr] = Field(default=None, description="AdvancedAt is when an import or a push last moved one of its refs, RFC3339 in UTC. Absent until one has.", alias="advancedAt")
-    branch: Optional[StrictStr] = Field(default=None, description="Branch is the forge's default branch, which an import sets to the upstream's once that branch has landed.")
+    branch: Optional[StrictStr] = Field(default=None, description="Branch is Hanzo Factory's default branch, which an import sets to the upstream's once that branch has landed.")
     clone: Optional[StrictStr] = Field(default=None, description="Clone is the https address to clone it from.")
-    size_bytes: Optional[StrictInt] = Field(default=None, description="SizeBytes is the repository's size on the forge, in bytes.", alias="sizeBytes")
-    ssh: Optional[StrictStr] = Field(default=None, description="SSH is the ssh address to clone it from, when the forge serves one.")
-    status: Optional[StrictStr] = Field(default=None, description="Status is one of \"synced\" (the forge holds it and no ref is in conflict), \"conflict\" (an upstream ref diverged and the forge kept its own history), \"pending\" (the forge does not hold it yet) or \"paused\" (the link's direction is off).")
-    url: Optional[StrictStr] = Field(default=None, description="URL is the repository's page on the forge.")
+    size_bytes: Optional[StrictInt] = Field(default=None, description="SizeBytes is the repository's size on Hanzo Factory, in bytes.", alias="sizeBytes")
+    ssh: Optional[StrictStr] = Field(default=None, description="SSH is the ssh address to clone it from, when Hanzo Factory serves one.")
+    status: Optional[StrictStr] = Field(default=None, description="Status is one of \"synced\" (Hanzo Factory holds it and no ref is in conflict), \"conflict\" (an upstream ref diverged and Hanzo Factory kept its own history), \"pending\" (Hanzo Factory does not hold it yet) or \"paused\" (the link's direction is off).")
+    url: Optional[StrictStr] = Field(default=None, description="URL is the repository's page on Hanzo Factory.")
     __properties: ClassVar[List[str]] = ["advancedAt", "branch", "clone", "sizeBytes", "ssh", "status", "url"]
 
     model_config = ConfigDict(

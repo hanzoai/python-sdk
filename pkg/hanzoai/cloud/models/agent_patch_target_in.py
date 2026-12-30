@@ -29,15 +29,17 @@ class AgentPatchTargetIn(BaseModel):
     AgentPatchTargetIn
     """ # noqa: E501
     capacity: Optional[StrictStr] = Field(default=None, description="Capacity rewrites the human summary, up to 256 characters. \"\" clears it.")
+    device_id: Optional[StrictStr] = Field(default=None, description="DeviceID names the /v1/devices record this machine is. A new one must be a device the machine's owner linked, sent by that owner (403 otherwise; 503 when the registry cannot be asked); the one already recorded is not asked about again. \"\" clears it, which an admin may do; omit it to leave it alone.", alias="deviceId")
     host: Optional[StrictStr] = Field(default=None, description="Host re-points the hostname sessions are matched by. Moving it moves the load: the session counts follow the new name from the next read.")
     id: Optional[StrictStr] = Field(default=None, description="ID is the target to update, from the path.")
+    instructions_hash: Optional[StrictStr] = Field(default=None, description="InstructionsHash updates the optional digest of the machine's active local instructions (AGENTS.md / CLAUDE.md), up to 128 characters. \"\" clears it.", alias="instructionsHash")
     kind: Optional[StrictStr] = Field(default=None, description="Kind re-files it under laptop | cloud | gpu | cluster | machine.")
     label: Optional[StrictStr] = Field(default=None, description="Label renames the machine, up to 128 characters. Empty STRING is refused — a target with no name is a row nobody can pick out of a fleet.")
     metrics: Optional[AgentMetrics] = Field(default=None, description="Metrics replaces the live sample, and sending one IS A HEARTBEAT: the server stamps the time and appends the point to the fleet series. Sending an all-zero sample CLEARS the heartbeat — the machine goes back to having no liveness fact at all, and its stored status is taken at face value again.")
     spec: Optional[AgentSpec] = Field(default=None, description="Spec replaces the static capability whole, sanitized and clamped the same way a register's is.")
     status: Optional[StrictStr] = Field(default=None, description="Status sets operator INTENT: online | offline | draining. Draining is how a machine is taken out of dispatch without ending what is already on it. What comes back may still read offline, because the heartbeat outranks the intent.")
     terminal: Optional[StrictStr] = Field(default=None, description="Terminal publishes, or with \"\" clears, the machine's live terminal URL (https). Omit it and the stored terminal is left alone, so a heartbeat from a process that publishes none never wipes another's. The server stamps the time.")
-    __properties: ClassVar[List[str]] = ["capacity", "host", "id", "kind", "label", "metrics", "spec", "status", "terminal"]
+    __properties: ClassVar[List[str]] = ["capacity", "deviceId", "host", "id", "instructionsHash", "kind", "label", "metrics", "spec", "status", "terminal"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -97,8 +99,10 @@ class AgentPatchTargetIn(BaseModel):
 
         _obj = cls.model_validate({
             "capacity": obj.get("capacity"),
+            "deviceId": obj.get("deviceId"),
             "host": obj.get("host"),
             "id": obj.get("id"),
+            "instructionsHash": obj.get("instructionsHash"),
             "kind": obj.get("kind"),
             "label": obj.get("label"),
             "metrics": AgentMetrics.from_dict(obj["metrics"]) if obj.get("metrics") is not None else None,

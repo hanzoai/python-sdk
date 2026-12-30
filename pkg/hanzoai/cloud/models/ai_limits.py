@@ -24,6 +24,7 @@ from hanzoai.cloud.models.ai_class import AiClass
 from hanzoai.cloud.models.ai_entitlement import AiEntitlement
 from hanzoai.cloud.models.ai_limited import AiLimited
 from hanzoai.cloud.models.ai_paused import AiPaused
+from hanzoai.cloud.models.ai_reset import AiReset
 from hanzoai.cloud.models.ai_window import AiWindow
 from typing import Optional, Set
 from typing_extensions import Self
@@ -42,10 +43,11 @@ class AiLimits(BaseModel):
     period_end: Optional[StrictStr] = None
     period_start: Optional[StrictStr] = Field(default=None, description="PeriodStart and PeriodEnd bound the month the plan's usage renews over (RFC3339): the billing period, or one month of a yearly one.")
     plan: Optional[StrictStr] = Field(default=None, description="Plan is the plan the caller is served as (\"dev\", \"max-5x\", \"max-20x\", \"team\", \"agency\", \"advisory\", \"dedicated\", ...), \"free\" when none counts.")
+    reset: Optional[AiReset] = Field(default=None, description="Reset describes the caller's self-service weekly free usage reset.")
     session: Optional[AiWindow] = Field(default=None, description="Session and Day are the request windows over every request the plan covers.")
     state: Optional[StrictStr] = Field(default=None, description="State is the worst class's: ok, near or limited.")
     upgrade: Optional[StrictStr] = Field(default=None, description="Upgrade is the plan that raises these limits, absent at the top.")
-    __properties: ClassVar[List[str]] = ["actions", "classes", "day", "entitlements", "limited", "paused", "pays", "period_end", "period_start", "plan", "session", "state", "upgrade"]
+    __properties: ClassVar[List[str]] = ["actions", "classes", "day", "entitlements", "limited", "paused", "pays", "period_end", "period_start", "plan", "reset", "session", "state", "upgrade"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -120,6 +122,9 @@ class AiLimits(BaseModel):
                 if _item_paused:
                     _items.append(_item_paused.to_dict())
             _dict['paused'] = _items
+        # override the default output from pydantic by calling `to_dict()` of reset
+        if self.reset:
+            _dict['reset'] = self.reset.to_dict()
         # override the default output from pydantic by calling `to_dict()` of session
         if self.session:
             _dict['session'] = self.session.to_dict()
@@ -155,6 +160,7 @@ class AiLimits(BaseModel):
             "period_end": obj.get("period_end"),
             "period_start": obj.get("period_start"),
             "plan": obj.get("plan"),
+            "reset": AiReset.from_dict(obj["reset"]) if obj.get("reset") is not None else None,
             "session": AiWindow.from_dict(obj["session"]) if obj.get("session") is not None else None,
             "state": obj.get("state"),
             "upgrade": obj.get("upgrade")

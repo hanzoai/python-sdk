@@ -31,8 +31,10 @@ class BillingCryptoDeposit(BaseModel):
     chain: Optional[StrictStr] = Field(default=None, description="Chain is the network to send on.")
     confirmations: Optional[StrictInt] = Field(default=None, description="Confirmations is how deep the transfer being confirmed is now; zero until one is seen.")
     contract: Optional[StrictStr] = Field(default=None, description="Contract is the exact watched token contract/mint this intent accepts.")
+    created_at: Optional[StrictStr] = Field(default=None, description="CreatedAt is when the deposit intent was created (RFC3339).", alias="createdAt")
     credited_cents: Optional[StrictInt] = Field(default=None, description="CreditedCents is what the transfer this intent confirmed credited, in USD cents, once it succeeded. A later transfer to the same address is credited too, and shows in the balance rather than here.", alias="creditedCents")
     deposit_address: Optional[StrictStr] = Field(default=None, description="DepositAddress is where to send it.", alias="depositAddress")
+    expected_amount: Optional[StrictStr] = Field(default=None, description="ExpectedAmount is the quoted coin amount in whole units required to net AmountCents after SpreadBps.", alias="expectedAmount")
     expires_at: Optional[StrictStr] = Field(default=None, description="ExpiresAt is when this address stops being handed out again (RFC3339). A transfer that arrives after it is still credited.", alias="expiresAt")
     fee_cents: Optional[StrictInt] = Field(default=None, description="FeeCents is deducted from every deposit before it is credited: the cost of sweeping it out of the custody address. Absent deducts nothing.", alias="feeCents")
     id: Optional[StrictStr] = Field(default=None, description="ID names the intent; read it back at GET /v1/billing/crypto/deposit/{id}.")
@@ -42,12 +44,14 @@ class BillingCryptoDeposit(BaseModel):
     plan_id: Optional[StrictStr] = Field(default=None, description="PlanID and SubscriptionID are set when the deposit pays a plan's first period.", alias="planId")
     required_confirmations: Optional[StrictInt] = Field(default=None, description="RequiredConfirmations is how many blocks deep the transfer must be before it is credited.", alias="requiredConfirmations")
     settlement_state: Optional[StrictStr] = Field(default=None, description="SettlementState tracks progression: pending -> confirming -> credited -> swept (or expired).", alias="settlementState")
+    spot_rate: Optional[StrictStr] = Field(default=None, description="SpotRate is the live USD spot bid price quoted at deposit creation (8 decimal places).", alias="spotRate")
+    spread_bps: Optional[StrictInt] = Field(default=None, description="SpreadBps is the conversion spread in basis points applied to non-stablecoin deposits (100 = 1.0%).", alias="spreadBps")
     status: Optional[StrictStr] = Field(default=None, description="Status is pending until a transfer to the address is seen, confirming while the chain buries it, and succeeded once it is credited as cash in the payer's balance (GET /v1/billing/balance, cash).")
     subscription_id: Optional[StrictStr] = Field(default=None, alias="subscriptionId")
     swept_tx_hash: Optional[StrictStr] = Field(default=None, description="SweptTxHash records the treasury sweep transaction hash once swept.", alias="sweptTxHash")
     token: Optional[StrictStr] = Field(default=None, description="Token is the asset to send; this intent credits that token alone.")
     tx_hash: Optional[StrictStr] = Field(default=None, description="TxHash and LogIndex identify the on-chain transfer event being confirmed or credited.", alias="txHash")
-    __properties: ClassVar[List[str]] = ["addressTag", "amountCents", "chain", "confirmations", "contract", "creditedCents", "depositAddress", "expiresAt", "feeCents", "id", "instructions", "logIndex", "minimumCents", "planId", "requiredConfirmations", "settlementState", "status", "subscriptionId", "sweptTxHash", "token", "txHash"]
+    __properties: ClassVar[List[str]] = ["addressTag", "amountCents", "chain", "confirmations", "contract", "createdAt", "creditedCents", "depositAddress", "expectedAmount", "expiresAt", "feeCents", "id", "instructions", "logIndex", "minimumCents", "planId", "requiredConfirmations", "settlementState", "spotRate", "spreadBps", "status", "subscriptionId", "sweptTxHash", "token", "txHash"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -105,8 +109,10 @@ class BillingCryptoDeposit(BaseModel):
             "chain": obj.get("chain"),
             "confirmations": obj.get("confirmations"),
             "contract": obj.get("contract"),
+            "createdAt": obj.get("createdAt"),
             "creditedCents": obj.get("creditedCents"),
             "depositAddress": obj.get("depositAddress"),
+            "expectedAmount": obj.get("expectedAmount"),
             "expiresAt": obj.get("expiresAt"),
             "feeCents": obj.get("feeCents"),
             "id": obj.get("id"),
@@ -116,6 +122,8 @@ class BillingCryptoDeposit(BaseModel):
             "planId": obj.get("planId"),
             "requiredConfirmations": obj.get("requiredConfirmations"),
             "settlementState": obj.get("settlementState"),
+            "spotRate": obj.get("spotRate"),
+            "spreadBps": obj.get("spreadBps"),
             "status": obj.get("status"),
             "subscriptionId": obj.get("subscriptionId"),
             "sweptTxHash": obj.get("sweptTxHash"),

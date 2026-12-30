@@ -31,7 +31,7 @@ class GitActivityCommit(BaseModel):
     ours: Optional[StrictBool] = Field(default=None, description="Ours is whether the estate's people authored it.")
     repo: Optional[StrictStr] = Field(default=None, description="Repo is org/name.")
     sha: Optional[StrictStr] = Field(default=None, description="SHA is the commit.")
-    url: Optional[StrictStr] = Field(default=None, description="URL is the commit on the forge.")
+    url: Optional[StrictStr] = Field(default=None, description="URL is the commit on Hanzo Factory.")
     __properties: ClassVar[List[str]] = ["at", "message", "ours", "repo", "sha", "url"]
 
     model_config = ConfigDict(

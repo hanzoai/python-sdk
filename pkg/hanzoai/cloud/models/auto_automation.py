@@ -44,11 +44,13 @@ class AutoAutomation(BaseModel):
     permissions: Optional[StrictStr] = Field(default=None, description="Permissions is auto (works and uses connectors without stopping) or ask (changes nothing and ends with the actions it proposes; agent.go agentTask).")
     post_to: Optional[List[StrictStr]] = Field(default=None, description="PostTo are the connected accounts each run's answer is posted to — x, linkedin, facebook — after review when Permissions is ask (post.go). Never null.", alias="postTo")
     project: Optional[StrictStr] = Field(default=None, description="Project is the Dev project the run works in, by its slug; null for none.")
+    read_only: Optional[StrictBool] = Field(default=None, description="ReadOnly restricts a routed coding run to read-only operations on the granted folder: no commit, push or pull request.", alias="readOnly")
+    sandbox: Optional[StrictStr] = Field(default=None, description="Sandbox selects the execution sandbox policy: read-only, workspace-write or danger-full-access. Empty leaves the harness default.")
     schedule: Optional[AutoSchedule] = Field(default=None, description="Schedule is when it runs.")
     source: Optional[StrictStr] = Field(default=None, description="Source is the product it was made in: chat, dev, studio or workflow.")
     target: Optional[StrictStr] = Field(default=None, description="Target is an optional registered execution target, such as the person's local machine.")
     updated: Optional[StrictStr] = None
-    __properties: ClassVar[List[str]] = ["created", "dir", "draft", "enabled", "event", "id", "instructions", "last", "model", "name", "next", "notify", "permissions", "postTo", "project", "schedule", "source", "target", "updated"]
+    __properties: ClassVar[List[str]] = ["created", "dir", "draft", "enabled", "event", "id", "instructions", "last", "model", "name", "next", "notify", "permissions", "postTo", "project", "readOnly", "sandbox", "schedule", "source", "target", "updated"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -125,6 +127,8 @@ class AutoAutomation(BaseModel):
             "permissions": obj.get("permissions"),
             "postTo": obj.get("postTo"),
             "project": obj.get("project"),
+            "readOnly": obj.get("readOnly"),
+            "sandbox": obj.get("sandbox"),
             "schedule": AutoSchedule.from_dict(obj["schedule"]) if obj.get("schedule") is not None else None,
             "source": obj.get("source"),
             "target": obj.get("target"),

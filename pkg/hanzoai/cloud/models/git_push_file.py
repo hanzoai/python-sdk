@@ -28,7 +28,7 @@ class GitPushFile(BaseModel):
     """ # noqa: E501
     content: Optional[StrictStr] = Field(default=None, description="Content is the file's bytes, carried per Encoding.")
     encoding: Optional[StrictStr] = Field(default=None, description="Encoding is \"base64\", or \"utf-8\" (the default, also \"utf8\" / \"text\").")
-    path: Optional[StrictStr] = Field(default=None, description="Path is repo-relative. Absolute or traversing paths, and paths inside .git, are refused. A path that changes CI (.hanzo/workflows, .github/workflows, .forgejo, .gitea) needs an org admin.")
+    path: Optional[StrictStr] = Field(default=None, description="Path is repo-relative. Absolute or traversing paths, and paths inside .git, are refused. A path that changes CI (.hanzo/workflows, .github/workflows) needs an org admin.")
     __properties: ClassVar[List[str]] = ["content", "encoding", "path"]
 
     model_config = ConfigDict(

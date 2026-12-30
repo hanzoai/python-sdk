@@ -47,7 +47,7 @@ class GitActivityGroup(BaseModel):
     people: Optional[StrictInt] = Field(default=None, description="People is how many of those are the estate's own.")
     private: Optional[StrictInt] = Field(default=None, description="Private is how many only their members can read. They are counted, never named.")
     public: Optional[StrictInt] = Field(default=None, description="Public is how many of them anyone can read.")
-    repos: Optional[StrictInt] = Field(default=None, description="Repos is how many repositories the scope holds on the forge.")
+    repos: Optional[StrictInt] = Field(default=None, description="Repos is how many repositories the scope holds on Hanzo Factory.")
     __properties: ClassVar[List[str]] = ["active", "active30", "commits", "contributors", "daily", "empty", "last", "latest", "mergeMonths", "merges", "mirrors", "months", "name", "orgs", "ours", "oursDaily", "oursMonths", "people", "private", "public", "repos"]
 
     model_config = ConfigDict(

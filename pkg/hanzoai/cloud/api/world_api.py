@@ -24,6 +24,7 @@ from hanzoai.cloud.models.world_news_response import WorldNewsResponse
 from hanzoai.cloud.models.world_pipeline_req import WorldPipelineReq
 from hanzoai.cloud.models.world_pipeline_view import WorldPipelineView
 from hanzoai.cloud.models.world_world_index import WorldWorldIndex
+from hanzoai.cloud.models.world_world_stream_out import WorldWorldStreamOut
 
 from hanzoai.cloud.api_client import ApiClient, RequestSerialized
 from hanzoai.cloud.api_response import ApiResponse
@@ -269,7 +270,6 @@ class WorldApi:
 
         # authentication setting
         _auth_settings: List[str] = [
-            'bearer'
         ]
 
         return self.api_client.param_serialize(
@@ -533,7 +533,6 @@ class WorldApi:
 
         # authentication setting
         _auth_settings: List[str] = [
-            'bearer'
         ]
 
         return self.api_client.param_serialize(
@@ -1063,10 +1062,10 @@ class WorldApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> None:
-        """Live news refreshes for the caller's org and project, as Server-Sent Events.
+    ) -> WorldWorldStreamOut:
+        """Returns the canonical ZAP realtime subscription descriptor (/v1/zap + /v1/ws) for live news refreshes scoped to the caller's validated (org, project).
 
-        Holds the connection open as text/event-stream and pushes a `news` event — the same {items:[…]} body GET /v1/world/news answers — each time the caller's (org, project) feed refreshes, with a `: ping` heartbeat comment every 25s. Delivery is best-effort: a slow consumer is dropped on buffer overrun and reconnects, re-fetching GET /v1/world/news, which stays the source of truth. Requires a validated principal; 401 without one.
+        Returns the canonical ZAP realtime subscription descriptor (/v1/zap + /v1/ws) for live news refreshes scoped to the caller's validated (org, project). Requires a validated principal; 401 without one, 400 on mismatched ?project.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -1098,6 +1097,7 @@ class WorldApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
+            '200': "WorldWorldStreamOut",
         }
         response_data = self.api_client.call_api(
             *_param,
@@ -1125,10 +1125,10 @@ class WorldApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[None]:
-        """Live news refreshes for the caller's org and project, as Server-Sent Events.
+    ) -> ApiResponse[WorldWorldStreamOut]:
+        """Returns the canonical ZAP realtime subscription descriptor (/v1/zap + /v1/ws) for live news refreshes scoped to the caller's validated (org, project).
 
-        Holds the connection open as text/event-stream and pushes a `news` event — the same {items:[…]} body GET /v1/world/news answers — each time the caller's (org, project) feed refreshes, with a `: ping` heartbeat comment every 25s. Delivery is best-effort: a slow consumer is dropped on buffer overrun and reconnects, re-fetching GET /v1/world/news, which stays the source of truth. Requires a validated principal; 401 without one.
+        Returns the canonical ZAP realtime subscription descriptor (/v1/zap + /v1/ws) for live news refreshes scoped to the caller's validated (org, project). Requires a validated principal; 401 without one, 400 on mismatched ?project.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -1160,6 +1160,7 @@ class WorldApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
+            '200': "WorldWorldStreamOut",
         }
         response_data = self.api_client.call_api(
             *_param,
@@ -1188,9 +1189,9 @@ class WorldApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Live news refreshes for the caller's org and project, as Server-Sent Events.
+        """Returns the canonical ZAP realtime subscription descriptor (/v1/zap + /v1/ws) for live news refreshes scoped to the caller's validated (org, project).
 
-        Holds the connection open as text/event-stream and pushes a `news` event — the same {items:[…]} body GET /v1/world/news answers — each time the caller's (org, project) feed refreshes, with a `: ping` heartbeat comment every 25s. Delivery is best-effort: a slow consumer is dropped on buffer overrun and reconnects, re-fetching GET /v1/world/news, which stays the source of truth. Requires a validated principal; 401 without one.
+        Returns the canonical ZAP realtime subscription descriptor (/v1/zap + /v1/ws) for live news refreshes scoped to the caller's validated (org, project). Requires a validated principal; 401 without one, 400 on mismatched ?project.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -1222,6 +1223,7 @@ class WorldApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
+            '200': "WorldWorldStreamOut",
         }
         response_data = self.api_client.call_api(
             *_param,
@@ -1259,6 +1261,14 @@ class WorldApi:
         # process the body parameter
 
 
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
 
 
         # authentication setting

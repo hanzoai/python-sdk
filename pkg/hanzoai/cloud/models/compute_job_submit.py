@@ -17,8 +17,8 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
-from typing import Any, ClassVar, Dict, List, Optional
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr
+from typing import Any, ClassVar, Dict, List, Optional, Union
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -27,12 +27,26 @@ class ComputeJobSubmit(BaseModel):
     ComputeJobSubmit
     """ # noqa: E501
     attempts: Optional[StrictInt] = Field(default=None, description="Attempts is the maximum number of claim attempts before permanent failure (default 1, max 10).")
-    gpu: Optional[StrictStr] = Field(default=None, description="GPU targets one linked BYO node by its sanitized hostname (routing to \"gpu:<node>\"). Omit or pass \"shared\" to broadcast on the shared \"gpu-jobs\" lane.")
+    backend: Optional[StrictStr] = Field(default=None, description="Backend is an optional top-level compute backend (\"cuda\", \"metal\", \"rocm\", \"cpu\") folded into input.required_backend (uppercased) when not already set.")
+    command: Optional[Any] = None
+    experiment_id: Optional[StrictStr] = Field(default=None, description="ExperimentID links this job to a Hanzo Research experiment record and folds into input.experiment_id.")
+    fencing_token: Optional[StrictInt] = Field(default=None, description="FencingToken optionally pins the expected monotonic Quasar fencing token for the targeted device reservation; stale or expired tokens are rejected fail-closed.")
+    gpu: Optional[StrictStr] = Field(default=None, description="GPU targets one linked machine by its device id (routing to \"gpu:<id>\"): the id the device registry issued it, never what it is called. Omit or pass \"shared\" to broadcast on the shared \"gpu\" lane.")
+    hypothesis_id: Optional[StrictStr] = Field(default=None, description="HypothesisID links this job to a preregistered Science hypothesis and folds into input.hypothesis_id.")
     id: Optional[StrictStr] = Field(default=None, description="ID is an optional caller-chosen job id for idempotent submission; re-submitting an existing id returns the existing job unchanged. Generated when omitted.")
     input: Optional[Any] = None
+    lineage_id: Optional[StrictStr] = Field(default=None, description="LineageID links this job to a Zoo model lineage or specimen ancestry id and folds into input.lineage_id.")
+    memory_gb: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="MemoryGB is an optional top-level required GPU memory in GiB folded into input.memory_gb as a whole-GiB ceiling integer when not already set.")
+    reservation_id: Optional[StrictStr] = Field(default=None, description="ReservationID authorizes this job to run on a machine held under an active exclusive fleet reservation owned by the caller.")
+    science_run_id: Optional[StrictStr] = Field(default=None, description="ScienceRunID links this job to a Science Ledger run identifier and folds into input.science_run_id.")
+    species: Optional[StrictStr] = Field(default=None, description="Species identifies the canonical Zoo top-level AI species (e.g. \"zen\", \"kai\", \"satori\"), normalized lowercase/trimmed and folded into input.species when not already set.")
+    study_id: Optional[StrictStr] = Field(default=None, description="StudyID links this job to a Hanzo Research study record and folds into input.study_id.")
     timeout_seconds: Optional[StrictInt] = Field(default=None, description="TimeoutSeconds bounds one execution attempt in seconds (default 3600, max 14400).", alias="timeoutSeconds")
-    type: Optional[StrictStr] = Field(default=None, description="Type is the worker handler to invoke: \"research.bench\", \"studio.render\", \"fn.run\", or \"echo\". Defaults to \"research.bench\" when omitted.")
-    __properties: ClassVar[List[str]] = ["attempts", "gpu", "id", "input", "timeoutSeconds", "type"]
+    type: Optional[StrictStr] = Field(default=None, description="Type is the worker handler to invoke: \"research.bench\", \"engine.serve\", \"studio.render\", \"fn.run\", \"hanzod.run\", or \"echo\". Defaults to \"research.bench\" when omitted. Types that begin \"eval.\" are the eval service's own and are refused here.")
+    when_idle: Optional[StrictBool] = Field(default=None, description="WhenIdle is an alias for when_idle_only accepted for top-level convenience and folded into input.when_idle_only=true.")
+    when_idle_only: Optional[StrictBool] = Field(default=None, description="WhenIdleOnly refuses or defers submission with 409 Conflict when the target machine (or any machine on the shared lane) currently has an active exclusive reservation, and sets input.when_idle_only=true for the claiming worker.")
+    zoo_family: Optional[StrictStr] = Field(default=None, description="ZooFamily identifies the canonical Zoo model family (e.g. \"zen6\", \"zen7\", \"kai\", \"satori\"), normalized lowercase/trimmed and folded into input.zoo_family when not already set.")
+    __properties: ClassVar[List[str]] = ["attempts", "backend", "command", "experiment_id", "fencing_token", "gpu", "hypothesis_id", "id", "input", "lineage_id", "memory_gb", "reservation_id", "science_run_id", "species", "study_id", "timeoutSeconds", "type", "when_idle", "when_idle_only", "zoo_family"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -73,6 +87,11 @@ class ComputeJobSubmit(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # set to None if command (nullable) is None
+        # and model_fields_set contains the field
+        if self.command is None and "command" in self.model_fields_set:
+            _dict['command'] = None
+
         # set to None if input (nullable) is None
         # and model_fields_set contains the field
         if self.input is None and "input" in self.model_fields_set:
@@ -91,11 +110,25 @@ class ComputeJobSubmit(BaseModel):
 
         _obj = cls.model_validate({
             "attempts": obj.get("attempts"),
+            "backend": obj.get("backend"),
+            "command": obj.get("command"),
+            "experiment_id": obj.get("experiment_id"),
+            "fencing_token": obj.get("fencing_token"),
             "gpu": obj.get("gpu"),
+            "hypothesis_id": obj.get("hypothesis_id"),
             "id": obj.get("id"),
             "input": obj.get("input"),
+            "lineage_id": obj.get("lineage_id"),
+            "memory_gb": obj.get("memory_gb"),
+            "reservation_id": obj.get("reservation_id"),
+            "science_run_id": obj.get("science_run_id"),
+            "species": obj.get("species"),
+            "study_id": obj.get("study_id"),
             "timeoutSeconds": obj.get("timeoutSeconds"),
-            "type": obj.get("type")
+            "type": obj.get("type"),
+            "when_idle": obj.get("when_idle"),
+            "when_idle_only": obj.get("when_idle_only"),
+            "zoo_family": obj.get("zoo_family")
         })
         return _obj
 

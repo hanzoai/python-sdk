@@ -30,7 +30,7 @@ class CaptableCaptableShareIn(BaseModel):
     capital_contribution: Optional[Any] = Field(default=None, alias="capitalContribution")
     certificate_id: Optional[Any] = Field(default=None, alias="certificateId")
     cliff_years: Optional[Any] = Field(default=None, alias="cliffYears")
-    company_legends: Optional[List[Any]] = Field(default=None, description="CompanyLegends are the restrictive legends printed on the certificate.  A LIST, and it must be sent as one: the bundle substitutes an EMPTY list for anything that is not an array, so a single string would be accepted and silently discarded — the certificate issued with no legends and nothing reporting it.", alias="companyLegends")
+    company_legends: Optional[List[Any]] = Field(default=None, description="CompanyLegends are the restrictive legends printed on the certificate.  A LIST, and it must be sent as one: the engine substitutes an EMPTY list for anything that is not an array, so a single string would be accepted and silently discarded — the certificate issued with no legends and nothing reporting it.", alias="companyLegends")
     debt_cancelled: Optional[Any] = Field(default=None, alias="debtCancelled")
     ip_contribution: Optional[Any] = Field(default=None, alias="ipContribution")
     issue_date: Optional[Any] = Field(default=None, alias="issueDate")

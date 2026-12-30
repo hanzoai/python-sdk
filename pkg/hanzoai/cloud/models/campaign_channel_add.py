@@ -29,8 +29,9 @@ class CampaignChannelAdd(BaseModel):
     account: Optional[StrictStr] = Field(default=None, description="Account is the provider account this channel runs under: an ad-account, a page, or a mailing-list id.")
     id: Optional[StrictStr] = Field(default=None, description="ID is the campaign to add the channel to, from the path.")
     kind: Optional[StrictStr] = Field(default=None, description="Kind is the channel kind and the identity a campaign holds at most one of: paid, organic or email.")
-    platform: Optional[StrictStr] = Field(default=None, description="Platform is the provider within the kind — meta, google, x, instagram, or the email provider.")
-    __properties: ClassVar[List[str]] = ["account", "id", "kind", "platform"]
+    placements: Optional[List[StrictStr]] = Field(default=None, description="Placements lists target ad surfaces for this channel (e.g. facebook, instagram, reddit). Optional.")
+    platform: Optional[StrictStr] = Field(default=None, description="Platform is the provider within the kind — meta, google, x, instagram, reddit, linkedin, or the email provider.")
+    __properties: ClassVar[List[str]] = ["account", "id", "kind", "placements", "platform"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -86,6 +87,7 @@ class CampaignChannelAdd(BaseModel):
             "account": obj.get("account"),
             "id": obj.get("id"),
             "kind": obj.get("kind"),
+            "placements": obj.get("placements"),
             "platform": obj.get("platform")
         })
         return _obj

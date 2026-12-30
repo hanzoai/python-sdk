@@ -27,7 +27,7 @@ class AgentCodingPull(BaseModel):
     """
     AgentCodingPull
     """ # noqa: E501
-    mergeable: Optional[StrictBool] = Field(default=None, description="Mergeable is the forge's verdict that the base takes the branch without conflict.")
+    mergeable: Optional[StrictBool] = Field(default=None, description="Mergeable is Hanzo Factory's verdict that the base takes the branch without conflict.")
     more_reviews: Optional[StrictBool] = Field(default=None, description="MoreReviews says it has more reviews than the first 50 that Reviews lists.", alias="moreReviews")
     number: Optional[StrictInt] = Field(default=None, description="Number is the pull request's number in its repository.")
     reviews: Optional[List[AgentCodingReview]] = Field(default=None, description="Reviews are its reviews, oldest first: the first 50.")

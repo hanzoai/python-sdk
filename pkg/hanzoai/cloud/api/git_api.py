@@ -49,6 +49,7 @@ from hanzoai.cloud.models.git_refs_json import GitRefsJSON
 from hanzoai.cloud.models.git_repo_list import GitRepoList
 from hanzoai.cloud.models.git_repo_view import GitRepoView
 from hanzoai.cloud.models.git_run_logs import GitRunLogs
+from hanzoai.cloud.models.git_run_ref import GitRunRef
 from hanzoai.cloud.models.git_run_start import GitRunStart
 from hanzoai.cloud.models.git_runner_list import GitRunnerList
 from hanzoai.cloud.models.git_status_in import GitStatusIn
@@ -108,9 +109,9 @@ class GitApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> None:
-        """Removes a key; a push or fetch with it fails from the next connection.
+        """Is retired (410 Gone); SSH authentication uses /v1/iam/ssh/ca.
 
-        Removes a key; a push or fetch with it fails from the next connection. Answers 204. The person who registered it or an org admin may remove it; any other caller, and an id that is not this org's, is not found.
+        Is retired (410 Gone); SSH authentication uses /v1/iam/ssh/ca.
 
         :param id: ID is the key's identifier, from the :id path segment. (required)
         :type id: str
@@ -175,9 +176,9 @@ class GitApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[None]:
-        """Removes a key; a push or fetch with it fails from the next connection.
+        """Is retired (410 Gone); SSH authentication uses /v1/iam/ssh/ca.
 
-        Removes a key; a push or fetch with it fails from the next connection. Answers 204. The person who registered it or an org admin may remove it; any other caller, and an id that is not this org's, is not found.
+        Is retired (410 Gone); SSH authentication uses /v1/iam/ssh/ca.
 
         :param id: ID is the key's identifier, from the :id path segment. (required)
         :type id: str
@@ -242,9 +243,9 @@ class GitApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Removes a key; a push or fetch with it fails from the next connection.
+        """Is retired (410 Gone); SSH authentication uses /v1/iam/ssh/ca.
 
-        Removes a key; a push or fetch with it fails from the next connection. Answers 204. The person who registered it or an org admin may remove it; any other caller, and an id that is not this org's, is not found.
+        Is retired (410 Gone); SSH authentication uses /v1/iam/ssh/ca.
 
         :param id: ID is the key's identifier, from the :id path segment. (required)
         :type id: str
@@ -371,7 +372,7 @@ class GitApi:
     ) -> None:
         """Removes a repo's metadata and purges its storage.
 
-        Removes a repo's metadata and purges its storage. Answers 204 with no body. The metadata row is the source of truth for existence, so a storage purge that fails is logged and the delete still succeeds — and a second call is a 404, not a second delete. A repository this app does not hold is looked for where getRepo looks next, the org's made workspace on the forge, so a customer's own repository (or the copy a GitHub link made there) is one a delete can reach, as their list already shows it.
+        Removes a repo's metadata and purges its storage. Answers 204 with no body. The metadata row is the source of truth for existence, so a storage purge that fails is logged and the delete still succeeds — and a second call is a 404, not a second delete. A repository this app does not hold is looked for where getRepo looks next, the org's made workspace on Hanzo Factory, so a customer's own repository (or the copy a GitHub link made there) is one a delete can reach, as their list already shows it.
 
         :param name: Name is the repo's org-unique handle, from the :name path segment. A trailing \".git\" is stripped. (required)
         :type name: str
@@ -438,7 +439,7 @@ class GitApi:
     ) -> ApiResponse[None]:
         """Removes a repo's metadata and purges its storage.
 
-        Removes a repo's metadata and purges its storage. Answers 204 with no body. The metadata row is the source of truth for existence, so a storage purge that fails is logged and the delete still succeeds — and a second call is a 404, not a second delete. A repository this app does not hold is looked for where getRepo looks next, the org's made workspace on the forge, so a customer's own repository (or the copy a GitHub link made there) is one a delete can reach, as their list already shows it.
+        Removes a repo's metadata and purges its storage. Answers 204 with no body. The metadata row is the source of truth for existence, so a storage purge that fails is logged and the delete still succeeds — and a second call is a 404, not a second delete. A repository this app does not hold is looked for where getRepo looks next, the org's made workspace on Hanzo Factory, so a customer's own repository (or the copy a GitHub link made there) is one a delete can reach, as their list already shows it.
 
         :param name: Name is the repo's org-unique handle, from the :name path segment. A trailing \".git\" is stripped. (required)
         :type name: str
@@ -505,7 +506,7 @@ class GitApi:
     ) -> RESTResponseType:
         """Removes a repo's metadata and purges its storage.
 
-        Removes a repo's metadata and purges its storage. Answers 204 with no body. The metadata row is the source of truth for existence, so a storage purge that fails is logged and the delete still succeeds — and a second call is a 404, not a second delete. A repository this app does not hold is looked for where getRepo looks next, the org's made workspace on the forge, so a customer's own repository (or the copy a GitHub link made there) is one a delete can reach, as their list already shows it.
+        Removes a repo's metadata and purges its storage. Answers 204 with no body. The metadata row is the source of truth for existence, so a storage purge that fails is logged and the delete still succeeds — and a second call is a 404, not a second delete. A repository this app does not hold is looked for where getRepo looks next, the org's made workspace on Hanzo Factory, so a customer's own repository (or the copy a GitHub link made there) is one a delete can reach, as their list already shows it.
 
         :param name: Name is the repo's org-unique handle, from the :name path segment. A trailing \".git\" is stripped. (required)
         :type name: str
@@ -1168,7 +1169,7 @@ class GitApi:
     @validate_call
     def get_git(
         self,
-        owner: Annotated[Optional[StrictStr], Field(description="Owner lists one forge namespace of the caller's org, such as hanzo-inc. Empty lists every namespace the org owns.")] = None,
+        owner: Annotated[Optional[StrictStr], Field(description="Owner lists one Factory namespace of the caller's org, such as hanzo-inc. Empty lists every namespace the org owns.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1182,11 +1183,11 @@ class GitApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> GitRepoList:
-        """Returns the repositories on the forge (git.hanzo.ai) the caller can read, in every forge namespace their org owns or in the one named, most recently updated first.
+        """Returns the repositories on Hanzo Factory (git.hanzo.ai) the caller can read, in every Factory namespace their org owns or in the one named, most recently updated first.
 
-        Returns the repositories on the forge (git.hanzo.ai) the caller can read, in every forge namespace their org owns or in the one named, most recently updated first.  Each is named owner/name, the coordinate `repos get`, `runs`, `workflows` and the browse reads take. The read is the caller's own forge login, so a private repository they are not given on the forge is not listed. The repositories this app holds are `repos list`.
+        Returns the repositories on Hanzo Factory (git.hanzo.ai) the caller can read, in every Factory namespace their org owns or in the one named, most recently updated first.  Each is named owner/name, the coordinate `repos get`, `runs`, `workflows` and the browse reads take. The read is the caller's own Factory login, so a private repository they are not given on Hanzo Factory is not listed. The repositories this app holds are `repos list`.
 
-        :param owner: Owner lists one forge namespace of the caller's org, such as hanzo-inc. Empty lists every namespace the org owns.
+        :param owner: Owner lists one Factory namespace of the caller's org, such as hanzo-inc. Empty lists every namespace the org owns.
         :type owner: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -1235,7 +1236,7 @@ class GitApi:
     @validate_call
     def get_git_with_http_info(
         self,
-        owner: Annotated[Optional[StrictStr], Field(description="Owner lists one forge namespace of the caller's org, such as hanzo-inc. Empty lists every namespace the org owns.")] = None,
+        owner: Annotated[Optional[StrictStr], Field(description="Owner lists one Factory namespace of the caller's org, such as hanzo-inc. Empty lists every namespace the org owns.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1249,11 +1250,11 @@ class GitApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[GitRepoList]:
-        """Returns the repositories on the forge (git.hanzo.ai) the caller can read, in every forge namespace their org owns or in the one named, most recently updated first.
+        """Returns the repositories on Hanzo Factory (git.hanzo.ai) the caller can read, in every Factory namespace their org owns or in the one named, most recently updated first.
 
-        Returns the repositories on the forge (git.hanzo.ai) the caller can read, in every forge namespace their org owns or in the one named, most recently updated first.  Each is named owner/name, the coordinate `repos get`, `runs`, `workflows` and the browse reads take. The read is the caller's own forge login, so a private repository they are not given on the forge is not listed. The repositories this app holds are `repos list`.
+        Returns the repositories on Hanzo Factory (git.hanzo.ai) the caller can read, in every Factory namespace their org owns or in the one named, most recently updated first.  Each is named owner/name, the coordinate `repos get`, `runs`, `workflows` and the browse reads take. The read is the caller's own Factory login, so a private repository they are not given on Hanzo Factory is not listed. The repositories this app holds are `repos list`.
 
-        :param owner: Owner lists one forge namespace of the caller's org, such as hanzo-inc. Empty lists every namespace the org owns.
+        :param owner: Owner lists one Factory namespace of the caller's org, such as hanzo-inc. Empty lists every namespace the org owns.
         :type owner: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -1302,7 +1303,7 @@ class GitApi:
     @validate_call
     def get_git_without_preload_content(
         self,
-        owner: Annotated[Optional[StrictStr], Field(description="Owner lists one forge namespace of the caller's org, such as hanzo-inc. Empty lists every namespace the org owns.")] = None,
+        owner: Annotated[Optional[StrictStr], Field(description="Owner lists one Factory namespace of the caller's org, such as hanzo-inc. Empty lists every namespace the org owns.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1316,11 +1317,11 @@ class GitApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Returns the repositories on the forge (git.hanzo.ai) the caller can read, in every forge namespace their org owns or in the one named, most recently updated first.
+        """Returns the repositories on Hanzo Factory (git.hanzo.ai) the caller can read, in every Factory namespace their org owns or in the one named, most recently updated first.
 
-        Returns the repositories on the forge (git.hanzo.ai) the caller can read, in every forge namespace their org owns or in the one named, most recently updated first.  Each is named owner/name, the coordinate `repos get`, `runs`, `workflows` and the browse reads take. The read is the caller's own forge login, so a private repository they are not given on the forge is not listed. The repositories this app holds are `repos list`.
+        Returns the repositories on Hanzo Factory (git.hanzo.ai) the caller can read, in every Factory namespace their org owns or in the one named, most recently updated first.  Each is named owner/name, the coordinate `repos get`, `runs`, `workflows` and the browse reads take. The read is the caller's own Factory login, so a private repository they are not given on Hanzo Factory is not listed. The repositories this app holds are `repos list`.
 
-        :param owner: Owner lists one forge namespace of the caller's org, such as hanzo-inc. Empty lists every namespace the org owns.
+        :param owner: Owner lists one Factory namespace of the caller's org, such as hanzo-inc. Empty lists every namespace the org owns.
         :type owner: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -1723,7 +1724,6 @@ class GitApi:
 
         # authentication setting
         _auth_settings: List[str] = [
-            'bearer'
         ]
 
         return self.api_client.param_serialize(
@@ -2308,9 +2308,9 @@ class GitApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> GitKeyList:
-        """Reads the keys the caller may see: their own, or every key of the org for an org admin.
+        """Is retired (410 Gone); SSH authentication uses /v1/iam/ssh/ca.
 
-        Reads the keys the caller may see: their own, or every key of the org for an org admin. `repo` narrows to one repository's deploy keys.
+        Is retired (410 Gone); SSH authentication uses /v1/iam/ssh/ca.
 
         :param repo: Repo narrows to one repository's deploy keys.
         :type repo: str
@@ -2375,9 +2375,9 @@ class GitApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[GitKeyList]:
-        """Reads the keys the caller may see: their own, or every key of the org for an org admin.
+        """Is retired (410 Gone); SSH authentication uses /v1/iam/ssh/ca.
 
-        Reads the keys the caller may see: their own, or every key of the org for an org admin. `repo` narrows to one repository's deploy keys.
+        Is retired (410 Gone); SSH authentication uses /v1/iam/ssh/ca.
 
         :param repo: Repo narrows to one repository's deploy keys.
         :type repo: str
@@ -2442,9 +2442,9 @@ class GitApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Reads the keys the caller may see: their own, or every key of the org for an org admin.
+        """Is retired (410 Gone); SSH authentication uses /v1/iam/ssh/ca.
 
-        Reads the keys the caller may see: their own, or every key of the org for an org admin. `repo` narrows to one repository's deploy keys.
+        Is retired (410 Gone); SSH authentication uses /v1/iam/ssh/ca.
 
         :param repo: Repo narrows to one repository's deploy keys.
         :type repo: str
@@ -3068,7 +3068,7 @@ class GitApi:
     ) -> GitRepoView:
         """Returns one repo with its live ref state: every branch name and the resolved HEAD commit.
 
-        Returns one repo with its live ref state: every branch name and the resolved HEAD commit. Both are read from the object store on each call, so an empty repo reports no branches and an empty head rather than failing. A repo outside the caller's scope is not found.  A name with an owner, hanzo-inc/cloud, is the repository on the forge (git.hanzo.ai), its one home, read there as the caller in a forge namespace their org owns; the tree and blob reads take the same coordinate.
+        Returns one repo with its live ref state: every branch name and the resolved HEAD commit. Both are read from the object store on each call, so an empty repo reports no branches and an empty head rather than failing. A repo outside the caller's scope is not found.  A name with an owner, hanzo-inc/cloud, is the repository on Hanzo Factory (git.hanzo.ai), its one home, read there as the caller in Hanzo Factory namespace their org owns; the tree and blob reads take the same coordinate.
 
         :param name: Name is the repo's org-unique handle, from the :name path segment. A trailing \".git\" is stripped. (required)
         :type name: str
@@ -3135,7 +3135,7 @@ class GitApi:
     ) -> ApiResponse[GitRepoView]:
         """Returns one repo with its live ref state: every branch name and the resolved HEAD commit.
 
-        Returns one repo with its live ref state: every branch name and the resolved HEAD commit. Both are read from the object store on each call, so an empty repo reports no branches and an empty head rather than failing. A repo outside the caller's scope is not found.  A name with an owner, hanzo-inc/cloud, is the repository on the forge (git.hanzo.ai), its one home, read there as the caller in a forge namespace their org owns; the tree and blob reads take the same coordinate.
+        Returns one repo with its live ref state: every branch name and the resolved HEAD commit. Both are read from the object store on each call, so an empty repo reports no branches and an empty head rather than failing. A repo outside the caller's scope is not found.  A name with an owner, hanzo-inc/cloud, is the repository on Hanzo Factory (git.hanzo.ai), its one home, read there as the caller in Hanzo Factory namespace their org owns; the tree and blob reads take the same coordinate.
 
         :param name: Name is the repo's org-unique handle, from the :name path segment. A trailing \".git\" is stripped. (required)
         :type name: str
@@ -3202,7 +3202,7 @@ class GitApi:
     ) -> RESTResponseType:
         """Returns one repo with its live ref state: every branch name and the resolved HEAD commit.
 
-        Returns one repo with its live ref state: every branch name and the resolved HEAD commit. Both are read from the object store on each call, so an empty repo reports no branches and an empty head rather than failing. A repo outside the caller's scope is not found.  A name with an owner, hanzo-inc/cloud, is the repository on the forge (git.hanzo.ai), its one home, read there as the caller in a forge namespace their org owns; the tree and blob reads take the same coordinate.
+        Returns one repo with its live ref state: every branch name and the resolved HEAD commit. Both are read from the object store on each call, so an empty repo reports no branches and an empty head rather than failing. A repo outside the caller's scope is not found.  A name with an owner, hanzo-inc/cloud, is the repository on Hanzo Factory (git.hanzo.ai), its one home, read there as the caller in Hanzo Factory namespace their org owns; the tree and blob reads take the same coordinate.
 
         :param name: Name is the repo's org-unique handle, from the :name path segment. A trailing \".git\" is stripped. (required)
         :type name: str
@@ -3332,7 +3332,7 @@ class GitApi:
     ) -> GitBlobJSON:
         """Returns one file's bytes at one revision.
 
-        Returns one file's bytes at one revision. Text comes back verbatim, binary comes back base64, and a file past the 1 MiB view cap comes back marked truncated with NO content — the client is expected to clone instead. A repository in the organization's own code workspace on the forge is read from there.
+        Returns one file's bytes at one revision. Text comes back verbatim, binary comes back base64, and a file past the 1 MiB view cap comes back marked truncated with NO content — the client is expected to clone instead. A repository in the organization's own code workspace on Hanzo Factory is read from there.
 
         :param name: Name is the repo to read, from the :name path segment. (required)
         :type name: str
@@ -3407,7 +3407,7 @@ class GitApi:
     ) -> ApiResponse[GitBlobJSON]:
         """Returns one file's bytes at one revision.
 
-        Returns one file's bytes at one revision. Text comes back verbatim, binary comes back base64, and a file past the 1 MiB view cap comes back marked truncated with NO content — the client is expected to clone instead. A repository in the organization's own code workspace on the forge is read from there.
+        Returns one file's bytes at one revision. Text comes back verbatim, binary comes back base64, and a file past the 1 MiB view cap comes back marked truncated with NO content — the client is expected to clone instead. A repository in the organization's own code workspace on Hanzo Factory is read from there.
 
         :param name: Name is the repo to read, from the :name path segment. (required)
         :type name: str
@@ -3482,7 +3482,7 @@ class GitApi:
     ) -> RESTResponseType:
         """Returns one file's bytes at one revision.
 
-        Returns one file's bytes at one revision. Text comes back verbatim, binary comes back base64, and a file past the 1 MiB view cap comes back marked truncated with NO content — the client is expected to clone instead. A repository in the organization's own code workspace on the forge is read from there.
+        Returns one file's bytes at one revision. Text comes back verbatim, binary comes back base64, and a file past the 1 MiB view cap comes back marked truncated with NO content — the client is expected to clone instead. A repository in the organization's own code workspace on Hanzo Factory is read from there.
 
         :param name: Name is the repo to read, from the :name path segment. (required)
         :type name: str
@@ -6135,7 +6135,7 @@ class GitApi:
     ) -> GitTreeJSON:
         """Lists the immediate children of one directory at one revision, directories before files.
 
-        Lists the immediate children of one directory at one revision, directories before files. It does not recurse — walk down a level at a time. A repository in the organization's own code workspace on the forge is listed from there.
+        Lists the immediate children of one directory at one revision, directories before files. It does not recurse — walk down a level at a time. A repository in the organization's own code workspace on Hanzo Factory is listed from there.
 
         :param name: Name is the repo to read, from the :name path segment. (required)
         :type name: str
@@ -6210,7 +6210,7 @@ class GitApi:
     ) -> ApiResponse[GitTreeJSON]:
         """Lists the immediate children of one directory at one revision, directories before files.
 
-        Lists the immediate children of one directory at one revision, directories before files. It does not recurse — walk down a level at a time. A repository in the organization's own code workspace on the forge is listed from there.
+        Lists the immediate children of one directory at one revision, directories before files. It does not recurse — walk down a level at a time. A repository in the organization's own code workspace on Hanzo Factory is listed from there.
 
         :param name: Name is the repo to read, from the :name path segment. (required)
         :type name: str
@@ -6285,7 +6285,7 @@ class GitApi:
     ) -> RESTResponseType:
         """Lists the immediate children of one directory at one revision, directories before files.
 
-        Lists the immediate children of one directory at one revision, directories before files. It does not recurse — walk down a level at a time. A repository in the organization's own code workspace on the forge is listed from there.
+        Lists the immediate children of one directory at one revision, directories before files. It does not recurse — walk down a level at a time. A repository in the organization's own code workspace on Hanzo Factory is listed from there.
 
         :param name: Name is the repo to read, from the :name path segment. (required)
         :type name: str
@@ -6428,7 +6428,7 @@ class GitApi:
     ) -> GitRunnerList:
         """Returns the runners that can run the caller's work, each with when it was last heard from, and the health of every pool.
 
-        Returns the runners that can run the caller's work, each with when it was last heard from, and the health of every pool.  First the forge's: the runners registered on git.hanzo.ai, which run every repository whose home is there — the platform starts one for each job the forge queues, labelled as the job asked. Then the daemons registered into this org's own declared pools. Pools groups the forge's by label set, with the caller's jobs queued on each, so a label set with work waiting and no runner online — a dead pool — is visible.  The forge's runners serve every tenant and are named for the repository whose job they took, so they are listed by name to a SuperAdmin; anyone else sees the pools their own queued jobs wait on — the jobs of repositories the forge lets them read — with how many runners carry each and when one was last heard.
+        Returns the runners that can run the caller's work, each with when it was last heard from, and the health of every pool.  First Hanzo Factory's: the runners registered on git.hanzo.ai, which run every repository whose home is there — the platform starts one for each job the forge queues, labelled as the job asked. Then the daemons registered into this org's own declared pools. Pools groups Hanzo Factory's by label set, with the caller's jobs queued on each, so a label set with work waiting and no runner online — a dead pool — is visible.  Hanzo Factory's runners serve every tenant and are named for the repository whose job they took, so they are listed by name to a SuperAdmin; anyone else sees the pools their own queued jobs wait on — the jobs of repositories Hanzo Factory lets them read — with how many runners carry each and when one was last heard.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -6491,7 +6491,7 @@ class GitApi:
     ) -> ApiResponse[GitRunnerList]:
         """Returns the runners that can run the caller's work, each with when it was last heard from, and the health of every pool.
 
-        Returns the runners that can run the caller's work, each with when it was last heard from, and the health of every pool.  First the forge's: the runners registered on git.hanzo.ai, which run every repository whose home is there — the platform starts one for each job the forge queues, labelled as the job asked. Then the daemons registered into this org's own declared pools. Pools groups the forge's by label set, with the caller's jobs queued on each, so a label set with work waiting and no runner online — a dead pool — is visible.  The forge's runners serve every tenant and are named for the repository whose job they took, so they are listed by name to a SuperAdmin; anyone else sees the pools their own queued jobs wait on — the jobs of repositories the forge lets them read — with how many runners carry each and when one was last heard.
+        Returns the runners that can run the caller's work, each with when it was last heard from, and the health of every pool.  First Hanzo Factory's: the runners registered on git.hanzo.ai, which run every repository whose home is there — the platform starts one for each job the forge queues, labelled as the job asked. Then the daemons registered into this org's own declared pools. Pools groups Hanzo Factory's by label set, with the caller's jobs queued on each, so a label set with work waiting and no runner online — a dead pool — is visible.  Hanzo Factory's runners serve every tenant and are named for the repository whose job they took, so they are listed by name to a SuperAdmin; anyone else sees the pools their own queued jobs wait on — the jobs of repositories Hanzo Factory lets them read — with how many runners carry each and when one was last heard.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -6554,7 +6554,7 @@ class GitApi:
     ) -> RESTResponseType:
         """Returns the runners that can run the caller's work, each with when it was last heard from, and the health of every pool.
 
-        Returns the runners that can run the caller's work, each with when it was last heard from, and the health of every pool.  First the forge's: the runners registered on git.hanzo.ai, which run every repository whose home is there — the platform starts one for each job the forge queues, labelled as the job asked. Then the daemons registered into this org's own declared pools. Pools groups the forge's by label set, with the caller's jobs queued on each, so a label set with work waiting and no runner online — a dead pool — is visible.  The forge's runners serve every tenant and are named for the repository whose job they took, so they are listed by name to a SuperAdmin; anyone else sees the pools their own queued jobs wait on — the jobs of repositories the forge lets them read — with how many runners carry each and when one was last heard.
+        Returns the runners that can run the caller's work, each with when it was last heard from, and the health of every pool.  First Hanzo Factory's: the runners registered on git.hanzo.ai, which run every repository whose home is there — the platform starts one for each job the forge queues, labelled as the job asked. Then the daemons registered into this org's own declared pools. Pools groups Hanzo Factory's by label set, with the caller's jobs queued on each, so a label set with work waiting and no runner online — a dead pool — is visible.  Hanzo Factory's runners serve every tenant and are named for the repository whose job they took, so they are listed by name to a SuperAdmin; anyone else sees the pools their own queued jobs wait on — the jobs of repositories Hanzo Factory lets them read — with how many runners carry each and when one was last heard.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -6660,8 +6660,8 @@ class GitApi:
     @validate_call
     def get_git_runs(
         self,
-        repo: Annotated[Optional[StrictStr], Field(description="Repo restricts the listing to one repository. owner/name, such as hanzo-inc/cloud, is a repository on the forge, and its runs are the forge's; a bare name is one this app holds. Empty lists the whole org's runs here.")] = None,
-        ref: Annotated[Optional[StrictStr], Field(description="Ref keeps one branch, tag or commit. On the forge it is resolved to its commit and every run on that commit is answered with its jobs, and State says whether the ref is green; here it keeps the runs of that branch.")] = None,
+        repo: Annotated[Optional[StrictStr], Field(description="Repo restricts the listing to one repository. owner/name, such as hanzo-inc/cloud, is a repository on Hanzo Factory, and its runs are Hanzo Factory's; a bare name is one this app holds. Empty lists the whole org's runs here.")] = None,
+        ref: Annotated[Optional[StrictStr], Field(description="Ref keeps one branch, tag or commit. On Hanzo Factory it is resolved to its commit and every run on that commit is answered with its jobs, and State says whether the ref is green; here it keeps the runs of that branch.")] = None,
         limit: Annotated[Optional[StrictInt], Field(description="Limit caps the answer; 0 means the default of 50, and 200 is the ceiling.")] = None,
         _request_timeout: Union[
             None,
@@ -6678,11 +6678,11 @@ class GitApi:
     ) -> GitWorkflowRuns:
         """Returns this org's runs, newest first.
 
-        Returns this org's runs, newest first.  A repository named owner/name is on the forge, and its runs are the forge's: the newest, or, when a ref is named, every run on the commit it resolves to, each with its jobs and steps and the ref's verdict in State.
+        Returns this org's runs, newest first.  A repository named owner/name is on Hanzo Factory, and its runs are Hanzo Factory's: the newest, or, when a ref is named, every run on the commit it resolves to, each with its jobs and steps and the ref's verdict in State.
 
-        :param repo: Repo restricts the listing to one repository. owner/name, such as hanzo-inc/cloud, is a repository on the forge, and its runs are the forge's; a bare name is one this app holds. Empty lists the whole org's runs here.
+        :param repo: Repo restricts the listing to one repository. owner/name, such as hanzo-inc/cloud, is a repository on Hanzo Factory, and its runs are Hanzo Factory's; a bare name is one this app holds. Empty lists the whole org's runs here.
         :type repo: str
-        :param ref: Ref keeps one branch, tag or commit. On the forge it is resolved to its commit and every run on that commit is answered with its jobs, and State says whether the ref is green; here it keeps the runs of that branch.
+        :param ref: Ref keeps one branch, tag or commit. On Hanzo Factory it is resolved to its commit and every run on that commit is answered with its jobs, and State says whether the ref is green; here it keeps the runs of that branch.
         :type ref: str
         :param limit: Limit caps the answer; 0 means the default of 50, and 200 is the ceiling.
         :type limit: int
@@ -6735,8 +6735,8 @@ class GitApi:
     @validate_call
     def get_git_runs_with_http_info(
         self,
-        repo: Annotated[Optional[StrictStr], Field(description="Repo restricts the listing to one repository. owner/name, such as hanzo-inc/cloud, is a repository on the forge, and its runs are the forge's; a bare name is one this app holds. Empty lists the whole org's runs here.")] = None,
-        ref: Annotated[Optional[StrictStr], Field(description="Ref keeps one branch, tag or commit. On the forge it is resolved to its commit and every run on that commit is answered with its jobs, and State says whether the ref is green; here it keeps the runs of that branch.")] = None,
+        repo: Annotated[Optional[StrictStr], Field(description="Repo restricts the listing to one repository. owner/name, such as hanzo-inc/cloud, is a repository on Hanzo Factory, and its runs are Hanzo Factory's; a bare name is one this app holds. Empty lists the whole org's runs here.")] = None,
+        ref: Annotated[Optional[StrictStr], Field(description="Ref keeps one branch, tag or commit. On Hanzo Factory it is resolved to its commit and every run on that commit is answered with its jobs, and State says whether the ref is green; here it keeps the runs of that branch.")] = None,
         limit: Annotated[Optional[StrictInt], Field(description="Limit caps the answer; 0 means the default of 50, and 200 is the ceiling.")] = None,
         _request_timeout: Union[
             None,
@@ -6753,11 +6753,11 @@ class GitApi:
     ) -> ApiResponse[GitWorkflowRuns]:
         """Returns this org's runs, newest first.
 
-        Returns this org's runs, newest first.  A repository named owner/name is on the forge, and its runs are the forge's: the newest, or, when a ref is named, every run on the commit it resolves to, each with its jobs and steps and the ref's verdict in State.
+        Returns this org's runs, newest first.  A repository named owner/name is on Hanzo Factory, and its runs are Hanzo Factory's: the newest, or, when a ref is named, every run on the commit it resolves to, each with its jobs and steps and the ref's verdict in State.
 
-        :param repo: Repo restricts the listing to one repository. owner/name, such as hanzo-inc/cloud, is a repository on the forge, and its runs are the forge's; a bare name is one this app holds. Empty lists the whole org's runs here.
+        :param repo: Repo restricts the listing to one repository. owner/name, such as hanzo-inc/cloud, is a repository on Hanzo Factory, and its runs are Hanzo Factory's; a bare name is one this app holds. Empty lists the whole org's runs here.
         :type repo: str
-        :param ref: Ref keeps one branch, tag or commit. On the forge it is resolved to its commit and every run on that commit is answered with its jobs, and State says whether the ref is green; here it keeps the runs of that branch.
+        :param ref: Ref keeps one branch, tag or commit. On Hanzo Factory it is resolved to its commit and every run on that commit is answered with its jobs, and State says whether the ref is green; here it keeps the runs of that branch.
         :type ref: str
         :param limit: Limit caps the answer; 0 means the default of 50, and 200 is the ceiling.
         :type limit: int
@@ -6810,8 +6810,8 @@ class GitApi:
     @validate_call
     def get_git_runs_without_preload_content(
         self,
-        repo: Annotated[Optional[StrictStr], Field(description="Repo restricts the listing to one repository. owner/name, such as hanzo-inc/cloud, is a repository on the forge, and its runs are the forge's; a bare name is one this app holds. Empty lists the whole org's runs here.")] = None,
-        ref: Annotated[Optional[StrictStr], Field(description="Ref keeps one branch, tag or commit. On the forge it is resolved to its commit and every run on that commit is answered with its jobs, and State says whether the ref is green; here it keeps the runs of that branch.")] = None,
+        repo: Annotated[Optional[StrictStr], Field(description="Repo restricts the listing to one repository. owner/name, such as hanzo-inc/cloud, is a repository on Hanzo Factory, and its runs are Hanzo Factory's; a bare name is one this app holds. Empty lists the whole org's runs here.")] = None,
+        ref: Annotated[Optional[StrictStr], Field(description="Ref keeps one branch, tag or commit. On Hanzo Factory it is resolved to its commit and every run on that commit is answered with its jobs, and State says whether the ref is green; here it keeps the runs of that branch.")] = None,
         limit: Annotated[Optional[StrictInt], Field(description="Limit caps the answer; 0 means the default of 50, and 200 is the ceiling.")] = None,
         _request_timeout: Union[
             None,
@@ -6828,11 +6828,11 @@ class GitApi:
     ) -> RESTResponseType:
         """Returns this org's runs, newest first.
 
-        Returns this org's runs, newest first.  A repository named owner/name is on the forge, and its runs are the forge's: the newest, or, when a ref is named, every run on the commit it resolves to, each with its jobs and steps and the ref's verdict in State.
+        Returns this org's runs, newest first.  A repository named owner/name is on Hanzo Factory, and its runs are Hanzo Factory's: the newest, or, when a ref is named, every run on the commit it resolves to, each with its jobs and steps and the ref's verdict in State.
 
-        :param repo: Repo restricts the listing to one repository. owner/name, such as hanzo-inc/cloud, is a repository on the forge, and its runs are the forge's; a bare name is one this app holds. Empty lists the whole org's runs here.
+        :param repo: Repo restricts the listing to one repository. owner/name, such as hanzo-inc/cloud, is a repository on Hanzo Factory, and its runs are Hanzo Factory's; a bare name is one this app holds. Empty lists the whole org's runs here.
         :type repo: str
-        :param ref: Ref keeps one branch, tag or commit. On the forge it is resolved to its commit and every run on that commit is answered with its jobs, and State says whether the ref is green; here it keeps the runs of that branch.
+        :param ref: Ref keeps one branch, tag or commit. On Hanzo Factory it is resolved to its commit and every run on that commit is answered with its jobs, and State says whether the ref is green; here it keeps the runs of that branch.
         :type ref: str
         :param limit: Limit caps the answer; 0 means the default of 50, and 200 is the ceiling.
         :type limit: int
@@ -6959,7 +6959,7 @@ class GitApi:
     def get_git_runs_by_id(
         self,
         id: Annotated[StrictStr, Field(description="ID is the run to read, from the :id path segment.")],
-        repo: Annotated[Optional[StrictStr], Field(description="Repo is the forge repository the run belongs to, owner/name; empty for a run this app scheduled.")] = None,
+        repo: Annotated[Optional[StrictStr], Field(description="Repo is Hanzo Factory repository the run belongs to, owner/name; empty for a run this app scheduled.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -6975,11 +6975,11 @@ class GitApi:
     ) -> GitWorkflowRun:
         """Returns one run with its jobs and their steps.
 
-        Returns one run with its jobs and their steps.  A run of a forge repository is addressed by its id on the forge and the repository, owner/name; one this app scheduled by its id alone.
+        Returns one run with its jobs and their steps.  A run of Hanzo Factory repository is addressed by its id on Hanzo Factory and the repository, owner/name; one this app scheduled by its id alone.
 
         :param id: ID is the run to read, from the :id path segment. (required)
         :type id: str
-        :param repo: Repo is the forge repository the run belongs to, owner/name; empty for a run this app scheduled.
+        :param repo: Repo is Hanzo Factory repository the run belongs to, owner/name; empty for a run this app scheduled.
         :type repo: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -7030,7 +7030,7 @@ class GitApi:
     def get_git_runs_by_id_with_http_info(
         self,
         id: Annotated[StrictStr, Field(description="ID is the run to read, from the :id path segment.")],
-        repo: Annotated[Optional[StrictStr], Field(description="Repo is the forge repository the run belongs to, owner/name; empty for a run this app scheduled.")] = None,
+        repo: Annotated[Optional[StrictStr], Field(description="Repo is Hanzo Factory repository the run belongs to, owner/name; empty for a run this app scheduled.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -7046,11 +7046,11 @@ class GitApi:
     ) -> ApiResponse[GitWorkflowRun]:
         """Returns one run with its jobs and their steps.
 
-        Returns one run with its jobs and their steps.  A run of a forge repository is addressed by its id on the forge and the repository, owner/name; one this app scheduled by its id alone.
+        Returns one run with its jobs and their steps.  A run of Hanzo Factory repository is addressed by its id on Hanzo Factory and the repository, owner/name; one this app scheduled by its id alone.
 
         :param id: ID is the run to read, from the :id path segment. (required)
         :type id: str
-        :param repo: Repo is the forge repository the run belongs to, owner/name; empty for a run this app scheduled.
+        :param repo: Repo is Hanzo Factory repository the run belongs to, owner/name; empty for a run this app scheduled.
         :type repo: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -7101,7 +7101,7 @@ class GitApi:
     def get_git_runs_by_id_without_preload_content(
         self,
         id: Annotated[StrictStr, Field(description="ID is the run to read, from the :id path segment.")],
-        repo: Annotated[Optional[StrictStr], Field(description="Repo is the forge repository the run belongs to, owner/name; empty for a run this app scheduled.")] = None,
+        repo: Annotated[Optional[StrictStr], Field(description="Repo is Hanzo Factory repository the run belongs to, owner/name; empty for a run this app scheduled.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -7117,11 +7117,11 @@ class GitApi:
     ) -> RESTResponseType:
         """Returns one run with its jobs and their steps.
 
-        Returns one run with its jobs and their steps.  A run of a forge repository is addressed by its id on the forge and the repository, owner/name; one this app scheduled by its id alone.
+        Returns one run with its jobs and their steps.  A run of Hanzo Factory repository is addressed by its id on Hanzo Factory and the repository, owner/name; one this app scheduled by its id alone.
 
         :param id: ID is the run to read, from the :id path segment. (required)
         :type id: str
-        :param repo: Repo is the forge repository the run belongs to, owner/name; empty for a run this app scheduled.
+        :param repo: Repo is Hanzo Factory repository the run belongs to, owner/name; empty for a run this app scheduled.
         :type repo: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -7237,8 +7237,8 @@ class GitApi:
     @validate_call
     def get_git_runs_by_id_logs(
         self,
-        id: Annotated[StrictStr, Field(description="ID is the run, from the :id path segment: its id on the forge for a forge repository, or the id this app gave it.")],
-        repo: Annotated[Optional[StrictStr], Field(description="Repo is the forge repository the run belongs to, owner/name; empty for a run this app scheduled.")] = None,
+        id: Annotated[StrictStr, Field(description="ID is the run, from the :id path segment: its id on Hanzo Factory for Hanzo Factory repository, or the id this app gave it.")],
+        repo: Annotated[Optional[StrictStr], Field(description="Repo is Hanzo Factory repository the run belongs to, owner/name; empty for a run this app scheduled.")] = None,
         job: Annotated[Optional[StrictStr], Field(description="Job is one job of the run, by its id or its name. Empty reads every job that failed.")] = None,
         _request_timeout: Union[
             None,
@@ -7255,11 +7255,11 @@ class GitApi:
     ) -> GitRunLogs:
         """Returns what a run's jobs wrote: one job's log, named by its id or its name, or by default the log of every job that failed, with the lines in each that say what failed picked out.
 
-        Returns what a run's jobs wrote: one job's log, named by its id or its name, or by default the log of every job that failed, with the lines in each that say what failed picked out.  A run of a forge repository is addressed by its id on the forge and the repository, owner/name; one this app scheduled by its id alone.
+        Returns what a run's jobs wrote: one job's log, named by its id or its name, or by default the log of every job that failed, with the lines in each that say what failed picked out.  A run of Hanzo Factory repository is addressed by its id on Hanzo Factory and the repository, owner/name; one this app scheduled by its id alone.
 
-        :param id: ID is the run, from the :id path segment: its id on the forge for a forge repository, or the id this app gave it. (required)
+        :param id: ID is the run, from the :id path segment: its id on Hanzo Factory for Hanzo Factory repository, or the id this app gave it. (required)
         :type id: str
-        :param repo: Repo is the forge repository the run belongs to, owner/name; empty for a run this app scheduled.
+        :param repo: Repo is Hanzo Factory repository the run belongs to, owner/name; empty for a run this app scheduled.
         :type repo: str
         :param job: Job is one job of the run, by its id or its name. Empty reads every job that failed.
         :type job: str
@@ -7312,8 +7312,8 @@ class GitApi:
     @validate_call
     def get_git_runs_by_id_logs_with_http_info(
         self,
-        id: Annotated[StrictStr, Field(description="ID is the run, from the :id path segment: its id on the forge for a forge repository, or the id this app gave it.")],
-        repo: Annotated[Optional[StrictStr], Field(description="Repo is the forge repository the run belongs to, owner/name; empty for a run this app scheduled.")] = None,
+        id: Annotated[StrictStr, Field(description="ID is the run, from the :id path segment: its id on Hanzo Factory for Hanzo Factory repository, or the id this app gave it.")],
+        repo: Annotated[Optional[StrictStr], Field(description="Repo is Hanzo Factory repository the run belongs to, owner/name; empty for a run this app scheduled.")] = None,
         job: Annotated[Optional[StrictStr], Field(description="Job is one job of the run, by its id or its name. Empty reads every job that failed.")] = None,
         _request_timeout: Union[
             None,
@@ -7330,11 +7330,11 @@ class GitApi:
     ) -> ApiResponse[GitRunLogs]:
         """Returns what a run's jobs wrote: one job's log, named by its id or its name, or by default the log of every job that failed, with the lines in each that say what failed picked out.
 
-        Returns what a run's jobs wrote: one job's log, named by its id or its name, or by default the log of every job that failed, with the lines in each that say what failed picked out.  A run of a forge repository is addressed by its id on the forge and the repository, owner/name; one this app scheduled by its id alone.
+        Returns what a run's jobs wrote: one job's log, named by its id or its name, or by default the log of every job that failed, with the lines in each that say what failed picked out.  A run of Hanzo Factory repository is addressed by its id on Hanzo Factory and the repository, owner/name; one this app scheduled by its id alone.
 
-        :param id: ID is the run, from the :id path segment: its id on the forge for a forge repository, or the id this app gave it. (required)
+        :param id: ID is the run, from the :id path segment: its id on Hanzo Factory for Hanzo Factory repository, or the id this app gave it. (required)
         :type id: str
-        :param repo: Repo is the forge repository the run belongs to, owner/name; empty for a run this app scheduled.
+        :param repo: Repo is Hanzo Factory repository the run belongs to, owner/name; empty for a run this app scheduled.
         :type repo: str
         :param job: Job is one job of the run, by its id or its name. Empty reads every job that failed.
         :type job: str
@@ -7387,8 +7387,8 @@ class GitApi:
     @validate_call
     def get_git_runs_by_id_logs_without_preload_content(
         self,
-        id: Annotated[StrictStr, Field(description="ID is the run, from the :id path segment: its id on the forge for a forge repository, or the id this app gave it.")],
-        repo: Annotated[Optional[StrictStr], Field(description="Repo is the forge repository the run belongs to, owner/name; empty for a run this app scheduled.")] = None,
+        id: Annotated[StrictStr, Field(description="ID is the run, from the :id path segment: its id on Hanzo Factory for Hanzo Factory repository, or the id this app gave it.")],
+        repo: Annotated[Optional[StrictStr], Field(description="Repo is Hanzo Factory repository the run belongs to, owner/name; empty for a run this app scheduled.")] = None,
         job: Annotated[Optional[StrictStr], Field(description="Job is one job of the run, by its id or its name. Empty reads every job that failed.")] = None,
         _request_timeout: Union[
             None,
@@ -7405,11 +7405,11 @@ class GitApi:
     ) -> RESTResponseType:
         """Returns what a run's jobs wrote: one job's log, named by its id or its name, or by default the log of every job that failed, with the lines in each that say what failed picked out.
 
-        Returns what a run's jobs wrote: one job's log, named by its id or its name, or by default the log of every job that failed, with the lines in each that say what failed picked out.  A run of a forge repository is addressed by its id on the forge and the repository, owner/name; one this app scheduled by its id alone.
+        Returns what a run's jobs wrote: one job's log, named by its id or its name, or by default the log of every job that failed, with the lines in each that say what failed picked out.  A run of Hanzo Factory repository is addressed by its id on Hanzo Factory and the repository, owner/name; one this app scheduled by its id alone.
 
-        :param id: ID is the run, from the :id path segment: its id on the forge for a forge repository, or the id this app gave it. (required)
+        :param id: ID is the run, from the :id path segment: its id on Hanzo Factory for Hanzo Factory repository, or the id this app gave it. (required)
         :type id: str
-        :param repo: Repo is the forge repository the run belongs to, owner/name; empty for a run this app scheduled.
+        :param repo: Repo is Hanzo Factory repository the run belongs to, owner/name; empty for a run this app scheduled.
         :type repo: str
         :param job: Job is one job of the run, by its id or its name. Empty reads every job that failed.
         :type job: str
@@ -7780,7 +7780,7 @@ class GitApi:
     @validate_call
     def get_git_workflows(
         self,
-        repo: Annotated[Optional[StrictStr], Field(description="Repo is the repository whose workflows to read: owner/name on the forge, such as hanzo-inc/cloud, or a bare name this app holds.")] = None,
+        repo: Annotated[Optional[StrictStr], Field(description="Repo is the repository whose workflows to read: owner/name on Hanzo Factory, such as hanzo-inc/cloud, or a bare name this app holds.")] = None,
         ref: Annotated[Optional[StrictStr], Field(description="Ref is the branch to read them at; empty means the default.")] = None,
         _request_timeout: Union[
             None,
@@ -7797,9 +7797,9 @@ class GitApi:
     ) -> GitWorkflowList:
         """Reports the workflows a repository declares at a ref and which declared pool would execute each job — the answer to \"would a push here run, and where\".
 
-        Reports the workflows a repository declares at a ref and which declared pool would execute each job — the answer to \"would a push here run, and where\".  A repository named owner/name is read from the forge, at the commit the ref resolves to, in the same two directories the forge reads (.hanzo/workflows, then .github/workflows).
+        Reports the workflows a repository declares at a ref and which declared pool would execute each job — the answer to \"would a push here run, and where\".  A repository named owner/name is read from Hanzo Factory, at the commit the ref resolves to, in the same two directories Hanzo Factory reads (.hanzo/workflows, then .github/workflows).
 
-        :param repo: Repo is the repository whose workflows to read: owner/name on the forge, such as hanzo-inc/cloud, or a bare name this app holds.
+        :param repo: Repo is the repository whose workflows to read: owner/name on Hanzo Factory, such as hanzo-inc/cloud, or a bare name this app holds.
         :type repo: str
         :param ref: Ref is the branch to read them at; empty means the default.
         :type ref: str
@@ -7851,7 +7851,7 @@ class GitApi:
     @validate_call
     def get_git_workflows_with_http_info(
         self,
-        repo: Annotated[Optional[StrictStr], Field(description="Repo is the repository whose workflows to read: owner/name on the forge, such as hanzo-inc/cloud, or a bare name this app holds.")] = None,
+        repo: Annotated[Optional[StrictStr], Field(description="Repo is the repository whose workflows to read: owner/name on Hanzo Factory, such as hanzo-inc/cloud, or a bare name this app holds.")] = None,
         ref: Annotated[Optional[StrictStr], Field(description="Ref is the branch to read them at; empty means the default.")] = None,
         _request_timeout: Union[
             None,
@@ -7868,9 +7868,9 @@ class GitApi:
     ) -> ApiResponse[GitWorkflowList]:
         """Reports the workflows a repository declares at a ref and which declared pool would execute each job — the answer to \"would a push here run, and where\".
 
-        Reports the workflows a repository declares at a ref and which declared pool would execute each job — the answer to \"would a push here run, and where\".  A repository named owner/name is read from the forge, at the commit the ref resolves to, in the same two directories the forge reads (.hanzo/workflows, then .github/workflows).
+        Reports the workflows a repository declares at a ref and which declared pool would execute each job — the answer to \"would a push here run, and where\".  A repository named owner/name is read from Hanzo Factory, at the commit the ref resolves to, in the same two directories Hanzo Factory reads (.hanzo/workflows, then .github/workflows).
 
-        :param repo: Repo is the repository whose workflows to read: owner/name on the forge, such as hanzo-inc/cloud, or a bare name this app holds.
+        :param repo: Repo is the repository whose workflows to read: owner/name on Hanzo Factory, such as hanzo-inc/cloud, or a bare name this app holds.
         :type repo: str
         :param ref: Ref is the branch to read them at; empty means the default.
         :type ref: str
@@ -7922,7 +7922,7 @@ class GitApi:
     @validate_call
     def get_git_workflows_without_preload_content(
         self,
-        repo: Annotated[Optional[StrictStr], Field(description="Repo is the repository whose workflows to read: owner/name on the forge, such as hanzo-inc/cloud, or a bare name this app holds.")] = None,
+        repo: Annotated[Optional[StrictStr], Field(description="Repo is the repository whose workflows to read: owner/name on Hanzo Factory, such as hanzo-inc/cloud, or a bare name this app holds.")] = None,
         ref: Annotated[Optional[StrictStr], Field(description="Ref is the branch to read them at; empty means the default.")] = None,
         _request_timeout: Union[
             None,
@@ -7939,9 +7939,9 @@ class GitApi:
     ) -> RESTResponseType:
         """Reports the workflows a repository declares at a ref and which declared pool would execute each job — the answer to \"would a push here run, and where\".
 
-        Reports the workflows a repository declares at a ref and which declared pool would execute each job — the answer to \"would a push here run, and where\".  A repository named owner/name is read from the forge, at the commit the ref resolves to, in the same two directories the forge reads (.hanzo/workflows, then .github/workflows).
+        Reports the workflows a repository declares at a ref and which declared pool would execute each job — the answer to \"would a push here run, and where\".  A repository named owner/name is read from Hanzo Factory, at the commit the ref resolves to, in the same two directories Hanzo Factory reads (.hanzo/workflows, then .github/workflows).
 
-        :param repo: Repo is the repository whose workflows to read: owner/name on the forge, such as hanzo-inc/cloud, or a bare name this app holds.
+        :param repo: Repo is the repository whose workflows to read: owner/name on Hanzo Factory, such as hanzo-inc/cloud, or a bare name this app holds.
         :type repo: str
         :param ref: Ref is the branch to read them at; empty means the default.
         :type ref: str
@@ -9603,9 +9603,9 @@ class GitApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> GitKeyView:
-        """Registers an SSH public key: the caller's own, or — with `repo` — a deploy key for one repository.
+        """Is retired (410 Gone); SSH authentication uses /v1/iam/ssh/ca.
 
-        Registers an SSH public key: the caller's own, or — with `repo` — a deploy key for one repository. Answers 201. A key already registered anywhere is a 409, and a repository outside the caller's scope is not found. Deploy keys are an admin's to register; a user key authenticates its owner into this org only.
+        Is retired (410 Gone); SSH authentication uses /v1/iam/ssh/ca.
 
         :param git_key_in: (required)
         :type git_key_in: GitKeyIn
@@ -9670,9 +9670,9 @@ class GitApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[GitKeyView]:
-        """Registers an SSH public key: the caller's own, or — with `repo` — a deploy key for one repository.
+        """Is retired (410 Gone); SSH authentication uses /v1/iam/ssh/ca.
 
-        Registers an SSH public key: the caller's own, or — with `repo` — a deploy key for one repository. Answers 201. A key already registered anywhere is a 409, and a repository outside the caller's scope is not found. Deploy keys are an admin's to register; a user key authenticates its owner into this org only.
+        Is retired (410 Gone); SSH authentication uses /v1/iam/ssh/ca.
 
         :param git_key_in: (required)
         :type git_key_in: GitKeyIn
@@ -9737,9 +9737,9 @@ class GitApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Registers an SSH public key: the caller's own, or — with `repo` — a deploy key for one repository.
+        """Is retired (410 Gone); SSH authentication uses /v1/iam/ssh/ca.
 
-        Registers an SSH public key: the caller's own, or — with `repo` — a deploy key for one repository. Answers 201. A key already registered anywhere is a 409, and a repository outside the caller's scope is not found. Deploy keys are an admin's to register; a user key authenticates its owner into this org only.
+        Is retired (410 Gone); SSH authentication uses /v1/iam/ssh/ca.
 
         :param git_key_in: (required)
         :type git_key_in: GitKeyIn
@@ -11270,9 +11270,9 @@ class GitApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> GitRepoView:
-        """Moves a repository whose history is HERE to the forge (git.hanzo.ai), the one home of a repository no other host holds, and links it there: the repository is made in the org's own namespace on the forge, every branch and tag is pushed to it, the forge's refs are read back and must equal these, and only then does the row name the forge as its link, so this copy becomes the cache it can be fetched back into.
+        """Moves a repository whose history is HERE to Hanzo Factory (git.hanzo.ai), the one home of a repository no other host holds, and links it there: the repository is made in the org's own namespace on Hanzo Factory, every branch and tag is pushed to it, Hanzo Factory's refs are read back and must equal these, and only then does the row name Hanzo Factory as its link, so this copy becomes the cache it can be fetched back into.
 
-        Moves a repository whose history is HERE to the forge (git.hanzo.ai), the one home of a repository no other host holds, and links it there: the repository is made in the org's own namespace on the forge, every branch and tag is pushed to it, the forge's refs are read back and must equal these, and only then does the row name the forge as its link, so this copy becomes the cache it can be fetched back into. A forge repository of that name that already exists is refused, never overwritten. Org admins only.
+        Moves a repository whose history is HERE to Hanzo Factory (git.hanzo.ai), the one home of a repository no other host holds, and links it there: the repository is made in the org's own namespace on Hanzo Factory, every branch and tag is pushed to it, Hanzo Factory's refs are read back and must equal these, and only then does the row name Hanzo Factory as its link, so this copy becomes the cache it can be fetched back into. Hanzo Factory repository of that name that already exists is refused, never overwritten. Org admins only.
 
         :param name: Name is the repository, from the :name path segment. (required)
         :type name: str
@@ -11337,9 +11337,9 @@ class GitApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[GitRepoView]:
-        """Moves a repository whose history is HERE to the forge (git.hanzo.ai), the one home of a repository no other host holds, and links it there: the repository is made in the org's own namespace on the forge, every branch and tag is pushed to it, the forge's refs are read back and must equal these, and only then does the row name the forge as its link, so this copy becomes the cache it can be fetched back into.
+        """Moves a repository whose history is HERE to Hanzo Factory (git.hanzo.ai), the one home of a repository no other host holds, and links it there: the repository is made in the org's own namespace on Hanzo Factory, every branch and tag is pushed to it, Hanzo Factory's refs are read back and must equal these, and only then does the row name Hanzo Factory as its link, so this copy becomes the cache it can be fetched back into.
 
-        Moves a repository whose history is HERE to the forge (git.hanzo.ai), the one home of a repository no other host holds, and links it there: the repository is made in the org's own namespace on the forge, every branch and tag is pushed to it, the forge's refs are read back and must equal these, and only then does the row name the forge as its link, so this copy becomes the cache it can be fetched back into. A forge repository of that name that already exists is refused, never overwritten. Org admins only.
+        Moves a repository whose history is HERE to Hanzo Factory (git.hanzo.ai), the one home of a repository no other host holds, and links it there: the repository is made in the org's own namespace on Hanzo Factory, every branch and tag is pushed to it, Hanzo Factory's refs are read back and must equal these, and only then does the row name Hanzo Factory as its link, so this copy becomes the cache it can be fetched back into. Hanzo Factory repository of that name that already exists is refused, never overwritten. Org admins only.
 
         :param name: Name is the repository, from the :name path segment. (required)
         :type name: str
@@ -11404,9 +11404,9 @@ class GitApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Moves a repository whose history is HERE to the forge (git.hanzo.ai), the one home of a repository no other host holds, and links it there: the repository is made in the org's own namespace on the forge, every branch and tag is pushed to it, the forge's refs are read back and must equal these, and only then does the row name the forge as its link, so this copy becomes the cache it can be fetched back into.
+        """Moves a repository whose history is HERE to Hanzo Factory (git.hanzo.ai), the one home of a repository no other host holds, and links it there: the repository is made in the org's own namespace on Hanzo Factory, every branch and tag is pushed to it, Hanzo Factory's refs are read back and must equal these, and only then does the row name Hanzo Factory as its link, so this copy becomes the cache it can be fetched back into.
 
-        Moves a repository whose history is HERE to the forge (git.hanzo.ai), the one home of a repository no other host holds, and links it there: the repository is made in the org's own namespace on the forge, every branch and tag is pushed to it, the forge's refs are read back and must equal these, and only then does the row name the forge as its link, so this copy becomes the cache it can be fetched back into. A forge repository of that name that already exists is refused, never overwritten. Org admins only.
+        Moves a repository whose history is HERE to Hanzo Factory (git.hanzo.ai), the one home of a repository no other host holds, and links it there: the repository is made in the org's own namespace on Hanzo Factory, every branch and tag is pushed to it, Hanzo Factory's refs are read back and must equal these, and only then does the row name Hanzo Factory as its link, so this copy becomes the cache it can be fetched back into. Hanzo Factory repository of that name that already exists is refused, never overwritten. Org admins only.
 
         :param name: Name is the repository, from the :name path segment. (required)
         :type name: str
@@ -11535,7 +11535,7 @@ class GitApi:
     ) -> GitRepoView:
         """Records that a repository's history lives on another host, making the repository first when the org has none of that name.
 
-        Records that a repository's history lives on another host, making the repository first when the org has none of that name. Nothing is copied: a read is served from a cache filled from the host, as the host lets the caller read, and a push goes to the host. A repository whose history is HERE is refused (409): a link would hide what only this store holds.
+        Records that a repository's history lives on another host, making the repository first when the org has none of that name. Nothing is copied: a read is served from a cache filled from the host, as the host lets the caller read, and a push goes to the host. A repository whose history is HERE is refused (409): a link would hide what only this store holds. It takes an org admin (403), as /link and /home do.
 
         :param name: Name is the repository, from the :name path segment. It is made when the org has none of that name. (required)
         :type name: str
@@ -11606,7 +11606,7 @@ class GitApi:
     ) -> ApiResponse[GitRepoView]:
         """Records that a repository's history lives on another host, making the repository first when the org has none of that name.
 
-        Records that a repository's history lives on another host, making the repository first when the org has none of that name. Nothing is copied: a read is served from a cache filled from the host, as the host lets the caller read, and a push goes to the host. A repository whose history is HERE is refused (409): a link would hide what only this store holds.
+        Records that a repository's history lives on another host, making the repository first when the org has none of that name. Nothing is copied: a read is served from a cache filled from the host, as the host lets the caller read, and a push goes to the host. A repository whose history is HERE is refused (409): a link would hide what only this store holds. It takes an org admin (403), as /link and /home do.
 
         :param name: Name is the repository, from the :name path segment. It is made when the org has none of that name. (required)
         :type name: str
@@ -11677,7 +11677,7 @@ class GitApi:
     ) -> RESTResponseType:
         """Records that a repository's history lives on another host, making the repository first when the org has none of that name.
 
-        Records that a repository's history lives on another host, making the repository first when the org has none of that name. Nothing is copied: a read is served from a cache filled from the host, as the host lets the caller read, and a push goes to the host. A repository whose history is HERE is refused (409): a link would hide what only this store holds.
+        Records that a repository's history lives on another host, making the repository first when the org has none of that name. Nothing is copied: a read is served from a cache filled from the host, as the host lets the caller read, and a push goes to the host. A repository whose history is HERE is refused (409): a link would hide what only this store holds. It takes an org admin (403), as /link and /home do.
 
         :param name: Name is the repository, from the :name path segment. It is made when the org has none of that name. (required)
         :type name: str
@@ -13518,6 +13518,586 @@ class GitApi:
 
 
     @validate_call
+    def post_git_runs_by_id_cancel(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the run to read, from the :id path segment.")],
+        git_run_ref: GitRunRef,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> GitWorkflowRun:
+        """Stops a run of Hanzo Factory repository that has not finished.
+
+        Stops a run of Hanzo Factory repository that has not finished.  Hanzo Factory's own ACL decides: it is the caller's write access to the repository, acting as the caller, that stops it. A run that already finished is 409.
+
+        :param id: ID is the run to read, from the :id path segment. (required)
+        :type id: str
+        :param git_run_ref: (required)
+        :type git_run_ref: GitRunRef
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_git_runs_by_id_cancel_serialize(
+            id=id,
+            git_run_ref=git_run_ref,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "GitWorkflowRun",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_git_runs_by_id_cancel_with_http_info(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the run to read, from the :id path segment.")],
+        git_run_ref: GitRunRef,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[GitWorkflowRun]:
+        """Stops a run of Hanzo Factory repository that has not finished.
+
+        Stops a run of Hanzo Factory repository that has not finished.  Hanzo Factory's own ACL decides: it is the caller's write access to the repository, acting as the caller, that stops it. A run that already finished is 409.
+
+        :param id: ID is the run to read, from the :id path segment. (required)
+        :type id: str
+        :param git_run_ref: (required)
+        :type git_run_ref: GitRunRef
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_git_runs_by_id_cancel_serialize(
+            id=id,
+            git_run_ref=git_run_ref,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "GitWorkflowRun",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_git_runs_by_id_cancel_without_preload_content(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the run to read, from the :id path segment.")],
+        git_run_ref: GitRunRef,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Stops a run of Hanzo Factory repository that has not finished.
+
+        Stops a run of Hanzo Factory repository that has not finished.  Hanzo Factory's own ACL decides: it is the caller's write access to the repository, acting as the caller, that stops it. A run that already finished is 409.
+
+        :param id: ID is the run to read, from the :id path segment. (required)
+        :type id: str
+        :param git_run_ref: (required)
+        :type git_run_ref: GitRunRef
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_git_runs_by_id_cancel_serialize(
+            id=id,
+            git_run_ref=git_run_ref,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "GitWorkflowRun",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_git_runs_by_id_cancel_serialize(
+        self,
+        id,
+        git_run_ref,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if id is not None:
+            _path_params['id'] = id
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if git_run_ref is not None:
+            _body_params = git_run_ref
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/git/runs/{id}/cancel',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def post_git_runs_by_id_rerun(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the run to read, from the :id path segment.")],
+        git_run_ref: GitRunRef,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> GitWorkflowRun:
+        """Starts a finished run of Hanzo Factory repository again.
+
+        Starts a finished run of Hanzo Factory repository again.  The same ACL as cancel: the caller's write access to the repository. A run still going is 409.
+
+        :param id: ID is the run to read, from the :id path segment. (required)
+        :type id: str
+        :param git_run_ref: (required)
+        :type git_run_ref: GitRunRef
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_git_runs_by_id_rerun_serialize(
+            id=id,
+            git_run_ref=git_run_ref,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "GitWorkflowRun",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_git_runs_by_id_rerun_with_http_info(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the run to read, from the :id path segment.")],
+        git_run_ref: GitRunRef,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[GitWorkflowRun]:
+        """Starts a finished run of Hanzo Factory repository again.
+
+        Starts a finished run of Hanzo Factory repository again.  The same ACL as cancel: the caller's write access to the repository. A run still going is 409.
+
+        :param id: ID is the run to read, from the :id path segment. (required)
+        :type id: str
+        :param git_run_ref: (required)
+        :type git_run_ref: GitRunRef
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_git_runs_by_id_rerun_serialize(
+            id=id,
+            git_run_ref=git_run_ref,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "GitWorkflowRun",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_git_runs_by_id_rerun_without_preload_content(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the run to read, from the :id path segment.")],
+        git_run_ref: GitRunRef,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Starts a finished run of Hanzo Factory repository again.
+
+        Starts a finished run of Hanzo Factory repository again.  The same ACL as cancel: the caller's write access to the repository. A run still going is 409.
+
+        :param id: ID is the run to read, from the :id path segment. (required)
+        :type id: str
+        :param git_run_ref: (required)
+        :type git_run_ref: GitRunRef
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_git_runs_by_id_rerun_serialize(
+            id=id,
+            git_run_ref=git_run_ref,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "GitWorkflowRun",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_git_runs_by_id_rerun_serialize(
+        self,
+        id,
+        git_run_ref,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if id is not None:
+            _path_params['id'] = id
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if git_run_ref is not None:
+            _body_params = git_run_ref
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/git/runs/{id}/rerun',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
     def post_git_webhook(
         self,
         _request_timeout: Union[
@@ -13535,7 +14115,7 @@ class GitApi:
     ) -> None:
         """Retired — push-to-deploy has no inbound webhook
 
-        GONE (410). Push-to-deploy is not triggered by an inbound webhook. A push into this host's own git server fires the builder in-process, and a repository whose canonical home is GitHub is delivered by the Hanzo Platform GitHub App to POST /v1/provider/github/webhook. The forge does not report a push over HTTP.  Every delivery answers 410 whatever it carries — this endpoint reads no body and authenticates nothing.  410 rather than 404, because the address was real and its meaning moved, which is the distinction 410 carries. A 404 from this estate is ambiguous: Hanzo Git serves /v1, so /api/v1 404s too and reads as \"the API is switched off\". A retired endpoint says it is retired and names its replacement, so the answer carries its own fix.
+        GONE (410). Push-to-deploy is not triggered by an inbound webhook. A push into this host's own git server fires the builder in-process, and a repository whose canonical home is GitHub is delivered by the Hanzo Platform GitHub App to POST /v1/provider/github/webhook. Hanzo Factory does not report a push over HTTP.  Every delivery answers 410 whatever it carries — this endpoint reads no body and authenticates nothing.  410 rather than 404, because the address was real and its meaning moved, which is the distinction 410 carries. A 404 from this estate is ambiguous: Hanzo Git serves /v1, so /api/v1 404s too and reads as \"the API is switched off\". A retired endpoint says it is retired and names its replacement, so the answer carries its own fix.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -13597,7 +14177,7 @@ class GitApi:
     ) -> ApiResponse[None]:
         """Retired — push-to-deploy has no inbound webhook
 
-        GONE (410). Push-to-deploy is not triggered by an inbound webhook. A push into this host's own git server fires the builder in-process, and a repository whose canonical home is GitHub is delivered by the Hanzo Platform GitHub App to POST /v1/provider/github/webhook. The forge does not report a push over HTTP.  Every delivery answers 410 whatever it carries — this endpoint reads no body and authenticates nothing.  410 rather than 404, because the address was real and its meaning moved, which is the distinction 410 carries. A 404 from this estate is ambiguous: Hanzo Git serves /v1, so /api/v1 404s too and reads as \"the API is switched off\". A retired endpoint says it is retired and names its replacement, so the answer carries its own fix.
+        GONE (410). Push-to-deploy is not triggered by an inbound webhook. A push into this host's own git server fires the builder in-process, and a repository whose canonical home is GitHub is delivered by the Hanzo Platform GitHub App to POST /v1/provider/github/webhook. Hanzo Factory does not report a push over HTTP.  Every delivery answers 410 whatever it carries — this endpoint reads no body and authenticates nothing.  410 rather than 404, because the address was real and its meaning moved, which is the distinction 410 carries. A 404 from this estate is ambiguous: Hanzo Git serves /v1, so /api/v1 404s too and reads as \"the API is switched off\". A retired endpoint says it is retired and names its replacement, so the answer carries its own fix.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -13659,7 +14239,7 @@ class GitApi:
     ) -> RESTResponseType:
         """Retired — push-to-deploy has no inbound webhook
 
-        GONE (410). Push-to-deploy is not triggered by an inbound webhook. A push into this host's own git server fires the builder in-process, and a repository whose canonical home is GitHub is delivered by the Hanzo Platform GitHub App to POST /v1/provider/github/webhook. The forge does not report a push over HTTP.  Every delivery answers 410 whatever it carries — this endpoint reads no body and authenticates nothing.  410 rather than 404, because the address was real and its meaning moved, which is the distinction 410 carries. A 404 from this estate is ambiguous: Hanzo Git serves /v1, so /api/v1 404s too and reads as \"the API is switched off\". A retired endpoint says it is retired and names its replacement, so the answer carries its own fix.
+        GONE (410). Push-to-deploy is not triggered by an inbound webhook. A push into this host's own git server fires the builder in-process, and a repository whose canonical home is GitHub is delivered by the Hanzo Platform GitHub App to POST /v1/provider/github/webhook. Hanzo Factory does not report a push over HTTP.  Every delivery answers 410 whatever it carries — this endpoint reads no body and authenticates nothing.  410 rather than 404, because the address was real and its meaning moved, which is the distinction 410 carries. A 404 from this estate is ambiguous: Hanzo Git serves /v1, so /api/v1 404s too and reads as \"the API is switched off\". A retired endpoint says it is retired and names its replacement, so the answer carries its own fix.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -13769,9 +14349,9 @@ class GitApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> GitWorkspaceView:
-        """Sets the org's code workspace up for the caller and answers it: the namespace, made when the org has none, and the caller's forge account and seat there.
+        """Sets the org's code workspace up for the caller and answers it: the namespace, made when the org has none, and the caller's Factory account and seat there.
 
-        Sets the org's code workspace up for the caller and answers it: the namespace, made when the org has none, and the caller's forge account and seat there. Idempotent. The estate's namespace is answered from the closed table and nobody is enrolled in it. A seat is a person's: an API key or an application is refused, and a SuperAdmin acting in another org reads the workspace as it is and makes nothing.
+        Sets the org's code workspace up for the caller and answers it: the namespace, made when the org has none, and the caller's Factory account and seat there. Idempotent. The estate's namespace is answered from the closed table and nobody is enrolled in it. A seat is a person's: an API key or an application is refused, and a SuperAdmin acting in another org reads the workspace as it is and makes nothing.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -13832,9 +14412,9 @@ class GitApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[GitWorkspaceView]:
-        """Sets the org's code workspace up for the caller and answers it: the namespace, made when the org has none, and the caller's forge account and seat there.
+        """Sets the org's code workspace up for the caller and answers it: the namespace, made when the org has none, and the caller's Factory account and seat there.
 
-        Sets the org's code workspace up for the caller and answers it: the namespace, made when the org has none, and the caller's forge account and seat there. Idempotent. The estate's namespace is answered from the closed table and nobody is enrolled in it. A seat is a person's: an API key or an application is refused, and a SuperAdmin acting in another org reads the workspace as it is and makes nothing.
+        Sets the org's code workspace up for the caller and answers it: the namespace, made when the org has none, and the caller's Factory account and seat there. Idempotent. The estate's namespace is answered from the closed table and nobody is enrolled in it. A seat is a person's: an API key or an application is refused, and a SuperAdmin acting in another org reads the workspace as it is and makes nothing.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -13895,9 +14475,9 @@ class GitApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Sets the org's code workspace up for the caller and answers it: the namespace, made when the org has none, and the caller's forge account and seat there.
+        """Sets the org's code workspace up for the caller and answers it: the namespace, made when the org has none, and the caller's Factory account and seat there.
 
-        Sets the org's code workspace up for the caller and answers it: the namespace, made when the org has none, and the caller's forge account and seat there. Idempotent. The estate's namespace is answered from the closed table and nobody is enrolled in it. A seat is a person's: an API key or an application is refused, and a SuperAdmin acting in another org reads the workspace as it is and makes nothing.
+        Sets the org's code workspace up for the caller and answers it: the namespace, made when the org has none, and the caller's Factory account and seat there. Idempotent. The estate's namespace is answered from the closed table and nobody is enrolled in it. A seat is a person's: an API key or an application is refused, and a SuperAdmin acting in another org reads the workspace as it is and makes nothing.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request

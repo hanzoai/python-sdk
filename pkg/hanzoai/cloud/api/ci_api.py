@@ -16,7 +16,26 @@ from pydantic import validate_call, Field, StrictFloat, StrictStr, StrictInt
 from typing import Any, Dict, List, Optional, Tuple, Union
 from typing_extensions import Annotated
 
+from pydantic import Field, StrictBool, StrictInt, StrictStr
+from typing import Optional
+from typing_extensions import Annotated
+from hanzoai.cloud.models.ci_attest_in import CiAttestIn
+from hanzoai.cloud.models.ci_attestation import CiAttestation
+from hanzoai.cloud.models.ci_dependency import CiDependency
+from hanzoai.cloud.models.ci_dependency_in import CiDependencyIn
+from hanzoai.cloud.models.ci_dependency_list import CiDependencyList
 from hanzoai.cloud.models.ci_executions import CiExecutions
+from hanzoai.cloud.models.ci_genesis_ledger import CiGenesisLedger
+from hanzoai.cloud.models.ci_image_provenance import CiImageProvenance
+from hanzoai.cloud.models.ci_releases_response import CiReleasesResponse
+from hanzoai.cloud.models.ci_run_artifacts import CiRunArtifacts
+from hanzoai.cloud.models.ci_run_completed_event_in import CiRunCompletedEventIn
+from hanzoai.cloud.models.ci_run_completed_receipt import CiRunCompletedReceipt
+from hanzoai.cloud.models.ci_run_detail import CiRunDetail
+from hanzoai.cloud.models.ci_run_events_response import CiRunEventsResponse
+from hanzoai.cloud.models.ci_run_jobs import CiRunJobs
+from hanzoai.cloud.models.ci_run_logs import CiRunLogs
+from hanzoai.cloud.models.ci_runners_response import CiRunnersResponse
 
 from hanzoai.cloud.api_client import ApiClient, RequestSerialized
 from hanzoai.cloud.api_response import ApiResponse
@@ -37,8 +56,1718 @@ class CiApi:
 
 
     @validate_call
+    def get_ci_dependencies(
+        self,
+        upstream: Annotated[Optional[StrictStr], Field(description="Upstream filters dependencies to one upstream repository (\"owner/name\").")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> CiDependencyList:
+        """Lists declared CI dependencies for the caller's organization, optionally narrowed to a single upstream repository.
+
+        Lists declared CI dependencies for the caller's organization, optionally narrowed to a single upstream repository.
+
+        :param upstream: Upstream filters dependencies to one upstream repository (\"owner/name\").
+        :type upstream: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_ci_dependencies_serialize(
+            upstream=upstream,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CiDependencyList",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_ci_dependencies_with_http_info(
+        self,
+        upstream: Annotated[Optional[StrictStr], Field(description="Upstream filters dependencies to one upstream repository (\"owner/name\").")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[CiDependencyList]:
+        """Lists declared CI dependencies for the caller's organization, optionally narrowed to a single upstream repository.
+
+        Lists declared CI dependencies for the caller's organization, optionally narrowed to a single upstream repository.
+
+        :param upstream: Upstream filters dependencies to one upstream repository (\"owner/name\").
+        :type upstream: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_ci_dependencies_serialize(
+            upstream=upstream,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CiDependencyList",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_ci_dependencies_without_preload_content(
+        self,
+        upstream: Annotated[Optional[StrictStr], Field(description="Upstream filters dependencies to one upstream repository (\"owner/name\").")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Lists declared CI dependencies for the caller's organization, optionally narrowed to a single upstream repository.
+
+        Lists declared CI dependencies for the caller's organization, optionally narrowed to a single upstream repository.
+
+        :param upstream: Upstream filters dependencies to one upstream repository (\"owner/name\").
+        :type upstream: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_ci_dependencies_serialize(
+            upstream=upstream,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CiDependencyList",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_ci_dependencies_serialize(
+        self,
+        upstream,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        if upstream is not None:
+            
+            _query_params.append(('upstream', upstream))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/ci/dependencies',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_ci_events(
+        self,
+        repo: Annotated[Optional[StrictStr], Field(description="Repo filters events by repository (\"owner/name\" or \"name\").")] = None,
+        state: Annotated[Optional[StrictStr], Field(description="State filters events by delivery state (pending, delivered).")] = None,
+        limit: Annotated[Optional[StrictInt], Field(description="Limit caps the number of returned events (default 50, max 200).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> CiRunEventsResponse:
+        """Returns persisted durable ci.run.completed events and their delivery receipts for the caller's organization.
+
+        Returns persisted durable ci.run.completed events and their delivery receipts for the caller's organization.
+
+        :param repo: Repo filters events by repository (\"owner/name\" or \"name\").
+        :type repo: str
+        :param state: State filters events by delivery state (pending, delivered).
+        :type state: str
+        :param limit: Limit caps the number of returned events (default 50, max 200).
+        :type limit: int
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_ci_events_serialize(
+            repo=repo,
+            state=state,
+            limit=limit,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CiRunEventsResponse",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_ci_events_with_http_info(
+        self,
+        repo: Annotated[Optional[StrictStr], Field(description="Repo filters events by repository (\"owner/name\" or \"name\").")] = None,
+        state: Annotated[Optional[StrictStr], Field(description="State filters events by delivery state (pending, delivered).")] = None,
+        limit: Annotated[Optional[StrictInt], Field(description="Limit caps the number of returned events (default 50, max 200).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[CiRunEventsResponse]:
+        """Returns persisted durable ci.run.completed events and their delivery receipts for the caller's organization.
+
+        Returns persisted durable ci.run.completed events and their delivery receipts for the caller's organization.
+
+        :param repo: Repo filters events by repository (\"owner/name\" or \"name\").
+        :type repo: str
+        :param state: State filters events by delivery state (pending, delivered).
+        :type state: str
+        :param limit: Limit caps the number of returned events (default 50, max 200).
+        :type limit: int
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_ci_events_serialize(
+            repo=repo,
+            state=state,
+            limit=limit,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CiRunEventsResponse",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_ci_events_without_preload_content(
+        self,
+        repo: Annotated[Optional[StrictStr], Field(description="Repo filters events by repository (\"owner/name\" or \"name\").")] = None,
+        state: Annotated[Optional[StrictStr], Field(description="State filters events by delivery state (pending, delivered).")] = None,
+        limit: Annotated[Optional[StrictInt], Field(description="Limit caps the number of returned events (default 50, max 200).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Returns persisted durable ci.run.completed events and their delivery receipts for the caller's organization.
+
+        Returns persisted durable ci.run.completed events and their delivery receipts for the caller's organization.
+
+        :param repo: Repo filters events by repository (\"owner/name\" or \"name\").
+        :type repo: str
+        :param state: State filters events by delivery state (pending, delivered).
+        :type state: str
+        :param limit: Limit caps the number of returned events (default 50, max 200).
+        :type limit: int
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_ci_events_serialize(
+            repo=repo,
+            state=state,
+            limit=limit,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CiRunEventsResponse",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_ci_events_serialize(
+        self,
+        repo,
+        state,
+        limit,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        if repo is not None:
+            
+            _query_params.append(('repo', repo))
+            
+        if state is not None:
+            
+            _query_params.append(('state', state))
+            
+        if limit is not None:
+            
+            _query_params.append(('limit', limit))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/ci/events',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_ci_ledger(
+        self,
+        repo: Annotated[Optional[StrictStr], Field(description="Repo is the repository (\"owner/name\").")] = None,
+        commit: Annotated[Optional[StrictStr], Field(description="Commit is the full 40-character commit SHA.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> CiGenesisLedger:
+        """Evaluates where one commit stands across all six Genesis states (source_merged, manual_qualification, native_ci_qualified, release_authorization, deployed, live_acceptance_verified) from authoritative Forge, CI run, and attestation evidence.
+
+        Evaluates where one commit stands across all six Genesis states (source_merged, manual_qualification, native_ci_qualified, release_authorization, deployed, live_acceptance_verified) from authoritative Forge, CI run, and attestation evidence.
+
+        :param repo: Repo is the repository (\"owner/name\").
+        :type repo: str
+        :param commit: Commit is the full 40-character commit SHA.
+        :type commit: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_ci_ledger_serialize(
+            repo=repo,
+            commit=commit,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CiGenesisLedger",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_ci_ledger_with_http_info(
+        self,
+        repo: Annotated[Optional[StrictStr], Field(description="Repo is the repository (\"owner/name\").")] = None,
+        commit: Annotated[Optional[StrictStr], Field(description="Commit is the full 40-character commit SHA.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[CiGenesisLedger]:
+        """Evaluates where one commit stands across all six Genesis states (source_merged, manual_qualification, native_ci_qualified, release_authorization, deployed, live_acceptance_verified) from authoritative Forge, CI run, and attestation evidence.
+
+        Evaluates where one commit stands across all six Genesis states (source_merged, manual_qualification, native_ci_qualified, release_authorization, deployed, live_acceptance_verified) from authoritative Forge, CI run, and attestation evidence.
+
+        :param repo: Repo is the repository (\"owner/name\").
+        :type repo: str
+        :param commit: Commit is the full 40-character commit SHA.
+        :type commit: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_ci_ledger_serialize(
+            repo=repo,
+            commit=commit,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CiGenesisLedger",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_ci_ledger_without_preload_content(
+        self,
+        repo: Annotated[Optional[StrictStr], Field(description="Repo is the repository (\"owner/name\").")] = None,
+        commit: Annotated[Optional[StrictStr], Field(description="Commit is the full 40-character commit SHA.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Evaluates where one commit stands across all six Genesis states (source_merged, manual_qualification, native_ci_qualified, release_authorization, deployed, live_acceptance_verified) from authoritative Forge, CI run, and attestation evidence.
+
+        Evaluates where one commit stands across all six Genesis states (source_merged, manual_qualification, native_ci_qualified, release_authorization, deployed, live_acceptance_verified) from authoritative Forge, CI run, and attestation evidence.
+
+        :param repo: Repo is the repository (\"owner/name\").
+        :type repo: str
+        :param commit: Commit is the full 40-character commit SHA.
+        :type commit: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_ci_ledger_serialize(
+            repo=repo,
+            commit=commit,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CiGenesisLedger",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_ci_ledger_serialize(
+        self,
+        repo,
+        commit,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        if repo is not None:
+            
+            _query_params.append(('repo', repo))
+            
+        if commit is not None:
+            
+            _query_params.append(('commit', commit))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/ci/ledger',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_ci_provenance(
+        self,
+        repo: Annotated[Optional[StrictStr], Field(description="Repo is the repository the image was built from (\"owner/name\").")] = None,
+        digest: Annotated[Optional[StrictStr], Field(description="Digest is the immutable image digest (\"sha256:<64-hex>\").")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> CiImageProvenance:
+        """Resolves an immutable image digest to the source commit recorded by refs/tags/smoked/sha256-<hex> on Hanzo Factory, the latest CI runs that qualified that commit, and any verified deployments of that digest.
+
+        Resolves an immutable image digest to the source commit recorded by refs/tags/smoked/sha256-<hex> on Hanzo Factory, the latest CI runs that qualified that commit, and any verified deployments of that digest.
+
+        :param repo: Repo is the repository the image was built from (\"owner/name\").
+        :type repo: str
+        :param digest: Digest is the immutable image digest (\"sha256:<64-hex>\").
+        :type digest: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_ci_provenance_serialize(
+            repo=repo,
+            digest=digest,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CiImageProvenance",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_ci_provenance_with_http_info(
+        self,
+        repo: Annotated[Optional[StrictStr], Field(description="Repo is the repository the image was built from (\"owner/name\").")] = None,
+        digest: Annotated[Optional[StrictStr], Field(description="Digest is the immutable image digest (\"sha256:<64-hex>\").")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[CiImageProvenance]:
+        """Resolves an immutable image digest to the source commit recorded by refs/tags/smoked/sha256-<hex> on Hanzo Factory, the latest CI runs that qualified that commit, and any verified deployments of that digest.
+
+        Resolves an immutable image digest to the source commit recorded by refs/tags/smoked/sha256-<hex> on Hanzo Factory, the latest CI runs that qualified that commit, and any verified deployments of that digest.
+
+        :param repo: Repo is the repository the image was built from (\"owner/name\").
+        :type repo: str
+        :param digest: Digest is the immutable image digest (\"sha256:<64-hex>\").
+        :type digest: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_ci_provenance_serialize(
+            repo=repo,
+            digest=digest,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CiImageProvenance",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_ci_provenance_without_preload_content(
+        self,
+        repo: Annotated[Optional[StrictStr], Field(description="Repo is the repository the image was built from (\"owner/name\").")] = None,
+        digest: Annotated[Optional[StrictStr], Field(description="Digest is the immutable image digest (\"sha256:<64-hex>\").")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Resolves an immutable image digest to the source commit recorded by refs/tags/smoked/sha256-<hex> on Hanzo Factory, the latest CI runs that qualified that commit, and any verified deployments of that digest.
+
+        Resolves an immutable image digest to the source commit recorded by refs/tags/smoked/sha256-<hex> on Hanzo Factory, the latest CI runs that qualified that commit, and any verified deployments of that digest.
+
+        :param repo: Repo is the repository the image was built from (\"owner/name\").
+        :type repo: str
+        :param digest: Digest is the immutable image digest (\"sha256:<64-hex>\").
+        :type digest: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_ci_provenance_serialize(
+            repo=repo,
+            digest=digest,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CiImageProvenance",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_ci_provenance_serialize(
+        self,
+        repo,
+        digest,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        if repo is not None:
+            
+            _query_params.append(('repo', repo))
+            
+        if digest is not None:
+            
+            _query_params.append(('digest', digest))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/ci/provenance',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_ci_releases(
+        self,
+        service: Annotated[Optional[StrictStr], Field(description="Service filters to one CD Application service name.")] = None,
+        commit: Annotated[Optional[StrictStr], Field(description="Commit filters/checks whether services run an image built from this commit prefix.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> CiReleasesResponse:
+        """Returns deployment and rollback state linked to CI builds by delegating to apps/deploy over the canonical ZAP peer plane.
+
+        Returns deployment and rollback state linked to CI builds by delegating to apps/deploy over the canonical ZAP peer plane.
+
+        :param service: Service filters to one CD Application service name.
+        :type service: str
+        :param commit: Commit filters/checks whether services run an image built from this commit prefix.
+        :type commit: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_ci_releases_serialize(
+            service=service,
+            commit=commit,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CiReleasesResponse",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_ci_releases_with_http_info(
+        self,
+        service: Annotated[Optional[StrictStr], Field(description="Service filters to one CD Application service name.")] = None,
+        commit: Annotated[Optional[StrictStr], Field(description="Commit filters/checks whether services run an image built from this commit prefix.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[CiReleasesResponse]:
+        """Returns deployment and rollback state linked to CI builds by delegating to apps/deploy over the canonical ZAP peer plane.
+
+        Returns deployment and rollback state linked to CI builds by delegating to apps/deploy over the canonical ZAP peer plane.
+
+        :param service: Service filters to one CD Application service name.
+        :type service: str
+        :param commit: Commit filters/checks whether services run an image built from this commit prefix.
+        :type commit: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_ci_releases_serialize(
+            service=service,
+            commit=commit,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CiReleasesResponse",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_ci_releases_without_preload_content(
+        self,
+        service: Annotated[Optional[StrictStr], Field(description="Service filters to one CD Application service name.")] = None,
+        commit: Annotated[Optional[StrictStr], Field(description="Commit filters/checks whether services run an image built from this commit prefix.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Returns deployment and rollback state linked to CI builds by delegating to apps/deploy over the canonical ZAP peer plane.
+
+        Returns deployment and rollback state linked to CI builds by delegating to apps/deploy over the canonical ZAP peer plane.
+
+        :param service: Service filters to one CD Application service name.
+        :type service: str
+        :param commit: Commit filters/checks whether services run an image built from this commit prefix.
+        :type commit: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_ci_releases_serialize(
+            service=service,
+            commit=commit,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CiReleasesResponse",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_ci_releases_serialize(
+        self,
+        service,
+        commit,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        if service is not None:
+            
+            _query_params.append(('service', service))
+            
+        if commit is not None:
+            
+            _query_params.append(('commit', commit))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/ci/releases',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_ci_runners(
+        self,
+        label: Annotated[Optional[StrictStr], Field(description="Label filters runners that advertise this label.")] = None,
+        status: Annotated[Optional[StrictStr], Field(description="Status filters runners by status (online, offline, busy, idle, disabled).")] = None,
+        include_offline: Annotated[Optional[StrictBool], Field(description="IncludeOffline includes offline/stale runners when true; defaults to false unless Status explicitly requests offline.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> CiRunnersResponse:
+        """Returns live runner inventory, labels, online/busy status, and capacity directly from Hanzo Factory.
+
+        Returns live runner inventory, labels, online/busy status, and capacity directly from Hanzo Factory. Propagates Forge errors explicitly as 502/503.
+
+        :param label: Label filters runners that advertise this label.
+        :type label: str
+        :param status: Status filters runners by status (online, offline, busy, idle, disabled).
+        :type status: str
+        :param include_offline: IncludeOffline includes offline/stale runners when true; defaults to false unless Status explicitly requests offline.
+        :type include_offline: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_ci_runners_serialize(
+            label=label,
+            status=status,
+            include_offline=include_offline,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CiRunnersResponse",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_ci_runners_with_http_info(
+        self,
+        label: Annotated[Optional[StrictStr], Field(description="Label filters runners that advertise this label.")] = None,
+        status: Annotated[Optional[StrictStr], Field(description="Status filters runners by status (online, offline, busy, idle, disabled).")] = None,
+        include_offline: Annotated[Optional[StrictBool], Field(description="IncludeOffline includes offline/stale runners when true; defaults to false unless Status explicitly requests offline.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[CiRunnersResponse]:
+        """Returns live runner inventory, labels, online/busy status, and capacity directly from Hanzo Factory.
+
+        Returns live runner inventory, labels, online/busy status, and capacity directly from Hanzo Factory. Propagates Forge errors explicitly as 502/503.
+
+        :param label: Label filters runners that advertise this label.
+        :type label: str
+        :param status: Status filters runners by status (online, offline, busy, idle, disabled).
+        :type status: str
+        :param include_offline: IncludeOffline includes offline/stale runners when true; defaults to false unless Status explicitly requests offline.
+        :type include_offline: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_ci_runners_serialize(
+            label=label,
+            status=status,
+            include_offline=include_offline,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CiRunnersResponse",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_ci_runners_without_preload_content(
+        self,
+        label: Annotated[Optional[StrictStr], Field(description="Label filters runners that advertise this label.")] = None,
+        status: Annotated[Optional[StrictStr], Field(description="Status filters runners by status (online, offline, busy, idle, disabled).")] = None,
+        include_offline: Annotated[Optional[StrictBool], Field(description="IncludeOffline includes offline/stale runners when true; defaults to false unless Status explicitly requests offline.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Returns live runner inventory, labels, online/busy status, and capacity directly from Hanzo Factory.
+
+        Returns live runner inventory, labels, online/busy status, and capacity directly from Hanzo Factory. Propagates Forge errors explicitly as 502/503.
+
+        :param label: Label filters runners that advertise this label.
+        :type label: str
+        :param status: Status filters runners by status (online, offline, busy, idle, disabled).
+        :type status: str
+        :param include_offline: IncludeOffline includes offline/stale runners when true; defaults to false unless Status explicitly requests offline.
+        :type include_offline: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_ci_runners_serialize(
+            label=label,
+            status=status,
+            include_offline=include_offline,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CiRunnersResponse",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_ci_runners_serialize(
+        self,
+        label,
+        status,
+        include_offline,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        if label is not None:
+            
+            _query_params.append(('label', label))
+            
+        if status is not None:
+            
+            _query_params.append(('status', status))
+            
+        if include_offline is not None:
+            
+            _query_params.append(('includeOffline', include_offline))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/ci/runners',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
     def get_ci_runs(
         self,
+        org: Annotated[Optional[StrictStr], Field(description="Org filters runs to a single forge organization within the caller's scope.")] = None,
+        repo: Annotated[Optional[StrictStr], Field(description="Repo filters runs to a repository (\"owner/name\" or \"name\" when Org is set).")] = None,
+        ref: Annotated[Optional[StrictStr], Field(description="Ref filters runs to a branch or tag ref name.")] = None,
+        sha: Annotated[Optional[StrictStr], Field(description="SHA filters runs to a commit SHA (full SHA or prefix).")] = None,
+        status: Annotated[Optional[StrictStr], Field(description="Status filters runs by lifecycle status (queued, waiting, in_progress, completed).")] = None,
+        conclusion: Annotated[Optional[StrictStr], Field(description="Conclusion filters completed runs by conclusion (success, failure, cancelled, skipped).")] = None,
+        limit: Annotated[Optional[StrictInt], Field(description="Limit caps the number of returned runs (0 keeps the default window, max 200).")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -52,10 +1781,24 @@ class CiApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> CiExecutions:
-        """Lists recent builds: the repo, the branch, the commit and how each run ended, newest first.
+        """Lists recent builds across the caller's authorized namespaces, newest first, with optional org, repo, ref, sha, status, conclusion, and limit filters.
 
-        Lists recent builds: the repo, the branch, the commit and how each run ended, newest first. A run names a repo, a branch and an actor, so the list is never wider than the caller — a SuperAdmin sees the fleet, an org member sees only its own org.
+        Lists recent builds across the caller's authorized namespaces, newest first, with optional org, repo, ref, sha, status, conclusion, and limit filters. Upstream Forge failures propagate explicitly as 502/503 instead of returning a misleading empty list.
 
+        :param org: Org filters runs to a single forge organization within the caller's scope.
+        :type org: str
+        :param repo: Repo filters runs to a repository (\"owner/name\" or \"name\" when Org is set).
+        :type repo: str
+        :param ref: Ref filters runs to a branch or tag ref name.
+        :type ref: str
+        :param sha: SHA filters runs to a commit SHA (full SHA or prefix).
+        :type sha: str
+        :param status: Status filters runs by lifecycle status (queued, waiting, in_progress, completed).
+        :type status: str
+        :param conclusion: Conclusion filters completed runs by conclusion (success, failure, cancelled, skipped).
+        :type conclusion: str
+        :param limit: Limit caps the number of returned runs (0 keeps the default window, max 200).
+        :type limit: int
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -79,6 +1822,13 @@ class CiApi:
         """ # noqa: E501
 
         _param = self._get_ci_runs_serialize(
+            org=org,
+            repo=repo,
+            ref=ref,
+            sha=sha,
+            status=status,
+            conclusion=conclusion,
+            limit=limit,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -102,6 +1852,13 @@ class CiApi:
     @validate_call
     def get_ci_runs_with_http_info(
         self,
+        org: Annotated[Optional[StrictStr], Field(description="Org filters runs to a single forge organization within the caller's scope.")] = None,
+        repo: Annotated[Optional[StrictStr], Field(description="Repo filters runs to a repository (\"owner/name\" or \"name\" when Org is set).")] = None,
+        ref: Annotated[Optional[StrictStr], Field(description="Ref filters runs to a branch or tag ref name.")] = None,
+        sha: Annotated[Optional[StrictStr], Field(description="SHA filters runs to a commit SHA (full SHA or prefix).")] = None,
+        status: Annotated[Optional[StrictStr], Field(description="Status filters runs by lifecycle status (queued, waiting, in_progress, completed).")] = None,
+        conclusion: Annotated[Optional[StrictStr], Field(description="Conclusion filters completed runs by conclusion (success, failure, cancelled, skipped).")] = None,
+        limit: Annotated[Optional[StrictInt], Field(description="Limit caps the number of returned runs (0 keeps the default window, max 200).")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -115,10 +1872,24 @@ class CiApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[CiExecutions]:
-        """Lists recent builds: the repo, the branch, the commit and how each run ended, newest first.
+        """Lists recent builds across the caller's authorized namespaces, newest first, with optional org, repo, ref, sha, status, conclusion, and limit filters.
 
-        Lists recent builds: the repo, the branch, the commit and how each run ended, newest first. A run names a repo, a branch and an actor, so the list is never wider than the caller — a SuperAdmin sees the fleet, an org member sees only its own org.
+        Lists recent builds across the caller's authorized namespaces, newest first, with optional org, repo, ref, sha, status, conclusion, and limit filters. Upstream Forge failures propagate explicitly as 502/503 instead of returning a misleading empty list.
 
+        :param org: Org filters runs to a single forge organization within the caller's scope.
+        :type org: str
+        :param repo: Repo filters runs to a repository (\"owner/name\" or \"name\" when Org is set).
+        :type repo: str
+        :param ref: Ref filters runs to a branch or tag ref name.
+        :type ref: str
+        :param sha: SHA filters runs to a commit SHA (full SHA or prefix).
+        :type sha: str
+        :param status: Status filters runs by lifecycle status (queued, waiting, in_progress, completed).
+        :type status: str
+        :param conclusion: Conclusion filters completed runs by conclusion (success, failure, cancelled, skipped).
+        :type conclusion: str
+        :param limit: Limit caps the number of returned runs (0 keeps the default window, max 200).
+        :type limit: int
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -142,6 +1913,13 @@ class CiApi:
         """ # noqa: E501
 
         _param = self._get_ci_runs_serialize(
+            org=org,
+            repo=repo,
+            ref=ref,
+            sha=sha,
+            status=status,
+            conclusion=conclusion,
+            limit=limit,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -165,6 +1943,13 @@ class CiApi:
     @validate_call
     def get_ci_runs_without_preload_content(
         self,
+        org: Annotated[Optional[StrictStr], Field(description="Org filters runs to a single forge organization within the caller's scope.")] = None,
+        repo: Annotated[Optional[StrictStr], Field(description="Repo filters runs to a repository (\"owner/name\" or \"name\" when Org is set).")] = None,
+        ref: Annotated[Optional[StrictStr], Field(description="Ref filters runs to a branch or tag ref name.")] = None,
+        sha: Annotated[Optional[StrictStr], Field(description="SHA filters runs to a commit SHA (full SHA or prefix).")] = None,
+        status: Annotated[Optional[StrictStr], Field(description="Status filters runs by lifecycle status (queued, waiting, in_progress, completed).")] = None,
+        conclusion: Annotated[Optional[StrictStr], Field(description="Conclusion filters completed runs by conclusion (success, failure, cancelled, skipped).")] = None,
+        limit: Annotated[Optional[StrictInt], Field(description="Limit caps the number of returned runs (0 keeps the default window, max 200).")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -178,10 +1963,24 @@ class CiApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Lists recent builds: the repo, the branch, the commit and how each run ended, newest first.
+        """Lists recent builds across the caller's authorized namespaces, newest first, with optional org, repo, ref, sha, status, conclusion, and limit filters.
 
-        Lists recent builds: the repo, the branch, the commit and how each run ended, newest first. A run names a repo, a branch and an actor, so the list is never wider than the caller — a SuperAdmin sees the fleet, an org member sees only its own org.
+        Lists recent builds across the caller's authorized namespaces, newest first, with optional org, repo, ref, sha, status, conclusion, and limit filters. Upstream Forge failures propagate explicitly as 502/503 instead of returning a misleading empty list.
 
+        :param org: Org filters runs to a single forge organization within the caller's scope.
+        :type org: str
+        :param repo: Repo filters runs to a repository (\"owner/name\" or \"name\" when Org is set).
+        :type repo: str
+        :param ref: Ref filters runs to a branch or tag ref name.
+        :type ref: str
+        :param sha: SHA filters runs to a commit SHA (full SHA or prefix).
+        :type sha: str
+        :param status: Status filters runs by lifecycle status (queued, waiting, in_progress, completed).
+        :type status: str
+        :param conclusion: Conclusion filters completed runs by conclusion (success, failure, cancelled, skipped).
+        :type conclusion: str
+        :param limit: Limit caps the number of returned runs (0 keeps the default window, max 200).
+        :type limit: int
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -205,6 +2004,13 @@ class CiApi:
         """ # noqa: E501
 
         _param = self._get_ci_runs_serialize(
+            org=org,
+            repo=repo,
+            ref=ref,
+            sha=sha,
+            status=status,
+            conclusion=conclusion,
+            limit=limit,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -223,6 +2029,1434 @@ class CiApi:
 
     def _get_ci_runs_serialize(
         self,
+        org,
+        repo,
+        ref,
+        sha,
+        status,
+        conclusion,
+        limit,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        if org is not None:
+            
+            _query_params.append(('org', org))
+            
+        if repo is not None:
+            
+            _query_params.append(('repo', repo))
+            
+        if ref is not None:
+            
+            _query_params.append(('ref', ref))
+            
+        if sha is not None:
+            
+            _query_params.append(('sha', sha))
+            
+        if status is not None:
+            
+            _query_params.append(('status', status))
+            
+        if conclusion is not None:
+            
+            _query_params.append(('conclusion', conclusion))
+            
+        if limit is not None:
+            
+            _query_params.append(('limit', limit))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/ci/runs',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_ci_runs_by_id(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the numeric Forge workflow run identifier from the :id path segment.")],
+        repo: Annotated[Optional[StrictStr], Field(description="Repo is the repository owning the run (\"owner/name\"). Optional when the run is present in the CI snapshot or durable event index.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> CiRunDetail:
+        """Returns detailed metadata, timing, verdict, and matrix jobs for one CI run.
+
+        Returns detailed metadata, timing, verdict, and matrix jobs for one CI run.
+
+        :param id: ID is the numeric Forge workflow run identifier from the :id path segment. (required)
+        :type id: str
+        :param repo: Repo is the repository owning the run (\"owner/name\"). Optional when the run is present in the CI snapshot or durable event index.
+        :type repo: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_ci_runs_by_id_serialize(
+            id=id,
+            repo=repo,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CiRunDetail",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_ci_runs_by_id_with_http_info(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the numeric Forge workflow run identifier from the :id path segment.")],
+        repo: Annotated[Optional[StrictStr], Field(description="Repo is the repository owning the run (\"owner/name\"). Optional when the run is present in the CI snapshot or durable event index.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[CiRunDetail]:
+        """Returns detailed metadata, timing, verdict, and matrix jobs for one CI run.
+
+        Returns detailed metadata, timing, verdict, and matrix jobs for one CI run.
+
+        :param id: ID is the numeric Forge workflow run identifier from the :id path segment. (required)
+        :type id: str
+        :param repo: Repo is the repository owning the run (\"owner/name\"). Optional when the run is present in the CI snapshot or durable event index.
+        :type repo: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_ci_runs_by_id_serialize(
+            id=id,
+            repo=repo,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CiRunDetail",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_ci_runs_by_id_without_preload_content(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the numeric Forge workflow run identifier from the :id path segment.")],
+        repo: Annotated[Optional[StrictStr], Field(description="Repo is the repository owning the run (\"owner/name\"). Optional when the run is present in the CI snapshot or durable event index.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Returns detailed metadata, timing, verdict, and matrix jobs for one CI run.
+
+        Returns detailed metadata, timing, verdict, and matrix jobs for one CI run.
+
+        :param id: ID is the numeric Forge workflow run identifier from the :id path segment. (required)
+        :type id: str
+        :param repo: Repo is the repository owning the run (\"owner/name\"). Optional when the run is present in the CI snapshot or durable event index.
+        :type repo: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_ci_runs_by_id_serialize(
+            id=id,
+            repo=repo,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CiRunDetail",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_ci_runs_by_id_serialize(
+        self,
+        id,
+        repo,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if id is not None:
+            _path_params['id'] = id
+        # process the query parameters
+        if repo is not None:
+            
+            _query_params.append(('repo', repo))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/ci/runs/{id}',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_ci_runs_by_id_artifacts(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the numeric Forge workflow run identifier from the :id path segment.")],
+        repo: Annotated[Optional[StrictStr], Field(description="Repo is the repository owning the run (\"owner/name\"). Optional when the run is present in the CI snapshot or durable event index.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> CiRunArtifacts:
+        """Returns Factory run artifacts plus commit-linked OCI digest, SBOM, and provenance metadata for one CI run.
+
+        Returns Factory run artifacts plus commit-linked OCI digest, SBOM, and provenance metadata for one CI run.
+
+        :param id: ID is the numeric Forge workflow run identifier from the :id path segment. (required)
+        :type id: str
+        :param repo: Repo is the repository owning the run (\"owner/name\"). Optional when the run is present in the CI snapshot or durable event index.
+        :type repo: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_ci_runs_by_id_artifacts_serialize(
+            id=id,
+            repo=repo,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CiRunArtifacts",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_ci_runs_by_id_artifacts_with_http_info(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the numeric Forge workflow run identifier from the :id path segment.")],
+        repo: Annotated[Optional[StrictStr], Field(description="Repo is the repository owning the run (\"owner/name\"). Optional when the run is present in the CI snapshot or durable event index.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[CiRunArtifacts]:
+        """Returns Factory run artifacts plus commit-linked OCI digest, SBOM, and provenance metadata for one CI run.
+
+        Returns Factory run artifacts plus commit-linked OCI digest, SBOM, and provenance metadata for one CI run.
+
+        :param id: ID is the numeric Forge workflow run identifier from the :id path segment. (required)
+        :type id: str
+        :param repo: Repo is the repository owning the run (\"owner/name\"). Optional when the run is present in the CI snapshot or durable event index.
+        :type repo: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_ci_runs_by_id_artifacts_serialize(
+            id=id,
+            repo=repo,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CiRunArtifacts",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_ci_runs_by_id_artifacts_without_preload_content(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the numeric Forge workflow run identifier from the :id path segment.")],
+        repo: Annotated[Optional[StrictStr], Field(description="Repo is the repository owning the run (\"owner/name\"). Optional when the run is present in the CI snapshot or durable event index.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Returns Factory run artifacts plus commit-linked OCI digest, SBOM, and provenance metadata for one CI run.
+
+        Returns Factory run artifacts plus commit-linked OCI digest, SBOM, and provenance metadata for one CI run.
+
+        :param id: ID is the numeric Forge workflow run identifier from the :id path segment. (required)
+        :type id: str
+        :param repo: Repo is the repository owning the run (\"owner/name\"). Optional when the run is present in the CI snapshot or durable event index.
+        :type repo: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_ci_runs_by_id_artifacts_serialize(
+            id=id,
+            repo=repo,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CiRunArtifacts",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_ci_runs_by_id_artifacts_serialize(
+        self,
+        id,
+        repo,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if id is not None:
+            _path_params['id'] = id
+        # process the query parameters
+        if repo is not None:
+            
+            _query_params.append(('repo', repo))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/ci/runs/{id}/artifacts',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_ci_runs_by_id_jobs(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the numeric Forge workflow run identifier from the :id path segment.")],
+        repo: Annotated[Optional[StrictStr], Field(description="Repo is the repository owning the run (\"owner/name\"). Optional when the run is present in the CI snapshot or durable event index.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> CiRunJobs:
+        """Returns the matrix jobs and per-step execution results for one CI run.
+
+        Returns the matrix jobs and per-step execution results for one CI run.
+
+        :param id: ID is the numeric Forge workflow run identifier from the :id path segment. (required)
+        :type id: str
+        :param repo: Repo is the repository owning the run (\"owner/name\"). Optional when the run is present in the CI snapshot or durable event index.
+        :type repo: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_ci_runs_by_id_jobs_serialize(
+            id=id,
+            repo=repo,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CiRunJobs",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_ci_runs_by_id_jobs_with_http_info(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the numeric Forge workflow run identifier from the :id path segment.")],
+        repo: Annotated[Optional[StrictStr], Field(description="Repo is the repository owning the run (\"owner/name\"). Optional when the run is present in the CI snapshot or durable event index.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[CiRunJobs]:
+        """Returns the matrix jobs and per-step execution results for one CI run.
+
+        Returns the matrix jobs and per-step execution results for one CI run.
+
+        :param id: ID is the numeric Forge workflow run identifier from the :id path segment. (required)
+        :type id: str
+        :param repo: Repo is the repository owning the run (\"owner/name\"). Optional when the run is present in the CI snapshot or durable event index.
+        :type repo: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_ci_runs_by_id_jobs_serialize(
+            id=id,
+            repo=repo,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CiRunJobs",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_ci_runs_by_id_jobs_without_preload_content(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the numeric Forge workflow run identifier from the :id path segment.")],
+        repo: Annotated[Optional[StrictStr], Field(description="Repo is the repository owning the run (\"owner/name\"). Optional when the run is present in the CI snapshot or durable event index.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Returns the matrix jobs and per-step execution results for one CI run.
+
+        Returns the matrix jobs and per-step execution results for one CI run.
+
+        :param id: ID is the numeric Forge workflow run identifier from the :id path segment. (required)
+        :type id: str
+        :param repo: Repo is the repository owning the run (\"owner/name\"). Optional when the run is present in the CI snapshot or durable event index.
+        :type repo: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_ci_runs_by_id_jobs_serialize(
+            id=id,
+            repo=repo,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CiRunJobs",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_ci_runs_by_id_jobs_serialize(
+        self,
+        id,
+        repo,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if id is not None:
+            _path_params['id'] = id
+        # process the query parameters
+        if repo is not None:
+            
+            _query_params.append(('repo', repo))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/ci/runs/{id}/jobs',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_ci_runs_by_id_logs(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the numeric Forge workflow run identifier from the :id path segment.")],
+        repo: Annotated[Optional[StrictStr], Field(description="Repo is the repository owning the run (\"owner/name\"). Optional when the run is present in the CI snapshot or durable event index.")] = None,
+        job: Annotated[Optional[StrictStr], Field(description="Job narrows logs to one job by its numeric ID or workflow job name. Empty returns logs for failed jobs (or all jobs up to the per-request bound when none failed).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> CiRunLogs:
+        """Returns bounded build/job logs and extracted failure lines for one CI run.
+
+        Returns bounded build/job logs and extracted failure lines for one CI run. Returns an explicit error when the requested job or its logs are unavailable.
+
+        :param id: ID is the numeric Forge workflow run identifier from the :id path segment. (required)
+        :type id: str
+        :param repo: Repo is the repository owning the run (\"owner/name\"). Optional when the run is present in the CI snapshot or durable event index.
+        :type repo: str
+        :param job: Job narrows logs to one job by its numeric ID or workflow job name. Empty returns logs for failed jobs (or all jobs up to the per-request bound when none failed).
+        :type job: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_ci_runs_by_id_logs_serialize(
+            id=id,
+            repo=repo,
+            job=job,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CiRunLogs",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_ci_runs_by_id_logs_with_http_info(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the numeric Forge workflow run identifier from the :id path segment.")],
+        repo: Annotated[Optional[StrictStr], Field(description="Repo is the repository owning the run (\"owner/name\"). Optional when the run is present in the CI snapshot or durable event index.")] = None,
+        job: Annotated[Optional[StrictStr], Field(description="Job narrows logs to one job by its numeric ID or workflow job name. Empty returns logs for failed jobs (or all jobs up to the per-request bound when none failed).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[CiRunLogs]:
+        """Returns bounded build/job logs and extracted failure lines for one CI run.
+
+        Returns bounded build/job logs and extracted failure lines for one CI run. Returns an explicit error when the requested job or its logs are unavailable.
+
+        :param id: ID is the numeric Forge workflow run identifier from the :id path segment. (required)
+        :type id: str
+        :param repo: Repo is the repository owning the run (\"owner/name\"). Optional when the run is present in the CI snapshot or durable event index.
+        :type repo: str
+        :param job: Job narrows logs to one job by its numeric ID or workflow job name. Empty returns logs for failed jobs (or all jobs up to the per-request bound when none failed).
+        :type job: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_ci_runs_by_id_logs_serialize(
+            id=id,
+            repo=repo,
+            job=job,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CiRunLogs",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_ci_runs_by_id_logs_without_preload_content(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the numeric Forge workflow run identifier from the :id path segment.")],
+        repo: Annotated[Optional[StrictStr], Field(description="Repo is the repository owning the run (\"owner/name\"). Optional when the run is present in the CI snapshot or durable event index.")] = None,
+        job: Annotated[Optional[StrictStr], Field(description="Job narrows logs to one job by its numeric ID or workflow job name. Empty returns logs for failed jobs (or all jobs up to the per-request bound when none failed).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Returns bounded build/job logs and extracted failure lines for one CI run.
+
+        Returns bounded build/job logs and extracted failure lines for one CI run. Returns an explicit error when the requested job or its logs are unavailable.
+
+        :param id: ID is the numeric Forge workflow run identifier from the :id path segment. (required)
+        :type id: str
+        :param repo: Repo is the repository owning the run (\"owner/name\"). Optional when the run is present in the CI snapshot or durable event index.
+        :type repo: str
+        :param job: Job narrows logs to one job by its numeric ID or workflow job name. Empty returns logs for failed jobs (or all jobs up to the per-request bound when none failed).
+        :type job: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_ci_runs_by_id_logs_serialize(
+            id=id,
+            repo=repo,
+            job=job,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CiRunLogs",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_ci_runs_by_id_logs_serialize(
+        self,
+        id,
+        repo,
+        job,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if id is not None:
+            _path_params['id'] = id
+        # process the query parameters
+        if repo is not None:
+            
+            _query_params.append(('repo', repo))
+            
+        if job is not None:
+            
+            _query_params.append(('job', job))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/ci/runs/{id}/logs',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def post_ci_attestations(
+        self,
+        ci_attest_in: CiAttestIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> CiAttestation:
+        """Durably records one governance attestation (manual_qualification, release_authorization, deployed, or live_acceptance) for a commit.
+
+        Durably records one governance attestation (manual_qualification, release_authorization, deployed, or live_acceptance) for a commit. Duplicate attestations for the same (repo, commit, kind, digest) return the original record unchanged.
+
+        :param ci_attest_in: (required)
+        :type ci_attest_in: CiAttestIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_ci_attestations_serialize(
+            ci_attest_in=ci_attest_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CiAttestation",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_ci_attestations_with_http_info(
+        self,
+        ci_attest_in: CiAttestIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[CiAttestation]:
+        """Durably records one governance attestation (manual_qualification, release_authorization, deployed, or live_acceptance) for a commit.
+
+        Durably records one governance attestation (manual_qualification, release_authorization, deployed, or live_acceptance) for a commit. Duplicate attestations for the same (repo, commit, kind, digest) return the original record unchanged.
+
+        :param ci_attest_in: (required)
+        :type ci_attest_in: CiAttestIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_ci_attestations_serialize(
+            ci_attest_in=ci_attest_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CiAttestation",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_ci_attestations_without_preload_content(
+        self,
+        ci_attest_in: CiAttestIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Durably records one governance attestation (manual_qualification, release_authorization, deployed, or live_acceptance) for a commit.
+
+        Durably records one governance attestation (manual_qualification, release_authorization, deployed, or live_acceptance) for a commit. Duplicate attestations for the same (repo, commit, kind, digest) return the original record unchanged.
+
+        :param ci_attest_in: (required)
+        :type ci_attest_in: CiAttestIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_ci_attestations_serialize(
+            ci_attest_in=ci_attest_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CiAttestation",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_ci_attestations_serialize(
+        self,
+        ci_attest_in,
         _request_auth,
         _content_type,
         _headers,
@@ -248,6 +3482,8 @@ class CiApi:
         # process the header parameters
         # process the form parameters
         # process the body parameter
+        if ci_attest_in is not None:
+            _body_params = ci_attest_in
 
 
         # set the HTTP header `Accept`
@@ -259,6 +3495,19 @@ class CiApi:
                 ]
             )
 
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
 
         # authentication setting
         _auth_settings: List[str] = [
@@ -266,8 +3515,558 @@ class CiApi:
         ]
 
         return self.api_client.param_serialize(
-            method='GET',
-            resource_path='/v1/ci/runs',
+            method='POST',
+            resource_path='/v1/ci/attestations',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def post_ci_dependencies(
+        self,
+        ci_dependency_in: CiDependencyIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> CiDependency:
+        """Records that Downstream's Qualification starts when Upstream qualifies a commit (latest attempt of every workflow succeeded, with no run in flight).
+
+        Records that Downstream's Qualification starts when Upstream qualifies a commit (latest attempt of every workflow succeeded, with no run in flight). Each qualified upstream commit raises ci.dependency.satisfied once with key dep/<id>/<commit>.
+
+        :param ci_dependency_in: (required)
+        :type ci_dependency_in: CiDependencyIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_ci_dependencies_serialize(
+            ci_dependency_in=ci_dependency_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CiDependency",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_ci_dependencies_with_http_info(
+        self,
+        ci_dependency_in: CiDependencyIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[CiDependency]:
+        """Records that Downstream's Qualification starts when Upstream qualifies a commit (latest attempt of every workflow succeeded, with no run in flight).
+
+        Records that Downstream's Qualification starts when Upstream qualifies a commit (latest attempt of every workflow succeeded, with no run in flight). Each qualified upstream commit raises ci.dependency.satisfied once with key dep/<id>/<commit>.
+
+        :param ci_dependency_in: (required)
+        :type ci_dependency_in: CiDependencyIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_ci_dependencies_serialize(
+            ci_dependency_in=ci_dependency_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CiDependency",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_ci_dependencies_without_preload_content(
+        self,
+        ci_dependency_in: CiDependencyIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Records that Downstream's Qualification starts when Upstream qualifies a commit (latest attempt of every workflow succeeded, with no run in flight).
+
+        Records that Downstream's Qualification starts when Upstream qualifies a commit (latest attempt of every workflow succeeded, with no run in flight). Each qualified upstream commit raises ci.dependency.satisfied once with key dep/<id>/<commit>.
+
+        :param ci_dependency_in: (required)
+        :type ci_dependency_in: CiDependencyIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_ci_dependencies_serialize(
+            ci_dependency_in=ci_dependency_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CiDependency",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_ci_dependencies_serialize(
+        self,
+        ci_dependency_in,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if ci_dependency_in is not None:
+            _body_params = ci_dependency_in
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/ci/dependencies',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def post_ci_events_run_completed(
+        self,
+        ci_run_completed_event_in: CiRunCompletedEventIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> CiRunCompletedReceipt:
+        """Verifies webhook HMAC or principal provenance, enforces replay protection and run_id:attempt:sha idempotency, durably records the ci.run.completed event, and dispatches it immediately to Hanzo Auto.
+
+        Verifies webhook HMAC or principal provenance, enforces replay protection and run_id:attempt:sha idempotency, durably records the ci.run.completed event, and dispatches it immediately to Hanzo Auto.
+
+        :param ci_run_completed_event_in: (required)
+        :type ci_run_completed_event_in: CiRunCompletedEventIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_ci_events_run_completed_serialize(
+            ci_run_completed_event_in=ci_run_completed_event_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CiRunCompletedReceipt",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_ci_events_run_completed_with_http_info(
+        self,
+        ci_run_completed_event_in: CiRunCompletedEventIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[CiRunCompletedReceipt]:
+        """Verifies webhook HMAC or principal provenance, enforces replay protection and run_id:attempt:sha idempotency, durably records the ci.run.completed event, and dispatches it immediately to Hanzo Auto.
+
+        Verifies webhook HMAC or principal provenance, enforces replay protection and run_id:attempt:sha idempotency, durably records the ci.run.completed event, and dispatches it immediately to Hanzo Auto.
+
+        :param ci_run_completed_event_in: (required)
+        :type ci_run_completed_event_in: CiRunCompletedEventIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_ci_events_run_completed_serialize(
+            ci_run_completed_event_in=ci_run_completed_event_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CiRunCompletedReceipt",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_ci_events_run_completed_without_preload_content(
+        self,
+        ci_run_completed_event_in: CiRunCompletedEventIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Verifies webhook HMAC or principal provenance, enforces replay protection and run_id:attempt:sha idempotency, durably records the ci.run.completed event, and dispatches it immediately to Hanzo Auto.
+
+        Verifies webhook HMAC or principal provenance, enforces replay protection and run_id:attempt:sha idempotency, durably records the ci.run.completed event, and dispatches it immediately to Hanzo Auto.
+
+        :param ci_run_completed_event_in: (required)
+        :type ci_run_completed_event_in: CiRunCompletedEventIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_ci_events_run_completed_serialize(
+            ci_run_completed_event_in=ci_run_completed_event_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CiRunCompletedReceipt",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_ci_events_run_completed_serialize(
+        self,
+        ci_run_completed_event_in,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if ci_run_completed_event_in is not None:
+            _body_params = ci_run_completed_event_in
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/ci/events/run-completed',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,

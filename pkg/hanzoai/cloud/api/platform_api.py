@@ -27,6 +27,7 @@ from hanzoai.cloud.models.platform_app_out import PlatformAppOut
 from hanzoai.cloud.models.platform_app_view import PlatformAppView
 from hanzoai.cloud.models.platform_build_board import PlatformBuildBoard
 from hanzoai.cloud.models.platform_cd_app import PlatformCDApp
+from hanzoai.cloud.models.platform_capabilities_document import PlatformCapabilitiesDocument
 from hanzoai.cloud.models.platform_cd_resp import PlatformCdResp
 from hanzoai.cloud.models.platform_create_app_req import PlatformCreateAppReq
 from hanzoai.cloud.models.platform_declaration import PlatformDeclaration
@@ -54,6 +55,8 @@ from hanzoai.cloud.models.platform_run_view import PlatformRunView
 from hanzoai.cloud.models.platform_runner_build_log import PlatformRunnerBuildLog
 from hanzoai.cloud.models.platform_runner_build_req import PlatformRunnerBuildReq
 from hanzoai.cloud.models.platform_runner_build_resp import PlatformRunnerBuildResp
+from hanzoai.cloud.models.platform_serve_req import PlatformServeReq
+from hanzoai.cloud.models.platform_serve_resp import PlatformServeResp
 from hanzoai.cloud.models.platform_set_env_req import PlatformSetEnvReq
 
 from hanzoai.cloud.api_client import ApiClient, RequestSerialized
@@ -2548,6 +2551,252 @@ class PlatformApi:
 
 
     @validate_call
+    def get_platform_capabilities(
+        self,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> PlatformCapabilitiesDocument:
+        """Reports the capabilities available in this Hanzo Cloud deployment and its active placement mode.
+
+        Reports the capabilities available in this Hanzo Cloud deployment and its active placement mode.  Availability and streaming support are derived dynamically from the authoritative operation registry and mounted apps, honoring HANZO_PLACEMENT, HANZO_AIRGAPPED, and HANZO_LOCAL_ONLY. Internal ports, backend URLs, hostnames, credentials, and infrastructure topology are never exposed. Unauthenticated so clients and desktop/CLI onboarding can discover available capabilities before sign-in.
+
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_platform_capabilities_serialize(
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "PlatformCapabilitiesDocument",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_platform_capabilities_with_http_info(
+        self,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[PlatformCapabilitiesDocument]:
+        """Reports the capabilities available in this Hanzo Cloud deployment and its active placement mode.
+
+        Reports the capabilities available in this Hanzo Cloud deployment and its active placement mode.  Availability and streaming support are derived dynamically from the authoritative operation registry and mounted apps, honoring HANZO_PLACEMENT, HANZO_AIRGAPPED, and HANZO_LOCAL_ONLY. Internal ports, backend URLs, hostnames, credentials, and infrastructure topology are never exposed. Unauthenticated so clients and desktop/CLI onboarding can discover available capabilities before sign-in.
+
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_platform_capabilities_serialize(
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "PlatformCapabilitiesDocument",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_platform_capabilities_without_preload_content(
+        self,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Reports the capabilities available in this Hanzo Cloud deployment and its active placement mode.
+
+        Reports the capabilities available in this Hanzo Cloud deployment and its active placement mode.  Availability and streaming support are derived dynamically from the authoritative operation registry and mounted apps, honoring HANZO_PLACEMENT, HANZO_AIRGAPPED, and HANZO_LOCAL_ONLY. Internal ports, backend URLs, hostnames, credentials, and infrastructure topology are never exposed. Unauthenticated so clients and desktop/CLI onboarding can discover available capabilities before sign-in.
+
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_platform_capabilities_serialize(
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "PlatformCapabilitiesDocument",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_platform_capabilities_serialize(
+        self,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/platform/capabilities',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
     def get_platform_cd(
         self,
         _request_timeout: Union[
@@ -3864,7 +4113,6 @@ class PlatformApi:
 
         # authentication setting
         _auth_settings: List[str] = [
-            'bearer'
         ]
 
         return self.api_client.param_serialize(
@@ -6653,6 +6901,7 @@ class PlatformApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
+            '200': "PlatformRunnerBuildResp",
             '202': "PlatformRunnerBuildResp",
         }
         response_data = self.api_client.call_api(
@@ -6720,6 +6969,7 @@ class PlatformApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
+            '200': "PlatformRunnerBuildResp",
             '202': "PlatformRunnerBuildResp",
         }
         response_data = self.api_client.call_api(
@@ -6787,6 +7037,7 @@ class PlatformApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
+            '200': "PlatformRunnerBuildResp",
             '202': "PlatformRunnerBuildResp",
         }
         response_data = self.api_client.call_api(
@@ -10347,6 +10598,281 @@ class PlatformApi:
         return self.api_client.param_serialize(
             method='POST',
             resource_path='/v1/platform/run',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def post_serve(
+        self,
+        platform_serve_req: PlatformServeReq,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> PlatformServeResp:
+        """Serve a static site or runtime application
+
+        Serves a static site or runtime application in the caller's tenant.  In `static` mode (or when a published org site / static `out/` directory is resolved with no dynamic entrypoint), it composes over `apps/sites` via the tenant-pinned site resolver for zero-compute edge serving.  In `sandbox` mode, it launches the workload inside the caller's warm tenant sandbox (`bun run` / `Bun.serve()` for TS/JS, `go run .`, `cargo run`, or `uv run`) using strictly positional argv with zero shell interpolation.  Requires a validated IAM principal; every site lookup and sandbox lease is strictly scoped to the caller's validated organization.
+
+        :param platform_serve_req: (required)
+        :type platform_serve_req: PlatformServeReq
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_serve_serialize(
+            platform_serve_req=platform_serve_req,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "PlatformServeResp",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_serve_with_http_info(
+        self,
+        platform_serve_req: PlatformServeReq,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[PlatformServeResp]:
+        """Serve a static site or runtime application
+
+        Serves a static site or runtime application in the caller's tenant.  In `static` mode (or when a published org site / static `out/` directory is resolved with no dynamic entrypoint), it composes over `apps/sites` via the tenant-pinned site resolver for zero-compute edge serving.  In `sandbox` mode, it launches the workload inside the caller's warm tenant sandbox (`bun run` / `Bun.serve()` for TS/JS, `go run .`, `cargo run`, or `uv run`) using strictly positional argv with zero shell interpolation.  Requires a validated IAM principal; every site lookup and sandbox lease is strictly scoped to the caller's validated organization.
+
+        :param platform_serve_req: (required)
+        :type platform_serve_req: PlatformServeReq
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_serve_serialize(
+            platform_serve_req=platform_serve_req,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "PlatformServeResp",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_serve_without_preload_content(
+        self,
+        platform_serve_req: PlatformServeReq,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Serve a static site or runtime application
+
+        Serves a static site or runtime application in the caller's tenant.  In `static` mode (or when a published org site / static `out/` directory is resolved with no dynamic entrypoint), it composes over `apps/sites` via the tenant-pinned site resolver for zero-compute edge serving.  In `sandbox` mode, it launches the workload inside the caller's warm tenant sandbox (`bun run` / `Bun.serve()` for TS/JS, `go run .`, `cargo run`, or `uv run`) using strictly positional argv with zero shell interpolation.  Requires a validated IAM principal; every site lookup and sandbox lease is strictly scoped to the caller's validated organization.
+
+        :param platform_serve_req: (required)
+        :type platform_serve_req: PlatformServeReq
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_serve_serialize(
+            platform_serve_req=platform_serve_req,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "PlatformServeResp",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_serve_serialize(
+        self,
+        platform_serve_req,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if platform_serve_req is not None:
+            _body_params = platform_serve_req
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/serve',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,

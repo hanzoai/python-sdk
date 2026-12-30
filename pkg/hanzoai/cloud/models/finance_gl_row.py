@@ -31,11 +31,12 @@ class FinanceGLRow(BaseModel):
     credit: Optional[StrictInt] = Field(default=None, description="Credit is the amount credited to that account, in whole cents.")
     debit: Optional[StrictInt] = Field(default=None, description="Debit is the amount debited to that account, in whole cents. Exactly one of debit and credit is non-zero on a leg; a negative amount is never used to mean the other side.")
     id: Optional[StrictInt] = Field(default=None, description="ID is the entry's position in the ledger. The ledger is append-only, so ids ascend with posting order and a higher id is a later entry.")
+    party: Optional[StrictStr] = Field(default=None, description="Party is the optional counterparty identifier carried on the GL leg (e.g. \"intercompany:hanzo-ai\" for ASC 810 intercompany elimination tracking).")
     posting_at: Optional[StrictStr] = Field(default=None, description="PostingAt is the accounting date this entry belongs to — what the reports window on, which need not be when the row was written.", alias="postingAt")
     remarks: Optional[StrictStr] = Field(default=None, description="Remarks is the memo carried onto the entry, for a human reading the ledger.")
     source_id: Optional[StrictStr] = Field(default=None, description="SourceID identifies that originating record within its kind.", alias="sourceId")
     source_kind: Optional[StrictStr] = Field(default=None, description="SourceKind is what caused the posting: a bank line, a scanned document, a commerce sale. With sourceId it traces the entry back to the thing that produced it.", alias="sourceKind")
-    __properties: ClassVar[List[str]] = ["account", "against", "credit", "debit", "id", "postingAt", "remarks", "sourceId", "sourceKind"]
+    __properties: ClassVar[List[str]] = ["account", "against", "credit", "debit", "id", "party", "postingAt", "remarks", "sourceId", "sourceKind"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -93,6 +94,7 @@ class FinanceGLRow(BaseModel):
             "credit": obj.get("credit"),
             "debit": obj.get("debit"),
             "id": obj.get("id"),
+            "party": obj.get("party"),
             "postingAt": obj.get("postingAt"),
             "remarks": obj.get("remarks"),
             "sourceId": obj.get("sourceId"),

@@ -38,10 +38,12 @@ class AutoAutomationIn(BaseModel):
     permissions: Optional[StrictStr] = Field(default=None, description="Permissions is auto (works without stopping) or ask (proposes, changes nothing). Absent is ask.")
     post_to: Optional[List[StrictStr]] = Field(default=None, description="PostTo are the connected accounts each run's answer is posted to: x, linkedin, facebook. Absent posts nothing.", alias="postTo")
     project: Optional[StrictStr] = Field(default=None, description="Project is a Dev project's slug to work in. Optional.")
+    read_only: Optional[StrictBool] = Field(default=None, description="ReadOnly restricts the coding run to read-only operations on the workspace.", alias="readOnly")
+    sandbox: Optional[StrictStr] = Field(default=None, description="Sandbox selects the execution sandbox policy: read-only, workspace-write or danger-full-access.")
     schedule: Optional[AutoSchedule] = Field(default=None, description="Schedule is when it runs. Absent runs it only on demand.")
     source: Optional[StrictStr] = Field(default=None, description="Source is the product it is made in: chat, dev, studio or workflow. Absent is dev.")
     target: Optional[StrictStr] = Field(default=None, description="Target selects a registered execution target for the coding run.")
-    __properties: ClassVar[List[str]] = ["dir", "enabled", "event", "instructions", "model", "name", "notify", "permissions", "postTo", "project", "schedule", "source", "target"]
+    __properties: ClassVar[List[str]] = ["dir", "enabled", "event", "instructions", "model", "name", "notify", "permissions", "postTo", "project", "readOnly", "sandbox", "schedule", "source", "target"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -110,6 +112,8 @@ class AutoAutomationIn(BaseModel):
             "permissions": obj.get("permissions"),
             "postTo": obj.get("postTo"),
             "project": obj.get("project"),
+            "readOnly": obj.get("readOnly"),
+            "sandbox": obj.get("sandbox"),
             "schedule": AutoSchedule.from_dict(obj["schedule"]) if obj.get("schedule") is not None else None,
             "source": obj.get("source"),
             "target": obj.get("target")

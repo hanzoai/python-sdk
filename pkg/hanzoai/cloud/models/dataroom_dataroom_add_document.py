@@ -27,9 +27,10 @@ class DataroomDataroomAddDocument(BaseModel):
     DataroomDataroomAddDocument
     """ # noqa: E501
     document_id: Optional[Any] = Field(default=None, alias="documentId")
+    folder_path: Optional[Any] = Field(default=None, alias="folderPath")
     id: Optional[StrictStr] = Field(default=None, description="ID is the room to add to. It is the path segment: the URL is the addressing authority, and the org it is resolved in comes from the caller's principal, so an id from another tenant is simply not found.")
     order_index: Optional[Any] = Field(default=None, alias="orderIndex")
-    __properties: ClassVar[List[str]] = ["documentId", "id", "orderIndex"]
+    __properties: ClassVar[List[str]] = ["documentId", "folderPath", "id", "orderIndex"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -75,6 +76,11 @@ class DataroomDataroomAddDocument(BaseModel):
         if self.document_id is None and "document_id" in self.model_fields_set:
             _dict['documentId'] = None
 
+        # set to None if folder_path (nullable) is None
+        # and model_fields_set contains the field
+        if self.folder_path is None and "folder_path" in self.model_fields_set:
+            _dict['folderPath'] = None
+
         # set to None if order_index (nullable) is None
         # and model_fields_set contains the field
         if self.order_index is None and "order_index" in self.model_fields_set:
@@ -93,6 +99,7 @@ class DataroomDataroomAddDocument(BaseModel):
 
         _obj = cls.model_validate({
             "documentId": obj.get("documentId"),
+            "folderPath": obj.get("folderPath"),
             "id": obj.get("id"),
             "orderIndex": obj.get("orderIndex")
         })

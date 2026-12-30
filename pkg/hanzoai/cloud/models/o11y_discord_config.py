@@ -29,15 +29,13 @@ class O11yDiscordConfig(BaseModel):
     O11yDiscordConfig
     """ # noqa: E501
     notifier_config: Optional[O11yNotifierConfig] = Field(default=None, alias="NotifierConfig")
-    avatar_url: Optional[StrictStr] = None
     content: Optional[StrictStr] = None
     http_config: Optional[O11yHTTPClientConfig] = None
     message: Optional[StrictStr] = None
     title: Optional[StrictStr] = None
-    username: Optional[StrictStr] = None
     webhook_url: Optional[Any] = None
     webhook_url_file: Optional[StrictStr] = None
-    __properties: ClassVar[List[str]] = ["NotifierConfig", "avatar_url", "content", "http_config", "message", "title", "username", "webhook_url", "webhook_url_file"]
+    __properties: ClassVar[List[str]] = ["NotifierConfig", "content", "http_config", "message", "title", "webhook_url", "webhook_url_file"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -102,12 +100,10 @@ class O11yDiscordConfig(BaseModel):
 
         _obj = cls.model_validate({
             "NotifierConfig": O11yNotifierConfig.from_dict(obj["NotifierConfig"]) if obj.get("NotifierConfig") is not None else None,
-            "avatar_url": obj.get("avatar_url"),
             "content": obj.get("content"),
             "http_config": O11yHTTPClientConfig.from_dict(obj["http_config"]) if obj.get("http_config") is not None else None,
             "message": obj.get("message"),
             "title": obj.get("title"),
-            "username": obj.get("username"),
             "webhook_url": obj.get("webhook_url"),
             "webhook_url_file": obj.get("webhook_url_file")
         })

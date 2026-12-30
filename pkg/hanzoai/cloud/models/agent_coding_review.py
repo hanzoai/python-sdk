@@ -27,7 +27,7 @@ class AgentCodingReview(BaseModel):
     AgentCodingReview
     """ # noqa: E501
     at: Optional[StrictStr] = Field(default=None, description="At is when it was submitted, RFC 3339 in UTC; empty for one that has not been.")
-    author: Optional[StrictStr] = Field(default=None, description="Author is the reviewer's forge login.")
+    author: Optional[StrictStr] = Field(default=None, description="Author is the reviewer's Factory login.")
     body: Optional[StrictStr] = Field(default=None, description="Body is what the reviewer wrote; empty for a bare verdict. At most 16 KiB of it, and 256 KiB across the reviews listed.")
     state: Optional[StrictStr] = Field(default=None, description="State is the verdict: approved, request_changes, comment, pending or request_review.")
     truncated: Optional[StrictBool] = Field(default=None, description="Truncated marks a Body cut at either bound — or left empty past the second, where the review keeps its author, verdict and time.")

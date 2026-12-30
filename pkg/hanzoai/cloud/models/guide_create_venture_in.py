@@ -29,17 +29,16 @@ class GuideCreateVentureIn(BaseModel):
     evidence: Optional[List[StrictStr]] = Field(default=None, description="Evidence lists initial source citations or evidence URIs for the venture.")
     imported: Optional[StrictBool] = Field(default=None, description="Imported marks whether this venture is being imported from an existing workspace.")
     initial_budget_micro_usd: Optional[StrictInt] = Field(default=None, description="InitialBudgetMicroUSD is the initial budget allocated to the venture in integer micro-USD.", alias="initialBudgetMicroUSD")
-    members: Optional[List[StrictStr]] = Field(default=None, description="Members optionally assigns initial teammate subjects access to this venture.")
-    owner: Optional[StrictStr] = Field(default=None, description="Owner names the venture lead (person or lead agent handle) driving the venture.")
+    members: Optional[List[StrictStr]] = Field(default=None, description="Members optionally seats initial subjects on this venture. Set at creation only; seats change afterwards through assign_member and revoke_member.")
+    owner: Optional[StrictStr] = Field(default=None, description="Owner is the subject of the venture lead driving the venture. Set at creation only; a resume never changes it.")
     playbook: Optional[StrictStr] = Field(default=None, description="Playbook selects a brand playbook name (such as \"venture\") or supplies a raw YAML/JSON curriculum document; empty defaults to \"venture\".")
     slug: Optional[StrictStr] = Field(default=None, description="Slug is the venture's unique handle inside the studio portfolio (e.g. \"vet-clinic-scheduling\").")
-    sponsor: Optional[StrictStr] = Field(default=None, description="Sponsor names the studio partner or executive sponsoring the venture.")
+    sponsor: Optional[StrictStr] = Field(default=None, description="Sponsor is the subject of the studio partner sponsoring the venture. Set at creation only; a resume never changes it.")
     stage: Optional[StrictStr] = Field(default=None, description="Stage sets the initial studio funnel stage (intake, discovery, validation, formation, scaling); defaults to \"intake\".")
     team_seeded: Optional[StrictBool] = Field(default=None, description="TeamSeeded marks whether the venture's initial agent roster has been seeded.", alias="teamSeeded")
     thesis: Optional[StrictStr] = Field(default=None, description="Thesis is the falsifiable venture hypothesis to test before entity formation.")
     title: Optional[StrictStr] = Field(default=None, description="Title is the human-readable name of the venture.")
-    venture_org: Optional[StrictStr] = Field(default=None, description="VentureOrg optionally names the explicit venture organization slug; when omitted it defaults to \"<studioOrg>--<slug>\".", alias="ventureOrg")
-    __properties: ClassVar[List[str]] = ["evidence", "imported", "initialBudgetMicroUSD", "members", "owner", "playbook", "slug", "sponsor", "stage", "teamSeeded", "thesis", "title", "ventureOrg"]
+    __properties: ClassVar[List[str]] = ["evidence", "imported", "initialBudgetMicroUSD", "members", "owner", "playbook", "slug", "sponsor", "stage", "teamSeeded", "thesis", "title"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -103,8 +102,7 @@ class GuideCreateVentureIn(BaseModel):
             "stage": obj.get("stage"),
             "teamSeeded": obj.get("teamSeeded"),
             "thesis": obj.get("thesis"),
-            "title": obj.get("title"),
-            "ventureOrg": obj.get("ventureOrg")
+            "title": obj.get("title")
         })
         return _obj
 

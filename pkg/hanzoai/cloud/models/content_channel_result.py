@@ -28,9 +28,9 @@ class ContentChannelResult(BaseModel):
     """ # noqa: E501
     channel: Optional[StrictStr] = Field(default=None, description="the social integration id targeted")
     error: Optional[StrictStr] = Field(default=None, description="short reason, when it failed")
-    external_id: Optional[StrictStr] = Field(default=None, description="social post id, when it went out", alias="externalId")
+    external_id: Optional[StrictStr] = Field(default=None, description="social's post id, while social holds the post", alias="externalId")
     provider: Optional[StrictStr] = Field(default=None, description="\"x\" | \"instagram\" | ... when known")
-    status: Optional[StrictStr] = Field(default=None, description="\"distributed\" | \"scheduled\" | \"failed\"")
+    status: Optional[StrictStr] = Field(default=None, description="\"distributed\" (published) | \"submitted\" | \"scheduled\" | \"publishing\" (not yet settled, not on record) | \"failed\" | \"rejected\"")
     __properties: ClassVar[List[str]] = ["channel", "error", "externalId", "provider", "status"]
 
     model_config = ConfigDict(

@@ -28,10 +28,11 @@ class SocialSocialPostBody(BaseModel):
     """ # noqa: E501
     channel: Optional[StrictStr] = Field(default=None, description="Channel is the network to publish to: x, facebook, instagram, linkedin, tiktok, youtube or threads. Omitted means x.  Example: \"x\"")
     content: Optional[StrictStr] = Field(default=None, description="Content is the post's text. Required — an empty body is a 400 — and bounded at 8192 characters, comfortably above every network's own limit.  Example: \"Shipping today.\"")
+    idempotency_key: Optional[StrictStr] = Field(default=None, description="IdempotencyKey makes the create safe to repeat: a second create with the same key in this org returns the post the first one made and sends nothing.  Example: \"campaign-42/x\"", alias="idempotencyKey")
     media: Optional[List[StrictStr]] = Field(default=None, description="Media is the post's attached media as URLs, at most 10, each bounded at 1024 characters. Blank entries are dropped. Omitting it CLEARS any stored media.")
     schedule_at: Optional[StrictInt] = Field(default=None, description="ScheduleAt is when to publish, as a unix timestamp in SECONDS. 0 means unscheduled. A negative value is clamped to 0. It only matters for a post whose status is scheduled.", alias="scheduleAt")
-    status: Optional[StrictStr] = Field(default=None, description="Status is the post's lifecycle state: draft, scheduled, published or failed. Omitted means draft. The transient publishing claim is never settable here — accepting it from a request would let a caller wedge or replay the guard that stops two publishers double-posting the same row.")
-    __properties: ClassVar[List[str]] = ["channel", "content", "media", "scheduleAt", "status"]
+    status: Optional[StrictStr] = Field(default=None, description="Status is draft or scheduled. Omitted means draft. Every later state — submitted, published, failed, rejected — is the provider's answer and is never settable here, and neither is the transient publishing claim that stops two publishers double-posting the same row.")
+    __properties: ClassVar[List[str]] = ["channel", "content", "idempotencyKey", "media", "scheduleAt", "status"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -86,6 +87,7 @@ class SocialSocialPostBody(BaseModel):
         _obj = cls.model_validate({
             "channel": obj.get("channel"),
             "content": obj.get("content"),
+            "idempotencyKey": obj.get("idempotencyKey"),
             "media": obj.get("media"),
             "scheduleAt": obj.get("scheduleAt"),
             "status": obj.get("status")

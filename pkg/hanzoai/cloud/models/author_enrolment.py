@@ -27,7 +27,7 @@ class AuthorEnrolment(BaseModel):
     AuthorEnrolment
     """ # noqa: E501
     created: Optional[StrictBool] = Field(default=None, description="Created reports whether this call enrolled the org (201) or found an existing enrolment (200).")
-    github_login: Optional[StrictStr] = Field(default=None, description="GithubLogin is the linked forge account.", alias="githubLogin")
+    github_login: Optional[StrictStr] = Field(default=None, description="GithubLogin is the linked Factory account.", alias="githubLogin")
     id: Optional[StrictStr] = Field(default=None, description="ID is the author record's server-minted handle, \"aut_\"-prefixed.")
     share_bps: Optional[StrictInt] = Field(default=None, description="ShareBps is this author's royalty share in basis points of the spend their deployed work generates.", alias="shareBps")
     status: Optional[StrictStr] = Field(default=None, description="Status is connected, approved or suspended. Only an approved author earns.")

@@ -20,7 +20,6 @@ import json
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from hanzoai.cloud.models.o11y_http_client_config import O11yHTTPClientConfig
-from hanzoai.cloud.models.o11y_jira_field_config import O11yJiraFieldConfig
 from hanzoai.cloud.models.o11y_notifier_config import O11yNotifierConfig
 from typing import Optional, Set
 from typing_extensions import Self
@@ -30,21 +29,15 @@ class O11yJiraConfig(BaseModel):
     O11yJiraConfig
     """ # noqa: E501
     notifier_config: Optional[O11yNotifierConfig] = Field(default=None, alias="NotifierConfig")
-    api_type: Optional[StrictStr] = None
     api_url: Optional[Any] = None
-    custom_fields: Optional[Dict[str, Any]] = None
-    description: Optional[O11yJiraFieldConfig] = None
+    description: Optional[StrictStr] = None
     http_config: Optional[O11yHTTPClientConfig] = None
     issue_type: Optional[StrictStr] = None
     labels: Optional[List[StrictStr]] = None
     priority: Optional[StrictStr] = None
     project: Optional[StrictStr] = None
-    reopen_duration: Optional[Any] = None
-    reopen_transition: Optional[StrictStr] = None
-    resolve_transition: Optional[StrictStr] = None
-    summary: Optional[O11yJiraFieldConfig] = None
-    wont_fix_resolution: Optional[StrictStr] = None
-    __properties: ClassVar[List[str]] = ["NotifierConfig", "api_type", "api_url", "custom_fields", "description", "http_config", "issue_type", "labels", "priority", "project", "reopen_duration", "reopen_transition", "resolve_transition", "summary", "wont_fix_resolution"]
+    summary: Optional[StrictStr] = None
+    __properties: ClassVar[List[str]] = ["NotifierConfig", "api_url", "description", "http_config", "issue_type", "labels", "priority", "project", "summary"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -88,24 +81,13 @@ class O11yJiraConfig(BaseModel):
         # override the default output from pydantic by calling `to_dict()` of notifier_config
         if self.notifier_config:
             _dict['NotifierConfig'] = self.notifier_config.to_dict()
-        # override the default output from pydantic by calling `to_dict()` of description
-        if self.description:
-            _dict['description'] = self.description.to_dict()
         # override the default output from pydantic by calling `to_dict()` of http_config
         if self.http_config:
             _dict['http_config'] = self.http_config.to_dict()
-        # override the default output from pydantic by calling `to_dict()` of summary
-        if self.summary:
-            _dict['summary'] = self.summary.to_dict()
         # set to None if api_url (nullable) is None
         # and model_fields_set contains the field
         if self.api_url is None and "api_url" in self.model_fields_set:
             _dict['api_url'] = None
-
-        # set to None if reopen_duration (nullable) is None
-        # and model_fields_set contains the field
-        if self.reopen_duration is None and "reopen_duration" in self.model_fields_set:
-            _dict['reopen_duration'] = None
 
         return _dict
 
@@ -120,20 +102,14 @@ class O11yJiraConfig(BaseModel):
 
         _obj = cls.model_validate({
             "NotifierConfig": O11yNotifierConfig.from_dict(obj["NotifierConfig"]) if obj.get("NotifierConfig") is not None else None,
-            "api_type": obj.get("api_type"),
             "api_url": obj.get("api_url"),
-            "custom_fields": obj.get("custom_fields"),
-            "description": O11yJiraFieldConfig.from_dict(obj["description"]) if obj.get("description") is not None else None,
+            "description": obj.get("description"),
             "http_config": O11yHTTPClientConfig.from_dict(obj["http_config"]) if obj.get("http_config") is not None else None,
             "issue_type": obj.get("issue_type"),
             "labels": obj.get("labels"),
             "priority": obj.get("priority"),
             "project": obj.get("project"),
-            "reopen_duration": obj.get("reopen_duration"),
-            "reopen_transition": obj.get("reopen_transition"),
-            "resolve_transition": obj.get("resolve_transition"),
-            "summary": O11yJiraFieldConfig.from_dict(obj["summary"]) if obj.get("summary") is not None else None,
-            "wont_fix_resolution": obj.get("wont_fix_resolution")
+            "summary": obj.get("summary")
         })
         return _obj
 

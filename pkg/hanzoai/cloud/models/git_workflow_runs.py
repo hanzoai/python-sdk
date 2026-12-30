@@ -29,7 +29,7 @@ class GitWorkflowRuns(BaseModel):
     """ # noqa: E501
     commit: Optional[StrictStr] = Field(default=None, description="Commit is the commit a ref named, when the listing asked for one: the runs are the ones on it, and a branch that moves does not move them.")
     data: Optional[List[GitWorkflowRun]] = Field(default=None, description="Data is the runs in scope, newest first.")
-    state: Optional[StrictStr] = Field(default=None, description="State answers \"is this ref green?\" when the listing named a forge ref: passed, failed, running, queued or none. It is read over the latest attempt of each workflow on the commit: any failed or cancelled run or job is failed; otherwise any still going is running, any waiting for a runner is queued, and when everything finished as success or skipped it is passed. none means nothing ran.")
+    state: Optional[StrictStr] = Field(default=None, description="State answers \"is this ref green?\" when the listing named Hanzo Factory ref: passed, failed, running, queued or none. It is read over the latest attempt of each workflow on the commit: any failed or cancelled run or job is failed; otherwise any still going is running, any waiting for a runner is queued, and when everything finished as success or skipped it is passed. none means nothing ran.")
     __properties: ClassVar[List[str]] = ["commit", "data", "state"]
 
     model_config = ConfigDict(

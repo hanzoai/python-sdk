@@ -31,7 +31,6 @@ class O11yTelegramConfig(BaseModel):
     notifier_config: Optional[O11yNotifierConfig] = Field(default=None, alias="NotifierConfig")
     api_url: Optional[Any] = None
     chat: Optional[StrictInt] = None
-    chat_file: Optional[StrictStr] = None
     disable_notifications: Optional[StrictBool] = None
     http_config: Optional[O11yHTTPClientConfig] = None
     message: Optional[StrictStr] = None
@@ -39,7 +38,7 @@ class O11yTelegramConfig(BaseModel):
     parse_mode: Optional[StrictStr] = None
     token: Optional[Any] = None
     token_file: Optional[StrictStr] = None
-    __properties: ClassVar[List[str]] = ["NotifierConfig", "api_url", "chat", "chat_file", "disable_notifications", "http_config", "message", "message_thread_id", "parse_mode", "token", "token_file"]
+    __properties: ClassVar[List[str]] = ["NotifierConfig", "api_url", "chat", "disable_notifications", "http_config", "message", "message_thread_id", "parse_mode", "token", "token_file"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -111,7 +110,6 @@ class O11yTelegramConfig(BaseModel):
             "NotifierConfig": O11yNotifierConfig.from_dict(obj["NotifierConfig"]) if obj.get("NotifierConfig") is not None else None,
             "api_url": obj.get("api_url"),
             "chat": obj.get("chat"),
-            "chat_file": obj.get("chat_file"),
             "disable_notifications": obj.get("disable_notifications"),
             "http_config": O11yHTTPClientConfig.from_dict(obj["http_config"]) if obj.get("http_config") is not None else None,
             "message": obj.get("message"),

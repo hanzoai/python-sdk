@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from hanzoai.cloud.models.billing_deposit_address import BillingDepositAddress
 from typing import Optional, Set
@@ -27,13 +27,21 @@ class BillingAgentNext(BaseModel):
     """
     BillingAgentNext
     """ # noqa: E501
+    address_tag: Optional[StrictStr] = Field(default=None, description="AddressTag is the destination tag/memo when required by the chain.", alias="addressTag")
     addresses: Optional[List[BillingDepositAddress]] = Field(default=None, description="Addresses are where to send the stablecoin, for send_deposit.")
     client_secret: Optional[StrictStr] = Field(default=None, description="ClientSecret is the bank's step, for authenticate.", alias="clientSecret")
+    deposit_address: Optional[StrictStr] = Field(default=None, description="DepositAddress is the crypto deposit destination for native/exchange rails.", alias="depositAddress")
+    expected_amount: Optional[StrictStr] = Field(default=None, description="ExpectedAmount is the quoted coin amount to send.", alias="expectedAmount")
     intent_id: Optional[StrictStr] = Field(default=None, description="IntentID is the payment the step belongs to.", alias="intentId")
     message: Optional[StrictStr] = Field(default=None, description="Message says what to do.")
+    network: Optional[StrictStr] = Field(default=None, description="Network is the blockchain network to send on (e.g. \"base\", \"bitcoin\").")
     publishable_key: Optional[StrictStr] = Field(default=None, description="PublishableKey is the public key the bank's step is taken with.", alias="publishableKey")
+    spot_rate: Optional[StrictStr] = Field(default=None, description="SpotRate is the live USD spot bid quoted for non-stablecoin deposits.", alias="spotRate")
+    spread_bps: Optional[StrictInt] = Field(default=None, description="SpreadBps is the conversion spread in basis points (100 = 1.0% on non-stablecoins).", alias="spreadBps")
+    status: Optional[StrictStr] = Field(default=None, description="Status is the deposit step status (e.g. \"awaiting_payment\").")
+    token: Optional[StrictStr] = Field(default=None, description="Token is the crypto asset ticker to send (e.g. \"usdc\", \"btc\").")
     type: Optional[StrictStr] = Field(default=None, description="Type is authenticate or send_deposit.")
-    __properties: ClassVar[List[str]] = ["addresses", "clientSecret", "intentId", "message", "publishableKey", "type"]
+    __properties: ClassVar[List[str]] = ["addressTag", "addresses", "clientSecret", "depositAddress", "expectedAmount", "intentId", "message", "network", "publishableKey", "spotRate", "spreadBps", "status", "token", "type"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -93,11 +101,19 @@ class BillingAgentNext(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
+            "addressTag": obj.get("addressTag"),
             "addresses": [BillingDepositAddress.from_dict(_item) for _item in obj["addresses"]] if obj.get("addresses") is not None else None,
             "clientSecret": obj.get("clientSecret"),
+            "depositAddress": obj.get("depositAddress"),
+            "expectedAmount": obj.get("expectedAmount"),
             "intentId": obj.get("intentId"),
             "message": obj.get("message"),
+            "network": obj.get("network"),
             "publishableKey": obj.get("publishableKey"),
+            "spotRate": obj.get("spotRate"),
+            "spreadBps": obj.get("spreadBps"),
+            "status": obj.get("status"),
+            "token": obj.get("token"),
             "type": obj.get("type")
         })
         return _obj

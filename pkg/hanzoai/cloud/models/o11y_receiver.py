@@ -21,7 +21,6 @@ from pydantic import BaseModel, ConfigDict, Field, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from hanzoai.cloud.models.o11y_discord_config import O11yDiscordConfig
 from hanzoai.cloud.models.o11y_email_config import O11yEmailConfig
-from hanzoai.cloud.models.o11y_incidentio_config import O11yIncidentioConfig
 from hanzoai.cloud.models.o11y_jira_config import O11yJiraConfig
 from hanzoai.cloud.models.o11y_mattermost_config import O11yMattermostConfig
 from hanzoai.cloud.models.o11y_ms_teams_config import O11yMSTeamsConfig
@@ -37,6 +36,7 @@ from hanzoai.cloud.models.o11y_victor_ops_config import O11yVictorOpsConfig
 from hanzoai.cloud.models.o11y_webex_config import O11yWebexConfig
 from hanzoai.cloud.models.o11y_webhook_config import O11yWebhookConfig
 from hanzoai.cloud.models.o11y_wechat_config import O11yWechatConfig
+from hanzoai.cloud.models.o11y_zap_config import O11yZAPConfig
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -46,7 +46,6 @@ class O11yReceiver(BaseModel):
     """ # noqa: E501
     discord_configs: Optional[List[O11yDiscordConfig]] = None
     email_configs: Optional[List[O11yEmailConfig]] = None
-    incidentio_configs: Optional[List[O11yIncidentioConfig]] = None
     jira_configs: Optional[List[O11yJiraConfig]] = None
     mattermost_configs: Optional[List[O11yMattermostConfig]] = None
     msteams_configs: Optional[List[O11yMSTeamsConfig]] = None
@@ -63,7 +62,8 @@ class O11yReceiver(BaseModel):
     webex_configs: Optional[List[O11yWebexConfig]] = None
     webhook_configs: Optional[List[O11yWebhookConfig]] = None
     wechat_configs: Optional[List[O11yWechatConfig]] = None
-    __properties: ClassVar[List[str]] = ["discord_configs", "email_configs", "incidentio_configs", "jira_configs", "mattermost_configs", "msteams_configs", "msteamsv2_configs", "name", "opsgenie_configs", "pagerduty_configs", "pushover_configs", "rocketchat_configs", "slack_configs", "sns_configs", "telegram_configs", "victorops_configs", "webex_configs", "webhook_configs", "wechat_configs"]
+    zap_configs: Optional[List[O11yZAPConfig]] = None
+    __properties: ClassVar[List[str]] = ["discord_configs", "email_configs", "jira_configs", "mattermost_configs", "msteams_configs", "msteamsv2_configs", "name", "opsgenie_configs", "pagerduty_configs", "pushover_configs", "rocketchat_configs", "slack_configs", "sns_configs", "telegram_configs", "victorops_configs", "webex_configs", "webhook_configs", "wechat_configs", "zap_configs"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -118,13 +118,6 @@ class O11yReceiver(BaseModel):
                 if _item_email_configs:
                     _items.append(_item_email_configs.to_dict())
             _dict['email_configs'] = _items
-        # override the default output from pydantic by calling `to_dict()` of each item in incidentio_configs (list)
-        _items = []
-        if self.incidentio_configs:
-            for _item_incidentio_configs in self.incidentio_configs:
-                if _item_incidentio_configs:
-                    _items.append(_item_incidentio_configs.to_dict())
-            _dict['incidentio_configs'] = _items
         # override the default output from pydantic by calling `to_dict()` of each item in jira_configs (list)
         _items = []
         if self.jira_configs:
@@ -230,6 +223,13 @@ class O11yReceiver(BaseModel):
                 if _item_wechat_configs:
                     _items.append(_item_wechat_configs.to_dict())
             _dict['wechat_configs'] = _items
+        # override the default output from pydantic by calling `to_dict()` of each item in zap_configs (list)
+        _items = []
+        if self.zap_configs:
+            for _item_zap_configs in self.zap_configs:
+                if _item_zap_configs:
+                    _items.append(_item_zap_configs.to_dict())
+            _dict['zap_configs'] = _items
         return _dict
 
     @classmethod
@@ -244,7 +244,6 @@ class O11yReceiver(BaseModel):
         _obj = cls.model_validate({
             "discord_configs": [O11yDiscordConfig.from_dict(_item) for _item in obj["discord_configs"]] if obj.get("discord_configs") is not None else None,
             "email_configs": [O11yEmailConfig.from_dict(_item) for _item in obj["email_configs"]] if obj.get("email_configs") is not None else None,
-            "incidentio_configs": [O11yIncidentioConfig.from_dict(_item) for _item in obj["incidentio_configs"]] if obj.get("incidentio_configs") is not None else None,
             "jira_configs": [O11yJiraConfig.from_dict(_item) for _item in obj["jira_configs"]] if obj.get("jira_configs") is not None else None,
             "mattermost_configs": [O11yMattermostConfig.from_dict(_item) for _item in obj["mattermost_configs"]] if obj.get("mattermost_configs") is not None else None,
             "msteams_configs": [O11yMSTeamsConfig.from_dict(_item) for _item in obj["msteams_configs"]] if obj.get("msteams_configs") is not None else None,
@@ -260,7 +259,8 @@ class O11yReceiver(BaseModel):
             "victorops_configs": [O11yVictorOpsConfig.from_dict(_item) for _item in obj["victorops_configs"]] if obj.get("victorops_configs") is not None else None,
             "webex_configs": [O11yWebexConfig.from_dict(_item) for _item in obj["webex_configs"]] if obj.get("webex_configs") is not None else None,
             "webhook_configs": [O11yWebhookConfig.from_dict(_item) for _item in obj["webhook_configs"]] if obj.get("webhook_configs") is not None else None,
-            "wechat_configs": [O11yWechatConfig.from_dict(_item) for _item in obj["wechat_configs"]] if obj.get("wechat_configs") is not None else None
+            "wechat_configs": [O11yWechatConfig.from_dict(_item) for _item in obj["wechat_configs"]] if obj.get("wechat_configs") is not None else None,
+            "zap_configs": [O11yZAPConfig.from_dict(_item) for _item in obj["zap_configs"]] if obj.get("zap_configs") is not None else None
         })
         return _obj
 

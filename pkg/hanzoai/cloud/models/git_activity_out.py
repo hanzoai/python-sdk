@@ -33,7 +33,7 @@ class GitActivityOut(BaseModel):
     GitActivityOut
     """ # noqa: E501
     active: Optional[Dict[str, StrictInt]] = Field(default=None, description="Active is how many repositories have a commit on each UTC day.")
-    complete: Optional[StrictBool] = Field(default=None, description="Complete is false while a repository the forge lists has never been read.")
+    complete: Optional[StrictBool] = Field(default=None, description="Complete is false while a repository Hanzo Factory lists has never been read.")
     daily: Optional[Dict[str, StrictInt]] = Field(default=None, description="Daily is the estate's distinct commits per UTC day, YYYY-MM-DD.")
     github: Optional[StrictStr] = Field(default=None, description="GitHub is when the mirror last read GitHub, RFC 3339 UTC.")
     groups: Optional[List[GitActivityGroup]] = Field(default=None, description="Groups is each group, most commits first.")

@@ -19,6 +19,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field
 from typing import Any, ClassVar, Dict, List, Optional
+from hanzoai.cloud.models.captable_captable_conversion import CaptableCaptableConversion
 from hanzoai.cloud.models.captable_captable_round import CaptableCaptableRound
 from hanzoai.cloud.models.captable_captable_round_investment import CaptableCaptableRoundInvestment
 from typing import Optional, Set
@@ -28,9 +29,10 @@ class CaptableCaptableRoundDetail(BaseModel):
     """
     CaptableCaptableRoundDetail
     """ # noqa: E501
+    conversions: Optional[List[CaptableCaptableConversion]] = Field(default=None, description="Conversions is what the company's ACTIVE SAFEs and convertible notes would convert into at this round's price per share, in the order they were issued; empty unless the round is PRICED. Each converts at the best price its terms give: the round price, its discount price, or its valuation cap measured against the shares in the company before the round (issued, granted and the available pool) — and for a post-money SAFE cap, against that count plus every converting security. Nothing is issued by this answer.")
     investments: Optional[List[CaptableCaptableRoundInvestment]] = Field(default=None, description="Investments is every investment into this round, oldest first.")
     round: Optional[CaptableCaptableRound] = Field(default=None, description="Round is the round's own terms — name, type, valuation, target and status — as against the investments beside it.")
-    __properties: ClassVar[List[str]] = ["investments", "round"]
+    __properties: ClassVar[List[str]] = ["conversions", "investments", "round"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -71,6 +73,13 @@ class CaptableCaptableRoundDetail(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of each item in conversions (list)
+        _items = []
+        if self.conversions:
+            for _item_conversions in self.conversions:
+                if _item_conversions:
+                    _items.append(_item_conversions.to_dict())
+            _dict['conversions'] = _items
         # override the default output from pydantic by calling `to_dict()` of each item in investments (list)
         _items = []
         if self.investments:
@@ -93,6 +102,7 @@ class CaptableCaptableRoundDetail(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
+            "conversions": [CaptableCaptableConversion.from_dict(_item) for _item in obj["conversions"]] if obj.get("conversions") is not None else None,
             "investments": [CaptableCaptableRoundInvestment.from_dict(_item) for _item in obj["investments"]] if obj.get("investments") is not None else None,
             "round": CaptableCaptableRound.from_dict(obj["round"]) if obj.get("round") is not None else None
         })

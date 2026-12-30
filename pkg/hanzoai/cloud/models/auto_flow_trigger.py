@@ -33,7 +33,7 @@ class AutoFlowTrigger(BaseModel):
     next_action: Optional[AutoFlowAction] = Field(default=None, alias="nextAction")
     settings: Optional[AutoStepSettings] = None
     strategy: Optional[StrictStr] = None
-    type: Optional[StrictStr] = Field(default=None, description="PIECE_TRIGGER | EMPTY")
+    type: Optional[StrictStr] = Field(default=None, description="PLUGIN_TRIGGER | EMPTY")
     valid: Optional[StrictBool] = None
     __properties: ClassVar[List[str]] = ["displayName", "name", "nextAction", "settings", "strategy", "type", "valid"]
 

@@ -38,9 +38,10 @@ class CaptableCaptableOption(BaseModel):
     stakeholder_id: Optional[StrictStr] = Field(default=None, description="StakeholderID is the grantee.", alias="stakeholderId")
     stakeholder_name: Optional[StrictStr] = Field(default=None, description="StakeholderName is that grantee's name.", alias="stakeholderName")
     status: Optional[StrictStr] = Field(default=None, description="Status is the grant's state, e.g. DRAFT, ACTIVE, EXERCISED, EXPIRED or CANCELLED. Only non-terminal grants dilute the cap table.")
-    type: Optional[StrictStr] = Field(default=None, description="Type is the grant kind, ISO or NSO.")
+    type: Optional[StrictStr] = Field(default=None, description="Type is the grant kind: ISO, NSO or RSU.")
+    vested: Optional[StrictInt] = Field(default=None, description="Vested is how many of the grant's shares have vested today (UTC): monthly from the vesting start date over vestingYears, with nothing before the cliff. A grant with no vesting term is fully vested; one whose start date cannot be read has vested nothing.")
     vesting_years: Optional[StrictInt] = Field(default=None, description="VestingYears is the total vesting period in years.", alias="vestingYears")
-    __properties: ClassVar[List[str]] = ["cliffYears", "equityPlanId", "equityPlanName", "exercisePrice", "expirationDate", "grantId", "id", "issueDate", "quantity", "stakeholderId", "stakeholderName", "status", "type", "vestingYears"]
+    __properties: ClassVar[List[str]] = ["cliffYears", "equityPlanId", "equityPlanName", "exercisePrice", "expirationDate", "grantId", "id", "issueDate", "quantity", "stakeholderId", "stakeholderName", "status", "type", "vested", "vestingYears"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -106,6 +107,7 @@ class CaptableCaptableOption(BaseModel):
             "stakeholderName": obj.get("stakeholderName"),
             "status": obj.get("status"),
             "type": obj.get("type"),
+            "vested": obj.get("vested"),
             "vestingYears": obj.get("vestingYears")
         })
         return _obj

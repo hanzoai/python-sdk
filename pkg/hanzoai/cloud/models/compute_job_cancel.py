@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from typing import Optional, Set
 from typing_extensions import Self
@@ -26,10 +26,11 @@ class ComputeJobCancel(BaseModel):
     """
     ComputeJobCancel
     """ # noqa: E501
+    fencing_token: Optional[StrictInt] = Field(default=None, description="FencingToken optionally pins the minimum expected Quasar job lease epoch; a stale lower token is rejected fail-closed with 409 Conflict.")
     id: Optional[StrictStr] = Field(default=None, description="ID is the job (activity) id, from the URL path.")
     reason: Optional[StrictStr] = Field(default=None, description="Reason is recorded on the cancellation; empty records \"canceled from console\".")
     run: Optional[StrictStr] = Field(default=None, description="Run is the run id; empty defaults to the job id, which is what the dispatcher sets (runId == activityId == prompt_id), so the common case sends no body.")
-    __properties: ClassVar[List[str]] = ["id", "reason", "run"]
+    __properties: ClassVar[List[str]] = ["fencing_token", "id", "reason", "run"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -82,6 +83,7 @@ class ComputeJobCancel(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
+            "fencing_token": obj.get("fencing_token"),
             "id": obj.get("id"),
             "reason": obj.get("reason"),
             "run": obj.get("run")

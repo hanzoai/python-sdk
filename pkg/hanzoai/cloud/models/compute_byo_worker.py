@@ -17,8 +17,8 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
-from typing import Any, ClassVar, Dict, List, Optional
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr
+from typing import Any, ClassVar, Dict, List, Optional, Union
 from hanzoai.cloud.models.compute_byo_gpu import ComputeByoGPU
 from hanzoai.cloud.models.compute_engine_advertisement import ComputeEngineAdvertisement
 from hanzoai.cloud.models.compute_lane_model import ComputeLaneModel
@@ -29,21 +29,28 @@ class ComputeByoWorker(BaseModel):
     """
     ComputeByoWorker
     """ # noqa: E501
+    active_dev_sessions: Optional[StrictInt] = Field(default=None, description="ActiveDevSessions reports active local dev sessions on the worker.", alias="activeDevSessions")
+    active_research_runs: Optional[StrictInt] = Field(default=None, description="ActiveResearchRuns reports active local research runs on the worker.", alias="activeResearchRuns")
     arch: Optional[StrictStr] = Field(default=None, description="Arch/CPUs/Memory are the connecting host's static CPU spec, mirrored from the registration: Arch is runtime.GOARCH (amd64 | arm64), Memory is total RAM in BYTES — the same fields a code-linked run-target carries, so the /v1/compute/fleet board renders a linked node's arch + cores + RAM like any other unit.")
+    attestation_ready: Optional[StrictBool] = Field(default=None, description="AttestationReady reports whether this worker holds a verified hardware attestation quote ready for confidential workloads.")
     busy: Optional[StrictBool] = Field(default=None, description="Busy reports whether this linked machine is currently occupied (for example holding a local research GPU lock or running above its GPU utilization ceiling) and will defer idle-only work until free.")
     busy_reason: Optional[StrictStr] = Field(default=None, description="BusyReason names why Busy is true (e.g. \"local_gpu_lock_held\" or \"gpu_utilization_high\"); omitted when the node is idle.", alias="busyReason")
     capabilities: Optional[List[StrictStr]] = Field(default=None, description="Capabilities is what this worker offers the org: \"studio.render\" when the node can render, \"engine.serve\" when it serves a model endpoint. A node advertises one only once it can honour it, so an absent list means a node that has dialed in but is not ready to serve any of them yet.")
+    composite_attestation_root: Optional[StrictStr] = Field(default=None, description="CompositeAttestationRoot is the 64-hex (32-byte) composite hardware attestation root per LP-5626.")
     cpu_model: Optional[StrictStr] = Field(default=None, description="CPUModel is the processor as the host names it (\"Apple M3 Max\"), for display.", alias="cpuModel")
     cpus: Optional[StrictInt] = Field(default=None, description="CPUs is the host's logical core count.")
     cuda: Optional[StrictStr] = Field(default=None, description="Cuda is the host's CUDA toolkit version. NVIDIA hosts report it.")
     driver: Optional[StrictStr] = Field(default=None, description="Driver is the host's NVIDIA kernel driver version — distinct from Cuda, and the one that bounds which CUDA versions can run on this box.")
     engine: Optional[ComputeEngineAdvertisement] = Field(default=None, description="Engine is the hanzo-engine model server this node runs, when it runs one (`hanzo link --serve-engine`). Absent means the node takes jobs but serves no model endpoint.")
     first_seen: Optional[StrictStr] = Field(default=None, description="FirstSeen is when this node first dialed in, RFC 3339 — the start of its presence record, which `hanzo unlink` ends.", alias="firstSeen")
+    gpu_busy: Optional[StrictBool] = Field(default=None, description="GPUBusy reports whether local GPU activity (training/eval/lock/utilization) is currently occupying the accelerator even when the worker accepts claims.", alias="gpuBusy")
+    gpu_busy_reason: Optional[StrictStr] = Field(default=None, description="GPUBusyReason names why GPUBusy is true.", alias="gpuBusyReason")
+    gpu_util: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="GPUUtil is the latest sampled GPU utilization percentage (0..100).", alias="gpuUtil")
     gpus: Optional[List[ComputeByoGPU]] = Field(default=None, description="GPUs are the accelerators the host found on itself. Empty is a real answer: a CPU-only machine can dial in and take non-GPU work.")
     hip: Optional[StrictStr] = Field(default=None, description="Hip is the host's HIP runtime version, the AMD counterpart to Cuda.")
     hostname: Optional[StrictStr] = Field(default=None, description="Hostname is what the host calls itself. It equals ID for any hostname already in the [a-z0-9-] alphabet, and differs when sanitizing had to change it.")
     id: Optional[StrictStr] = Field(default=None, description="ID is the node's id in the fleet — the sanitized hostname it registered under, which is also the `unit` its samples and its gpu-jobs lane key on. This is the id to use everywhere else on the compute surface.")
-    job_queue: Optional[StrictStr] = Field(default=None, description="JobQueue is the tasks NAMESPACE this worker claims render jobs out of — \"gpu-jobs\" unless `hanzo link` was pointed at another. Within it, a job aimed at this node alone rides the task-queue value \"gpu:<id>\".", alias="jobQueue")
+    job_queue: Optional[StrictStr] = Field(default=None, description="JobQueue is the tasks NAMESPACE this worker claims render jobs out of — \"gpu-jobs\" unless `hanzo link` was pointed at another. Within it, a job aimed at this node alone rides the task-queue value \"gpu:<device id>\", the id the device registry issued it.", alias="jobQueue")
     lanes: Optional[List[StrictStr]] = Field(default=None, description="Lanes are the Studio render lanes the node's engine can run now (image.zen, edit.qwen, video.wan, mesh, ...): advertised only when every weight file a lane loads is on the node, so a page offers a GPU card only where it renders.")
     last_heartbeat: Optional[StrictStr] = Field(default=None, description="LastHeartbeat is the most recent beat this node sent, RFC 3339. It is what Status is computed from, so a reader can check the judgement.", alias="lastHeartbeat")
     location: Optional[StrictStr] = Field(default=None, description="Location is always \"on-prem\" — a machine that dialed in has no cloud region, and inventing one would put it somewhere it is not.")
@@ -53,8 +60,10 @@ class ComputeByoWorker(BaseModel):
     provider: Optional[StrictStr] = Field(default=None, description="Provider is always \"byo\": this machine is the operator's, not one Hanzo provisioned. It exists so a fold into the machines/GPUs pages says which rows are rented and which are the customer's own.")
     rocm: Optional[StrictStr] = Field(default=None, description="Rocm is the host's ROCm version. AMD hosts report it; empty otherwise.")
     status: Optional[StrictStr] = Field(default=None, description="Status is \"online\" when the last heartbeat landed within 90s, else \"offline\" — so it is a fact about heartbeat freshness, not about the box being powered on. A worker that has never beaten reads offline.")
+    tee_tier: Optional[StrictStr] = Field(default=None, description="TeeTier classifies the worker's hardware confidential-computing attestation tier: confidential-tee-io, confidential-cc, confidential-cpu, public, or unattested.")
     version: Optional[StrictStr] = Field(default=None, description="Version is the `hanzo` CLI version running on the node. It is what to check when a worker is missing a field a newer registration reports.")
-    __properties: ClassVar[List[str]] = ["arch", "busy", "busyReason", "capabilities", "cpuModel", "cpus", "cuda", "driver", "engine", "firstSeen", "gpus", "hip", "hostname", "id", "jobQueue", "lanes", "lastHeartbeat", "location", "memory", "models", "os", "provider", "rocm", "status", "version"]
+    workload_classes: Optional[List[StrictStr]] = Field(default=None, description="WorkloadClasses lists supported workload classes advertised by this worker (e.g. confidential_inference, tee_training, tier0_edge).")
+    __properties: ClassVar[List[str]] = ["activeDevSessions", "activeResearchRuns", "arch", "attestation_ready", "busy", "busyReason", "capabilities", "composite_attestation_root", "cpuModel", "cpus", "cuda", "driver", "engine", "firstSeen", "gpuBusy", "gpuBusyReason", "gpuUtil", "gpus", "hip", "hostname", "id", "jobQueue", "lanes", "lastHeartbeat", "location", "memory", "models", "os", "provider", "rocm", "status", "tee_tier", "version", "workload_classes"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -124,16 +133,23 @@ class ComputeByoWorker(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
+            "activeDevSessions": obj.get("activeDevSessions"),
+            "activeResearchRuns": obj.get("activeResearchRuns"),
             "arch": obj.get("arch"),
+            "attestation_ready": obj.get("attestation_ready"),
             "busy": obj.get("busy"),
             "busyReason": obj.get("busyReason"),
             "capabilities": obj.get("capabilities"),
+            "composite_attestation_root": obj.get("composite_attestation_root"),
             "cpuModel": obj.get("cpuModel"),
             "cpus": obj.get("cpus"),
             "cuda": obj.get("cuda"),
             "driver": obj.get("driver"),
             "engine": ComputeEngineAdvertisement.from_dict(obj["engine"]) if obj.get("engine") is not None else None,
             "firstSeen": obj.get("firstSeen"),
+            "gpuBusy": obj.get("gpuBusy"),
+            "gpuBusyReason": obj.get("gpuBusyReason"),
+            "gpuUtil": obj.get("gpuUtil"),
             "gpus": [ComputeByoGPU.from_dict(_item) for _item in obj["gpus"]] if obj.get("gpus") is not None else None,
             "hip": obj.get("hip"),
             "hostname": obj.get("hostname"),
@@ -148,7 +164,9 @@ class ComputeByoWorker(BaseModel):
             "provider": obj.get("provider"),
             "rocm": obj.get("rocm"),
             "status": obj.get("status"),
-            "version": obj.get("version")
+            "tee_tier": obj.get("tee_tier"),
+            "version": obj.get("version"),
+            "workload_classes": obj.get("workload_classes")
         })
         return _obj
 

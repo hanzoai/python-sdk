@@ -16,17 +16,20 @@ from pydantic import validate_call, Field, StrictFloat, StrictStr, StrictInt
 from typing import Any, Dict, List, Optional, Tuple, Union
 from typing_extensions import Annotated
 
-from pydantic import Field, StrictInt, StrictStr
+from pydantic import Field, StrictBool, StrictInt, StrictStr
 from typing import Optional
 from typing_extensions import Annotated
 from hanzoai.cloud.models.crm_crm_ai_assist_in import CrmCrmAIAssistIn
 from hanzoai.cloud.models.crm_crm_ai_assist_out import CrmCrmAIAssistOut
 from hanzoai.cloud.models.crm_crm_analytics_out import CrmCrmAnalyticsOut
+from hanzoai.cloud.models.crm_crm_application import CrmCrmApplication
+from hanzoai.cloud.models.crm_crm_create_application_in import CrmCrmCreateApplicationIn
 from hanzoai.cloud.models.crm_crm_create_record_in import CrmCrmCreateRecordIn
 from hanzoai.cloud.models.crm_crm_delete_record_out import CrmCrmDeleteRecordOut
 from hanzoai.cloud.models.crm_crm_get_record_out import CrmCrmGetRecordOut
 from hanzoai.cloud.models.crm_crm_inbound_email_in import CrmCrmInboundEmailIn
 from hanzoai.cloud.models.crm_crm_inbound_email_out import CrmCrmInboundEmailOut
+from hanzoai.cloud.models.crm_crm_list_applications_out import CrmCrmListApplicationsOut
 from hanzoai.cloud.models.crm_crm_list_records_out import CrmCrmListRecordsOut
 from hanzoai.cloud.models.crm_crm_log_activity_in import CrmCrmLogActivityIn
 from hanzoai.cloud.models.crm_crm_log_activity_out import CrmCrmLogActivityOut
@@ -37,6 +40,7 @@ from hanzoai.cloud.models.crm_crm_move_deal_stage_out import CrmCrmMoveDealStage
 from hanzoai.cloud.models.crm_crm_objects_out import CrmCrmObjectsOut
 from hanzoai.cloud.models.crm_crm_record_out import CrmCrmRecordOut
 from hanzoai.cloud.models.crm_crm_search_out import CrmCrmSearchOut
+from hanzoai.cloud.models.crm_crm_update_application_in import CrmCrmUpdateApplicationIn
 from hanzoai.cloud.models.crm_crm_update_record_in import CrmCrmUpdateRecordIn
 
 from hanzoai.cloud.api_client import ApiClient, RequestSerialized
@@ -55,6 +59,281 @@ class CrmApi:
         if api_client is None:
             api_client = ApiClient.get_default()
         self.api_client = api_client
+
+
+    @validate_call
+    def create_crm_application(
+        self,
+        crm_crm_create_application_in: CrmCrmCreateApplicationIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> CrmCrmApplication:
+        """Create or upsert a Startup Program application in the caller's organization
+
+        Handles POST /v1/crm/applications.
+
+        :param crm_crm_create_application_in: (required)
+        :type crm_crm_create_application_in: CrmCrmCreateApplicationIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._create_crm_application_serialize(
+            crm_crm_create_application_in=crm_crm_create_application_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CrmCrmApplication",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def create_crm_application_with_http_info(
+        self,
+        crm_crm_create_application_in: CrmCrmCreateApplicationIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[CrmCrmApplication]:
+        """Create or upsert a Startup Program application in the caller's organization
+
+        Handles POST /v1/crm/applications.
+
+        :param crm_crm_create_application_in: (required)
+        :type crm_crm_create_application_in: CrmCrmCreateApplicationIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._create_crm_application_serialize(
+            crm_crm_create_application_in=crm_crm_create_application_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CrmCrmApplication",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def create_crm_application_without_preload_content(
+        self,
+        crm_crm_create_application_in: CrmCrmCreateApplicationIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Create or upsert a Startup Program application in the caller's organization
+
+        Handles POST /v1/crm/applications.
+
+        :param crm_crm_create_application_in: (required)
+        :type crm_crm_create_application_in: CrmCrmCreateApplicationIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._create_crm_application_serialize(
+            crm_crm_create_application_in=crm_crm_create_application_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CrmCrmApplication",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _create_crm_application_serialize(
+        self,
+        crm_crm_create_application_in,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if crm_crm_create_application_in is not None:
+            _body_params = crm_crm_create_application_in
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/crm/applications',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
 
 
     @validate_call
@@ -903,6 +1182,7 @@ class CrmApi:
     def get_crm_analytics(
         self,
         pipeline: Annotated[Optional[StrictStr], Field(description="Pipeline optionally limits deal stage breakdowns to \"sales\" or \"fundraising\" (empty returns both).")] = None,
+        refresh: Annotated[Optional[StrictBool], Field(description="Refresh bypasses the 30-second analytics TTL cache when true.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -918,10 +1198,12 @@ class CrmApi:
     ) -> CrmCrmAnalyticsOut:
         """Compute CRM pipeline, win rate, entity, task, and outreach funnel analytics
 
-        Computes live CRM pipeline, win rate, entity, task, and outreach metrics from Base.
+        Computes live CRM pipeline, win rate, entity, task, and outreach metrics from Base, caching snapshots per org/pipeline for 30s with singleflight coalescing and write invalidation.
 
         :param pipeline: Pipeline optionally limits deal stage breakdowns to \"sales\" or \"fundraising\" (empty returns both).
         :type pipeline: str
+        :param refresh: Refresh bypasses the 30-second analytics TTL cache when true.
+        :type refresh: bool
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -946,6 +1228,7 @@ class CrmApi:
 
         _param = self._get_crm_analytics_serialize(
             pipeline=pipeline,
+            refresh=refresh,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -970,6 +1253,7 @@ class CrmApi:
     def get_crm_analytics_with_http_info(
         self,
         pipeline: Annotated[Optional[StrictStr], Field(description="Pipeline optionally limits deal stage breakdowns to \"sales\" or \"fundraising\" (empty returns both).")] = None,
+        refresh: Annotated[Optional[StrictBool], Field(description="Refresh bypasses the 30-second analytics TTL cache when true.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -985,10 +1269,12 @@ class CrmApi:
     ) -> ApiResponse[CrmCrmAnalyticsOut]:
         """Compute CRM pipeline, win rate, entity, task, and outreach funnel analytics
 
-        Computes live CRM pipeline, win rate, entity, task, and outreach metrics from Base.
+        Computes live CRM pipeline, win rate, entity, task, and outreach metrics from Base, caching snapshots per org/pipeline for 30s with singleflight coalescing and write invalidation.
 
         :param pipeline: Pipeline optionally limits deal stage breakdowns to \"sales\" or \"fundraising\" (empty returns both).
         :type pipeline: str
+        :param refresh: Refresh bypasses the 30-second analytics TTL cache when true.
+        :type refresh: bool
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -1013,6 +1299,7 @@ class CrmApi:
 
         _param = self._get_crm_analytics_serialize(
             pipeline=pipeline,
+            refresh=refresh,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -1037,6 +1324,7 @@ class CrmApi:
     def get_crm_analytics_without_preload_content(
         self,
         pipeline: Annotated[Optional[StrictStr], Field(description="Pipeline optionally limits deal stage breakdowns to \"sales\" or \"fundraising\" (empty returns both).")] = None,
+        refresh: Annotated[Optional[StrictBool], Field(description="Refresh bypasses the 30-second analytics TTL cache when true.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1052,10 +1340,12 @@ class CrmApi:
     ) -> RESTResponseType:
         """Compute CRM pipeline, win rate, entity, task, and outreach funnel analytics
 
-        Computes live CRM pipeline, win rate, entity, task, and outreach metrics from Base.
+        Computes live CRM pipeline, win rate, entity, task, and outreach metrics from Base, caching snapshots per org/pipeline for 30s with singleflight coalescing and write invalidation.
 
         :param pipeline: Pipeline optionally limits deal stage breakdowns to \"sales\" or \"fundraising\" (empty returns both).
         :type pipeline: str
+        :param refresh: Refresh bypasses the 30-second analytics TTL cache when true.
+        :type refresh: bool
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -1080,6 +1370,7 @@ class CrmApi:
 
         _param = self._get_crm_analytics_serialize(
             pipeline=pipeline,
+            refresh=refresh,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -1099,6 +1390,7 @@ class CrmApi:
     def _get_crm_analytics_serialize(
         self,
         pipeline,
+        refresh,
         _request_auth,
         _content_type,
         _headers,
@@ -1125,6 +1417,10 @@ class CrmApi:
             
             _query_params.append(('pipeline', pipeline))
             
+        if refresh is not None:
+            
+            _query_params.append(('refresh', refresh))
+            
         # process the header parameters
         # process the form parameters
         # process the body parameter
@@ -1148,6 +1444,268 @@ class CrmApi:
         return self.api_client.param_serialize(
             method='GET',
             resource_path='/v1/crm/analytics',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_crm_application(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the Base record ID of the application.")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> CrmCrmApplication:
+        """Get a single Startup Program application by ID
+
+        Handles GET /v1/crm/applications/:id.
+
+        :param id: ID is the Base record ID of the application. (required)
+        :type id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_crm_application_serialize(
+            id=id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CrmCrmApplication",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_crm_application_with_http_info(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the Base record ID of the application.")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[CrmCrmApplication]:
+        """Get a single Startup Program application by ID
+
+        Handles GET /v1/crm/applications/:id.
+
+        :param id: ID is the Base record ID of the application. (required)
+        :type id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_crm_application_serialize(
+            id=id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CrmCrmApplication",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_crm_application_without_preload_content(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the Base record ID of the application.")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Get a single Startup Program application by ID
+
+        Handles GET /v1/crm/applications/:id.
+
+        :param id: ID is the Base record ID of the application. (required)
+        :type id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_crm_application_serialize(
+            id=id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CrmCrmApplication",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_crm_application_serialize(
+        self,
+        id,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if id is not None:
+            _path_params['id'] = id
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/crm/applications/{id}',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
@@ -1750,6 +2308,355 @@ class CrmApi:
 
 
     @validate_call
+    def list_crm_applications(
+        self,
+        stage: Annotated[Optional[StrictStr], Field(description="Stage optionally filters by pipeline stage (applied, screening, accepted, rejected).")] = None,
+        tier1: Annotated[Optional[StrictStr], Field(description="Tier1 optionally filters by tier-1 backing (\"true\" or \"false\").")] = None,
+        search: Annotated[Optional[StrictStr], Field(description="Search optionally filters across company, contact_name, emails, and role.")] = None,
+        sort: Annotated[Optional[StrictStr], Field(description="Sort is an optional Base sort expression (defaults to \"-created\").")] = None,
+        page: Annotated[Optional[StrictInt], Field(description="Page is the 1-based page number (default 1).")] = None,
+        per_page: Annotated[Optional[StrictInt], Field(description="PerPage is the page size (default 50, max 200).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> CrmCrmListApplicationsOut:
+        """List Startup Program and accelerator applications for the caller's organization
+
+        Handles GET /v1/crm/applications.
+
+        :param stage: Stage optionally filters by pipeline stage (applied, screening, accepted, rejected).
+        :type stage: str
+        :param tier1: Tier1 optionally filters by tier-1 backing (\"true\" or \"false\").
+        :type tier1: str
+        :param search: Search optionally filters across company, contact_name, emails, and role.
+        :type search: str
+        :param sort: Sort is an optional Base sort expression (defaults to \"-created\").
+        :type sort: str
+        :param page: Page is the 1-based page number (default 1).
+        :type page: int
+        :param per_page: PerPage is the page size (default 50, max 200).
+        :type per_page: int
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._list_crm_applications_serialize(
+            stage=stage,
+            tier1=tier1,
+            search=search,
+            sort=sort,
+            page=page,
+            per_page=per_page,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CrmCrmListApplicationsOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def list_crm_applications_with_http_info(
+        self,
+        stage: Annotated[Optional[StrictStr], Field(description="Stage optionally filters by pipeline stage (applied, screening, accepted, rejected).")] = None,
+        tier1: Annotated[Optional[StrictStr], Field(description="Tier1 optionally filters by tier-1 backing (\"true\" or \"false\").")] = None,
+        search: Annotated[Optional[StrictStr], Field(description="Search optionally filters across company, contact_name, emails, and role.")] = None,
+        sort: Annotated[Optional[StrictStr], Field(description="Sort is an optional Base sort expression (defaults to \"-created\").")] = None,
+        page: Annotated[Optional[StrictInt], Field(description="Page is the 1-based page number (default 1).")] = None,
+        per_page: Annotated[Optional[StrictInt], Field(description="PerPage is the page size (default 50, max 200).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[CrmCrmListApplicationsOut]:
+        """List Startup Program and accelerator applications for the caller's organization
+
+        Handles GET /v1/crm/applications.
+
+        :param stage: Stage optionally filters by pipeline stage (applied, screening, accepted, rejected).
+        :type stage: str
+        :param tier1: Tier1 optionally filters by tier-1 backing (\"true\" or \"false\").
+        :type tier1: str
+        :param search: Search optionally filters across company, contact_name, emails, and role.
+        :type search: str
+        :param sort: Sort is an optional Base sort expression (defaults to \"-created\").
+        :type sort: str
+        :param page: Page is the 1-based page number (default 1).
+        :type page: int
+        :param per_page: PerPage is the page size (default 50, max 200).
+        :type per_page: int
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._list_crm_applications_serialize(
+            stage=stage,
+            tier1=tier1,
+            search=search,
+            sort=sort,
+            page=page,
+            per_page=per_page,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CrmCrmListApplicationsOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def list_crm_applications_without_preload_content(
+        self,
+        stage: Annotated[Optional[StrictStr], Field(description="Stage optionally filters by pipeline stage (applied, screening, accepted, rejected).")] = None,
+        tier1: Annotated[Optional[StrictStr], Field(description="Tier1 optionally filters by tier-1 backing (\"true\" or \"false\").")] = None,
+        search: Annotated[Optional[StrictStr], Field(description="Search optionally filters across company, contact_name, emails, and role.")] = None,
+        sort: Annotated[Optional[StrictStr], Field(description="Sort is an optional Base sort expression (defaults to \"-created\").")] = None,
+        page: Annotated[Optional[StrictInt], Field(description="Page is the 1-based page number (default 1).")] = None,
+        per_page: Annotated[Optional[StrictInt], Field(description="PerPage is the page size (default 50, max 200).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """List Startup Program and accelerator applications for the caller's organization
+
+        Handles GET /v1/crm/applications.
+
+        :param stage: Stage optionally filters by pipeline stage (applied, screening, accepted, rejected).
+        :type stage: str
+        :param tier1: Tier1 optionally filters by tier-1 backing (\"true\" or \"false\").
+        :type tier1: str
+        :param search: Search optionally filters across company, contact_name, emails, and role.
+        :type search: str
+        :param sort: Sort is an optional Base sort expression (defaults to \"-created\").
+        :type sort: str
+        :param page: Page is the 1-based page number (default 1).
+        :type page: int
+        :param per_page: PerPage is the page size (default 50, max 200).
+        :type per_page: int
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._list_crm_applications_serialize(
+            stage=stage,
+            tier1=tier1,
+            search=search,
+            sort=sort,
+            page=page,
+            per_page=per_page,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CrmCrmListApplicationsOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _list_crm_applications_serialize(
+        self,
+        stage,
+        tier1,
+        search,
+        sort,
+        page,
+        per_page,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        if stage is not None:
+            
+            _query_params.append(('stage', stage))
+            
+        if tier1 is not None:
+            
+            _query_params.append(('tier1', tier1))
+            
+        if search is not None:
+            
+            _query_params.append(('search', search))
+            
+        if sort is not None:
+            
+            _query_params.append(('sort', sort))
+            
+        if page is not None:
+            
+            _query_params.append(('page', page))
+            
+        if per_page is not None:
+            
+            _query_params.append(('perPage', per_page))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/crm/applications',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
     def list_crm_objects(
         self,
         _request_timeout: Union[
@@ -2006,6 +2913,7 @@ class CrmApi:
         page: Annotated[Optional[StrictInt], Field(description="Page is the 1-based page number (defaults to 1).")] = None,
         per_page: Annotated[Optional[StrictInt], Field(description="PerPage is the maximum number of records per page (default 30, max 200).")] = None,
         expand: Annotated[Optional[StrictStr], Field(description="Expand is an optional comma-separated list of relation fields to expand.")] = None,
+        skip_total: Annotated[Optional[StrictBool], Field(description="SkipTotal skips the total-count query when true so large collections paginate faster.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -2037,6 +2945,8 @@ class CrmApi:
         :type per_page: int
         :param expand: Expand is an optional comma-separated list of relation fields to expand.
         :type expand: str
+        :param skip_total: SkipTotal skips the total-count query when true so large collections paginate faster.
+        :type skip_total: bool
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -2067,6 +2977,7 @@ class CrmApi:
             page=page,
             per_page=per_page,
             expand=expand,
+            skip_total=skip_total,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -2097,6 +3008,7 @@ class CrmApi:
         page: Annotated[Optional[StrictInt], Field(description="Page is the 1-based page number (defaults to 1).")] = None,
         per_page: Annotated[Optional[StrictInt], Field(description="PerPage is the maximum number of records per page (default 30, max 200).")] = None,
         expand: Annotated[Optional[StrictStr], Field(description="Expand is an optional comma-separated list of relation fields to expand.")] = None,
+        skip_total: Annotated[Optional[StrictBool], Field(description="SkipTotal skips the total-count query when true so large collections paginate faster.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -2128,6 +3040,8 @@ class CrmApi:
         :type per_page: int
         :param expand: Expand is an optional comma-separated list of relation fields to expand.
         :type expand: str
+        :param skip_total: SkipTotal skips the total-count query when true so large collections paginate faster.
+        :type skip_total: bool
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -2158,6 +3072,7 @@ class CrmApi:
             page=page,
             per_page=per_page,
             expand=expand,
+            skip_total=skip_total,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -2188,6 +3103,7 @@ class CrmApi:
         page: Annotated[Optional[StrictInt], Field(description="Page is the 1-based page number (defaults to 1).")] = None,
         per_page: Annotated[Optional[StrictInt], Field(description="PerPage is the maximum number of records per page (default 30, max 200).")] = None,
         expand: Annotated[Optional[StrictStr], Field(description="Expand is an optional comma-separated list of relation fields to expand.")] = None,
+        skip_total: Annotated[Optional[StrictBool], Field(description="SkipTotal skips the total-count query when true so large collections paginate faster.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -2219,6 +3135,8 @@ class CrmApi:
         :type per_page: int
         :param expand: Expand is an optional comma-separated list of relation fields to expand.
         :type expand: str
+        :param skip_total: SkipTotal skips the total-count query when true so large collections paginate faster.
+        :type skip_total: bool
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -2249,6 +3167,7 @@ class CrmApi:
             page=page,
             per_page=per_page,
             expand=expand,
+            skip_total=skip_total,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -2274,6 +3193,7 @@ class CrmApi:
         page,
         per_page,
         expand,
+        skip_total,
         _request_auth,
         _content_type,
         _headers,
@@ -2321,6 +3241,10 @@ class CrmApi:
         if expand is not None:
             
             _query_params.append(('expand', expand))
+            
+        if skip_total is not None:
+            
+            _query_params.append(('skip_total', skip_total))
             
         # process the header parameters
         # process the form parameters
@@ -3498,6 +4422,296 @@ class CrmApi:
         return self.api_client.param_serialize(
             method='GET',
             resource_path='/v1/crm/search',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def update_crm_application(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the Base record ID of the application.")],
+        crm_crm_update_application_in: CrmCrmUpdateApplicationIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> CrmCrmApplication:
+        """Update a Startup Program application or advance its pipeline stage
+
+        Handles PATCH /v1/crm/applications/:id.
+
+        :param id: ID is the Base record ID of the application. (required)
+        :type id: str
+        :param crm_crm_update_application_in: (required)
+        :type crm_crm_update_application_in: CrmCrmUpdateApplicationIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._update_crm_application_serialize(
+            id=id,
+            crm_crm_update_application_in=crm_crm_update_application_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CrmCrmApplication",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def update_crm_application_with_http_info(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the Base record ID of the application.")],
+        crm_crm_update_application_in: CrmCrmUpdateApplicationIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[CrmCrmApplication]:
+        """Update a Startup Program application or advance its pipeline stage
+
+        Handles PATCH /v1/crm/applications/:id.
+
+        :param id: ID is the Base record ID of the application. (required)
+        :type id: str
+        :param crm_crm_update_application_in: (required)
+        :type crm_crm_update_application_in: CrmCrmUpdateApplicationIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._update_crm_application_serialize(
+            id=id,
+            crm_crm_update_application_in=crm_crm_update_application_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CrmCrmApplication",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def update_crm_application_without_preload_content(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the Base record ID of the application.")],
+        crm_crm_update_application_in: CrmCrmUpdateApplicationIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Update a Startup Program application or advance its pipeline stage
+
+        Handles PATCH /v1/crm/applications/:id.
+
+        :param id: ID is the Base record ID of the application. (required)
+        :type id: str
+        :param crm_crm_update_application_in: (required)
+        :type crm_crm_update_application_in: CrmCrmUpdateApplicationIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._update_crm_application_serialize(
+            id=id,
+            crm_crm_update_application_in=crm_crm_update_application_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CrmCrmApplication",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _update_crm_application_serialize(
+        self,
+        id,
+        crm_crm_update_application_in,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if id is not None:
+            _path_params['id'] = id
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if crm_crm_update_application_in is not None:
+            _body_params = crm_crm_update_application_in
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='PATCH',
+            resource_path='/v1/crm/applications/{id}',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,

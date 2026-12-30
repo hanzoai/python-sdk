@@ -27,12 +27,11 @@ class ProviderGithubCreateRepoReq(BaseModel):
     ProviderGithubCreateRepoReq
     """ # noqa: E501
     description: Optional[StrictStr] = Field(default=None, description="Description is an optional short description shown on GitHub.")
-    link_repo: Optional[StrictStr] = Field(default=None, description="LinkRepoCamel is an optional camelCase alias for link_repo.", alias="linkRepo")
     link_repo: Optional[StrictStr] = Field(default=None, description="LinkRepo is an optional Hanzo Git repository name in the caller's org; when set, the new GitHub repository's clone URL is registered as an outbound mirror target on that Hanzo Git repository so commits sync immediately.")
     name: Optional[StrictStr] = Field(default=None, description="Name is the repository name to create on GitHub. Required.")
     org: Optional[StrictStr] = Field(default=None, description="Org is the GitHub organization login to create the repository under. Omit to create under the caller's connected personal GitHub account.")
     private: Optional[StrictBool] = Field(default=None, description="Private creates a private repository when true; defaults to false (public).")
-    __properties: ClassVar[List[str]] = ["description", "linkRepo", "link_repo", "name", "org", "private"]
+    __properties: ClassVar[List[str]] = ["description", "link_repo", "name", "org", "private"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -86,7 +85,6 @@ class ProviderGithubCreateRepoReq(BaseModel):
 
         _obj = cls.model_validate({
             "description": obj.get("description"),
-            "linkRepo": obj.get("linkRepo"),
             "link_repo": obj.get("link_repo"),
             "name": obj.get("name"),
             "org": obj.get("org"),

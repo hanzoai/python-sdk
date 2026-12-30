@@ -27,11 +27,13 @@ class BillingRaiseIn(BaseModel):
     """
     BillingRaiseIn
     """ # noqa: E501
+    client_ref: Optional[StrictStr] = Field(default=None, description="ClientRef is the caller's own reference for the invoice (at most 128 characters), stored on the invoice and matched by GET /v1/billing/invoices?clientRef=. Appended last for ZAP wire.", alias="clientRef")
     currency: Optional[StrictStr] = Field(default=None, description="Currency is the ISO 4217 code, lower-cased. Empty means usd.")
     customer_email: Optional[StrictStr] = Field(default=None, description="CustomerEmail is where the invoice is sent. Optional.", alias="customerEmail")
+    idempotency_key: Optional[StrictStr] = Field(default=None, description="IdempotencyKey names this act. The same key with the same invoice answers the invoice first raised and raises nothing; the same key with another invoice is refused 409. Appended last for ZAP wire.", alias="idempotencyKey")
     lines: Optional[List[BillingInvoiceLine]] = Field(default=None, description="Lines are the charges. The invoice subtotal and amount due are COMPUTED from these — there is no total field to send, because a total that disagreed with its own lines would bill a number nobody could derive.")
     user_id: Optional[StrictStr] = Field(default=None, description="UserID identifies the customer being billed, within the caller's own org. Required — an invoice with no addressee is not an invoice.", alias="userId")
-    __properties: ClassVar[List[str]] = ["currency", "customerEmail", "lines", "userId"]
+    __properties: ClassVar[List[str]] = ["clientRef", "currency", "customerEmail", "idempotencyKey", "lines", "userId"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -91,8 +93,10 @@ class BillingRaiseIn(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
+            "clientRef": obj.get("clientRef"),
             "currency": obj.get("currency"),
             "customerEmail": obj.get("customerEmail"),
+            "idempotencyKey": obj.get("idempotencyKey"),
             "lines": [BillingInvoiceLine.from_dict(_item) for _item in obj["lines"]] if obj.get("lines") is not None else None,
             "userId": obj.get("userId")
         })

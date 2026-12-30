@@ -31,7 +31,6 @@ class O11yWechatConfig(BaseModel):
     notifier_config: Optional[O11yNotifierConfig] = Field(default=None, alias="NotifierConfig")
     agent_id: Optional[StrictStr] = None
     api_secret: Optional[Any] = None
-    api_secret_file: Optional[StrictStr] = None
     api_url: Optional[Any] = None
     corp_id: Optional[StrictStr] = None
     http_config: Optional[O11yHTTPClientConfig] = None
@@ -40,7 +39,7 @@ class O11yWechatConfig(BaseModel):
     to_party: Optional[StrictStr] = None
     to_tag: Optional[StrictStr] = None
     to_user: Optional[StrictStr] = None
-    __properties: ClassVar[List[str]] = ["NotifierConfig", "agent_id", "api_secret", "api_secret_file", "api_url", "corp_id", "http_config", "message", "message_type", "to_party", "to_tag", "to_user"]
+    __properties: ClassVar[List[str]] = ["NotifierConfig", "agent_id", "api_secret", "api_url", "corp_id", "http_config", "message", "message_type", "to_party", "to_tag", "to_user"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -112,7 +111,6 @@ class O11yWechatConfig(BaseModel):
             "NotifierConfig": O11yNotifierConfig.from_dict(obj["NotifierConfig"]) if obj.get("NotifierConfig") is not None else None,
             "agent_id": obj.get("agent_id"),
             "api_secret": obj.get("api_secret"),
-            "api_secret_file": obj.get("api_secret_file"),
             "api_url": obj.get("api_url"),
             "corp_id": obj.get("corp_id"),
             "http_config": O11yHTTPClientConfig.from_dict(obj["http_config"]) if obj.get("http_config") is not None else None,

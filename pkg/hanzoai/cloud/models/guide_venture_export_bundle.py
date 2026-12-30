@@ -31,8 +31,7 @@ class GuideVentureExportBundle(BaseModel):
     actions: Optional[List[GuideActionRecord]] = Field(default=None, description="Actions are the Business AI action ledger rows recorded inside the venture's isolated store.")
     playbook_version: Optional[StrictStr] = Field(default=None, description="PlaybookVersion is the enrolled curriculum version at export time.", alias="playbookVersion")
     steps: Optional[List[GuideStepView]] = Field(default=None, description="Steps are the venture's checklist steps with their recorded states at export time.")
-    venture_org: Optional[StrictStr] = Field(default=None, description="VentureOrg is the isolated venture organization identifier.", alias="ventureOrg")
-    __properties: ClassVar[List[str]] = ["actions", "playbookVersion", "steps", "ventureOrg"]
+    __properties: ClassVar[List[str]] = ["actions", "playbookVersion", "steps"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -101,8 +100,7 @@ class GuideVentureExportBundle(BaseModel):
         _obj = cls.model_validate({
             "actions": [GuideActionRecord.from_dict(_item) for _item in obj["actions"]] if obj.get("actions") is not None else None,
             "playbookVersion": obj.get("playbookVersion"),
-            "steps": [GuideStepView.from_dict(_item) for _item in obj["steps"]] if obj.get("steps") is not None else None,
-            "ventureOrg": obj.get("ventureOrg")
+            "steps": [GuideStepView.from_dict(_item) for _item in obj["steps"]] if obj.get("steps") is not None else None
         })
         return _obj
 

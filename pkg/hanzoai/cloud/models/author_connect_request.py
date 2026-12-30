@@ -28,7 +28,7 @@ class AuthorConnectRequest(BaseModel):
     """ # noqa: E501
     github_login: Optional[StrictStr] = Field(default=None, description="GithubLogin is the account to link. Used only when IAM holds no linked account for the provider — a linked account is stronger proof and always wins.", alias="githubLogin")
     login: Optional[StrictStr] = Field(default=None, description="Login is the provider-neutral alias for GithubLogin, preferred when both are sent.")
-    provider: Optional[StrictStr] = Field(default=None, description="Provider is the forge to enrol with: github (the default) or gitlab.")
+    provider: Optional[StrictStr] = Field(default=None, description="Provider is Hanzo Factory to enrol with: github (the default) or gitlab.")
     __properties: ClassVar[List[str]] = ["githubLogin", "login", "provider"]
 
     model_config = ConfigDict(

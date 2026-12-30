@@ -30,8 +30,13 @@ class BillingTierBalance(BaseModel):
     currency: Optional[StrictStr] = None
     daily_remaining: Optional[StrictInt] = Field(default=None, alias="dailyRemaining")
     effective_available: Optional[StrictInt] = Field(default=None, alias="effectiveAvailable")
+    granted_available: Optional[StrictInt] = Field(default=None, description="Appended last for the ZAP wire: exact separation of granted credit vs prepaid cash, floored total matching /v1/billing/balance, and exact unrounded decimal USD strings.", alias="grantedAvailable")
+    granted_available_usd: Optional[StrictStr] = Field(default=None, alias="grantedAvailableUsd")
     prepaid_available: Optional[StrictInt] = Field(default=None, alias="prepaidAvailable")
-    __properties: ClassVar[List[str]] = ["creditsRemaining", "currency", "dailyRemaining", "effectiveAvailable", "prepaidAvailable"]
+    prepaid_available_usd: Optional[StrictStr] = Field(default=None, alias="prepaidAvailableUsd")
+    total_available: Optional[StrictInt] = Field(default=None, alias="totalAvailable")
+    total_available_usd: Optional[StrictStr] = Field(default=None, alias="totalAvailableUsd")
+    __properties: ClassVar[List[str]] = ["creditsRemaining", "currency", "dailyRemaining", "effectiveAvailable", "grantedAvailable", "grantedAvailableUsd", "prepaidAvailable", "prepaidAvailableUsd", "totalAvailable", "totalAvailableUsd"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -88,7 +93,12 @@ class BillingTierBalance(BaseModel):
             "currency": obj.get("currency"),
             "dailyRemaining": obj.get("dailyRemaining"),
             "effectiveAvailable": obj.get("effectiveAvailable"),
-            "prepaidAvailable": obj.get("prepaidAvailable")
+            "grantedAvailable": obj.get("grantedAvailable"),
+            "grantedAvailableUsd": obj.get("grantedAvailableUsd"),
+            "prepaidAvailable": obj.get("prepaidAvailable"),
+            "prepaidAvailableUsd": obj.get("prepaidAvailableUsd"),
+            "totalAvailable": obj.get("totalAvailable"),
+            "totalAvailableUsd": obj.get("totalAvailableUsd")
         })
         return _obj
 

@@ -19,6 +19,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt
 from typing import Any, ClassVar, Dict, List, Optional, Union
+from hanzoai.cloud.models.crm_crm_channel_metric import CrmCrmChannelMetric
 from hanzoai.cloud.models.crm_crm_outreach_funnel import CrmCrmOutreachFunnel
 from hanzoai.cloud.models.crm_crm_pipeline_summary import CrmCrmPipelineSummary
 from hanzoai.cloud.models.crm_crm_task_metrics import CrmCrmTaskMetrics
@@ -29,15 +30,18 @@ class CrmCrmAnalyticsOut(BaseModel):
     """
     CrmCrmAnalyticsOut
     """ # noqa: E501
+    activities_count: Optional[StrictInt] = Field(default=None, description="ActivitiesCount is the total number of outreach and timeline activities across all channels.")
     candidates_count: Optional[StrictInt] = Field(default=None, description="CandidatesCount is the total number of hiring candidates in the organization's CRM.")
+    channels: Optional[List[CrmCrmChannelMetric]] = Field(default=None, description="Channels breaks down recorded activities across every active outreach channel.")
     companies_count: Optional[StrictInt] = Field(default=None, description="CompaniesCount is the total number of companies in the organization's CRM.")
+    inbound_count: Optional[StrictInt] = Field(default=None, description="InboundCount is the total number of inbound replies and form/order events (direction=\"in\").")
     opportunities_count: Optional[StrictInt] = Field(default=None, description="OpportunitiesCount is the total number of opportunities across included pipelines.")
     outreach: Optional[CrmCrmOutreachFunnel] = Field(default=None, description="Outreach summarizes the outbound email/outreach funnel across people.")
     people_count: Optional[StrictInt] = Field(default=None, description="PeopleCount is the total number of people in the organization's CRM.")
     pipelines: Optional[List[CrmCrmPipelineSummary]] = Field(default=None, description="Pipelines breaks down deal count, dollar amount, and win rate per pipeline and stage.")
     tasks: Optional[CrmCrmTaskMetrics] = Field(default=None, description="Tasks summarizes open, overdue, and completed tasks.")
     win_rate: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="WinRate is the overall closed win rate across included pipelines.")
-    __properties: ClassVar[List[str]] = ["candidates_count", "companies_count", "opportunities_count", "outreach", "people_count", "pipelines", "tasks", "win_rate"]
+    __properties: ClassVar[List[str]] = ["activities_count", "candidates_count", "channels", "companies_count", "inbound_count", "opportunities_count", "outreach", "people_count", "pipelines", "tasks", "win_rate"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -78,6 +82,13 @@ class CrmCrmAnalyticsOut(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of each item in channels (list)
+        _items = []
+        if self.channels:
+            for _item_channels in self.channels:
+                if _item_channels:
+                    _items.append(_item_channels.to_dict())
+            _dict['channels'] = _items
         # override the default output from pydantic by calling `to_dict()` of outreach
         if self.outreach:
             _dict['outreach'] = self.outreach.to_dict()
@@ -103,8 +114,11 @@ class CrmCrmAnalyticsOut(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
+            "activities_count": obj.get("activities_count"),
             "candidates_count": obj.get("candidates_count"),
+            "channels": [CrmCrmChannelMetric.from_dict(_item) for _item in obj["channels"]] if obj.get("channels") is not None else None,
             "companies_count": obj.get("companies_count"),
+            "inbound_count": obj.get("inbound_count"),
             "opportunities_count": obj.get("opportunities_count"),
             "outreach": CrmCrmOutreachFunnel.from_dict(obj["outreach"]) if obj.get("outreach") is not None else None,
             "people_count": obj.get("people_count"),

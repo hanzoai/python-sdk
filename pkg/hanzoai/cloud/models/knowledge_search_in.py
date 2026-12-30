@@ -30,7 +30,10 @@ class KnowledgeSearchIn(BaseModel):
     limit: Optional[StrictInt] = Field(default=None, description="Limit bounds the hits returned. Default 10, maximum 50.")
     project: Optional[StrictStr] = Field(default=None, description="Project narrows retrieval to one project scope.")
     query: Optional[StrictStr] = Field(default=None, description="Query is the natural-language question. Required.")
-    __properties: ClassVar[List[str]] = ["doctypes", "limit", "project", "query"]
+    run_id: Optional[StrictStr] = Field(default=None, description="RunID optionally correlates the O11y memory provenance span with a Hanzo Science run.")
+    session_id: Optional[StrictStr] = Field(default=None, description="SessionID optionally records recalled hits into session_memory_injections and binds them into recall_receipt.")
+    trace_id: Optional[StrictStr] = Field(default=None, description="TraceID optionally correlates the O11y memory provenance span with an active trace.")
+    __properties: ClassVar[List[str]] = ["doctypes", "limit", "project", "query", "run_id", "session_id", "trace_id"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -86,7 +89,10 @@ class KnowledgeSearchIn(BaseModel):
             "doctypes": obj.get("doctypes"),
             "limit": obj.get("limit"),
             "project": obj.get("project"),
-            "query": obj.get("query")
+            "query": obj.get("query"),
+            "run_id": obj.get("run_id"),
+            "session_id": obj.get("session_id"),
+            "trace_id": obj.get("trace_id")
         })
         return _obj
 

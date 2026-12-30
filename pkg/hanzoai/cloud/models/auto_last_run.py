@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from typing import Optional, Set
 from typing_extensions import Self
@@ -28,9 +28,11 @@ class AutoLastRun(BaseModel):
     """ # noqa: E501
     at: Optional[StrictStr] = None
     id: Optional[StrictStr] = None
+    mode: Optional[StrictStr] = Field(default=None, description="Mode is the execution mode the run used: plan or build.")
+    plan_only: Optional[StrictBool] = Field(default=None, description="PlanOnly is true when the run only proposed changes and executed none.", alias="planOnly")
     status: Optional[StrictStr] = Field(default=None, description="Status is succeeded, failed, running or queued.")
     summary: Optional[StrictStr] = None
-    __properties: ClassVar[List[str]] = ["at", "id", "status", "summary"]
+    __properties: ClassVar[List[str]] = ["at", "id", "mode", "planOnly", "status", "summary"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -85,6 +87,8 @@ class AutoLastRun(BaseModel):
         _obj = cls.model_validate({
             "at": obj.get("at"),
             "id": obj.get("id"),
+            "mode": obj.get("mode"),
+            "planOnly": obj.get("planOnly"),
             "status": obj.get("status"),
             "summary": obj.get("summary")
         })

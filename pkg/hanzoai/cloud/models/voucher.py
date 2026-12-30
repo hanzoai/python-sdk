@@ -30,9 +30,10 @@ class Voucher(BaseModel):
     description: Optional[StrictStr] = None
     legs: Optional[List[Leg]] = None
     posting_at: Optional[StrictStr] = Field(default=None, alias="postingAt")
+    ref: Optional[StrictStr] = None
     source_id: Optional[StrictStr] = Field(default=None, alias="sourceId")
     source_kind: Optional[StrictStr] = Field(default=None, alias="sourceKind")
-    __properties: ClassVar[List[str]] = ["description", "legs", "postingAt", "sourceId", "sourceKind"]
+    __properties: ClassVar[List[str]] = ["description", "legs", "postingAt", "ref", "sourceId", "sourceKind"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -95,6 +96,7 @@ class Voucher(BaseModel):
             "description": obj.get("description"),
             "legs": [Leg.from_dict(_item) for _item in obj["legs"]] if obj.get("legs") is not None else None,
             "postingAt": obj.get("postingAt"),
+            "ref": obj.get("ref"),
             "sourceId": obj.get("sourceId"),
             "sourceKind": obj.get("sourceKind")
         })

@@ -29,7 +29,7 @@ class CaptableCaptableEquityPlan(BaseModel):
     board_approval_date: Optional[StrictStr] = Field(default=None, description="BoardApprovalDate is the ISO date the board approved the plan.", alias="boardApprovalDate")
     comments: Optional[StrictStr] = Field(default=None, description="Comments is free-form notes on the plan.")
     created_at: Optional[StrictInt] = Field(default=None, description="CreatedAt is when the plan was recorded, in unix milliseconds.", alias="createdAt")
-    default_cancellaton_behavior: Optional[StrictStr] = Field(default=None, description="DefaultCancellatonBehavior is what happens to cancelled grants, RETIRE or RETURN_TO_POOL. The key is spelled as the cap-table wire spells it.", alias="defaultCancellatonBehavior")
+    default_cancellaton_behavior: Optional[StrictStr] = Field(default=None, description="DefaultCancellatonBehavior is what happens to cancelled grants: RETIRE, RETURN_TO_POOL, HOLD_AS_CAPITAL_STOCK or DEFINED_PER_PLAN_SECURITY. The key is spelled as the cap-table wire spells it.", alias="defaultCancellatonBehavior")
     id: Optional[StrictStr] = Field(default=None, description="ID is the equity plan id.")
     initial_shares_reserved: Optional[StrictInt] = Field(default=None, description="InitialSharesReserved is how many shares the plan reserves.", alias="initialSharesReserved")
     name: Optional[StrictStr] = Field(default=None, description="Name is the plan name, e.g. \"2026 Stock Option Plan\".")

@@ -30,9 +30,10 @@ class FinanceVoucher(BaseModel):
     description: Optional[StrictStr] = Field(default=None, description="Description is the human line for the event, e.g. the vendor a bill came from.")
     legs: Optional[List[FinanceLeg]] = Field(default=None, description="Legs are the sides of the posting. They must balance: Σdebit == Σcredit, give or take the 2¢ round-off allowance.")
     posting_at: Optional[StrictStr] = Field(default=None, description="PostingAt is the RFC3339 instant the event posts at — the time every statement window filters on.", alias="postingAt")
+    ref: Optional[StrictStr] = Field(default=None, description="Ref is the REFERENCE the source event carries — for a commerce entry, the ledger row's own Ref (the idempotency key of the act it records, or \"reverse:<entry id>\", \"refund:<ref>\", \"return:<ref>\" for the act that undoes one). It is what a per-reference contribution read (contribution.go) groups vouchers by. Empty when the source carries none; it never takes part in the idempotency key.")
     source_id: Optional[StrictStr] = Field(default=None, description="SourceID is the source event's own id within that namespace. Together with SourceKind it is the key that makes a repeat posting a no-op.", alias="sourceId")
     source_kind: Optional[StrictStr] = Field(default=None, description="SourceKind is the idempotency namespace naming what booked this, e.g. \"scan\".", alias="sourceKind")
-    __properties: ClassVar[List[str]] = ["description", "legs", "postingAt", "sourceId", "sourceKind"]
+    __properties: ClassVar[List[str]] = ["description", "legs", "postingAt", "ref", "sourceId", "sourceKind"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -95,6 +96,7 @@ class FinanceVoucher(BaseModel):
             "description": obj.get("description"),
             "legs": [FinanceLeg.from_dict(_item) for _item in obj["legs"]] if obj.get("legs") is not None else None,
             "postingAt": obj.get("postingAt"),
+            "ref": obj.get("ref"),
             "sourceId": obj.get("sourceId"),
             "sourceKind": obj.get("sourceKind")
         })

@@ -21,7 +21,6 @@ from pydantic import BaseModel, ConfigDict, Field, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from hanzoai.cloud.models.o11y_http_client_config import O11yHTTPClientConfig
 from hanzoai.cloud.models.o11y_notifier_config import O11yNotifierConfig
-from hanzoai.cloud.models.o11y_sig_v4_config import O11ySigV4Config
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -35,11 +34,10 @@ class O11ySNSConfig(BaseModel):
     http_config: Optional[O11yHTTPClientConfig] = None
     message: Optional[StrictStr] = None
     phone_number: Optional[StrictStr] = None
-    sigv4: Optional[O11ySigV4Config] = None
     subject: Optional[StrictStr] = None
     target_arn: Optional[StrictStr] = None
     topic_arn: Optional[StrictStr] = None
-    __properties: ClassVar[List[str]] = ["NotifierConfig", "api_url", "attributes", "http_config", "message", "phone_number", "sigv4", "subject", "target_arn", "topic_arn"]
+    __properties: ClassVar[List[str]] = ["NotifierConfig", "api_url", "attributes", "http_config", "message", "phone_number", "subject", "target_arn", "topic_arn"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -86,9 +84,6 @@ class O11ySNSConfig(BaseModel):
         # override the default output from pydantic by calling `to_dict()` of http_config
         if self.http_config:
             _dict['http_config'] = self.http_config.to_dict()
-        # override the default output from pydantic by calling `to_dict()` of sigv4
-        if self.sigv4:
-            _dict['sigv4'] = self.sigv4.to_dict()
         return _dict
 
     @classmethod
@@ -107,7 +102,6 @@ class O11ySNSConfig(BaseModel):
             "http_config": O11yHTTPClientConfig.from_dict(obj["http_config"]) if obj.get("http_config") is not None else None,
             "message": obj.get("message"),
             "phone_number": obj.get("phone_number"),
-            "sigv4": O11ySigV4Config.from_dict(obj["sigv4"]) if obj.get("sigv4") is not None else None,
             "subject": obj.get("subject"),
             "target_arn": obj.get("target_arn"),
             "topic_arn": obj.get("topic_arn")

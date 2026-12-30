@@ -26,26 +26,40 @@ class TaskIssueView(BaseModel):
     """
     TaskIssueView
     """ # noqa: E501
-    assignee: Optional[StrictStr] = Field(default=None, description="Assignee is who holds the work — an IAM username, or the login of the FIRST assignee when a forge issue has several. Absent when nobody holds it, which is exactly the state a claim needs.")
+    approval_id: Optional[StrictStr] = Field(default=None, description="ApprovalID is the consumed approval identifier for a gated stage checkpoint.")
+    approval_receipt_id: Optional[StrictStr] = Field(default=None, description="ApprovalReceiptID is the server-signed approval consumption receipt identifier.")
+    assignee: Optional[StrictStr] = Field(default=None, description="Assignee is who holds the work — an IAM username, or the login of the FIRST assignee when Hanzo Factory issue has several. Absent when nobody holds it, which is exactly the state a claim needs.")
+    checkpoint_digest: Optional[StrictStr] = Field(default=None, description="CheckpointDigest is the deterministic checkpoint digest recorded for this stage.")
+    comms_receipt_id: Optional[StrictStr] = Field(default=None, description="CommsReceiptID is the communications delivery receipt identifier, when sent.")
+    completed_at: Optional[StrictStr] = Field(default=None, description="CompletedAt is the RFC 3339 UTC timestamp when a durable checkpoint completed.")
+    contract_receipt_id: Optional[StrictStr] = Field(default=None, description="ContractReceiptID is the e-signature envelope receipt identifier, when created.")
     created_at: Optional[StrictInt] = Field(default=None, description="CreatedAt is when the item was opened, in unix seconds. 0 when the source gave no parseable timestamp.", alias="createdAt")
     description: Optional[StrictStr] = Field(default=None, description="Description is the body, markdown as its author wrote it. Absent when empty.")
-    due_at: Optional[StrictInt] = Field(default=None, description="DueAt is when the work is due, in unix seconds; absent means no due date. A forge row takes it from its MILESTONE's due date, since a forge issue has no deadline of its own. Never before StartAt, and never past 2200-01-01.", alias="dueAt")
+    due_at: Optional[StrictInt] = Field(default=None, description="DueAt is when the work is due, in unix seconds; absent means no due date. A Factory row takes it from its MILESTONE's due date, since Hanzo Factory issue has no deadline of its own. Never before StartAt, and never past 2200-01-01.", alias="dueAt")
     ext_ref: Optional[StrictStr] = Field(default=None, description="ExtRef anchors the item to something outside the task — a mirrored issue (\"github:owner/repo#123\"), a pushed PR branch, or a record on another plane. It is the idempotency key the mirror upsert matches on. Absent when the item has no external origin.", alias="extRef")
-    id: Optional[StrictStr] = Field(default=None, description="ID is the work item's opaque handle, and it is NOT how you address it — ProjectKey plus Number is. Its shape says which source answered: a forge issue's is the forge's own numeric id in decimal, an index row's a minted \"issue_\" id.")
-    identifier: Optional[StrictStr] = Field(default=None, description="Identifier is the human handle, \"<key>#<number>\" — the board and the number on it, joined. ONE spelling whichever source answered, because a list where forge rows read cli#1 and index rows read OPS-3 is two products in one list.")
+    flow_run_id: Optional[StrictStr] = Field(default=None, description="FlowRunID is the authoritative flow run identifier bound to a durable checkpoint issue.")
+    id: Optional[StrictStr] = Field(default=None, description="ID is the work item's opaque handle, and it is NOT how you address it — ProjectKey plus Number is. Its shape says which source answered: a Factory issue's is Hanzo Factory's own numeric id in decimal, an index row's a minted \"issue_\" id.")
+    idempotency_key: Optional[StrictStr] = Field(default=None, description="IdempotencyKey is the stage-level idempotency key bound to this checkpoint.")
+    identifier: Optional[StrictStr] = Field(default=None, description="Identifier is the human handle, \"<key>#<number>\" — the board and the number on it, joined. ONE spelling whichever source answered, because a list where Factory rows read cli#1 and index rows read OPS-3 is two products in one list.")
     kind: Optional[StrictStr] = Field(default=None, description="Kind is what the item IS: issue, pr or epic. Set once at create and never changed, so a row does not migrate between surfaces. Deliberately not \"task\" — that word is the async plane (contract.go).")
     labels: Optional[List[StrictStr]] = Field(default=None, description="Labels are the item's remaining tags, with the status and priority labels lifted OUT — a column that stayed here would render twice, once as the card's column and once as a chip on the card. Always present; empty is [].")
-    number: Optional[StrictInt] = Field(default=None, description="Number is the item's number ON ITS BOARD, from 1 and monotonic there — the forge's own issue number for a forge row, allocated inside the create transaction for an index row so it cannot race. Unique per board, never across the org.")
-    priority: Optional[StrictStr] = Field(default=None, description="Priority is urgent, high, medium, low or none. Also a label on a forge row. Never empty: \"none\" when nothing names one, so callers compare a value rather than test for absence.")
-    project_key: Optional[StrictStr] = Field(default=None, description="ProjectKey is the board this item is on: the repository name for a forge issue, the index board's key otherwise. With Number it is the item's address in every other route.", alias="projectKey")
+    num: Optional[StrictInt] = Field(default=None, description="Num mirrors Number on durable checkpoint responses for callers that read `num`.")
+    number: Optional[StrictInt] = Field(default=None, description="Number is the item's number ON ITS BOARD, from 1 and monotonic there — Hanzo Factory's own issue number for a Factory row, allocated inside the create transaction for an index row so it cannot race. Unique per board, never across the org.")
+    opportunity_id: Optional[StrictStr] = Field(default=None, description="OpportunityID is the opportunity identifier bound to a durable checkpoint issue.")
+    org_id: Optional[StrictStr] = Field(default=None, description="OrgID is the validated tenant org owning a durable checkpoint issue.")
+    payload_hash: Optional[StrictStr] = Field(default=None, description="PayloadHash is the canonical stage payload digest recorded for this checkpoint.")
+    priority: Optional[StrictStr] = Field(default=None, description="Priority is urgent, high, medium, low or none. Also a label on Hanzo Factory row. Never empty: \"none\" when nothing names one, so callers compare a value rather than test for absence.")
+    project_key: Optional[StrictStr] = Field(default=None, description="ProjectKey is the board this item is on: the repository name for Hanzo Factory issue, the index board's key otherwise. With Number it is the item's address in every other route.", alias="projectKey")
     repo: Optional[StrictStr] = Field(default=None, description="Repo is the git repository the item is bound to, so a repository's Issues and PRs tabs are filters over this one table. Absent when the item is not repo-bound.")
     source: Optional[StrictStr] = Field(default=None, description="Source is which surface OPENED it: team, git, crm, helpdesk, cms or agent. Also set once. It is the ORIGIN, not the subject — source=helpdesk is an engineering issue opened from a support escalation, not a support ticket.")
-    start_at: Optional[StrictInt] = Field(default=None, description="StartAt is when the work starts, in unix seconds; absent means unscheduled. A forge row takes it from when the issue was opened, but only once the issue has a due date — an interval needs both ends.", alias="startAt")
-    status: Optional[StrictStr] = Field(default=None, description="Status is the board column: backlog, todo, in_progress, done or canceled, and nothing else. On a forge row it is read off a LABEL, so relabelling in the forge web UI moves the card here and vice versa — and a CLOSED forge issue reads done whatever its labels say. Never empty: \"backlog\" when nothing names a column.")
+    stage: Optional[StrictStr] = Field(default=None, description="Stage is the workflow stage name recorded on a durable checkpoint issue.")
+    start_at: Optional[StrictInt] = Field(default=None, description="StartAt is when the work starts, in unix seconds; absent means unscheduled. Hanzo Factory row takes it from when the issue was opened, but only once the issue has a due date — an interval needs both ends.", alias="startAt")
+    status: Optional[StrictStr] = Field(default=None, description="Status is the board column: backlog, todo, in_progress, done or canceled, and nothing else. On Hanzo Factory row it is read off a LABEL, so relabelling in the Factory web UI moves the card here and vice versa — and a CLOSED Factory issue reads done whatever its labels say. Never empty: \"backlog\" when nothing names a column.")
     title: Optional[StrictStr] = Field(default=None, description="Title is the item's one-line summary.")
     updated_at: Optional[StrictInt] = Field(default=None, description="UpdatedAt is when it last changed, in unix seconds.", alias="updatedAt")
-    url: Optional[StrictStr] = Field(default=None, description="URL is where a person reads the item: its page on the forge or on GitHub. Absent for an index row, which has no page of its own.")
-    __properties: ClassVar[List[str]] = ["assignee", "createdAt", "description", "dueAt", "extRef", "id", "identifier", "kind", "labels", "number", "priority", "projectKey", "repo", "source", "startAt", "status", "title", "updatedAt", "url"]
+    url: Optional[StrictStr] = Field(default=None, description="URL is where a person reads the item: its page on Hanzo Factory or on GitHub. Absent for an index row, which has no page of its own.")
+    workflow_id: Optional[StrictStr] = Field(default=None, description="WorkflowID is the workflow identifier bound to a durable checkpoint issue.")
+    __properties: ClassVar[List[str]] = ["approval_id", "approval_receipt_id", "assignee", "checkpoint_digest", "comms_receipt_id", "completed_at", "contract_receipt_id", "createdAt", "description", "dueAt", "extRef", "flow_run_id", "id", "idempotency_key", "identifier", "kind", "labels", "num", "number", "opportunity_id", "org_id", "payload_hash", "priority", "projectKey", "repo", "source", "stage", "startAt", "status", "title", "updatedAt", "url", "workflow_id"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -98,25 +112,39 @@ class TaskIssueView(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
+            "approval_id": obj.get("approval_id"),
+            "approval_receipt_id": obj.get("approval_receipt_id"),
             "assignee": obj.get("assignee"),
+            "checkpoint_digest": obj.get("checkpoint_digest"),
+            "comms_receipt_id": obj.get("comms_receipt_id"),
+            "completed_at": obj.get("completed_at"),
+            "contract_receipt_id": obj.get("contract_receipt_id"),
             "createdAt": obj.get("createdAt"),
             "description": obj.get("description"),
             "dueAt": obj.get("dueAt"),
             "extRef": obj.get("extRef"),
+            "flow_run_id": obj.get("flow_run_id"),
             "id": obj.get("id"),
+            "idempotency_key": obj.get("idempotency_key"),
             "identifier": obj.get("identifier"),
             "kind": obj.get("kind"),
             "labels": obj.get("labels"),
+            "num": obj.get("num"),
             "number": obj.get("number"),
+            "opportunity_id": obj.get("opportunity_id"),
+            "org_id": obj.get("org_id"),
+            "payload_hash": obj.get("payload_hash"),
             "priority": obj.get("priority"),
             "projectKey": obj.get("projectKey"),
             "repo": obj.get("repo"),
             "source": obj.get("source"),
+            "stage": obj.get("stage"),
             "startAt": obj.get("startAt"),
             "status": obj.get("status"),
             "title": obj.get("title"),
             "updatedAt": obj.get("updatedAt"),
-            "url": obj.get("url")
+            "url": obj.get("url"),
+            "workflow_id": obj.get("workflow_id")
         })
         return _obj
 

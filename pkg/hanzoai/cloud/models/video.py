@@ -47,6 +47,7 @@ class Video(BaseModel):
     labels: Optional[List[Label]] = None
     lesson: Optional[StrictStr] = None
     name: Optional[StrictStr] = None
+    organization: Optional[StrictStr] = None
     owner: Optional[StrictStr] = None
     play_auth: Optional[StrictStr] = Field(default=None, alias="playAuth")
     remarks: Optional[List[Remark]] = None
@@ -70,7 +71,7 @@ class Video(BaseModel):
     video_id: Optional[StrictStr] = Field(default=None, alias="videoId")
     video_length: Optional[StrictStr] = Field(default=None, alias="videoLength")
     word_count_map: Optional[Dict[str, StrictInt]] = Field(default=None, alias="wordCountMap")
-    __properties: ClassVar[List[str]] = ["audioUrl", "class", "coverUrl", "createdTime", "dataUrl", "dataUrls", "description", "displayName", "downloadUrl", "editMode", "excellentCount", "grade", "grade2", "isPublic", "keywords", "labelCount", "labels", "lesson", "name", "owner", "playAuth", "remarks", "remarks2", "reviewState", "school", "segmentCount", "segments", "stage", "state", "subject", "tag", "tagOnPause", "task1", "task2", "task3", "template", "topic", "type", "unit", "videoId", "videoLength", "wordCountMap"]
+    __properties: ClassVar[List[str]] = ["audioUrl", "class", "coverUrl", "createdTime", "dataUrl", "dataUrls", "description", "displayName", "downloadUrl", "editMode", "excellentCount", "grade", "grade2", "isPublic", "keywords", "labelCount", "labels", "lesson", "name", "organization", "owner", "playAuth", "remarks", "remarks2", "reviewState", "school", "segmentCount", "segments", "stage", "state", "subject", "tag", "tagOnPause", "task1", "task2", "task3", "template", "topic", "type", "unit", "videoId", "videoLength", "wordCountMap"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -170,6 +171,7 @@ class Video(BaseModel):
             "labels": [Label.from_dict(_item) for _item in obj["labels"]] if obj.get("labels") is not None else None,
             "lesson": obj.get("lesson"),
             "name": obj.get("name"),
+            "organization": obj.get("organization"),
             "owner": obj.get("owner"),
             "playAuth": obj.get("playAuth"),
             "remarks": [Remark.from_dict(_item) for _item in obj["remarks"]] if obj.get("remarks") is not None else None,

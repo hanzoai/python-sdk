@@ -29,14 +29,16 @@ class AgentTargetReq(BaseModel):
     AgentTargetReq
     """ # noqa: E501
     capacity: Optional[StrictStr] = Field(default=None, description="Capacity is a human summary of the machine's size, up to 256 characters. Prose only; a scheduler reads Spec.")
+    device_id: Optional[StrictStr] = Field(default=None, description="DeviceID names the /v1/devices record this machine is. A new one must be a device the caller linked (403 otherwise; 503 when the registry cannot be asked); the one a re-linked row already records is not asked about again. Omit it to leave a re-linked row's alone.", alias="deviceId")
     host: Optional[StrictStr] = Field(default=None, description="Host is the hostname sessions on this machine will report. It is what makes a re-link IDEMPOTENT: the same (org, host, owner) refreshes the existing row and answers 200, while a request with no host always creates a new target and answers 201. It never adopts a row owned by somebody else.")
+    instructions_hash: Optional[StrictStr] = Field(default=None, description="InstructionsHash is the optional digest of the machine's active local instructions (AGENTS.md / CLAUDE.md), up to 128 characters.", alias="instructionsHash")
     kind: Optional[StrictStr] = Field(default=None, description="Kind is laptop | cloud | gpu | cluster | machine. Empty registers a `machine`; anything outside the five is a 400.")
     label: Optional[StrictStr] = Field(default=None, description="Label is the name to show for this machine, up to 128 characters. REQUIRED — it is the only field here a person reads.")
     metrics: Optional[AgentMetrics] = Field(default=None, description="Metrics is a live sample, and sending one IS A HEARTBEAT: it refreshes the row and starts the 90-second liveness window, and it is appended to the fleet series as one point. Its own `at` is ignored — the server stamps the time, so a client can never age or backdate its own machine. Omit it to register a machine without claiming it is alive.")
     spec: Optional[AgentSpec] = Field(default=None, description="Spec is the machine's static capability — os, arch, cores, RAM, accelerators. Every field is bounded on write and at most 32 accelerators are accepted, so what comes back may be clamped. Omit it for a destination nothing probes.")
     status: Optional[StrictStr] = Field(default=None, description="Status is online | offline | draining. Empty registers `online`. It states INTENT — a heartbeat is what decides whether an online machine is actually reachable, so declaring online does not make it so.")
     terminal: Optional[StrictStr] = Field(default=None, description="Terminal is the https URL this machine's live terminal is published at. Optional: omit it to leave the stored one alone, send \"\" to clear it (the link is ending). The server stamps the time, and the terminal shows on the machine only while the machine beats and restates it within the 90-second window.")
-    __properties: ClassVar[List[str]] = ["capacity", "host", "kind", "label", "metrics", "spec", "status", "terminal"]
+    __properties: ClassVar[List[str]] = ["capacity", "deviceId", "host", "instructionsHash", "kind", "label", "metrics", "spec", "status", "terminal"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -96,7 +98,9 @@ class AgentTargetReq(BaseModel):
 
         _obj = cls.model_validate({
             "capacity": obj.get("capacity"),
+            "deviceId": obj.get("deviceId"),
             "host": obj.get("host"),
+            "instructionsHash": obj.get("instructionsHash"),
             "kind": obj.get("kind"),
             "label": obj.get("label"),
             "metrics": AgentMetrics.from_dict(obj["metrics"]) if obj.get("metrics") is not None else None,

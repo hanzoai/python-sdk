@@ -29,18 +29,18 @@ class GitActivityRepo(BaseModel):
     active30: Optional[StrictBool] = Field(default=None, description="Active30 is whether it has a commit in the last 30 days.")
     commits: Optional[StrictInt] = Field(default=None, description="Commits is its distinct commits in the window.")
     description: Optional[StrictStr] = Field(default=None, description="Description is the repository's own.")
-    forge: Optional[StrictStr] = Field(default=None, description="Forge is its page on the forge.")
+    forge: Optional[StrictStr] = Field(default=None, description="Forge is its page on Hanzo Factory.")
     fork: Optional[StrictBool] = Field(default=None, description="Fork is whether GitHub calls it a fork.")
     github: Optional[StrictStr] = Field(default=None, description="GitHub is its page on GitHub when GitHub publishes it.")
     group: Optional[StrictStr] = Field(default=None, description="Group is the group that owns the org.")
     last: Optional[StrictStr] = Field(default=None, description="Last is its newest commit time, RFC 3339 UTC; empty when none in the window.")
     merges: Optional[StrictInt] = Field(default=None, description="Merges is how many of those are merges.")
-    mirror: Optional[StrictBool] = Field(default=None, description="Mirror is whether the forge pulls it from github.com.")
+    mirror: Optional[StrictBool] = Field(default=None, description="Mirror is whether Hanzo Factory pulls it from github.com.")
     months: Optional[List[StrictInt]] = Field(default=None, description="Months is Commits per calendar month, oldest first, one per entry of the document's Months.")
     org: Optional[StrictStr] = Field(default=None, description="Org is the org that holds it.")
     ours: Optional[StrictInt] = Field(default=None, description="Ours is how many of those the estate's people authored.")
     repo: Optional[StrictStr] = Field(default=None, description="Repo is org/name.")
-    stars: Optional[StrictInt] = Field(default=None, description="Stars is its stars on the forge.")
+    stars: Optional[StrictInt] = Field(default=None, description="Stars is its stars on Hanzo Factory.")
     __properties: ClassVar[List[str]] = ["active30", "commits", "description", "forge", "fork", "github", "group", "last", "merges", "mirror", "months", "org", "ours", "repo", "stars"]
 
     model_config = ConfigDict(

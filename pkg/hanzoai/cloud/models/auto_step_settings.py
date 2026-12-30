@@ -28,10 +28,10 @@ class AutoStepSettings(BaseModel):
     """ # noqa: E501
     action_name: Optional[StrictStr] = Field(default=None, alias="actionName")
     input: Optional[Dict[str, Any]] = None
-    piece_name: Optional[StrictStr] = Field(default=None, alias="pieceName")
-    piece_version: Optional[StrictStr] = Field(default=None, alias="pieceVersion")
+    plugin_name: Optional[StrictStr] = Field(default=None, alias="pluginName")
+    plugin_version: Optional[StrictStr] = Field(default=None, alias="pluginVersion")
     trigger_name: Optional[StrictStr] = Field(default=None, alias="triggerName")
-    __properties: ClassVar[List[str]] = ["actionName", "input", "pieceName", "pieceVersion", "triggerName"]
+    __properties: ClassVar[List[str]] = ["actionName", "input", "pluginName", "pluginVersion", "triggerName"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -86,8 +86,8 @@ class AutoStepSettings(BaseModel):
         _obj = cls.model_validate({
             "actionName": obj.get("actionName"),
             "input": obj.get("input"),
-            "pieceName": obj.get("pieceName"),
-            "pieceVersion": obj.get("pieceVersion"),
+            "pluginName": obj.get("pluginName"),
+            "pluginVersion": obj.get("pluginVersion"),
             "triggerName": obj.get("triggerName")
         })
         return _obj

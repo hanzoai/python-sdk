@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from hanzoai.cloud.models.auto_post_result import AutoPostResult
 from typing import Optional, Set
@@ -31,12 +31,14 @@ class AutoAutomationRun(BaseModel):
     draft: Optional[StrictStr] = Field(default=None, description="Draft is the post the agent wrote, for an automation that posts; empty otherwise.")
     finished: Optional[StrictStr] = None
     id: Optional[StrictStr] = None
+    mode: Optional[StrictStr] = Field(default=None, description="Mode is the execution mode the run used: plan or build.")
     outputs: Optional[List[StrictStr]] = Field(default=None, description="Outputs are the Library items the run made: its answer, kept as a document. Never null.")
+    plan_only: Optional[StrictBool] = Field(default=None, description="PlanOnly is true when the run only proposed changes and executed none.", alias="planOnly")
     posts: Optional[List[AutoPostResult]] = Field(default=None, description="Posts are where it went: one per account, its link or the platform's reason it did not go. Never null.")
     status: Optional[StrictStr] = Field(default=None, description="Status is succeeded, failed, running, queued, review for a post waiting for its person to post or discard it, skipped for a start that found the previous run still going, or refused for a run whose person is no longer a member of the org.")
     summary: Optional[StrictStr] = Field(default=None, description="Summary is one line on how it went.")
     transcript: Optional[StrictStr] = Field(default=None, description="Transcript opens the run's Dev run; null when it started none.")
-    __properties: ClassVar[List[str]] = ["at", "draft", "finished", "id", "outputs", "posts", "status", "summary", "transcript"]
+    __properties: ClassVar[List[str]] = ["at", "draft", "finished", "id", "mode", "outputs", "planOnly", "posts", "status", "summary", "transcript"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -100,7 +102,9 @@ class AutoAutomationRun(BaseModel):
             "draft": obj.get("draft"),
             "finished": obj.get("finished"),
             "id": obj.get("id"),
+            "mode": obj.get("mode"),
             "outputs": obj.get("outputs"),
+            "planOnly": obj.get("planOnly"),
             "posts": [AutoPostResult.from_dict(_item) for _item in obj["posts"]] if obj.get("posts") is not None else None,
             "status": obj.get("status"),
             "summary": obj.get("summary"),

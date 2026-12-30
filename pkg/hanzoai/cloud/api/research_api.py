@@ -16,8 +16,8 @@ from pydantic import validate_call, Field, StrictFloat, StrictStr, StrictInt
 from typing import Any, Dict, List, Optional, Tuple, Union
 from typing_extensions import Annotated
 
-from pydantic import Field, StrictInt, StrictStr
-from typing import Optional
+from pydantic import Field, StrictBool, StrictFloat, StrictInt, StrictStr
+from typing import Optional, Union
 from typing_extensions import Annotated
 from hanzoai.cloud.models.get_research_runs200_response import GetResearchRuns200Response
 from hanzoai.cloud.models.research_action import ResearchAction
@@ -27,11 +27,14 @@ from hanzoai.cloud.models.research_artifacts_out import ResearchArtifactsOut
 from hanzoai.cloud.models.research_authorize_in import ResearchAuthorizeIn
 from hanzoai.cloud.models.research_benchmark_batch import ResearchBenchmarkBatch
 from hanzoai.cloud.models.research_benchmarks_out import ResearchBenchmarksOut
+from hanzoai.cloud.models.research_candidate_act_in import ResearchCandidateActIn
+from hanzoai.cloud.models.research_candidate_status_out import ResearchCandidateStatusOut
 from hanzoai.cloud.models.research_candidates_out import ResearchCandidatesOut
 from hanzoai.cloud.models.research_claims_out import ResearchClaimsOut
 from hanzoai.cloud.models.research_commitment import ResearchCommitment
 from hanzoai.cloud.models.research_commitments_out import ResearchCommitmentsOut
 from hanzoai.cloud.models.research_comparison import ResearchComparison
+from hanzoai.cloud.models.research_correlate_out import ResearchCorrelateOut
 from hanzoai.cloud.models.research_decision import ResearchDecision
 from hanzoai.cloud.models.research_decisions_out import ResearchDecisionsOut
 from hanzoai.cloud.models.research_dependents_out import ResearchDependentsOut
@@ -40,6 +43,8 @@ from hanzoai.cloud.models.research_evaluations_out import ResearchEvaluationsOut
 from hanzoai.cloud.models.research_evidence import ResearchEvidence
 from hanzoai.cloud.models.research_evidence_out import ResearchEvidenceOut
 from hanzoai.cloud.models.research_evolution_candidate import ResearchEvolutionCandidate
+from hanzoai.cloud.models.research_expected_run_batch import ResearchExpectedRunBatch
+from hanzoai.cloud.models.research_expected_runs_out import ResearchExpectedRunsOut
 from hanzoai.cloud.models.research_experiment_versions_out import ResearchExperimentVersionsOut
 from hanzoai.cloud.models.research_experiments_out import ResearchExperimentsOut
 from hanzoai.cloud.models.research_grant_out import ResearchGrantOut
@@ -48,23 +53,31 @@ from hanzoai.cloud.models.research_hypotheses_out import ResearchHypothesesOut
 from hanzoai.cloud.models.research_hypothesis_record import ResearchHypothesisRecord
 from hanzoai.cloud.models.research_ingest_out import ResearchIngestOut
 from hanzoai.cloud.models.research_ingest_request import ResearchIngestRequest
+from hanzoai.cloud.models.research_live_scientist import ResearchLiveScientist
+from hanzoai.cloud.models.research_live_scientists_out import ResearchLiveScientistsOut
 from hanzoai.cloud.models.research_paper_batch import ResearchPaperBatch
 from hanzoai.cloud.models.research_papers_out import ResearchPapersOut
 from hanzoai.cloud.models.research_projects_out import ResearchProjectsOut
+from hanzoai.cloud.models.research_promotions_out import ResearchPromotionsOut
 from hanzoai.cloud.models.research_qualify_candidate_in import ResearchQualifyCandidateIn
+from hanzoai.cloud.models.research_receipts_out import ResearchReceiptsOut
 from hanzoai.cloud.models.research_record_batch import ResearchRecordBatch
 from hanzoai.cloud.models.research_regression_record import ResearchRegressionRecord
 from hanzoai.cloud.models.research_regressions_out import ResearchRegressionsOut
 from hanzoai.cloud.models.research_replicate_claim_in import ResearchReplicateClaimIn
 from hanzoai.cloud.models.research_research_artifact import ResearchResearchArtifact
 from hanzoai.cloud.models.research_research_claim import ResearchResearchClaim
+from hanzoai.cloud.models.research_research_summary import ResearchResearchSummary
 from hanzoai.cloud.models.research_research_totals import ResearchResearchTotals
 from hanzoai.cloud.models.research_retract_in import ResearchRetractIn
 from hanzoai.cloud.models.research_run_batch import ResearchRunBatch
+from hanzoai.cloud.models.research_scientist_heartbeat_in import ResearchScientistHeartbeatIn
 from hanzoai.cloud.models.research_standard_manifest import ResearchStandardManifest
 from hanzoai.cloud.models.research_studies_out import ResearchStudiesOut
 from hanzoai.cloud.models.research_study_batch import ResearchStudyBatch
 from hanzoai.cloud.models.research_sysml_in import ResearchSysmlIn
+from hanzoai.cloud.models.research_verify_in import ResearchVerifyIn
+from hanzoai.cloud.models.research_verify_out import ResearchVerifyOut
 from hanzoai.cloud.models.research_xp_out import ResearchXpOut
 
 from hanzoai.cloud.api_client import ApiClient, RequestSerialized
@@ -1844,12 +1857,345 @@ class ResearchApi:
 
 
     @validate_call
+    def get_research_candidates_status(
+        self,
+        project: Annotated[Optional[StrictStr], Field(description="Project narrows to one project within the caller org. Empty reads all projects.")] = None,
+        family: Annotated[Optional[StrictStr], Field(description="Family narrows to one normalized model family (e.g. \"zen6\", \"zen7\", \"zen8\").")] = None,
+        status: Annotated[Optional[StrictStr], Field(description="Status narrows to a candidate lifecycle status or derived readiness (\"qualified\", \"in_gate\", \"blocked\", \"promoted\").")] = None,
+        id: Annotated[Optional[StrictStr], Field(description="ID narrows to one candidate by candidate_id.")] = None,
+        max_receipt_age_hours: Annotated[Optional[StrictInt], Field(description="MaxReceiptAgeHours overrides the receipt freshness window in hours (default 72).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ResearchCandidateStatusOut:
+        """Returns the structured 12-gate release matrix, lineage provenance, stale-receipt diagnostics, joined live GPU jobs (from /v1/workflow gpu-jobs), and ordered path_to_qualified for every canonical EvolutionCandidate in the caller's organization.
+
+        Returns the structured 12-gate release matrix, lineage provenance, stale-receipt diagnostics, joined live GPU jobs (from /v1/workflow gpu-jobs), and ordered path_to_qualified for every canonical EvolutionCandidate in the caller's organization.
+
+        :param project: Project narrows to one project within the caller org. Empty reads all projects.
+        :type project: str
+        :param family: Family narrows to one normalized model family (e.g. \"zen6\", \"zen7\", \"zen8\").
+        :type family: str
+        :param status: Status narrows to a candidate lifecycle status or derived readiness (\"qualified\", \"in_gate\", \"blocked\", \"promoted\").
+        :type status: str
+        :param id: ID narrows to one candidate by candidate_id.
+        :type id: str
+        :param max_receipt_age_hours: MaxReceiptAgeHours overrides the receipt freshness window in hours (default 72).
+        :type max_receipt_age_hours: int
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_research_candidates_status_serialize(
+            project=project,
+            family=family,
+            status=status,
+            id=id,
+            max_receipt_age_hours=max_receipt_age_hours,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ResearchCandidateStatusOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_research_candidates_status_with_http_info(
+        self,
+        project: Annotated[Optional[StrictStr], Field(description="Project narrows to one project within the caller org. Empty reads all projects.")] = None,
+        family: Annotated[Optional[StrictStr], Field(description="Family narrows to one normalized model family (e.g. \"zen6\", \"zen7\", \"zen8\").")] = None,
+        status: Annotated[Optional[StrictStr], Field(description="Status narrows to a candidate lifecycle status or derived readiness (\"qualified\", \"in_gate\", \"blocked\", \"promoted\").")] = None,
+        id: Annotated[Optional[StrictStr], Field(description="ID narrows to one candidate by candidate_id.")] = None,
+        max_receipt_age_hours: Annotated[Optional[StrictInt], Field(description="MaxReceiptAgeHours overrides the receipt freshness window in hours (default 72).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ResearchCandidateStatusOut]:
+        """Returns the structured 12-gate release matrix, lineage provenance, stale-receipt diagnostics, joined live GPU jobs (from /v1/workflow gpu-jobs), and ordered path_to_qualified for every canonical EvolutionCandidate in the caller's organization.
+
+        Returns the structured 12-gate release matrix, lineage provenance, stale-receipt diagnostics, joined live GPU jobs (from /v1/workflow gpu-jobs), and ordered path_to_qualified for every canonical EvolutionCandidate in the caller's organization.
+
+        :param project: Project narrows to one project within the caller org. Empty reads all projects.
+        :type project: str
+        :param family: Family narrows to one normalized model family (e.g. \"zen6\", \"zen7\", \"zen8\").
+        :type family: str
+        :param status: Status narrows to a candidate lifecycle status or derived readiness (\"qualified\", \"in_gate\", \"blocked\", \"promoted\").
+        :type status: str
+        :param id: ID narrows to one candidate by candidate_id.
+        :type id: str
+        :param max_receipt_age_hours: MaxReceiptAgeHours overrides the receipt freshness window in hours (default 72).
+        :type max_receipt_age_hours: int
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_research_candidates_status_serialize(
+            project=project,
+            family=family,
+            status=status,
+            id=id,
+            max_receipt_age_hours=max_receipt_age_hours,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ResearchCandidateStatusOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_research_candidates_status_without_preload_content(
+        self,
+        project: Annotated[Optional[StrictStr], Field(description="Project narrows to one project within the caller org. Empty reads all projects.")] = None,
+        family: Annotated[Optional[StrictStr], Field(description="Family narrows to one normalized model family (e.g. \"zen6\", \"zen7\", \"zen8\").")] = None,
+        status: Annotated[Optional[StrictStr], Field(description="Status narrows to a candidate lifecycle status or derived readiness (\"qualified\", \"in_gate\", \"blocked\", \"promoted\").")] = None,
+        id: Annotated[Optional[StrictStr], Field(description="ID narrows to one candidate by candidate_id.")] = None,
+        max_receipt_age_hours: Annotated[Optional[StrictInt], Field(description="MaxReceiptAgeHours overrides the receipt freshness window in hours (default 72).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Returns the structured 12-gate release matrix, lineage provenance, stale-receipt diagnostics, joined live GPU jobs (from /v1/workflow gpu-jobs), and ordered path_to_qualified for every canonical EvolutionCandidate in the caller's organization.
+
+        Returns the structured 12-gate release matrix, lineage provenance, stale-receipt diagnostics, joined live GPU jobs (from /v1/workflow gpu-jobs), and ordered path_to_qualified for every canonical EvolutionCandidate in the caller's organization.
+
+        :param project: Project narrows to one project within the caller org. Empty reads all projects.
+        :type project: str
+        :param family: Family narrows to one normalized model family (e.g. \"zen6\", \"zen7\", \"zen8\").
+        :type family: str
+        :param status: Status narrows to a candidate lifecycle status or derived readiness (\"qualified\", \"in_gate\", \"blocked\", \"promoted\").
+        :type status: str
+        :param id: ID narrows to one candidate by candidate_id.
+        :type id: str
+        :param max_receipt_age_hours: MaxReceiptAgeHours overrides the receipt freshness window in hours (default 72).
+        :type max_receipt_age_hours: int
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_research_candidates_status_serialize(
+            project=project,
+            family=family,
+            status=status,
+            id=id,
+            max_receipt_age_hours=max_receipt_age_hours,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ResearchCandidateStatusOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_research_candidates_status_serialize(
+        self,
+        project,
+        family,
+        status,
+        id,
+        max_receipt_age_hours,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        if project is not None:
+            
+            _query_params.append(('project', project))
+            
+        if family is not None:
+            
+            _query_params.append(('family', family))
+            
+        if status is not None:
+            
+            _query_params.append(('status', status))
+            
+        if id is not None:
+            
+            _query_params.append(('id', id))
+            
+        if max_receipt_age_hours is not None:
+            
+            _query_params.append(('max_receipt_age_hours', max_receipt_age_hours))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/research/candidates/status',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
     def get_research_claims(
         self,
         project: Annotated[Optional[StrictStr], Field(description="Project narrows to one project; empty reads across every project in the org.")] = None,
         id: Annotated[Optional[StrictStr], Field(description="ID narrows to one claim by its sha256:... claim_id.")] = None,
         hypothesis_id: Annotated[Optional[StrictStr], Field(description="HypothesisID narrows to claims referencing one pre-registered hypothesis.")] = None,
         status: Annotated[Optional[StrictStr], Field(description="Status narrows to unreplicated, replicated, or retracted.")] = None,
+        evidence_id: Annotated[Optional[StrictStr], Field(description="EvidenceID narrows to claims citing this evidence record.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1875,6 +2221,8 @@ class ResearchApi:
         :type hypothesis_id: str
         :param status: Status narrows to unreplicated, replicated, or retracted.
         :type status: str
+        :param evidence_id: EvidenceID narrows to claims citing this evidence record.
+        :type evidence_id: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -1902,6 +2250,7 @@ class ResearchApi:
             id=id,
             hypothesis_id=hypothesis_id,
             status=status,
+            evidence_id=evidence_id,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -1929,6 +2278,7 @@ class ResearchApi:
         id: Annotated[Optional[StrictStr], Field(description="ID narrows to one claim by its sha256:... claim_id.")] = None,
         hypothesis_id: Annotated[Optional[StrictStr], Field(description="HypothesisID narrows to claims referencing one pre-registered hypothesis.")] = None,
         status: Annotated[Optional[StrictStr], Field(description="Status narrows to unreplicated, replicated, or retracted.")] = None,
+        evidence_id: Annotated[Optional[StrictStr], Field(description="EvidenceID narrows to claims citing this evidence record.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1954,6 +2304,8 @@ class ResearchApi:
         :type hypothesis_id: str
         :param status: Status narrows to unreplicated, replicated, or retracted.
         :type status: str
+        :param evidence_id: EvidenceID narrows to claims citing this evidence record.
+        :type evidence_id: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -1981,6 +2333,7 @@ class ResearchApi:
             id=id,
             hypothesis_id=hypothesis_id,
             status=status,
+            evidence_id=evidence_id,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -2008,6 +2361,7 @@ class ResearchApi:
         id: Annotated[Optional[StrictStr], Field(description="ID narrows to one claim by its sha256:... claim_id.")] = None,
         hypothesis_id: Annotated[Optional[StrictStr], Field(description="HypothesisID narrows to claims referencing one pre-registered hypothesis.")] = None,
         status: Annotated[Optional[StrictStr], Field(description="Status narrows to unreplicated, replicated, or retracted.")] = None,
+        evidence_id: Annotated[Optional[StrictStr], Field(description="EvidenceID narrows to claims citing this evidence record.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -2033,6 +2387,8 @@ class ResearchApi:
         :type hypothesis_id: str
         :param status: Status narrows to unreplicated, replicated, or retracted.
         :type status: str
+        :param evidence_id: EvidenceID narrows to claims citing this evidence record.
+        :type evidence_id: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -2060,6 +2416,7 @@ class ResearchApi:
             id=id,
             hypothesis_id=hypothesis_id,
             status=status,
+            evidence_id=evidence_id,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -2082,6 +2439,7 @@ class ResearchApi:
         id,
         hypothesis_id,
         status,
+        evidence_id,
         _request_auth,
         _content_type,
         _headers,
@@ -2119,6 +2477,10 @@ class ResearchApi:
         if status is not None:
             
             _query_params.append(('status', status))
+            
+        if evidence_id is not None:
+            
+            _query_params.append(('evidence_id', evidence_id))
             
         # process the header parameters
         # process the form parameters
@@ -2705,6 +3067,525 @@ class ResearchApi:
         return self.api_client.param_serialize(
             method='GET',
             resource_path='/v1/research/compare',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_research_correlate(
+        self,
+        project: Annotated[Optional[StrictStr], Field(description="Project narrows to one project within the org. Empty correlates across all projects.")] = None,
+        experiment_group: Annotated[Optional[StrictStr], Field(description="ExperimentGroup narrows to runs and experiments sharing one head-to-head experiment_group.")] = None,
+        benchmark: Annotated[Optional[StrictStr], Field(description="Benchmark narrows to one or more comma-separated benchmark/task IDs.")] = None,
+        study: Annotated[Optional[StrictStr], Field(description="Study narrows to runs belonging to one study ID.")] = None,
+        metric: Annotated[Optional[StrictStr], Field(description="Metric selects the primary metric used for scoring, delta, and ranking. When omitted, all matched metrics are aggregated and the primary metric is inferred.")] = None,
+        category: Annotated[Optional[StrictStr], Field(description="Category narrows run measures to one category (or prefix). Empty prefers \"all\" when present.")] = None,
+        agent_model: Annotated[Optional[StrictStr], Field(description="AgentModel narrows to one or more comma-separated agent_model values.")] = None,
+        agent_harness: Annotated[Optional[StrictStr], Field(description="AgentHarness narrows to one or more comma-separated agent_harness values.")] = None,
+        mcp_client: Annotated[Optional[StrictStr], Field(description="MCPClient narrows to records submitted by a specific mcp_client identifier.")] = None,
+        completion: Annotated[Optional[StrictStr], Field(description="Completion narrows runs by derived completion status (complete, partial, inconsistent, unknown).")] = None,
+        baseline_model: Annotated[Optional[StrictStr], Field(description="BaselineModel names the reference agent_model to compute delta_vs_baseline and improvement_pct against.")] = None,
+        baseline_harness: Annotated[Optional[StrictStr], Field(description="BaselineHarness optionally pairs with BaselineModel to pinpoint a specific (agent_model, agent_harness) baseline.")] = None,
+        source: Annotated[Optional[StrictStr], Field(description="Source restricts input records to \"runs\", \"experiments\", or \"all\" (default \"all\").")] = None,
+        since: Annotated[Optional[StrictStr], Field(description="Since bounds correlation to runs/experiments timestamped at or after this RFC3339 instant.")] = None,
+        since_hours: Annotated[Optional[Union[StrictFloat, StrictInt]], Field(description="SinceHours bounds correlation to runs/experiments within the trailing N hours (positive number).")] = None,
+        visibility: Annotated[Optional[StrictStr], Field(description="Visibility narrows to one or more comma-separated visibility levels (private, org, public).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ResearchCorrelateOut:
+        """Aggregates and ranks research runs and experiments by (agent_model, agent_harness), computing mean/min/max score, delta and percent improvement vs baseline, pass rate, count, cost, and duration.
+
+        Aggregates and ranks research runs and experiments by (agent_model, agent_harness), computing mean/min/max score, delta and percent improvement vs baseline, pass rate, count, cost, and duration. When top-level agent_model or agent_harness is empty or \"unknown\", attribution falls back to structured scientist/v1 JSON or recognized plain-string harness values in the run's by column. Filterable by ?experiment_group=, ?benchmark=, ?study=, ?project=, ?metric=, ?agent_model=, ?agent_harness=, ?mcp_client=, ?completion=, ?since=, ?since_hours=, and ?visibility=.
+
+        :param project: Project narrows to one project within the org. Empty correlates across all projects.
+        :type project: str
+        :param experiment_group: ExperimentGroup narrows to runs and experiments sharing one head-to-head experiment_group.
+        :type experiment_group: str
+        :param benchmark: Benchmark narrows to one or more comma-separated benchmark/task IDs.
+        :type benchmark: str
+        :param study: Study narrows to runs belonging to one study ID.
+        :type study: str
+        :param metric: Metric selects the primary metric used for scoring, delta, and ranking. When omitted, all matched metrics are aggregated and the primary metric is inferred.
+        :type metric: str
+        :param category: Category narrows run measures to one category (or prefix). Empty prefers \"all\" when present.
+        :type category: str
+        :param agent_model: AgentModel narrows to one or more comma-separated agent_model values.
+        :type agent_model: str
+        :param agent_harness: AgentHarness narrows to one or more comma-separated agent_harness values.
+        :type agent_harness: str
+        :param mcp_client: MCPClient narrows to records submitted by a specific mcp_client identifier.
+        :type mcp_client: str
+        :param completion: Completion narrows runs by derived completion status (complete, partial, inconsistent, unknown).
+        :type completion: str
+        :param baseline_model: BaselineModel names the reference agent_model to compute delta_vs_baseline and improvement_pct against.
+        :type baseline_model: str
+        :param baseline_harness: BaselineHarness optionally pairs with BaselineModel to pinpoint a specific (agent_model, agent_harness) baseline.
+        :type baseline_harness: str
+        :param source: Source restricts input records to \"runs\", \"experiments\", or \"all\" (default \"all\").
+        :type source: str
+        :param since: Since bounds correlation to runs/experiments timestamped at or after this RFC3339 instant.
+        :type since: str
+        :param since_hours: SinceHours bounds correlation to runs/experiments within the trailing N hours (positive number).
+        :type since_hours: float
+        :param visibility: Visibility narrows to one or more comma-separated visibility levels (private, org, public).
+        :type visibility: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_research_correlate_serialize(
+            project=project,
+            experiment_group=experiment_group,
+            benchmark=benchmark,
+            study=study,
+            metric=metric,
+            category=category,
+            agent_model=agent_model,
+            agent_harness=agent_harness,
+            mcp_client=mcp_client,
+            completion=completion,
+            baseline_model=baseline_model,
+            baseline_harness=baseline_harness,
+            source=source,
+            since=since,
+            since_hours=since_hours,
+            visibility=visibility,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ResearchCorrelateOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_research_correlate_with_http_info(
+        self,
+        project: Annotated[Optional[StrictStr], Field(description="Project narrows to one project within the org. Empty correlates across all projects.")] = None,
+        experiment_group: Annotated[Optional[StrictStr], Field(description="ExperimentGroup narrows to runs and experiments sharing one head-to-head experiment_group.")] = None,
+        benchmark: Annotated[Optional[StrictStr], Field(description="Benchmark narrows to one or more comma-separated benchmark/task IDs.")] = None,
+        study: Annotated[Optional[StrictStr], Field(description="Study narrows to runs belonging to one study ID.")] = None,
+        metric: Annotated[Optional[StrictStr], Field(description="Metric selects the primary metric used for scoring, delta, and ranking. When omitted, all matched metrics are aggregated and the primary metric is inferred.")] = None,
+        category: Annotated[Optional[StrictStr], Field(description="Category narrows run measures to one category (or prefix). Empty prefers \"all\" when present.")] = None,
+        agent_model: Annotated[Optional[StrictStr], Field(description="AgentModel narrows to one or more comma-separated agent_model values.")] = None,
+        agent_harness: Annotated[Optional[StrictStr], Field(description="AgentHarness narrows to one or more comma-separated agent_harness values.")] = None,
+        mcp_client: Annotated[Optional[StrictStr], Field(description="MCPClient narrows to records submitted by a specific mcp_client identifier.")] = None,
+        completion: Annotated[Optional[StrictStr], Field(description="Completion narrows runs by derived completion status (complete, partial, inconsistent, unknown).")] = None,
+        baseline_model: Annotated[Optional[StrictStr], Field(description="BaselineModel names the reference agent_model to compute delta_vs_baseline and improvement_pct against.")] = None,
+        baseline_harness: Annotated[Optional[StrictStr], Field(description="BaselineHarness optionally pairs with BaselineModel to pinpoint a specific (agent_model, agent_harness) baseline.")] = None,
+        source: Annotated[Optional[StrictStr], Field(description="Source restricts input records to \"runs\", \"experiments\", or \"all\" (default \"all\").")] = None,
+        since: Annotated[Optional[StrictStr], Field(description="Since bounds correlation to runs/experiments timestamped at or after this RFC3339 instant.")] = None,
+        since_hours: Annotated[Optional[Union[StrictFloat, StrictInt]], Field(description="SinceHours bounds correlation to runs/experiments within the trailing N hours (positive number).")] = None,
+        visibility: Annotated[Optional[StrictStr], Field(description="Visibility narrows to one or more comma-separated visibility levels (private, org, public).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ResearchCorrelateOut]:
+        """Aggregates and ranks research runs and experiments by (agent_model, agent_harness), computing mean/min/max score, delta and percent improvement vs baseline, pass rate, count, cost, and duration.
+
+        Aggregates and ranks research runs and experiments by (agent_model, agent_harness), computing mean/min/max score, delta and percent improvement vs baseline, pass rate, count, cost, and duration. When top-level agent_model or agent_harness is empty or \"unknown\", attribution falls back to structured scientist/v1 JSON or recognized plain-string harness values in the run's by column. Filterable by ?experiment_group=, ?benchmark=, ?study=, ?project=, ?metric=, ?agent_model=, ?agent_harness=, ?mcp_client=, ?completion=, ?since=, ?since_hours=, and ?visibility=.
+
+        :param project: Project narrows to one project within the org. Empty correlates across all projects.
+        :type project: str
+        :param experiment_group: ExperimentGroup narrows to runs and experiments sharing one head-to-head experiment_group.
+        :type experiment_group: str
+        :param benchmark: Benchmark narrows to one or more comma-separated benchmark/task IDs.
+        :type benchmark: str
+        :param study: Study narrows to runs belonging to one study ID.
+        :type study: str
+        :param metric: Metric selects the primary metric used for scoring, delta, and ranking. When omitted, all matched metrics are aggregated and the primary metric is inferred.
+        :type metric: str
+        :param category: Category narrows run measures to one category (or prefix). Empty prefers \"all\" when present.
+        :type category: str
+        :param agent_model: AgentModel narrows to one or more comma-separated agent_model values.
+        :type agent_model: str
+        :param agent_harness: AgentHarness narrows to one or more comma-separated agent_harness values.
+        :type agent_harness: str
+        :param mcp_client: MCPClient narrows to records submitted by a specific mcp_client identifier.
+        :type mcp_client: str
+        :param completion: Completion narrows runs by derived completion status (complete, partial, inconsistent, unknown).
+        :type completion: str
+        :param baseline_model: BaselineModel names the reference agent_model to compute delta_vs_baseline and improvement_pct against.
+        :type baseline_model: str
+        :param baseline_harness: BaselineHarness optionally pairs with BaselineModel to pinpoint a specific (agent_model, agent_harness) baseline.
+        :type baseline_harness: str
+        :param source: Source restricts input records to \"runs\", \"experiments\", or \"all\" (default \"all\").
+        :type source: str
+        :param since: Since bounds correlation to runs/experiments timestamped at or after this RFC3339 instant.
+        :type since: str
+        :param since_hours: SinceHours bounds correlation to runs/experiments within the trailing N hours (positive number).
+        :type since_hours: float
+        :param visibility: Visibility narrows to one or more comma-separated visibility levels (private, org, public).
+        :type visibility: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_research_correlate_serialize(
+            project=project,
+            experiment_group=experiment_group,
+            benchmark=benchmark,
+            study=study,
+            metric=metric,
+            category=category,
+            agent_model=agent_model,
+            agent_harness=agent_harness,
+            mcp_client=mcp_client,
+            completion=completion,
+            baseline_model=baseline_model,
+            baseline_harness=baseline_harness,
+            source=source,
+            since=since,
+            since_hours=since_hours,
+            visibility=visibility,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ResearchCorrelateOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_research_correlate_without_preload_content(
+        self,
+        project: Annotated[Optional[StrictStr], Field(description="Project narrows to one project within the org. Empty correlates across all projects.")] = None,
+        experiment_group: Annotated[Optional[StrictStr], Field(description="ExperimentGroup narrows to runs and experiments sharing one head-to-head experiment_group.")] = None,
+        benchmark: Annotated[Optional[StrictStr], Field(description="Benchmark narrows to one or more comma-separated benchmark/task IDs.")] = None,
+        study: Annotated[Optional[StrictStr], Field(description="Study narrows to runs belonging to one study ID.")] = None,
+        metric: Annotated[Optional[StrictStr], Field(description="Metric selects the primary metric used for scoring, delta, and ranking. When omitted, all matched metrics are aggregated and the primary metric is inferred.")] = None,
+        category: Annotated[Optional[StrictStr], Field(description="Category narrows run measures to one category (or prefix). Empty prefers \"all\" when present.")] = None,
+        agent_model: Annotated[Optional[StrictStr], Field(description="AgentModel narrows to one or more comma-separated agent_model values.")] = None,
+        agent_harness: Annotated[Optional[StrictStr], Field(description="AgentHarness narrows to one or more comma-separated agent_harness values.")] = None,
+        mcp_client: Annotated[Optional[StrictStr], Field(description="MCPClient narrows to records submitted by a specific mcp_client identifier.")] = None,
+        completion: Annotated[Optional[StrictStr], Field(description="Completion narrows runs by derived completion status (complete, partial, inconsistent, unknown).")] = None,
+        baseline_model: Annotated[Optional[StrictStr], Field(description="BaselineModel names the reference agent_model to compute delta_vs_baseline and improvement_pct against.")] = None,
+        baseline_harness: Annotated[Optional[StrictStr], Field(description="BaselineHarness optionally pairs with BaselineModel to pinpoint a specific (agent_model, agent_harness) baseline.")] = None,
+        source: Annotated[Optional[StrictStr], Field(description="Source restricts input records to \"runs\", \"experiments\", or \"all\" (default \"all\").")] = None,
+        since: Annotated[Optional[StrictStr], Field(description="Since bounds correlation to runs/experiments timestamped at or after this RFC3339 instant.")] = None,
+        since_hours: Annotated[Optional[Union[StrictFloat, StrictInt]], Field(description="SinceHours bounds correlation to runs/experiments within the trailing N hours (positive number).")] = None,
+        visibility: Annotated[Optional[StrictStr], Field(description="Visibility narrows to one or more comma-separated visibility levels (private, org, public).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Aggregates and ranks research runs and experiments by (agent_model, agent_harness), computing mean/min/max score, delta and percent improvement vs baseline, pass rate, count, cost, and duration.
+
+        Aggregates and ranks research runs and experiments by (agent_model, agent_harness), computing mean/min/max score, delta and percent improvement vs baseline, pass rate, count, cost, and duration. When top-level agent_model or agent_harness is empty or \"unknown\", attribution falls back to structured scientist/v1 JSON or recognized plain-string harness values in the run's by column. Filterable by ?experiment_group=, ?benchmark=, ?study=, ?project=, ?metric=, ?agent_model=, ?agent_harness=, ?mcp_client=, ?completion=, ?since=, ?since_hours=, and ?visibility=.
+
+        :param project: Project narrows to one project within the org. Empty correlates across all projects.
+        :type project: str
+        :param experiment_group: ExperimentGroup narrows to runs and experiments sharing one head-to-head experiment_group.
+        :type experiment_group: str
+        :param benchmark: Benchmark narrows to one or more comma-separated benchmark/task IDs.
+        :type benchmark: str
+        :param study: Study narrows to runs belonging to one study ID.
+        :type study: str
+        :param metric: Metric selects the primary metric used for scoring, delta, and ranking. When omitted, all matched metrics are aggregated and the primary metric is inferred.
+        :type metric: str
+        :param category: Category narrows run measures to one category (or prefix). Empty prefers \"all\" when present.
+        :type category: str
+        :param agent_model: AgentModel narrows to one or more comma-separated agent_model values.
+        :type agent_model: str
+        :param agent_harness: AgentHarness narrows to one or more comma-separated agent_harness values.
+        :type agent_harness: str
+        :param mcp_client: MCPClient narrows to records submitted by a specific mcp_client identifier.
+        :type mcp_client: str
+        :param completion: Completion narrows runs by derived completion status (complete, partial, inconsistent, unknown).
+        :type completion: str
+        :param baseline_model: BaselineModel names the reference agent_model to compute delta_vs_baseline and improvement_pct against.
+        :type baseline_model: str
+        :param baseline_harness: BaselineHarness optionally pairs with BaselineModel to pinpoint a specific (agent_model, agent_harness) baseline.
+        :type baseline_harness: str
+        :param source: Source restricts input records to \"runs\", \"experiments\", or \"all\" (default \"all\").
+        :type source: str
+        :param since: Since bounds correlation to runs/experiments timestamped at or after this RFC3339 instant.
+        :type since: str
+        :param since_hours: SinceHours bounds correlation to runs/experiments within the trailing N hours (positive number).
+        :type since_hours: float
+        :param visibility: Visibility narrows to one or more comma-separated visibility levels (private, org, public).
+        :type visibility: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_research_correlate_serialize(
+            project=project,
+            experiment_group=experiment_group,
+            benchmark=benchmark,
+            study=study,
+            metric=metric,
+            category=category,
+            agent_model=agent_model,
+            agent_harness=agent_harness,
+            mcp_client=mcp_client,
+            completion=completion,
+            baseline_model=baseline_model,
+            baseline_harness=baseline_harness,
+            source=source,
+            since=since,
+            since_hours=since_hours,
+            visibility=visibility,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ResearchCorrelateOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_research_correlate_serialize(
+        self,
+        project,
+        experiment_group,
+        benchmark,
+        study,
+        metric,
+        category,
+        agent_model,
+        agent_harness,
+        mcp_client,
+        completion,
+        baseline_model,
+        baseline_harness,
+        source,
+        since,
+        since_hours,
+        visibility,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        if project is not None:
+            
+            _query_params.append(('project', project))
+            
+        if experiment_group is not None:
+            
+            _query_params.append(('experiment_group', experiment_group))
+            
+        if benchmark is not None:
+            
+            _query_params.append(('benchmark', benchmark))
+            
+        if study is not None:
+            
+            _query_params.append(('study', study))
+            
+        if metric is not None:
+            
+            _query_params.append(('metric', metric))
+            
+        if category is not None:
+            
+            _query_params.append(('category', category))
+            
+        if agent_model is not None:
+            
+            _query_params.append(('agent_model', agent_model))
+            
+        if agent_harness is not None:
+            
+            _query_params.append(('agent_harness', agent_harness))
+            
+        if mcp_client is not None:
+            
+            _query_params.append(('mcp_client', mcp_client))
+            
+        if completion is not None:
+            
+            _query_params.append(('completion', completion))
+            
+        if baseline_model is not None:
+            
+            _query_params.append(('baseline_model', baseline_model))
+            
+        if baseline_harness is not None:
+            
+            _query_params.append(('baseline_harness', baseline_harness))
+            
+        if source is not None:
+            
+            _query_params.append(('source', source))
+            
+        if since is not None:
+            
+            _query_params.append(('since', since))
+            
+        if since_hours is not None:
+            
+            _query_params.append(('since_hours', since_hours))
+            
+        if visibility is not None:
+            
+            _query_params.append(('visibility', visibility))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/research/correlate',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
@@ -4141,11 +5022,330 @@ class ResearchApi:
 
 
     @validate_call
+    def get_research_expected_runs(
+        self,
+        project: Annotated[Optional[StrictStr], Field(description="Project narrows to one project within the org. Empty reads all projects.")] = None,
+        candidate: Annotated[Optional[StrictStr], Field(description="Candidate narrows to expected runs for one candidate_id (sha256:<hex>).")] = None,
+        study: Annotated[Optional[StrictStr], Field(description="Study narrows to expected runs belonging to one study id.")] = None,
+        run_id: Annotated[Optional[StrictStr], Field(description="RunID narrows to one expected run id.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ResearchExpectedRunsOut:
+        """Returns registered expected runs reconciled against the org's canonical runs, reporting which expected runs are complete, missing, partial, inconsistent, unknown, mismatched, or untagged.
+
+        Returns registered expected runs reconciled against the org's canonical runs, reporting which expected runs are complete, missing, partial, inconsistent, unknown, mismatched, or untagged.
+
+        :param project: Project narrows to one project within the org. Empty reads all projects.
+        :type project: str
+        :param candidate: Candidate narrows to expected runs for one candidate_id (sha256:<hex>).
+        :type candidate: str
+        :param study: Study narrows to expected runs belonging to one study id.
+        :type study: str
+        :param run_id: RunID narrows to one expected run id.
+        :type run_id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_research_expected_runs_serialize(
+            project=project,
+            candidate=candidate,
+            study=study,
+            run_id=run_id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ResearchExpectedRunsOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_research_expected_runs_with_http_info(
+        self,
+        project: Annotated[Optional[StrictStr], Field(description="Project narrows to one project within the org. Empty reads all projects.")] = None,
+        candidate: Annotated[Optional[StrictStr], Field(description="Candidate narrows to expected runs for one candidate_id (sha256:<hex>).")] = None,
+        study: Annotated[Optional[StrictStr], Field(description="Study narrows to expected runs belonging to one study id.")] = None,
+        run_id: Annotated[Optional[StrictStr], Field(description="RunID narrows to one expected run id.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ResearchExpectedRunsOut]:
+        """Returns registered expected runs reconciled against the org's canonical runs, reporting which expected runs are complete, missing, partial, inconsistent, unknown, mismatched, or untagged.
+
+        Returns registered expected runs reconciled against the org's canonical runs, reporting which expected runs are complete, missing, partial, inconsistent, unknown, mismatched, or untagged.
+
+        :param project: Project narrows to one project within the org. Empty reads all projects.
+        :type project: str
+        :param candidate: Candidate narrows to expected runs for one candidate_id (sha256:<hex>).
+        :type candidate: str
+        :param study: Study narrows to expected runs belonging to one study id.
+        :type study: str
+        :param run_id: RunID narrows to one expected run id.
+        :type run_id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_research_expected_runs_serialize(
+            project=project,
+            candidate=candidate,
+            study=study,
+            run_id=run_id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ResearchExpectedRunsOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_research_expected_runs_without_preload_content(
+        self,
+        project: Annotated[Optional[StrictStr], Field(description="Project narrows to one project within the org. Empty reads all projects.")] = None,
+        candidate: Annotated[Optional[StrictStr], Field(description="Candidate narrows to expected runs for one candidate_id (sha256:<hex>).")] = None,
+        study: Annotated[Optional[StrictStr], Field(description="Study narrows to expected runs belonging to one study id.")] = None,
+        run_id: Annotated[Optional[StrictStr], Field(description="RunID narrows to one expected run id.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Returns registered expected runs reconciled against the org's canonical runs, reporting which expected runs are complete, missing, partial, inconsistent, unknown, mismatched, or untagged.
+
+        Returns registered expected runs reconciled against the org's canonical runs, reporting which expected runs are complete, missing, partial, inconsistent, unknown, mismatched, or untagged.
+
+        :param project: Project narrows to one project within the org. Empty reads all projects.
+        :type project: str
+        :param candidate: Candidate narrows to expected runs for one candidate_id (sha256:<hex>).
+        :type candidate: str
+        :param study: Study narrows to expected runs belonging to one study id.
+        :type study: str
+        :param run_id: RunID narrows to one expected run id.
+        :type run_id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_research_expected_runs_serialize(
+            project=project,
+            candidate=candidate,
+            study=study,
+            run_id=run_id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ResearchExpectedRunsOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_research_expected_runs_serialize(
+        self,
+        project,
+        candidate,
+        study,
+        run_id,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        if project is not None:
+            
+            _query_params.append(('project', project))
+            
+        if candidate is not None:
+            
+            _query_params.append(('candidate', candidate))
+            
+        if study is not None:
+            
+            _query_params.append(('study', study))
+            
+        if run_id is not None:
+            
+            _query_params.append(('run_id', run_id))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/research/expected-runs',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
     def get_research_experiments(
         self,
         project: Annotated[Optional[StrictStr], Field(description="Project narrows to one project. Empty reads the org's whole set across projects.")] = None,
         kind: Annotated[Optional[StrictStr], Field(description="Kind narrows to one discriminator: benchmark, kernel-perf, training, ablation or policy-eval.")] = None,
         tag: Annotated[Optional[StrictStr], Field(description="Tag narrows to experiments carrying this canonicalized tag string.")] = None,
+        agent_model: Annotated[Optional[StrictStr], Field(description="AgentModel narrows to experiments executed by one or more comma-separated agent models.")] = None,
+        agent_harness: Annotated[Optional[StrictStr], Field(description="AgentHarness narrows to experiments executed by one or more comma-separated agent harnesses.")] = None,
+        mcp_client: Annotated[Optional[StrictStr], Field(description="MCPClient narrows to experiments submitted via a specific MCP client identifier.")] = None,
+        experiment_group: Annotated[Optional[StrictStr], Field(description="ExperimentGroup narrows to experiments sharing one head-to-head experiment_group identifier.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -4161,7 +5361,7 @@ class ResearchApi:
     ) -> ResearchExperimentsOut:
         """Returns the caller org's CANONICAL experiments — the deterministic deduped view over the versioned history.
 
-        Returns the caller org's CANONICAL experiments — the deterministic deduped view over the versioned history. With no ?project= it reads the org's whole set across projects (the ops board's cross-project view, since a project is a sub-scope of the one tenant); ?project= narrows to one, ?kind= to one discriminator, and ?tag= to one label.
+        Returns the caller org's CANONICAL experiments — the deterministic deduped view over the versioned history. With no ?project= it reads the org's whole set across projects (the ops board's cross-project view, since a project is a sub-scope of the one tenant); ?project= narrows to one, ?kind= to one discriminator, ?tag= to one label, and ?agent_model=, ?agent_harness=, ?mcp_client=, and ?experiment_group= narrow by cross-agent provenance.
 
         :param project: Project narrows to one project. Empty reads the org's whole set across projects.
         :type project: str
@@ -4169,6 +5369,14 @@ class ResearchApi:
         :type kind: str
         :param tag: Tag narrows to experiments carrying this canonicalized tag string.
         :type tag: str
+        :param agent_model: AgentModel narrows to experiments executed by one or more comma-separated agent models.
+        :type agent_model: str
+        :param agent_harness: AgentHarness narrows to experiments executed by one or more comma-separated agent harnesses.
+        :type agent_harness: str
+        :param mcp_client: MCPClient narrows to experiments submitted via a specific MCP client identifier.
+        :type mcp_client: str
+        :param experiment_group: ExperimentGroup narrows to experiments sharing one head-to-head experiment_group identifier.
+        :type experiment_group: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -4195,6 +5403,10 @@ class ResearchApi:
             project=project,
             kind=kind,
             tag=tag,
+            agent_model=agent_model,
+            agent_harness=agent_harness,
+            mcp_client=mcp_client,
+            experiment_group=experiment_group,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -4221,6 +5433,10 @@ class ResearchApi:
         project: Annotated[Optional[StrictStr], Field(description="Project narrows to one project. Empty reads the org's whole set across projects.")] = None,
         kind: Annotated[Optional[StrictStr], Field(description="Kind narrows to one discriminator: benchmark, kernel-perf, training, ablation or policy-eval.")] = None,
         tag: Annotated[Optional[StrictStr], Field(description="Tag narrows to experiments carrying this canonicalized tag string.")] = None,
+        agent_model: Annotated[Optional[StrictStr], Field(description="AgentModel narrows to experiments executed by one or more comma-separated agent models.")] = None,
+        agent_harness: Annotated[Optional[StrictStr], Field(description="AgentHarness narrows to experiments executed by one or more comma-separated agent harnesses.")] = None,
+        mcp_client: Annotated[Optional[StrictStr], Field(description="MCPClient narrows to experiments submitted via a specific MCP client identifier.")] = None,
+        experiment_group: Annotated[Optional[StrictStr], Field(description="ExperimentGroup narrows to experiments sharing one head-to-head experiment_group identifier.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -4236,7 +5452,7 @@ class ResearchApi:
     ) -> ApiResponse[ResearchExperimentsOut]:
         """Returns the caller org's CANONICAL experiments — the deterministic deduped view over the versioned history.
 
-        Returns the caller org's CANONICAL experiments — the deterministic deduped view over the versioned history. With no ?project= it reads the org's whole set across projects (the ops board's cross-project view, since a project is a sub-scope of the one tenant); ?project= narrows to one, ?kind= to one discriminator, and ?tag= to one label.
+        Returns the caller org's CANONICAL experiments — the deterministic deduped view over the versioned history. With no ?project= it reads the org's whole set across projects (the ops board's cross-project view, since a project is a sub-scope of the one tenant); ?project= narrows to one, ?kind= to one discriminator, ?tag= to one label, and ?agent_model=, ?agent_harness=, ?mcp_client=, and ?experiment_group= narrow by cross-agent provenance.
 
         :param project: Project narrows to one project. Empty reads the org's whole set across projects.
         :type project: str
@@ -4244,6 +5460,14 @@ class ResearchApi:
         :type kind: str
         :param tag: Tag narrows to experiments carrying this canonicalized tag string.
         :type tag: str
+        :param agent_model: AgentModel narrows to experiments executed by one or more comma-separated agent models.
+        :type agent_model: str
+        :param agent_harness: AgentHarness narrows to experiments executed by one or more comma-separated agent harnesses.
+        :type agent_harness: str
+        :param mcp_client: MCPClient narrows to experiments submitted via a specific MCP client identifier.
+        :type mcp_client: str
+        :param experiment_group: ExperimentGroup narrows to experiments sharing one head-to-head experiment_group identifier.
+        :type experiment_group: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -4270,6 +5494,10 @@ class ResearchApi:
             project=project,
             kind=kind,
             tag=tag,
+            agent_model=agent_model,
+            agent_harness=agent_harness,
+            mcp_client=mcp_client,
+            experiment_group=experiment_group,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -4296,6 +5524,10 @@ class ResearchApi:
         project: Annotated[Optional[StrictStr], Field(description="Project narrows to one project. Empty reads the org's whole set across projects.")] = None,
         kind: Annotated[Optional[StrictStr], Field(description="Kind narrows to one discriminator: benchmark, kernel-perf, training, ablation or policy-eval.")] = None,
         tag: Annotated[Optional[StrictStr], Field(description="Tag narrows to experiments carrying this canonicalized tag string.")] = None,
+        agent_model: Annotated[Optional[StrictStr], Field(description="AgentModel narrows to experiments executed by one or more comma-separated agent models.")] = None,
+        agent_harness: Annotated[Optional[StrictStr], Field(description="AgentHarness narrows to experiments executed by one or more comma-separated agent harnesses.")] = None,
+        mcp_client: Annotated[Optional[StrictStr], Field(description="MCPClient narrows to experiments submitted via a specific MCP client identifier.")] = None,
+        experiment_group: Annotated[Optional[StrictStr], Field(description="ExperimentGroup narrows to experiments sharing one head-to-head experiment_group identifier.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -4311,7 +5543,7 @@ class ResearchApi:
     ) -> RESTResponseType:
         """Returns the caller org's CANONICAL experiments — the deterministic deduped view over the versioned history.
 
-        Returns the caller org's CANONICAL experiments — the deterministic deduped view over the versioned history. With no ?project= it reads the org's whole set across projects (the ops board's cross-project view, since a project is a sub-scope of the one tenant); ?project= narrows to one, ?kind= to one discriminator, and ?tag= to one label.
+        Returns the caller org's CANONICAL experiments — the deterministic deduped view over the versioned history. With no ?project= it reads the org's whole set across projects (the ops board's cross-project view, since a project is a sub-scope of the one tenant); ?project= narrows to one, ?kind= to one discriminator, ?tag= to one label, and ?agent_model=, ?agent_harness=, ?mcp_client=, and ?experiment_group= narrow by cross-agent provenance.
 
         :param project: Project narrows to one project. Empty reads the org's whole set across projects.
         :type project: str
@@ -4319,6 +5551,14 @@ class ResearchApi:
         :type kind: str
         :param tag: Tag narrows to experiments carrying this canonicalized tag string.
         :type tag: str
+        :param agent_model: AgentModel narrows to experiments executed by one or more comma-separated agent models.
+        :type agent_model: str
+        :param agent_harness: AgentHarness narrows to experiments executed by one or more comma-separated agent harnesses.
+        :type agent_harness: str
+        :param mcp_client: MCPClient narrows to experiments submitted via a specific MCP client identifier.
+        :type mcp_client: str
+        :param experiment_group: ExperimentGroup narrows to experiments sharing one head-to-head experiment_group identifier.
+        :type experiment_group: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -4345,6 +5585,10 @@ class ResearchApi:
             project=project,
             kind=kind,
             tag=tag,
+            agent_model=agent_model,
+            agent_harness=agent_harness,
+            mcp_client=mcp_client,
+            experiment_group=experiment_group,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -4366,6 +5610,10 @@ class ResearchApi:
         project,
         kind,
         tag,
+        agent_model,
+        agent_harness,
+        mcp_client,
+        experiment_group,
         _request_auth,
         _content_type,
         _headers,
@@ -4399,6 +5647,22 @@ class ResearchApi:
         if tag is not None:
             
             _query_params.append(('tag', tag))
+            
+        if agent_model is not None:
+            
+            _query_params.append(('agent_model', agent_model))
+            
+        if agent_harness is not None:
+            
+            _query_params.append(('agent_harness', agent_harness))
+            
+        if mcp_client is not None:
+            
+            _query_params.append(('mcp_client', mcp_client))
+            
+        if experiment_group is not None:
+            
+            _query_params.append(('experiment_group', experiment_group))
             
         # process the header parameters
         # process the form parameters
@@ -5842,6 +7106,602 @@ class ResearchApi:
 
 
     @validate_call
+    def get_research_promotions(
+        self,
+        project: Annotated[Optional[StrictStr], Field(description="Project narrows to one project; empty reads every project in the org.")] = None,
+        candidate: Annotated[Optional[StrictStr], Field(description="Candidate narrows to the receipts of one candidate_id.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ResearchPromotionsOut:
+        """Lists the org's promotion and rollback receipts, newest first.
+
+        Lists the org's promotion and rollback receipts, newest first.
+
+        :param project: Project narrows to one project; empty reads every project in the org.
+        :type project: str
+        :param candidate: Candidate narrows to the receipts of one candidate_id.
+        :type candidate: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_research_promotions_serialize(
+            project=project,
+            candidate=candidate,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ResearchPromotionsOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_research_promotions_with_http_info(
+        self,
+        project: Annotated[Optional[StrictStr], Field(description="Project narrows to one project; empty reads every project in the org.")] = None,
+        candidate: Annotated[Optional[StrictStr], Field(description="Candidate narrows to the receipts of one candidate_id.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ResearchPromotionsOut]:
+        """Lists the org's promotion and rollback receipts, newest first.
+
+        Lists the org's promotion and rollback receipts, newest first.
+
+        :param project: Project narrows to one project; empty reads every project in the org.
+        :type project: str
+        :param candidate: Candidate narrows to the receipts of one candidate_id.
+        :type candidate: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_research_promotions_serialize(
+            project=project,
+            candidate=candidate,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ResearchPromotionsOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_research_promotions_without_preload_content(
+        self,
+        project: Annotated[Optional[StrictStr], Field(description="Project narrows to one project; empty reads every project in the org.")] = None,
+        candidate: Annotated[Optional[StrictStr], Field(description="Candidate narrows to the receipts of one candidate_id.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Lists the org's promotion and rollback receipts, newest first.
+
+        Lists the org's promotion and rollback receipts, newest first.
+
+        :param project: Project narrows to one project; empty reads every project in the org.
+        :type project: str
+        :param candidate: Candidate narrows to the receipts of one candidate_id.
+        :type candidate: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_research_promotions_serialize(
+            project=project,
+            candidate=candidate,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ResearchPromotionsOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_research_promotions_serialize(
+        self,
+        project,
+        candidate,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        if project is not None:
+            
+            _query_params.append(('project', project))
+            
+        if candidate is not None:
+            
+            _query_params.append(('candidate', candidate))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/research/promotions',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_research_receipts(
+        self,
+        project: Annotated[Optional[StrictStr], Field(description="Project narrows to one project. Empty takes the caller's project scope.")] = None,
+        run: Annotated[Optional[StrictStr], Field(description="Run narrows to the receipts of one run, by its id.")] = None,
+        sha256: Annotated[Optional[StrictStr], Field(description="SHA256 narrows to one receipt by its content address, with or without the sha256: prefix.")] = None,
+        since: Annotated[Optional[StrictInt], Field(description="Since bounds the listing to receipts stored at or after this unix second.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ResearchReceiptsOut:
+        """Lists the run receipts the ledger holds for the caller's project, newest first: the artifacts filed as kind result whose bytes are JSON naming a hanzo-run-receipt schema.
+
+        Lists the run receipts the ledger holds for the caller's project, newest first: the artifacts filed as kind result whose bytes are JSON naming a hanzo-run-receipt schema. Each row carries the content address; the receipt itself is GET /v1/research/artifacts/{sha256}, byte for byte what was filed, so the address is the proof that nothing changed.
+
+        :param project: Project narrows to one project. Empty takes the caller's project scope.
+        :type project: str
+        :param run: Run narrows to the receipts of one run, by its id.
+        :type run: str
+        :param sha256: SHA256 narrows to one receipt by its content address, with or without the sha256: prefix.
+        :type sha256: str
+        :param since: Since bounds the listing to receipts stored at or after this unix second.
+        :type since: int
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_research_receipts_serialize(
+            project=project,
+            run=run,
+            sha256=sha256,
+            since=since,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ResearchReceiptsOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_research_receipts_with_http_info(
+        self,
+        project: Annotated[Optional[StrictStr], Field(description="Project narrows to one project. Empty takes the caller's project scope.")] = None,
+        run: Annotated[Optional[StrictStr], Field(description="Run narrows to the receipts of one run, by its id.")] = None,
+        sha256: Annotated[Optional[StrictStr], Field(description="SHA256 narrows to one receipt by its content address, with or without the sha256: prefix.")] = None,
+        since: Annotated[Optional[StrictInt], Field(description="Since bounds the listing to receipts stored at or after this unix second.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ResearchReceiptsOut]:
+        """Lists the run receipts the ledger holds for the caller's project, newest first: the artifacts filed as kind result whose bytes are JSON naming a hanzo-run-receipt schema.
+
+        Lists the run receipts the ledger holds for the caller's project, newest first: the artifacts filed as kind result whose bytes are JSON naming a hanzo-run-receipt schema. Each row carries the content address; the receipt itself is GET /v1/research/artifacts/{sha256}, byte for byte what was filed, so the address is the proof that nothing changed.
+
+        :param project: Project narrows to one project. Empty takes the caller's project scope.
+        :type project: str
+        :param run: Run narrows to the receipts of one run, by its id.
+        :type run: str
+        :param sha256: SHA256 narrows to one receipt by its content address, with or without the sha256: prefix.
+        :type sha256: str
+        :param since: Since bounds the listing to receipts stored at or after this unix second.
+        :type since: int
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_research_receipts_serialize(
+            project=project,
+            run=run,
+            sha256=sha256,
+            since=since,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ResearchReceiptsOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_research_receipts_without_preload_content(
+        self,
+        project: Annotated[Optional[StrictStr], Field(description="Project narrows to one project. Empty takes the caller's project scope.")] = None,
+        run: Annotated[Optional[StrictStr], Field(description="Run narrows to the receipts of one run, by its id.")] = None,
+        sha256: Annotated[Optional[StrictStr], Field(description="SHA256 narrows to one receipt by its content address, with or without the sha256: prefix.")] = None,
+        since: Annotated[Optional[StrictInt], Field(description="Since bounds the listing to receipts stored at or after this unix second.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Lists the run receipts the ledger holds for the caller's project, newest first: the artifacts filed as kind result whose bytes are JSON naming a hanzo-run-receipt schema.
+
+        Lists the run receipts the ledger holds for the caller's project, newest first: the artifacts filed as kind result whose bytes are JSON naming a hanzo-run-receipt schema. Each row carries the content address; the receipt itself is GET /v1/research/artifacts/{sha256}, byte for byte what was filed, so the address is the proof that nothing changed.
+
+        :param project: Project narrows to one project. Empty takes the caller's project scope.
+        :type project: str
+        :param run: Run narrows to the receipts of one run, by its id.
+        :type run: str
+        :param sha256: SHA256 narrows to one receipt by its content address, with or without the sha256: prefix.
+        :type sha256: str
+        :param since: Since bounds the listing to receipts stored at or after this unix second.
+        :type since: int
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_research_receipts_serialize(
+            project=project,
+            run=run,
+            sha256=sha256,
+            since=since,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ResearchReceiptsOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_research_receipts_serialize(
+        self,
+        project,
+        run,
+        sha256,
+        since,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        if project is not None:
+            
+            _query_params.append(('project', project))
+            
+        if run is not None:
+            
+            _query_params.append(('run', run))
+            
+        if sha256 is not None:
+            
+            _query_params.append(('sha256', sha256))
+            
+        if since is not None:
+            
+            _query_params.append(('since', since))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/research/receipts',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
     def get_research_regressions(
         self,
         project: Annotated[Optional[StrictStr], Field(description="Project narrows to one project; empty reads across every project in the org.")] = None,
@@ -6131,6 +7991,11 @@ class ResearchApi:
         benchmark: Annotated[Optional[StrictStr], Field(description="Benchmark narrows to the runs measured against these tasks: one, or several separated by commas, any of which a run may have measured.")] = None,
         system: Annotated[Optional[StrictStr], Field(description="System narrows to the runs of one system under test — which is also how a baseline's runs are listed, since a baseline is a system that was run.")] = None,
         study: Annotated[Optional[StrictStr], Field(description="Study narrows to the runs belonging to one study.")] = None,
+        candidate: Annotated[Optional[StrictStr], Field(description="Candidate narrows to the runs that name one candidate_id (sha256:<hex>): the runs the promotion gate reads for it.")] = None,
+        agent_model: Annotated[Optional[StrictStr], Field(description="AgentModel narrows to runs executed by one or more comma-separated agent models.")] = None,
+        agent_harness: Annotated[Optional[StrictStr], Field(description="AgentHarness narrows to runs executed by one or more comma-separated agent harnesses.")] = None,
+        mcp_client: Annotated[Optional[StrictStr], Field(description="MCPClient narrows to runs submitted via a specific MCP client identifier.")] = None,
+        experiment_group: Annotated[Optional[StrictStr], Field(description="ExperimentGroup narrows to runs belonging to one head-to-head experiment_group.")] = None,
         completion: Annotated[Optional[StrictStr], Field(description="Completion narrows by the DERIVED completion: complete, partial, inconsistent or unknown. `partial` is the query that finds runs whose numbers were published before they finished. Anything outside those four is refused rather than quietly matching nothing.")] = None,
         since: Annotated[Optional[StrictStr], Field(description="Since bounds the listing to runs that STARTED at or after this RFC3339 instant. A run whose start is unrecorded never satisfies a bounded filter — an unknown date is not evidence of falling in a range.")] = None,
         until: Annotated[Optional[StrictStr], Field(description="Until bounds the listing to runs that started at or before this RFC3339 instant, on the same terms as Since.")] = None,
@@ -6138,6 +8003,7 @@ class ResearchApi:
         category: Annotated[Optional[StrictStr], Field(description="Category keeps, of each run's measures, those whose category is one of these (comma-separated) or lies under one: `vs-claude-code` keeps `vs-claude-code/search`. It narrows a run's measures and never drops the run.")] = None,
         metric: Annotated[Optional[StrictStr], Field(description="Metric keeps, of each run's measures, those whose metric is one of these (comma-separated). It narrows a run's measures and never drops the run.")] = None,
         view: Annotated[Optional[StrictStr], Field(description="View is how much of each run the answer carries. Empty is the full record. `summary` is what a page draws: each run without its key, digests, prompt, embedder, reader, k, temperature, max_tokens, when, by, trainable or publishable, each measure without the interval and counts it does not state, and the listing without gaps. Anything else is refused.")] = None,
+        sort: Annotated[Optional[StrictStr], Field(description="Sort orders the returned runs: newest (default; aliases when_desc, created_at_desc, recent) orders newest-first by run timestamp with deterministic (project, id) tie-breaking; oldest (when_asc, created_at_asc) orders oldest-first; id (id_asc) orders alphabetically by (project, id); id_desc orders reverse alphabetically.")] = None,
         limit: Annotated[Optional[StrictInt], Field(description="Limit is how many runs one page carries, 1 to 200. Absent or 0, it is 100: a listing longer than that is read by its `next`.")] = None,
         cursor: Annotated[Optional[StrictStr], Field(description="Cursor continues a listing: pass back the previous page's `next`, with the same query. Omit it for the first page.")] = None,
         _request_timeout: Union[
@@ -6169,6 +8035,16 @@ class ResearchApi:
         :type system: str
         :param study: Study narrows to the runs belonging to one study.
         :type study: str
+        :param candidate: Candidate narrows to the runs that name one candidate_id (sha256:<hex>): the runs the promotion gate reads for it.
+        :type candidate: str
+        :param agent_model: AgentModel narrows to runs executed by one or more comma-separated agent models.
+        :type agent_model: str
+        :param agent_harness: AgentHarness narrows to runs executed by one or more comma-separated agent harnesses.
+        :type agent_harness: str
+        :param mcp_client: MCPClient narrows to runs submitted via a specific MCP client identifier.
+        :type mcp_client: str
+        :param experiment_group: ExperimentGroup narrows to runs belonging to one head-to-head experiment_group.
+        :type experiment_group: str
         :param completion: Completion narrows by the DERIVED completion: complete, partial, inconsistent or unknown. `partial` is the query that finds runs whose numbers were published before they finished. Anything outside those four is refused rather than quietly matching nothing.
         :type completion: str
         :param since: Since bounds the listing to runs that STARTED at or after this RFC3339 instant. A run whose start is unrecorded never satisfies a bounded filter — an unknown date is not evidence of falling in a range.
@@ -6183,6 +8059,8 @@ class ResearchApi:
         :type metric: str
         :param view: View is how much of each run the answer carries. Empty is the full record. `summary` is what a page draws: each run without its key, digests, prompt, embedder, reader, k, temperature, max_tokens, when, by, trainable or publishable, each measure without the interval and counts it does not state, and the listing without gaps. Anything else is refused.
         :type view: str
+        :param sort: Sort orders the returned runs: newest (default; aliases when_desc, created_at_desc, recent) orders newest-first by run timestamp with deterministic (project, id) tie-breaking; oldest (when_asc, created_at_asc) orders oldest-first; id (id_asc) orders alphabetically by (project, id); id_desc orders reverse alphabetically.
+        :type sort: str
         :param limit: Limit is how many runs one page carries, 1 to 200. Absent or 0, it is 100: a listing longer than that is read by its `next`.
         :type limit: int
         :param cursor: Cursor continues a listing: pass back the previous page's `next`, with the same query. Omit it for the first page.
@@ -6216,6 +8094,11 @@ class ResearchApi:
             benchmark=benchmark,
             system=system,
             study=study,
+            candidate=candidate,
+            agent_model=agent_model,
+            agent_harness=agent_harness,
+            mcp_client=mcp_client,
+            experiment_group=experiment_group,
             completion=completion,
             since=since,
             until=until,
@@ -6223,6 +8106,7 @@ class ResearchApi:
             category=category,
             metric=metric,
             view=view,
+            sort=sort,
             limit=limit,
             cursor=cursor,
             _request_auth=_request_auth,
@@ -6254,6 +8138,11 @@ class ResearchApi:
         benchmark: Annotated[Optional[StrictStr], Field(description="Benchmark narrows to the runs measured against these tasks: one, or several separated by commas, any of which a run may have measured.")] = None,
         system: Annotated[Optional[StrictStr], Field(description="System narrows to the runs of one system under test — which is also how a baseline's runs are listed, since a baseline is a system that was run.")] = None,
         study: Annotated[Optional[StrictStr], Field(description="Study narrows to the runs belonging to one study.")] = None,
+        candidate: Annotated[Optional[StrictStr], Field(description="Candidate narrows to the runs that name one candidate_id (sha256:<hex>): the runs the promotion gate reads for it.")] = None,
+        agent_model: Annotated[Optional[StrictStr], Field(description="AgentModel narrows to runs executed by one or more comma-separated agent models.")] = None,
+        agent_harness: Annotated[Optional[StrictStr], Field(description="AgentHarness narrows to runs executed by one or more comma-separated agent harnesses.")] = None,
+        mcp_client: Annotated[Optional[StrictStr], Field(description="MCPClient narrows to runs submitted via a specific MCP client identifier.")] = None,
+        experiment_group: Annotated[Optional[StrictStr], Field(description="ExperimentGroup narrows to runs belonging to one head-to-head experiment_group.")] = None,
         completion: Annotated[Optional[StrictStr], Field(description="Completion narrows by the DERIVED completion: complete, partial, inconsistent or unknown. `partial` is the query that finds runs whose numbers were published before they finished. Anything outside those four is refused rather than quietly matching nothing.")] = None,
         since: Annotated[Optional[StrictStr], Field(description="Since bounds the listing to runs that STARTED at or after this RFC3339 instant. A run whose start is unrecorded never satisfies a bounded filter — an unknown date is not evidence of falling in a range.")] = None,
         until: Annotated[Optional[StrictStr], Field(description="Until bounds the listing to runs that started at or before this RFC3339 instant, on the same terms as Since.")] = None,
@@ -6261,6 +8150,7 @@ class ResearchApi:
         category: Annotated[Optional[StrictStr], Field(description="Category keeps, of each run's measures, those whose category is one of these (comma-separated) or lies under one: `vs-claude-code` keeps `vs-claude-code/search`. It narrows a run's measures and never drops the run.")] = None,
         metric: Annotated[Optional[StrictStr], Field(description="Metric keeps, of each run's measures, those whose metric is one of these (comma-separated). It narrows a run's measures and never drops the run.")] = None,
         view: Annotated[Optional[StrictStr], Field(description="View is how much of each run the answer carries. Empty is the full record. `summary` is what a page draws: each run without its key, digests, prompt, embedder, reader, k, temperature, max_tokens, when, by, trainable or publishable, each measure without the interval and counts it does not state, and the listing without gaps. Anything else is refused.")] = None,
+        sort: Annotated[Optional[StrictStr], Field(description="Sort orders the returned runs: newest (default; aliases when_desc, created_at_desc, recent) orders newest-first by run timestamp with deterministic (project, id) tie-breaking; oldest (when_asc, created_at_asc) orders oldest-first; id (id_asc) orders alphabetically by (project, id); id_desc orders reverse alphabetically.")] = None,
         limit: Annotated[Optional[StrictInt], Field(description="Limit is how many runs one page carries, 1 to 200. Absent or 0, it is 100: a listing longer than that is read by its `next`.")] = None,
         cursor: Annotated[Optional[StrictStr], Field(description="Cursor continues a listing: pass back the previous page's `next`, with the same query. Omit it for the first page.")] = None,
         _request_timeout: Union[
@@ -6292,6 +8182,16 @@ class ResearchApi:
         :type system: str
         :param study: Study narrows to the runs belonging to one study.
         :type study: str
+        :param candidate: Candidate narrows to the runs that name one candidate_id (sha256:<hex>): the runs the promotion gate reads for it.
+        :type candidate: str
+        :param agent_model: AgentModel narrows to runs executed by one or more comma-separated agent models.
+        :type agent_model: str
+        :param agent_harness: AgentHarness narrows to runs executed by one or more comma-separated agent harnesses.
+        :type agent_harness: str
+        :param mcp_client: MCPClient narrows to runs submitted via a specific MCP client identifier.
+        :type mcp_client: str
+        :param experiment_group: ExperimentGroup narrows to runs belonging to one head-to-head experiment_group.
+        :type experiment_group: str
         :param completion: Completion narrows by the DERIVED completion: complete, partial, inconsistent or unknown. `partial` is the query that finds runs whose numbers were published before they finished. Anything outside those four is refused rather than quietly matching nothing.
         :type completion: str
         :param since: Since bounds the listing to runs that STARTED at or after this RFC3339 instant. A run whose start is unrecorded never satisfies a bounded filter — an unknown date is not evidence of falling in a range.
@@ -6306,6 +8206,8 @@ class ResearchApi:
         :type metric: str
         :param view: View is how much of each run the answer carries. Empty is the full record. `summary` is what a page draws: each run without its key, digests, prompt, embedder, reader, k, temperature, max_tokens, when, by, trainable or publishable, each measure without the interval and counts it does not state, and the listing without gaps. Anything else is refused.
         :type view: str
+        :param sort: Sort orders the returned runs: newest (default; aliases when_desc, created_at_desc, recent) orders newest-first by run timestamp with deterministic (project, id) tie-breaking; oldest (when_asc, created_at_asc) orders oldest-first; id (id_asc) orders alphabetically by (project, id); id_desc orders reverse alphabetically.
+        :type sort: str
         :param limit: Limit is how many runs one page carries, 1 to 200. Absent or 0, it is 100: a listing longer than that is read by its `next`.
         :type limit: int
         :param cursor: Cursor continues a listing: pass back the previous page's `next`, with the same query. Omit it for the first page.
@@ -6339,6 +8241,11 @@ class ResearchApi:
             benchmark=benchmark,
             system=system,
             study=study,
+            candidate=candidate,
+            agent_model=agent_model,
+            agent_harness=agent_harness,
+            mcp_client=mcp_client,
+            experiment_group=experiment_group,
             completion=completion,
             since=since,
             until=until,
@@ -6346,6 +8253,7 @@ class ResearchApi:
             category=category,
             metric=metric,
             view=view,
+            sort=sort,
             limit=limit,
             cursor=cursor,
             _request_auth=_request_auth,
@@ -6377,6 +8285,11 @@ class ResearchApi:
         benchmark: Annotated[Optional[StrictStr], Field(description="Benchmark narrows to the runs measured against these tasks: one, or several separated by commas, any of which a run may have measured.")] = None,
         system: Annotated[Optional[StrictStr], Field(description="System narrows to the runs of one system under test — which is also how a baseline's runs are listed, since a baseline is a system that was run.")] = None,
         study: Annotated[Optional[StrictStr], Field(description="Study narrows to the runs belonging to one study.")] = None,
+        candidate: Annotated[Optional[StrictStr], Field(description="Candidate narrows to the runs that name one candidate_id (sha256:<hex>): the runs the promotion gate reads for it.")] = None,
+        agent_model: Annotated[Optional[StrictStr], Field(description="AgentModel narrows to runs executed by one or more comma-separated agent models.")] = None,
+        agent_harness: Annotated[Optional[StrictStr], Field(description="AgentHarness narrows to runs executed by one or more comma-separated agent harnesses.")] = None,
+        mcp_client: Annotated[Optional[StrictStr], Field(description="MCPClient narrows to runs submitted via a specific MCP client identifier.")] = None,
+        experiment_group: Annotated[Optional[StrictStr], Field(description="ExperimentGroup narrows to runs belonging to one head-to-head experiment_group.")] = None,
         completion: Annotated[Optional[StrictStr], Field(description="Completion narrows by the DERIVED completion: complete, partial, inconsistent or unknown. `partial` is the query that finds runs whose numbers were published before they finished. Anything outside those four is refused rather than quietly matching nothing.")] = None,
         since: Annotated[Optional[StrictStr], Field(description="Since bounds the listing to runs that STARTED at or after this RFC3339 instant. A run whose start is unrecorded never satisfies a bounded filter — an unknown date is not evidence of falling in a range.")] = None,
         until: Annotated[Optional[StrictStr], Field(description="Until bounds the listing to runs that started at or before this RFC3339 instant, on the same terms as Since.")] = None,
@@ -6384,6 +8297,7 @@ class ResearchApi:
         category: Annotated[Optional[StrictStr], Field(description="Category keeps, of each run's measures, those whose category is one of these (comma-separated) or lies under one: `vs-claude-code` keeps `vs-claude-code/search`. It narrows a run's measures and never drops the run.")] = None,
         metric: Annotated[Optional[StrictStr], Field(description="Metric keeps, of each run's measures, those whose metric is one of these (comma-separated). It narrows a run's measures and never drops the run.")] = None,
         view: Annotated[Optional[StrictStr], Field(description="View is how much of each run the answer carries. Empty is the full record. `summary` is what a page draws: each run without its key, digests, prompt, embedder, reader, k, temperature, max_tokens, when, by, trainable or publishable, each measure without the interval and counts it does not state, and the listing without gaps. Anything else is refused.")] = None,
+        sort: Annotated[Optional[StrictStr], Field(description="Sort orders the returned runs: newest (default; aliases when_desc, created_at_desc, recent) orders newest-first by run timestamp with deterministic (project, id) tie-breaking; oldest (when_asc, created_at_asc) orders oldest-first; id (id_asc) orders alphabetically by (project, id); id_desc orders reverse alphabetically.")] = None,
         limit: Annotated[Optional[StrictInt], Field(description="Limit is how many runs one page carries, 1 to 200. Absent or 0, it is 100: a listing longer than that is read by its `next`.")] = None,
         cursor: Annotated[Optional[StrictStr], Field(description="Cursor continues a listing: pass back the previous page's `next`, with the same query. Omit it for the first page.")] = None,
         _request_timeout: Union[
@@ -6415,6 +8329,16 @@ class ResearchApi:
         :type system: str
         :param study: Study narrows to the runs belonging to one study.
         :type study: str
+        :param candidate: Candidate narrows to the runs that name one candidate_id (sha256:<hex>): the runs the promotion gate reads for it.
+        :type candidate: str
+        :param agent_model: AgentModel narrows to runs executed by one or more comma-separated agent models.
+        :type agent_model: str
+        :param agent_harness: AgentHarness narrows to runs executed by one or more comma-separated agent harnesses.
+        :type agent_harness: str
+        :param mcp_client: MCPClient narrows to runs submitted via a specific MCP client identifier.
+        :type mcp_client: str
+        :param experiment_group: ExperimentGroup narrows to runs belonging to one head-to-head experiment_group.
+        :type experiment_group: str
         :param completion: Completion narrows by the DERIVED completion: complete, partial, inconsistent or unknown. `partial` is the query that finds runs whose numbers were published before they finished. Anything outside those four is refused rather than quietly matching nothing.
         :type completion: str
         :param since: Since bounds the listing to runs that STARTED at or after this RFC3339 instant. A run whose start is unrecorded never satisfies a bounded filter — an unknown date is not evidence of falling in a range.
@@ -6429,6 +8353,8 @@ class ResearchApi:
         :type metric: str
         :param view: View is how much of each run the answer carries. Empty is the full record. `summary` is what a page draws: each run without its key, digests, prompt, embedder, reader, k, temperature, max_tokens, when, by, trainable or publishable, each measure without the interval and counts it does not state, and the listing without gaps. Anything else is refused.
         :type view: str
+        :param sort: Sort orders the returned runs: newest (default; aliases when_desc, created_at_desc, recent) orders newest-first by run timestamp with deterministic (project, id) tie-breaking; oldest (when_asc, created_at_asc) orders oldest-first; id (id_asc) orders alphabetically by (project, id); id_desc orders reverse alphabetically.
+        :type sort: str
         :param limit: Limit is how many runs one page carries, 1 to 200. Absent or 0, it is 100: a listing longer than that is read by its `next`.
         :type limit: int
         :param cursor: Cursor continues a listing: pass back the previous page's `next`, with the same query. Omit it for the first page.
@@ -6462,6 +8388,11 @@ class ResearchApi:
             benchmark=benchmark,
             system=system,
             study=study,
+            candidate=candidate,
+            agent_model=agent_model,
+            agent_harness=agent_harness,
+            mcp_client=mcp_client,
+            experiment_group=experiment_group,
             completion=completion,
             since=since,
             until=until,
@@ -6469,6 +8400,7 @@ class ResearchApi:
             category=category,
             metric=metric,
             view=view,
+            sort=sort,
             limit=limit,
             cursor=cursor,
             _request_auth=_request_auth,
@@ -6495,6 +8427,11 @@ class ResearchApi:
         benchmark,
         system,
         study,
+        candidate,
+        agent_model,
+        agent_harness,
+        mcp_client,
+        experiment_group,
         completion,
         since,
         until,
@@ -6502,6 +8439,7 @@ class ResearchApi:
         category,
         metric,
         view,
+        sort,
         limit,
         cursor,
         _request_auth,
@@ -6550,6 +8488,26 @@ class ResearchApi:
             
             _query_params.append(('study', study))
             
+        if candidate is not None:
+            
+            _query_params.append(('candidate', candidate))
+            
+        if agent_model is not None:
+            
+            _query_params.append(('agent_model', agent_model))
+            
+        if agent_harness is not None:
+            
+            _query_params.append(('agent_harness', agent_harness))
+            
+        if mcp_client is not None:
+            
+            _query_params.append(('mcp_client', mcp_client))
+            
+        if experiment_group is not None:
+            
+            _query_params.append(('experiment_group', experiment_group))
+            
         if completion is not None:
             
             _query_params.append(('completion', completion))
@@ -6577,6 +8535,10 @@ class ResearchApi:
         if view is not None:
             
             _query_params.append(('view', view))
+            
+        if sort is not None:
+            
+            _query_params.append(('sort', sort))
             
         if limit is not None:
             
@@ -6609,6 +8571,406 @@ class ResearchApi:
         return self.api_client.param_serialize(
             method='GET',
             resource_path='/v1/research/runs',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_research_scientists_live(
+        self,
+        project: Annotated[Optional[StrictStr], Field(description="Project narrows scientists and recent runs to one project inside the org. Empty returns the whole org.")] = None,
+        host: Annotated[Optional[StrictStr], Field(description="Host narrows live scientists to one hostname (case-insensitive).")] = None,
+        harness: Annotated[Optional[StrictStr], Field(description="Harness narrows live scientists to one canonical harness identifier.")] = None,
+        model: Annotated[Optional[StrictStr], Field(description="Model narrows live scientists to one canonical model identifier.")] = None,
+        study_id: Annotated[Optional[StrictStr], Field(description="StudyID narrows live scientists, active jobs, and recent runs to one study id.")] = None,
+        status: Annotated[Optional[StrictStr], Field(description="Status narrows live scientists to one status (active, running, idle, busy, blocked, or offline).")] = None,
+        include_stale: Annotated[Optional[StrictBool], Field(description="IncludeStale includes expired or offline scientist heartbeats when true.")] = None,
+        ttl_seconds: Annotated[Optional[StrictInt], Field(description="TTLSeconds optionally overrides the liveness window in seconds when evaluating heartbeat freshness (0 uses each heartbeat's recorded TTL, defaulting to 300 seconds).")] = None,
+        recent_limit: Annotated[Optional[StrictInt], Field(description="RecentLimit bounds how many recent runs appear in recent_runs (1 to 50; default 10).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ResearchLiveScientistsOut:
+        """Returns the live fleet-wide scientist snapshot for the caller's organization: TTL-fresh scientist agent heartbeats across machines combined with live BYO fleet workers, active gpu-jobs and managed dispatch jobs, and the newest canonical runs with normalized scientist attribution.
+
+        Returns the live fleet-wide scientist snapshot for the caller's organization: TTL-fresh scientist agent heartbeats across machines combined with live BYO fleet workers, active gpu-jobs and managed dispatch jobs, and the newest canonical runs with normalized scientist attribution.
+
+        :param project: Project narrows scientists and recent runs to one project inside the org. Empty returns the whole org.
+        :type project: str
+        :param host: Host narrows live scientists to one hostname (case-insensitive).
+        :type host: str
+        :param harness: Harness narrows live scientists to one canonical harness identifier.
+        :type harness: str
+        :param model: Model narrows live scientists to one canonical model identifier.
+        :type model: str
+        :param study_id: StudyID narrows live scientists, active jobs, and recent runs to one study id.
+        :type study_id: str
+        :param status: Status narrows live scientists to one status (active, running, idle, busy, blocked, or offline).
+        :type status: str
+        :param include_stale: IncludeStale includes expired or offline scientist heartbeats when true.
+        :type include_stale: bool
+        :param ttl_seconds: TTLSeconds optionally overrides the liveness window in seconds when evaluating heartbeat freshness (0 uses each heartbeat's recorded TTL, defaulting to 300 seconds).
+        :type ttl_seconds: int
+        :param recent_limit: RecentLimit bounds how many recent runs appear in recent_runs (1 to 50; default 10).
+        :type recent_limit: int
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_research_scientists_live_serialize(
+            project=project,
+            host=host,
+            harness=harness,
+            model=model,
+            study_id=study_id,
+            status=status,
+            include_stale=include_stale,
+            ttl_seconds=ttl_seconds,
+            recent_limit=recent_limit,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ResearchLiveScientistsOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_research_scientists_live_with_http_info(
+        self,
+        project: Annotated[Optional[StrictStr], Field(description="Project narrows scientists and recent runs to one project inside the org. Empty returns the whole org.")] = None,
+        host: Annotated[Optional[StrictStr], Field(description="Host narrows live scientists to one hostname (case-insensitive).")] = None,
+        harness: Annotated[Optional[StrictStr], Field(description="Harness narrows live scientists to one canonical harness identifier.")] = None,
+        model: Annotated[Optional[StrictStr], Field(description="Model narrows live scientists to one canonical model identifier.")] = None,
+        study_id: Annotated[Optional[StrictStr], Field(description="StudyID narrows live scientists, active jobs, and recent runs to one study id.")] = None,
+        status: Annotated[Optional[StrictStr], Field(description="Status narrows live scientists to one status (active, running, idle, busy, blocked, or offline).")] = None,
+        include_stale: Annotated[Optional[StrictBool], Field(description="IncludeStale includes expired or offline scientist heartbeats when true.")] = None,
+        ttl_seconds: Annotated[Optional[StrictInt], Field(description="TTLSeconds optionally overrides the liveness window in seconds when evaluating heartbeat freshness (0 uses each heartbeat's recorded TTL, defaulting to 300 seconds).")] = None,
+        recent_limit: Annotated[Optional[StrictInt], Field(description="RecentLimit bounds how many recent runs appear in recent_runs (1 to 50; default 10).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ResearchLiveScientistsOut]:
+        """Returns the live fleet-wide scientist snapshot for the caller's organization: TTL-fresh scientist agent heartbeats across machines combined with live BYO fleet workers, active gpu-jobs and managed dispatch jobs, and the newest canonical runs with normalized scientist attribution.
+
+        Returns the live fleet-wide scientist snapshot for the caller's organization: TTL-fresh scientist agent heartbeats across machines combined with live BYO fleet workers, active gpu-jobs and managed dispatch jobs, and the newest canonical runs with normalized scientist attribution.
+
+        :param project: Project narrows scientists and recent runs to one project inside the org. Empty returns the whole org.
+        :type project: str
+        :param host: Host narrows live scientists to one hostname (case-insensitive).
+        :type host: str
+        :param harness: Harness narrows live scientists to one canonical harness identifier.
+        :type harness: str
+        :param model: Model narrows live scientists to one canonical model identifier.
+        :type model: str
+        :param study_id: StudyID narrows live scientists, active jobs, and recent runs to one study id.
+        :type study_id: str
+        :param status: Status narrows live scientists to one status (active, running, idle, busy, blocked, or offline).
+        :type status: str
+        :param include_stale: IncludeStale includes expired or offline scientist heartbeats when true.
+        :type include_stale: bool
+        :param ttl_seconds: TTLSeconds optionally overrides the liveness window in seconds when evaluating heartbeat freshness (0 uses each heartbeat's recorded TTL, defaulting to 300 seconds).
+        :type ttl_seconds: int
+        :param recent_limit: RecentLimit bounds how many recent runs appear in recent_runs (1 to 50; default 10).
+        :type recent_limit: int
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_research_scientists_live_serialize(
+            project=project,
+            host=host,
+            harness=harness,
+            model=model,
+            study_id=study_id,
+            status=status,
+            include_stale=include_stale,
+            ttl_seconds=ttl_seconds,
+            recent_limit=recent_limit,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ResearchLiveScientistsOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_research_scientists_live_without_preload_content(
+        self,
+        project: Annotated[Optional[StrictStr], Field(description="Project narrows scientists and recent runs to one project inside the org. Empty returns the whole org.")] = None,
+        host: Annotated[Optional[StrictStr], Field(description="Host narrows live scientists to one hostname (case-insensitive).")] = None,
+        harness: Annotated[Optional[StrictStr], Field(description="Harness narrows live scientists to one canonical harness identifier.")] = None,
+        model: Annotated[Optional[StrictStr], Field(description="Model narrows live scientists to one canonical model identifier.")] = None,
+        study_id: Annotated[Optional[StrictStr], Field(description="StudyID narrows live scientists, active jobs, and recent runs to one study id.")] = None,
+        status: Annotated[Optional[StrictStr], Field(description="Status narrows live scientists to one status (active, running, idle, busy, blocked, or offline).")] = None,
+        include_stale: Annotated[Optional[StrictBool], Field(description="IncludeStale includes expired or offline scientist heartbeats when true.")] = None,
+        ttl_seconds: Annotated[Optional[StrictInt], Field(description="TTLSeconds optionally overrides the liveness window in seconds when evaluating heartbeat freshness (0 uses each heartbeat's recorded TTL, defaulting to 300 seconds).")] = None,
+        recent_limit: Annotated[Optional[StrictInt], Field(description="RecentLimit bounds how many recent runs appear in recent_runs (1 to 50; default 10).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Returns the live fleet-wide scientist snapshot for the caller's organization: TTL-fresh scientist agent heartbeats across machines combined with live BYO fleet workers, active gpu-jobs and managed dispatch jobs, and the newest canonical runs with normalized scientist attribution.
+
+        Returns the live fleet-wide scientist snapshot for the caller's organization: TTL-fresh scientist agent heartbeats across machines combined with live BYO fleet workers, active gpu-jobs and managed dispatch jobs, and the newest canonical runs with normalized scientist attribution.
+
+        :param project: Project narrows scientists and recent runs to one project inside the org. Empty returns the whole org.
+        :type project: str
+        :param host: Host narrows live scientists to one hostname (case-insensitive).
+        :type host: str
+        :param harness: Harness narrows live scientists to one canonical harness identifier.
+        :type harness: str
+        :param model: Model narrows live scientists to one canonical model identifier.
+        :type model: str
+        :param study_id: StudyID narrows live scientists, active jobs, and recent runs to one study id.
+        :type study_id: str
+        :param status: Status narrows live scientists to one status (active, running, idle, busy, blocked, or offline).
+        :type status: str
+        :param include_stale: IncludeStale includes expired or offline scientist heartbeats when true.
+        :type include_stale: bool
+        :param ttl_seconds: TTLSeconds optionally overrides the liveness window in seconds when evaluating heartbeat freshness (0 uses each heartbeat's recorded TTL, defaulting to 300 seconds).
+        :type ttl_seconds: int
+        :param recent_limit: RecentLimit bounds how many recent runs appear in recent_runs (1 to 50; default 10).
+        :type recent_limit: int
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_research_scientists_live_serialize(
+            project=project,
+            host=host,
+            harness=harness,
+            model=model,
+            study_id=study_id,
+            status=status,
+            include_stale=include_stale,
+            ttl_seconds=ttl_seconds,
+            recent_limit=recent_limit,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ResearchLiveScientistsOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_research_scientists_live_serialize(
+        self,
+        project,
+        host,
+        harness,
+        model,
+        study_id,
+        status,
+        include_stale,
+        ttl_seconds,
+        recent_limit,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        if project is not None:
+            
+            _query_params.append(('project', project))
+            
+        if host is not None:
+            
+            _query_params.append(('host', host))
+            
+        if harness is not None:
+            
+            _query_params.append(('harness', harness))
+            
+        if model is not None:
+            
+            _query_params.append(('model', model))
+            
+        if study_id is not None:
+            
+            _query_params.append(('study_id', study_id))
+            
+        if status is not None:
+            
+            _query_params.append(('status', status))
+            
+        if include_stale is not None:
+            
+            _query_params.append(('include_stale', include_stale))
+            
+        if ttl_seconds is not None:
+            
+            _query_params.append(('ttl_seconds', ttl_seconds))
+            
+        if recent_limit is not None:
+            
+            _query_params.append(('recent_limit', recent_limit))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/research/scientists/live',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
@@ -7137,6 +9499,270 @@ class ResearchApi:
         return self.api_client.param_serialize(
             method='GET',
             resource_path='/v1/research/studies',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_research_summary(
+        self,
+        project: Annotated[Optional[StrictStr], Field(description="Project narrows the summary to one project inside the caller org. Empty aggregates the whole org.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ResearchResearchSummary:
+        """Returns the caller org overview summary — counts of experiments, evidence, studies, runs, and benchmarks, active run count, total cost, verdict breakdown, and recent verdicts.
+
+        Returns the caller org overview summary — counts of experiments, evidence, studies, runs, and benchmarks, active run count, total cost, verdict breakdown, and recent verdicts. Org-scoped from the validated principal; ?project= narrows to one project.
+
+        :param project: Project narrows the summary to one project inside the caller org. Empty aggregates the whole org.
+        :type project: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_research_summary_serialize(
+            project=project,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ResearchResearchSummary",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_research_summary_with_http_info(
+        self,
+        project: Annotated[Optional[StrictStr], Field(description="Project narrows the summary to one project inside the caller org. Empty aggregates the whole org.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ResearchResearchSummary]:
+        """Returns the caller org overview summary — counts of experiments, evidence, studies, runs, and benchmarks, active run count, total cost, verdict breakdown, and recent verdicts.
+
+        Returns the caller org overview summary — counts of experiments, evidence, studies, runs, and benchmarks, active run count, total cost, verdict breakdown, and recent verdicts. Org-scoped from the validated principal; ?project= narrows to one project.
+
+        :param project: Project narrows the summary to one project inside the caller org. Empty aggregates the whole org.
+        :type project: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_research_summary_serialize(
+            project=project,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ResearchResearchSummary",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_research_summary_without_preload_content(
+        self,
+        project: Annotated[Optional[StrictStr], Field(description="Project narrows the summary to one project inside the caller org. Empty aggregates the whole org.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Returns the caller org overview summary — counts of experiments, evidence, studies, runs, and benchmarks, active run count, total cost, verdict breakdown, and recent verdicts.
+
+        Returns the caller org overview summary — counts of experiments, evidence, studies, runs, and benchmarks, active run count, total cost, verdict breakdown, and recent verdicts. Org-scoped from the validated principal; ?project= narrows to one project.
+
+        :param project: Project narrows the summary to one project inside the caller org. Empty aggregates the whole org.
+        :type project: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_research_summary_serialize(
+            project=project,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ResearchResearchSummary",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_research_summary_serialize(
+        self,
+        project,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        if project is not None:
+            
+            _query_params.append(('project', project))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/research/summary',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
@@ -9105,6 +11731,296 @@ class ResearchApi:
 
 
     @validate_call
+    def post_research_candidates_by_id_promote(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the candidate's sha256:... candidate_id from the URL path.")],
+        research_candidate_act_in: ResearchCandidateActIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ResearchEvolutionCandidate:
+        """Promotes a qualified candidate to what its surface runs.
+
+        Promotes a qualified candidate to what its surface runs. Only an org admin signed in as themselves may, never the candidate's proposer or a contributor, and only for the state they read (hash, the candidate's content_hash). The study reviews of the runs its evidence_refs name must all be improved under the study's current ImprovementPolicy. The candidate promoted on the same surface is retired and becomes the rollback target. A receipt is appended.
+
+        :param id: ID is the candidate's sha256:... candidate_id from the URL path. (required)
+        :type id: str
+        :param research_candidate_act_in: (required)
+        :type research_candidate_act_in: ResearchCandidateActIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_research_candidates_by_id_promote_serialize(
+            id=id,
+            research_candidate_act_in=research_candidate_act_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ResearchEvolutionCandidate",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_research_candidates_by_id_promote_with_http_info(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the candidate's sha256:... candidate_id from the URL path.")],
+        research_candidate_act_in: ResearchCandidateActIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ResearchEvolutionCandidate]:
+        """Promotes a qualified candidate to what its surface runs.
+
+        Promotes a qualified candidate to what its surface runs. Only an org admin signed in as themselves may, never the candidate's proposer or a contributor, and only for the state they read (hash, the candidate's content_hash). The study reviews of the runs its evidence_refs name must all be improved under the study's current ImprovementPolicy. The candidate promoted on the same surface is retired and becomes the rollback target. A receipt is appended.
+
+        :param id: ID is the candidate's sha256:... candidate_id from the URL path. (required)
+        :type id: str
+        :param research_candidate_act_in: (required)
+        :type research_candidate_act_in: ResearchCandidateActIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_research_candidates_by_id_promote_serialize(
+            id=id,
+            research_candidate_act_in=research_candidate_act_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ResearchEvolutionCandidate",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_research_candidates_by_id_promote_without_preload_content(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the candidate's sha256:... candidate_id from the URL path.")],
+        research_candidate_act_in: ResearchCandidateActIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Promotes a qualified candidate to what its surface runs.
+
+        Promotes a qualified candidate to what its surface runs. Only an org admin signed in as themselves may, never the candidate's proposer or a contributor, and only for the state they read (hash, the candidate's content_hash). The study reviews of the runs its evidence_refs name must all be improved under the study's current ImprovementPolicy. The candidate promoted on the same surface is retired and becomes the rollback target. A receipt is appended.
+
+        :param id: ID is the candidate's sha256:... candidate_id from the URL path. (required)
+        :type id: str
+        :param research_candidate_act_in: (required)
+        :type research_candidate_act_in: ResearchCandidateActIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_research_candidates_by_id_promote_serialize(
+            id=id,
+            research_candidate_act_in=research_candidate_act_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ResearchEvolutionCandidate",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_research_candidates_by_id_promote_serialize(
+        self,
+        id,
+        research_candidate_act_in,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if id is not None:
+            _path_params['id'] = id
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if research_candidate_act_in is not None:
+            _body_params = research_candidate_act_in
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/research/candidates/{id}/promote',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
     def post_research_candidates_by_id_qualify(
         self,
         id: Annotated[StrictStr, Field(description="ID is the target candidate's sha256:... candidate_id from the URL path.")],
@@ -9122,9 +12038,9 @@ class ResearchApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ResearchEvolutionCandidate:
-        """Records independent holdout qualification (and optional promotion) for an EvolutionCandidate (HIP-1401 §5).
+        """Records independent holdout qualification for an EvolutionCandidate of the caller's project (HIP-1401 §5).
 
-        Records independent holdout qualification (and optional promotion) for an EvolutionCandidate (HIP-1401 §5). The qualifier principal MUST be distinct from the proposer and contributors, safety MUST equal 1.0 (zero violations), and a rollback target is pinned automatically.
+        Records independent holdout qualification for an EvolutionCandidate of the caller's project (HIP-1401 §5). The qualifier MUST share no identity with whoever filed it, its proposer or contributors, safety MUST equal 1.0 (zero violations), and parent_ids[0] is pinned as rollback_target. A promoted candidate is not qualified again.
 
         :param id: ID is the target candidate's sha256:... candidate_id from the URL path. (required)
         :type id: str
@@ -9193,9 +12109,9 @@ class ResearchApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[ResearchEvolutionCandidate]:
-        """Records independent holdout qualification (and optional promotion) for an EvolutionCandidate (HIP-1401 §5).
+        """Records independent holdout qualification for an EvolutionCandidate of the caller's project (HIP-1401 §5).
 
-        Records independent holdout qualification (and optional promotion) for an EvolutionCandidate (HIP-1401 §5). The qualifier principal MUST be distinct from the proposer and contributors, safety MUST equal 1.0 (zero violations), and a rollback target is pinned automatically.
+        Records independent holdout qualification for an EvolutionCandidate of the caller's project (HIP-1401 §5). The qualifier MUST share no identity with whoever filed it, its proposer or contributors, safety MUST equal 1.0 (zero violations), and parent_ids[0] is pinned as rollback_target. A promoted candidate is not qualified again.
 
         :param id: ID is the target candidate's sha256:... candidate_id from the URL path. (required)
         :type id: str
@@ -9264,9 +12180,9 @@ class ResearchApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Records independent holdout qualification (and optional promotion) for an EvolutionCandidate (HIP-1401 §5).
+        """Records independent holdout qualification for an EvolutionCandidate of the caller's project (HIP-1401 §5).
 
-        Records independent holdout qualification (and optional promotion) for an EvolutionCandidate (HIP-1401 §5). The qualifier principal MUST be distinct from the proposer and contributors, safety MUST equal 1.0 (zero violations), and a rollback target is pinned automatically.
+        Records independent holdout qualification for an EvolutionCandidate of the caller's project (HIP-1401 §5). The qualifier MUST share no identity with whoever filed it, its proposer or contributors, safety MUST equal 1.0 (zero violations), and parent_ids[0] is pinned as rollback_target. A promoted candidate is not qualified again.
 
         :param id: ID is the target candidate's sha256:... candidate_id from the URL path. (required)
         :type id: str
@@ -9412,9 +12328,9 @@ class ResearchApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ResearchEvolutionCandidate:
-        """Files CounterEvidence retracting a previously proposed or qualified EvolutionCandidate and reversing any derived XP (HIP-1401 §5.2 & HIP-1402 §3).
+        """Files CounterEvidence retracting a proposed or qualified EvolutionCandidate of the caller's project, reversing any derived XP (HIP-1401 §5.2 & HIP-1402 §3).
 
-        Files CounterEvidence retracting a previously proposed or qualified EvolutionCandidate and reversing any derived XP (HIP-1401 §5.2 & HIP-1402 §3).
+        Files CounterEvidence retracting a proposed or qualified EvolutionCandidate of the caller's project, reversing any derived XP (HIP-1401 §5.2 & HIP-1402 §3). Only its filer or an org admin signed in as themselves may, and the retraction is attested by its caller. A promoted candidate is rolled back first.
 
         :param id: ID is the target claim or candidate sha256:... identifier from the URL path. (required)
         :type id: str
@@ -9483,9 +12399,9 @@ class ResearchApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[ResearchEvolutionCandidate]:
-        """Files CounterEvidence retracting a previously proposed or qualified EvolutionCandidate and reversing any derived XP (HIP-1401 §5.2 & HIP-1402 §3).
+        """Files CounterEvidence retracting a proposed or qualified EvolutionCandidate of the caller's project, reversing any derived XP (HIP-1401 §5.2 & HIP-1402 §3).
 
-        Files CounterEvidence retracting a previously proposed or qualified EvolutionCandidate and reversing any derived XP (HIP-1401 §5.2 & HIP-1402 §3).
+        Files CounterEvidence retracting a proposed or qualified EvolutionCandidate of the caller's project, reversing any derived XP (HIP-1401 §5.2 & HIP-1402 §3). Only its filer or an org admin signed in as themselves may, and the retraction is attested by its caller. A promoted candidate is rolled back first.
 
         :param id: ID is the target claim or candidate sha256:... identifier from the URL path. (required)
         :type id: str
@@ -9554,9 +12470,9 @@ class ResearchApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Files CounterEvidence retracting a previously proposed or qualified EvolutionCandidate and reversing any derived XP (HIP-1401 §5.2 & HIP-1402 §3).
+        """Files CounterEvidence retracting a proposed or qualified EvolutionCandidate of the caller's project, reversing any derived XP (HIP-1401 §5.2 & HIP-1402 §3).
 
-        Files CounterEvidence retracting a previously proposed or qualified EvolutionCandidate and reversing any derived XP (HIP-1401 §5.2 & HIP-1402 §3).
+        Files CounterEvidence retracting a proposed or qualified EvolutionCandidate of the caller's project, reversing any derived XP (HIP-1401 §5.2 & HIP-1402 §3). Only its filer or an org admin signed in as themselves may, and the retraction is attested by its caller. A promoted candidate is rolled back first.
 
         :param id: ID is the target claim or candidate sha256:... identifier from the URL path. (required)
         :type id: str
@@ -9669,6 +12585,296 @@ class ResearchApi:
         return self.api_client.param_serialize(
             method='POST',
             resource_path='/v1/research/candidates/{id}/retract',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def post_research_candidates_by_id_rollback(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the candidate's sha256:... candidate_id from the URL path.")],
+        research_candidate_act_in: ResearchCandidateActIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ResearchEvolutionCandidate:
+        """Rolls a promoted candidate back: it is retired, and its rollback_target is promoted again when that is a retired, qualified candidate of the project.
+
+        Rolls a promoted candidate back: it is retired, and its rollback_target is promoted again when that is a retired, qualified candidate of the project. Only an org admin signed in as themselves may, for the state they read. A receipt is appended.
+
+        :param id: ID is the candidate's sha256:... candidate_id from the URL path. (required)
+        :type id: str
+        :param research_candidate_act_in: (required)
+        :type research_candidate_act_in: ResearchCandidateActIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_research_candidates_by_id_rollback_serialize(
+            id=id,
+            research_candidate_act_in=research_candidate_act_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ResearchEvolutionCandidate",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_research_candidates_by_id_rollback_with_http_info(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the candidate's sha256:... candidate_id from the URL path.")],
+        research_candidate_act_in: ResearchCandidateActIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ResearchEvolutionCandidate]:
+        """Rolls a promoted candidate back: it is retired, and its rollback_target is promoted again when that is a retired, qualified candidate of the project.
+
+        Rolls a promoted candidate back: it is retired, and its rollback_target is promoted again when that is a retired, qualified candidate of the project. Only an org admin signed in as themselves may, for the state they read. A receipt is appended.
+
+        :param id: ID is the candidate's sha256:... candidate_id from the URL path. (required)
+        :type id: str
+        :param research_candidate_act_in: (required)
+        :type research_candidate_act_in: ResearchCandidateActIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_research_candidates_by_id_rollback_serialize(
+            id=id,
+            research_candidate_act_in=research_candidate_act_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ResearchEvolutionCandidate",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_research_candidates_by_id_rollback_without_preload_content(
+        self,
+        id: Annotated[StrictStr, Field(description="ID is the candidate's sha256:... candidate_id from the URL path.")],
+        research_candidate_act_in: ResearchCandidateActIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Rolls a promoted candidate back: it is retired, and its rollback_target is promoted again when that is a retired, qualified candidate of the project.
+
+        Rolls a promoted candidate back: it is retired, and its rollback_target is promoted again when that is a retired, qualified candidate of the project. Only an org admin signed in as themselves may, for the state they read. A receipt is appended.
+
+        :param id: ID is the candidate's sha256:... candidate_id from the URL path. (required)
+        :type id: str
+        :param research_candidate_act_in: (required)
+        :type research_candidate_act_in: ResearchCandidateActIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_research_candidates_by_id_rollback_serialize(
+            id=id,
+            research_candidate_act_in=research_candidate_act_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ResearchEvolutionCandidate",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_research_candidates_by_id_rollback_serialize(
+        self,
+        id,
+        research_candidate_act_in,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if id is not None:
+            _path_params['id'] = id
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if research_candidate_act_in is not None:
+            _body_params = research_candidate_act_in
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/research/candidates/{id}/rollback',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
@@ -11915,6 +15121,281 @@ class ResearchApi:
 
 
     @validate_call
+    def post_research_expected_runs(
+        self,
+        research_expected_run_batch: ResearchExpectedRunBatch,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ResearchRecordBatch:
+        """RegisterExpectedRuns pre-registers the runs expected to evaluate a candidate before execution begins.
+
+        RegisterExpectedRuns pre-registers the runs expected to evaluate a candidate before execution begins. The promotion gate reconciles every registered expected run inside the promotion transaction and fails closed whenever any expected run is missing, retracted, incomplete, untagged, or mismatched.
+
+        :param research_expected_run_batch: (required)
+        :type research_expected_run_batch: ResearchExpectedRunBatch
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_research_expected_runs_serialize(
+            research_expected_run_batch=research_expected_run_batch,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ResearchRecordBatch",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_research_expected_runs_with_http_info(
+        self,
+        research_expected_run_batch: ResearchExpectedRunBatch,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ResearchRecordBatch]:
+        """RegisterExpectedRuns pre-registers the runs expected to evaluate a candidate before execution begins.
+
+        RegisterExpectedRuns pre-registers the runs expected to evaluate a candidate before execution begins. The promotion gate reconciles every registered expected run inside the promotion transaction and fails closed whenever any expected run is missing, retracted, incomplete, untagged, or mismatched.
+
+        :param research_expected_run_batch: (required)
+        :type research_expected_run_batch: ResearchExpectedRunBatch
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_research_expected_runs_serialize(
+            research_expected_run_batch=research_expected_run_batch,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ResearchRecordBatch",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_research_expected_runs_without_preload_content(
+        self,
+        research_expected_run_batch: ResearchExpectedRunBatch,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """RegisterExpectedRuns pre-registers the runs expected to evaluate a candidate before execution begins.
+
+        RegisterExpectedRuns pre-registers the runs expected to evaluate a candidate before execution begins. The promotion gate reconciles every registered expected run inside the promotion transaction and fails closed whenever any expected run is missing, retracted, incomplete, untagged, or mismatched.
+
+        :param research_expected_run_batch: (required)
+        :type research_expected_run_batch: ResearchExpectedRunBatch
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_research_expected_runs_serialize(
+            research_expected_run_batch=research_expected_run_batch,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ResearchRecordBatch",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_research_expected_runs_serialize(
+        self,
+        research_expected_run_batch,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if research_expected_run_batch is not None:
+            _body_params = research_expected_run_batch
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/research/expected-runs',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
     def post_research_experiments(
         self,
         research_ingest_request: ResearchIngestRequest,
@@ -13306,9 +16787,9 @@ class ResearchApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ResearchRecordBatch:
-        """Records executions: what ran, against which task and split, under which configuration, frozen at which commit, over which dataset bytes, with the numbers it produced and — the field the rest is in service of — whether it reached the end of the questions it set out to answer.
+        """Registers an execution before it is measured: what is to run, against which task and split, under which configuration, frozen at which commit, over which dataset bytes.
 
-        Records executions: what ran, against which task and split, under which configuration, frozen at which commit, over which dataset bytes, with the numbers it produced and — the field the rest is in service of — whether it reached the end of the questions it set out to answer.  Completion is DERIVED from `questions`, `answered` and `ended`, never taken from the body. A record that omits a count leaves completion `unknown` rather than reading as finished, which is the whole difference between this and a harness checkpoint published as a result. Consent is forced private: recording a run grants no training or publication right, which is a separate call.
+        Registers an execution before it is measured: what is to run, against which task and split, under which configuration, frozen at which commit, over which dataset bytes.  A run filed here carries no number. `measures`, `questions`, `answered`, `ended`, `when`, `by`, cost, duration and evidence are made by the server and refused with 422 when a body sets them: a scored run has one producer, the eval service (POST /v1/eval/runs), which files verdicts it graded itself and stamps the times from its own clock. `when` is the server's clock at this call and `by` is the validated caller. Completion is derived, so a run filed here reads `unknown`. Consent is forced private: recording a run grants no training or publication right, which is a separate call.
 
         :param research_run_batch: (required)
         :type research_run_batch: ResearchRunBatch
@@ -13373,9 +16854,9 @@ class ResearchApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[ResearchRecordBatch]:
-        """Records executions: what ran, against which task and split, under which configuration, frozen at which commit, over which dataset bytes, with the numbers it produced and — the field the rest is in service of — whether it reached the end of the questions it set out to answer.
+        """Registers an execution before it is measured: what is to run, against which task and split, under which configuration, frozen at which commit, over which dataset bytes.
 
-        Records executions: what ran, against which task and split, under which configuration, frozen at which commit, over which dataset bytes, with the numbers it produced and — the field the rest is in service of — whether it reached the end of the questions it set out to answer.  Completion is DERIVED from `questions`, `answered` and `ended`, never taken from the body. A record that omits a count leaves completion `unknown` rather than reading as finished, which is the whole difference between this and a harness checkpoint published as a result. Consent is forced private: recording a run grants no training or publication right, which is a separate call.
+        Registers an execution before it is measured: what is to run, against which task and split, under which configuration, frozen at which commit, over which dataset bytes.  A run filed here carries no number. `measures`, `questions`, `answered`, `ended`, `when`, `by`, cost, duration and evidence are made by the server and refused with 422 when a body sets them: a scored run has one producer, the eval service (POST /v1/eval/runs), which files verdicts it graded itself and stamps the times from its own clock. `when` is the server's clock at this call and `by` is the validated caller. Completion is derived, so a run filed here reads `unknown`. Consent is forced private: recording a run grants no training or publication right, which is a separate call.
 
         :param research_run_batch: (required)
         :type research_run_batch: ResearchRunBatch
@@ -13440,9 +16921,9 @@ class ResearchApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Records executions: what ran, against which task and split, under which configuration, frozen at which commit, over which dataset bytes, with the numbers it produced and — the field the rest is in service of — whether it reached the end of the questions it set out to answer.
+        """Registers an execution before it is measured: what is to run, against which task and split, under which configuration, frozen at which commit, over which dataset bytes.
 
-        Records executions: what ran, against which task and split, under which configuration, frozen at which commit, over which dataset bytes, with the numbers it produced and — the field the rest is in service of — whether it reached the end of the questions it set out to answer.  Completion is DERIVED from `questions`, `answered` and `ended`, never taken from the body. A record that omits a count leaves completion `unknown` rather than reading as finished, which is the whole difference between this and a harness checkpoint published as a result. Consent is forced private: recording a run grants no training or publication right, which is a separate call.
+        Registers an execution before it is measured: what is to run, against which task and split, under which configuration, frozen at which commit, over which dataset bytes.  A run filed here carries no number. `measures`, `questions`, `answered`, `ended`, `when`, `by`, cost, duration and evidence are made by the server and refused with 422 when a body sets them: a scored run has one producer, the eval service (POST /v1/eval/runs), which files verdicts it graded itself and stamps the times from its own clock. `when` is the server's clock at this call and `by` is the validated caller. Completion is derived, so a run filed here reads `unknown`. Consent is forced private: recording a run grants no training or publication right, which is a separate call.
 
         :param research_run_batch: (required)
         :type research_run_batch: ResearchRunBatch
@@ -13549,6 +17030,281 @@ class ResearchApi:
         return self.api_client.param_serialize(
             method='POST',
             resource_path='/v1/research/runs',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def post_research_scientists_heartbeat(
+        self,
+        research_scientist_heartbeat_in: ResearchScientistHeartbeatIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ResearchLiveScientist:
+        """Registers or refreshes a live scientist agent's TTL-backed presence record across machines (host, agent_id, canonical harness, canonical model, model_revision, cwd, repo, study_id, active_job_id, task_summary, status).
+
+        Registers or refreshes a live scientist agent's TTL-backed presence record across machines (host, agent_id, canonical harness, canonical model, model_revision, cwd, repo, study_id, active_job_id, task_summary, status). Heartbeats default to a 5-minute TTL and are scoped to the caller's validated organization.
+
+        :param research_scientist_heartbeat_in: (required)
+        :type research_scientist_heartbeat_in: ResearchScientistHeartbeatIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_research_scientists_heartbeat_serialize(
+            research_scientist_heartbeat_in=research_scientist_heartbeat_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ResearchLiveScientist",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_research_scientists_heartbeat_with_http_info(
+        self,
+        research_scientist_heartbeat_in: ResearchScientistHeartbeatIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ResearchLiveScientist]:
+        """Registers or refreshes a live scientist agent's TTL-backed presence record across machines (host, agent_id, canonical harness, canonical model, model_revision, cwd, repo, study_id, active_job_id, task_summary, status).
+
+        Registers or refreshes a live scientist agent's TTL-backed presence record across machines (host, agent_id, canonical harness, canonical model, model_revision, cwd, repo, study_id, active_job_id, task_summary, status). Heartbeats default to a 5-minute TTL and are scoped to the caller's validated organization.
+
+        :param research_scientist_heartbeat_in: (required)
+        :type research_scientist_heartbeat_in: ResearchScientistHeartbeatIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_research_scientists_heartbeat_serialize(
+            research_scientist_heartbeat_in=research_scientist_heartbeat_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ResearchLiveScientist",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_research_scientists_heartbeat_without_preload_content(
+        self,
+        research_scientist_heartbeat_in: ResearchScientistHeartbeatIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Registers or refreshes a live scientist agent's TTL-backed presence record across machines (host, agent_id, canonical harness, canonical model, model_revision, cwd, repo, study_id, active_job_id, task_summary, status).
+
+        Registers or refreshes a live scientist agent's TTL-backed presence record across machines (host, agent_id, canonical harness, canonical model, model_revision, cwd, repo, study_id, active_job_id, task_summary, status). Heartbeats default to a 5-minute TTL and are scoped to the caller's validated organization.
+
+        :param research_scientist_heartbeat_in: (required)
+        :type research_scientist_heartbeat_in: ResearchScientistHeartbeatIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_research_scientists_heartbeat_serialize(
+            research_scientist_heartbeat_in=research_scientist_heartbeat_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ResearchLiveScientist",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_research_scientists_heartbeat_serialize(
+        self,
+        research_scientist_heartbeat_in,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if research_scientist_heartbeat_in is not None:
+            _body_params = research_scientist_heartbeat_in
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/research/scientists/heartbeat',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
@@ -13824,6 +17580,281 @@ class ResearchApi:
         return self.api_client.param_serialize(
             method='POST',
             resource_path='/v1/research/studies',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def post_research_verify_input(
+        self,
+        research_verify_in: ResearchVerifyIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ResearchVerifyOut:
+        """Answers what a verifier needs of the ledger to check a run receipt: the hypothesis registration (when and by whom, both stamped by the server), the runs that have looked at the benchmark, and the stored receipts the lineages cite.
+
+        Answers what a verifier needs of the ledger to check a run receipt: the hypothesis registration (when and by whom, both stamped by the server), the runs that have looked at the benchmark, and the stored receipts the lineages cite. Every answer is read from what research holds, never from the receipt under test.
+
+        :param research_verify_in: (required)
+        :type research_verify_in: ResearchVerifyIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_research_verify_input_serialize(
+            research_verify_in=research_verify_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ResearchVerifyOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_research_verify_input_with_http_info(
+        self,
+        research_verify_in: ResearchVerifyIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ResearchVerifyOut]:
+        """Answers what a verifier needs of the ledger to check a run receipt: the hypothesis registration (when and by whom, both stamped by the server), the runs that have looked at the benchmark, and the stored receipts the lineages cite.
+
+        Answers what a verifier needs of the ledger to check a run receipt: the hypothesis registration (when and by whom, both stamped by the server), the runs that have looked at the benchmark, and the stored receipts the lineages cite. Every answer is read from what research holds, never from the receipt under test.
+
+        :param research_verify_in: (required)
+        :type research_verify_in: ResearchVerifyIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_research_verify_input_serialize(
+            research_verify_in=research_verify_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ResearchVerifyOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_research_verify_input_without_preload_content(
+        self,
+        research_verify_in: ResearchVerifyIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Answers what a verifier needs of the ledger to check a run receipt: the hypothesis registration (when and by whom, both stamped by the server), the runs that have looked at the benchmark, and the stored receipts the lineages cite.
+
+        Answers what a verifier needs of the ledger to check a run receipt: the hypothesis registration (when and by whom, both stamped by the server), the runs that have looked at the benchmark, and the stored receipts the lineages cite. Every answer is read from what research holds, never from the receipt under test.
+
+        :param research_verify_in: (required)
+        :type research_verify_in: ResearchVerifyIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_research_verify_input_serialize(
+            research_verify_in=research_verify_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ResearchVerifyOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_research_verify_input_serialize(
+        self,
+        research_verify_in,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if research_verify_in is not None:
+            _body_params = research_verify_in
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/research/verify-input',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,

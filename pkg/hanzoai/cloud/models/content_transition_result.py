@@ -21,6 +21,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from hanzoai.cloud.models.content_publish_result import ContentPublishResult
 from hanzoai.cloud.models.content_storefront_result import ContentStorefrontResult
+from hanzoai.cloud.models.content_zoo_bridge_result import ContentZooBridgeResult
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -34,7 +35,8 @@ class ContentTransitionResult(BaseModel):
     name: Optional[StrictStr] = Field(default=None, description="Name is the document that moved, echoed from the path.")
     storefront: Optional[ContentStorefrontResult] = Field(default=None, description="Storefront is the catalog side effect, present only when a published Asset was product imagery — it carries a design and a kind of ecom, product or lifestyle. Absent for everything else, so absence reads as \"not catalog imagery\" rather than \"the catalog failed\".")
     to: Optional[StrictStr] = Field(default=None, description="To is the state it holds now. From == To on an idempotent re-transition, which is legal and is where a caller that lost a publish race lands.")
-    __properties: ClassVar[List[str]] = ["distribution", "doctype", "from", "name", "storefront", "to"]
+    zoo: Optional[ContentZooBridgeResult] = Field(default=None, description="Zoo is the /v1/zoo curated citation claims bridge outcome, present ONLY when a cms.Paper or cms.Post with non-empty zoo_models transitions to Published. Absent for Draft, In Review, Approved, and marketing DocTypes.")
+    __properties: ClassVar[List[str]] = ["distribution", "doctype", "from", "name", "storefront", "to", "zoo"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -81,6 +83,9 @@ class ContentTransitionResult(BaseModel):
         # override the default output from pydantic by calling `to_dict()` of storefront
         if self.storefront:
             _dict['storefront'] = self.storefront.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of zoo
+        if self.zoo:
+            _dict['zoo'] = self.zoo.to_dict()
         return _dict
 
     @classmethod
@@ -98,7 +103,8 @@ class ContentTransitionResult(BaseModel):
             "from": obj.get("from"),
             "name": obj.get("name"),
             "storefront": ContentStorefrontResult.from_dict(obj["storefront"]) if obj.get("storefront") is not None else None,
-            "to": obj.get("to")
+            "to": obj.get("to"),
+            "zoo": ContentZooBridgeResult.from_dict(obj["zoo"]) if obj.get("zoo") is not None else None
         })
         return _obj
 

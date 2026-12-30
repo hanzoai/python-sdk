@@ -27,6 +27,7 @@ class AutoFlow(BaseModel):
     AutoFlow
     """ # noqa: E501
     created: Optional[StrictInt] = None
+    display_name: Optional[StrictStr] = Field(default=None, description="DisplayName is the flow's latest version display name when populated on list views.", alias="displayName")
     external_id: Optional[StrictStr] = Field(default=None, alias="externalId")
     folder_id: Optional[StrictStr] = Field(default=None, alias="folderId")
     id: Optional[StrictStr] = None
@@ -35,7 +36,7 @@ class AutoFlow(BaseModel):
     published_version_id: Optional[StrictStr] = Field(default=None, alias="publishedVersionId")
     status: Optional[StrictStr] = None
     updated: Optional[StrictInt] = None
-    __properties: ClassVar[List[str]] = ["created", "externalId", "folderId", "id", "metadata", "projectId", "publishedVersionId", "status", "updated"]
+    __properties: ClassVar[List[str]] = ["created", "displayName", "externalId", "folderId", "id", "metadata", "projectId", "publishedVersionId", "status", "updated"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -94,6 +95,7 @@ class AutoFlow(BaseModel):
 
         _obj = cls.model_validate({
             "created": obj.get("created"),
+            "displayName": obj.get("displayName"),
             "externalId": obj.get("externalId"),
             "folderId": obj.get("folderId"),
             "id": obj.get("id"),

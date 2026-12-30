@@ -19,6 +19,8 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
+from hanzoai.cloud.models.dataroom_dataroom_drive_info import DataroomDataroomDriveInfo
+from hanzoai.cloud.models.dataroom_dataroom_folder_node import DataroomDataroomFolderNode
 from hanzoai.cloud.models.dataroom_dataroom_member import DataroomDataroomMember
 from typing import Optional, Set
 from typing_extensions import Self
@@ -30,11 +32,13 @@ class DataroomDataroomRoomDetail(BaseModel):
     created_at: Optional[StrictInt] = Field(default=None, description="CreatedAt is when the room was created, in unix milliseconds.", alias="createdAt")
     description: Optional[StrictStr] = Field(default=None, description="Description is the room's description, null when none was given.")
     documents: Optional[List[DataroomDataroomMember]] = Field(default=None, description="Documents is every document in the room, in the order a visitor sees them.")
+    drive: Optional[DataroomDataroomDriveInfo] = Field(default=None, description="Drive is the linked Google Shared Drive or folder metadata, omitted when unlinked.")
+    folders: Optional[List[DataroomDataroomFolderNode]] = Field(default=None, description="Folders is the hierarchical folder tree built from document folder paths, omitted for flat rooms.")
     id: Optional[StrictStr] = Field(default=None, description="ID is the room id.")
     name: Optional[StrictStr] = Field(default=None, description="Name is the room's display name.")
     p_id: Optional[StrictStr] = Field(default=None, description="PId is the room's short public identifier.", alias="pId")
     updated_at: Optional[StrictInt] = Field(default=None, description="UpdatedAt is when the room last changed, in unix milliseconds.", alias="updatedAt")
-    __properties: ClassVar[List[str]] = ["createdAt", "description", "documents", "id", "name", "pId", "updatedAt"]
+    __properties: ClassVar[List[str]] = ["createdAt", "description", "documents", "drive", "folders", "id", "name", "pId", "updatedAt"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -82,6 +86,16 @@ class DataroomDataroomRoomDetail(BaseModel):
                 if _item_documents:
                     _items.append(_item_documents.to_dict())
             _dict['documents'] = _items
+        # override the default output from pydantic by calling `to_dict()` of drive
+        if self.drive:
+            _dict['drive'] = self.drive.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of each item in folders (list)
+        _items = []
+        if self.folders:
+            for _item_folders in self.folders:
+                if _item_folders:
+                    _items.append(_item_folders.to_dict())
+            _dict['folders'] = _items
         return _dict
 
     @classmethod
@@ -97,6 +111,8 @@ class DataroomDataroomRoomDetail(BaseModel):
             "createdAt": obj.get("createdAt"),
             "description": obj.get("description"),
             "documents": [DataroomDataroomMember.from_dict(_item) for _item in obj["documents"]] if obj.get("documents") is not None else None,
+            "drive": DataroomDataroomDriveInfo.from_dict(obj["drive"]) if obj.get("drive") is not None else None,
+            "folders": [DataroomDataroomFolderNode.from_dict(_item) for _item in obj["folders"]] if obj.get("folders") is not None else None,
             "id": obj.get("id"),
             "name": obj.get("name"),
             "pId": obj.get("pId"),

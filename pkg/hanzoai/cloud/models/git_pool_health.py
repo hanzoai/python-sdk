@@ -28,11 +28,11 @@ class GitPoolHealth(BaseModel):
     """ # noqa: E501
     busy: Optional[StrictInt] = Field(default=None, description="Busy is how many of those are executing a job now.")
     labels: Optional[List[StrictStr]] = Field(default=None, description="Labels are the labels in it.")
-    last_online: Optional[StrictInt] = Field(default=None, description="LastOnline is when any of them was last heard from, in unix seconds; 0 when none ever was, or the forge does not say.", alias="lastOnline")
-    online: Optional[StrictInt] = Field(default=None, description="Online is how many of those the forge heard from lately.")
+    last_online: Optional[StrictInt] = Field(default=None, description="LastOnline is when any of them was last heard from, in unix seconds; 0 when none ever was, or Hanzo Factory does not say.", alias="lastOnline")
+    online: Optional[StrictInt] = Field(default=None, description="Online is how many of those Hanzo Factory heard from lately.")
     pool: Optional[StrictStr] = Field(default=None, description="Pool is the label set, sorted and joined by \"+\".")
     queued: Optional[StrictInt] = Field(default=None, description="Queued is how many of the caller's jobs are waiting for a runner with this label set. Queued with nothing Online is a dead pool.")
-    runners: Optional[StrictInt] = Field(default=None, description="Runners is how many registered forge runners carry every one of them.")
+    runners: Optional[StrictInt] = Field(default=None, description="Runners is how many registered Factory runners carry every one of them.")
     __properties: ClassVar[List[str]] = ["busy", "labels", "lastOnline", "online", "pool", "queued", "runners"]
 
     model_config = ConfigDict(

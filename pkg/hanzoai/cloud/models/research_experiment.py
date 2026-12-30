@@ -19,6 +19,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional, Union
+from hanzoai.cloud.models.research_scientist import ResearchScientist
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -26,16 +27,21 @@ class ResearchExperiment(BaseModel):
     """
     ResearchExperiment
     """ # noqa: E501
+    agent_harness: Optional[StrictStr] = Field(default=None, description="AgentHarness identifies the agent harness or runtime that drove execution (e.g. \"antigravity\", \"claude-code\", \"codex\", \"hanzo-dev\", \"gen\"). Persisted and queryable.")
+    agent_model: Optional[StrictStr] = Field(default=None, description="AgentModel identifies the AI model that authored or executed this experiment (e.g. \"gpt6.3-astra\", \"fable-5.2\", \"zen7\", \"gemini-neon-high\"). Persisted and queryable.")
     canonical: Optional[StrictBool] = Field(default=None, description="Canonical is DERIVED on read, never stored and never taken from an upload: a version is canonical when it is the latest-appended non-retracted version of its stable id. The listing returns only canonical versions, so it is true on every row it answers with.")
     content_hash: Optional[StrictStr] = Field(default=None, description="ContentHash is the server-computed SHA-256 identity over the version's measurement, provenance, and canonicalized tags. Ignored on ingest; returned on reads.")
     cost_usd: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="CostUSD is what the run cost in US DOLLARS (not cents), as the producer reports it. It is summed as-is into the per-project and per-kind totals.")
+    duration_ms: Optional[StrictInt] = Field(default=None, description="DurationMS is the wall-clock execution duration in milliseconds, when reported.")
     endpoint: Optional[StrictStr] = Field(default=None, description="Endpoint is the optional BYO URL naming the arm the run measured. It is checked at ingest — https only, and every address the host resolves to must be publicly routable — and then dropped: nothing stores it, no read returns it, and this plane never dials it.")
+    experiment_group: Optional[StrictStr] = Field(default=None, description="ExperimentGroup ties head-to-head runs across different agent models and harnesses executing the same task or benchmark together for correlation and leaderboard ranking.")
     git_branch: Optional[StrictStr] = Field(default=None, description="GitBranch is the branch that commit was on.")
     git_dirty: Optional[StrictBool] = Field(default=None, description="GitDirty says the working tree carried uncommitted changes, so GitSHA does not fully describe what ran.")
     git_sha: Optional[StrictStr] = Field(default=None, description="GitSHA is the commit the run was measured at. Provenance is part of the version's content identity, so the same number measured on a different commit is a new RETAINED version rather than an idempotent no-op.")
     id: Optional[StrictStr] = Field(default=None, description="ID is the run's stable id, `<kind>:<subject>:<task>` by convention. It is the key versions accrue under: a correction re-sent with this same id appends a new version beside the old one rather than replacing it. Required on ingest.")
     kind: Optional[StrictStr] = Field(default=None, description="Kind is the discriminator the whole plane is partitioned by: benchmark, kernel-perf, training, ablation, policy-eval, or ab for an A/B trial's per-arm evidence. Required on ingest, and open — an unknown kind is stored, not refused.")
     lib_versions: Optional[Any] = None
+    mcp_client: Optional[StrictStr] = Field(default=None, description="MCPClient identifies the MCP client that submitted this experiment (e.g. \"hanzo-mcp@1.1.43\", \"antigravity@1.0\"), confirming native Hanzo MCP execution provenance.")
     meta: Optional[Any] = None
     metric: Optional[StrictStr] = Field(default=None, description="Metric names the quantity Value carries — accuracy, tok/s, a conversion event. It is the only place Value's unit is stated; this plane declares no vocabulary of metrics.")
     n: Optional[StrictInt] = Field(default=None, description="N is the sample size behind Value — items scored, or exposures for an A/B arm.")
@@ -44,6 +50,7 @@ class ResearchExperiment(BaseModel):
     publishable: Optional[StrictBool] = Field(default=None, description="Publishable is consent to publish this run to the commons. Ingest forces false; only a grant sets it.")
     received_at: Optional[StrictInt] = Field(default=None, description="ReceivedAt is the server wall-clock timestamp (unix seconds) stamped when this version was first recorded. Ignored on ingest and excluded from ContentHash so re-ingesting identical content stays idempotent.")
     revision: Optional[StrictStr] = Field(default=None, description="Revision is the producer's declared kind of this version: original, corrected or retracted. Anything else, including empty, is read as original. A retracted latest version WITHDRAWS the id — it has no canonical version at all — and every earlier version is still retained.")
+    scientist: Optional[ResearchScientist] = Field(default=None, description="Scientist carries normalized structured attribution (harness, model, model_revision, host), kept synchronized with agent_harness/agent_model and X-Agent-*/X-Scientist-* request headers on write.")
     seq: Optional[StrictInt] = Field(default=None, description="Seq is the server-assigned monotone append clock stamped when this version was recorded. Ignored on ingest; returned on reads so supersession order is externally auditable.")
     status: Optional[StrictStr] = Field(default=None, description="Status is the run's execution state: planning, running, complete or faulted. Empty is complete (a backfilled historic run). An unrecognized value is kept verbatim rather than flattened, so a producer's own failure label is never displayed as a success. faulted and failed runs are retained but are left out of the answered headline counts.")
     subject: Optional[StrictStr] = Field(default=None, description="Subject is what was measured: the model, the engine, the A/B arm. Required on ingest.")
@@ -53,7 +60,7 @@ class ResearchExperiment(BaseModel):
     ts: Optional[StrictInt] = Field(default=None, description="TS is when the run was measured, unix SECONDS. When 0 on ingest, the server defaults it to ReceivedAt so newly recorded runs always carry a timestamp, while Seq and ReceivedAt provide server-authoritative ordering.")
     value: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="Value is the measurement, in whatever unit Metric names. It is NEVER normalized: one producer files accuracy as 0.81 and another as 94.3 and both are stored as sent, so compare values only within one (subject, task, metric).")
     visibility: Optional[StrictStr] = Field(default=None, description="Visibility is private, org or public. Ingest forces private whatever the body says; only a grant moves it.")
-    __properties: ClassVar[List[str]] = ["canonical", "content_hash", "cost_usd", "endpoint", "git_branch", "git_dirty", "git_sha", "id", "kind", "lib_versions", "meta", "metric", "n", "n_total", "project", "publishable", "received_at", "revision", "seq", "status", "subject", "tags", "task", "trainable", "ts", "value", "visibility"]
+    __properties: ClassVar[List[str]] = ["agent_harness", "agent_model", "canonical", "content_hash", "cost_usd", "duration_ms", "endpoint", "experiment_group", "git_branch", "git_dirty", "git_sha", "id", "kind", "lib_versions", "mcp_client", "meta", "metric", "n", "n_total", "project", "publishable", "received_at", "revision", "scientist", "seq", "status", "subject", "tags", "task", "trainable", "ts", "value", "visibility"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -94,6 +101,9 @@ class ResearchExperiment(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of scientist
+        if self.scientist:
+            _dict['scientist'] = self.scientist.to_dict()
         # set to None if lib_versions (nullable) is None
         # and model_fields_set contains the field
         if self.lib_versions is None and "lib_versions" in self.model_fields_set:
@@ -116,16 +126,21 @@ class ResearchExperiment(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
+            "agent_harness": obj.get("agent_harness"),
+            "agent_model": obj.get("agent_model"),
             "canonical": obj.get("canonical"),
             "content_hash": obj.get("content_hash"),
             "cost_usd": obj.get("cost_usd"),
+            "duration_ms": obj.get("duration_ms"),
             "endpoint": obj.get("endpoint"),
+            "experiment_group": obj.get("experiment_group"),
             "git_branch": obj.get("git_branch"),
             "git_dirty": obj.get("git_dirty"),
             "git_sha": obj.get("git_sha"),
             "id": obj.get("id"),
             "kind": obj.get("kind"),
             "lib_versions": obj.get("lib_versions"),
+            "mcp_client": obj.get("mcp_client"),
             "meta": obj.get("meta"),
             "metric": obj.get("metric"),
             "n": obj.get("n"),
@@ -134,6 +149,7 @@ class ResearchExperiment(BaseModel):
             "publishable": obj.get("publishable"),
             "received_at": obj.get("received_at"),
             "revision": obj.get("revision"),
+            "scientist": ResearchScientist.from_dict(obj["scientist"]) if obj.get("scientist") is not None else None,
             "seq": obj.get("seq"),
             "status": obj.get("status"),
             "subject": obj.get("subject"),

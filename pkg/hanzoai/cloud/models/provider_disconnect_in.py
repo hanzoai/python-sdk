@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from typing import Optional, Set
 from typing_extensions import Self
@@ -27,8 +27,9 @@ class ProviderDisconnectIn(BaseModel):
     ProviderDisconnectIn
     """ # noqa: E501
     account: Optional[StrictStr] = Field(default=None, description="Account names ONE account to disconnect — the label the connection carries (a GitHub login, for the App) or its platform id (a Page, a channel, a board). Empty disconnects every account the org holds for the provider. An account the org does not hold disconnects nothing.")
+    personal: Optional[StrictBool] = Field(default=None, description="Personal limits the disconnect strictly to the caller's own personal connection(s) for this provider, allowing non-admin members to revoke their own personal tokens safely.")
     provider: Optional[StrictStr] = Field(default=None, description="Provider is the connector's registry id, from the :provider path segment.")
-    __properties: ClassVar[List[str]] = ["account", "provider"]
+    __properties: ClassVar[List[str]] = ["account", "personal", "provider"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -82,6 +83,7 @@ class ProviderDisconnectIn(BaseModel):
 
         _obj = cls.model_validate({
             "account": obj.get("account"),
+            "personal": obj.get("personal"),
             "provider": obj.get("provider")
         })
         return _obj

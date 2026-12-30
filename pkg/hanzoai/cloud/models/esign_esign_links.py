@@ -28,7 +28,7 @@ class EsignEsignLinks(BaseModel):
     EsignEsignLinks
     """ # noqa: E501
     id: Optional[StrictStr] = Field(default=None, description="ID is the document that went out.")
-    recipients: Optional[List[EsignEsignLink]] = Field(default=None, description="Recipients is one link per signing recipient. Nothing is emailed by this call; delivering the links is the caller's.")
+    recipients: Optional[List[EsignEsignLink]] = Field(default=None, description="Recipients is one link per signing recipient, each with whether its invitation email was delivered.")
     status: Optional[StrictStr] = Field(default=None, description="Status is PENDING — the state a sent document is in until every signer has finished.")
     __properties: ClassVar[List[str]] = ["id", "recipients", "status"]
 

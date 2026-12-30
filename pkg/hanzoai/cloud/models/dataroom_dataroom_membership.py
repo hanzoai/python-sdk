@@ -29,7 +29,8 @@ class DataroomDataroomMembership(BaseModel):
     dataroom_document_id: Optional[StrictStr] = Field(default=None, description="DataroomDocumentId is the new membership id.", alias="dataroomDocumentId")
     dataroom_id: Optional[StrictStr] = Field(default=None, description="DataroomId is the room the document was added to.", alias="dataroomId")
     document_id: Optional[StrictStr] = Field(default=None, description="DocumentId is the document that was added.", alias="documentId")
-    __properties: ClassVar[List[str]] = ["dataroomDocumentId", "dataroomId", "documentId"]
+    folder_path: Optional[StrictStr] = Field(default=None, description="FolderPath is the relative folder path assigned to this membership, if any.", alias="folderPath")
+    __properties: ClassVar[List[str]] = ["dataroomDocumentId", "dataroomId", "documentId", "folderPath"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -84,7 +85,8 @@ class DataroomDataroomMembership(BaseModel):
         _obj = cls.model_validate({
             "dataroomDocumentId": obj.get("dataroomDocumentId"),
             "dataroomId": obj.get("dataroomId"),
-            "documentId": obj.get("documentId")
+            "documentId": obj.get("documentId"),
+            "folderPath": obj.get("folderPath")
         })
         return _obj
 

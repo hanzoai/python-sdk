@@ -32,18 +32,24 @@ class PlatformRunnerBuildReq(BaseModel):
     binaries: Optional[List[PlatformBinarySpec]] = Field(default=None, description="Binaries selects the ARTIFACT lane (artifact.go): build what the repo's hanzo.yml `binaries:` block declares — a Go binary, an npm tarball, a Rust binary — and publish it to hanzoai/s3 instead of pushing an image. It is the same recipe hanzoai/ci reads, sent verbatim, so `image` is meaningless here and must be absent.")
     branch: Optional[StrictStr] = Field(default=None, description="Branch is the branch to build when no SHA or Ref is given.")
     bucket: Optional[StrictStr] = Field(default=None, description="Bucket mirrors hanzo.yml's `bucket:` — where the artifact lane publishes.")
+    command: Optional[StrictStr] = Field(default=None, description="Command overrides the default language build command on the native sandbox lane (for example \"bun run build:docs\").")
     context: Optional[StrictStr] = Field(default=None, description="Context is the build context path within the repo.")
+    dir: Optional[StrictStr] = Field(default=None, description="Dir is an optional relative subdirectory within the repository or sandbox workspace to build on the native sandbox lane.")
     docker_target: Optional[StrictStr] = Field(default=None, description="DockerTarget is the multi-stage build target to stop at.", alias="dockerTarget")
     dockerfile: Optional[StrictStr] = Field(default=None, description="Dockerfile is the path to build from; empty uses the zero-config frontend.")
+    env: Optional[Dict[str, StrictStr]] = Field(default=None, description="Env supplies additional environment variables for a native sandbox build. Keys must match ^[A-Za-z_][A-Za-z0-9_]*$.")
     image: Optional[StrictStr] = Field(default=None, description="Image is the output image ref to push. Required on the image lane, and it must target a registry namespace the caller's org owns.")
+    kind: Optional[StrictStr] = Field(default=None, description="Kind selects the build mode: bun, site, static, or native run directly in a warm tenant sandbox (bypassing BuildKit); container, image, or buildkit route to the cluster BuildKit launcher.")
+    lang: Optional[StrictStr] = Field(default=None, description="Lang selects the toolchain on the native sandbox lane: bun (or ts, js, tsx, jsx), go, rust (or rs), or python (or py). Empty auto-detects from lockfile or project manifest.")
     os: Optional[StrictStr] = Field(default=None, description="OS is the target operating system for the artifact lane.")
     platforms: Optional[List[StrictStr]] = Field(default=None, description="Platforms are the `<os>/<arch>` pairs the image is built for. EMPTY MEANS EVERY ARCHITECTURE THE FLEET HAS — each built on a node of that architecture, joined by ONE manifest index, so a single tag serves both. Name one to build only that one.")
     ref: Optional[StrictStr] = Field(default=None, description="Ref is the git ref to build when no SHA is given.")
     repo: Optional[StrictStr] = Field(default=None, description="Repo is the repository clone URL to build. Required on the image lane.")
+    session_id: Optional[StrictStr] = Field(default=None, description="SessionID resumes an existing warm tenant sandbox for the native build lane instead of leasing a fresh one.")
     sha: Optional[StrictStr] = Field(default=None, description="SHA is the commit to pin; it wins over Ref and Branch.")
     tag: Optional[StrictStr] = Field(default=None, description="Tag is the publish path segment, so both entry points write ONE index at ONE URL. It defaults to the pinned ref, and must be named explicitly for a branch.")
     tags: Optional[List[StrictStr]] = Field(default=None, description="Tags are more tags of Image's own repository, pushed onto the same manifest by the same export, so every one names the digest Image does — by construction, not by a second push agreeing with the first. Bare tags (`v1.2.3`, `latest`), at most 8, and only beside a tag Image: a digest names an image that already exists. Duplicates and Image's own tag are dropped; the answer's `tags` lists what will be written.")
-    __properties: ClassVar[List[str]] = ["arch", "args", "binaries", "branch", "bucket", "context", "dockerTarget", "dockerfile", "image", "os", "platforms", "ref", "repo", "sha", "tag", "tags"]
+    __properties: ClassVar[List[str]] = ["arch", "args", "binaries", "branch", "bucket", "command", "context", "dir", "dockerTarget", "dockerfile", "env", "image", "kind", "lang", "os", "platforms", "ref", "repo", "session_id", "sha", "tag", "tags"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -108,14 +114,20 @@ class PlatformRunnerBuildReq(BaseModel):
             "binaries": [PlatformBinarySpec.from_dict(_item) for _item in obj["binaries"]] if obj.get("binaries") is not None else None,
             "branch": obj.get("branch"),
             "bucket": obj.get("bucket"),
+            "command": obj.get("command"),
             "context": obj.get("context"),
+            "dir": obj.get("dir"),
             "dockerTarget": obj.get("dockerTarget"),
             "dockerfile": obj.get("dockerfile"),
+            "env": obj.get("env"),
             "image": obj.get("image"),
+            "kind": obj.get("kind"),
+            "lang": obj.get("lang"),
             "os": obj.get("os"),
             "platforms": obj.get("platforms"),
             "ref": obj.get("ref"),
             "repo": obj.get("repo"),
+            "session_id": obj.get("session_id"),
             "sha": obj.get("sha"),
             "tag": obj.get("tag"),
             "tags": obj.get("tags")

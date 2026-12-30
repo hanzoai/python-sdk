@@ -29,7 +29,7 @@ class CaptableCaptableHolding(BaseModel):
     fully_diluted: Optional[StrictInt] = Field(default=None, description="FullyDiluted is shares plus options.", alias="fullyDiluted")
     name: Optional[StrictStr] = Field(default=None, description="Name is the stakeholder's name.")
     options: Optional[StrictInt] = Field(default=None, description="Options is the shares under this stakeholder's non-terminal option grants.")
-    ownership_pct: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="OwnershipPct is fullyDiluted as a percentage of the company's fullyDilutedShares, rounded to two decimals; 0 when nothing is issued.", alias="ownershipPct")
+    ownership_pct: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="OwnershipPct is fullyDiluted as a percentage of the company's fullyDilutedShares, to two decimals. The holders' percentages are shared out by the largest remainder, so they add to exactly 100.00; 0 when nothing is issued.", alias="ownershipPct")
     shares: Optional[StrictInt] = Field(default=None, description="Shares is the shares this stakeholder holds by certificate.")
     stakeholder_id: Optional[StrictStr] = Field(default=None, description="StakeholderID addresses the stakeholder these totals are for.", alias="stakeholderId")
     __properties: ClassVar[List[str]] = ["fullyDiluted", "name", "options", "ownershipPct", "shares", "stakeholderId"]

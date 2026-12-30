@@ -27,12 +27,14 @@ class IamMfaProps(BaseModel):
     IamMfaProps
     """ # noqa: E501
     country_code: Optional[StrictStr] = Field(default=None, alias="countryCode")
+    destination: Optional[StrictStr] = Field(default=None, description="Destination is where a delivered factor's code goes, masked for the screen (\"•••• 34\", \"z•••@hanzo.ai\"), so a person choosing \"send by email instead\" sees which address that is. Answer-time only, never stored.")
     enabled: Optional[StrictBool] = None
     is_preferred: Optional[StrictBool] = Field(default=None, alias="isPreferred")
     mfa_remember_in_hours: Optional[StrictInt] = Field(default=None, alias="mfaRememberInHours")
     mfa_type: Optional[StrictStr] = Field(default=None, alias="mfaType")
+    sent: Optional[StrictBool] = Field(default=None, description="Sent is set on the factors a login challenge answers with (NextMfa data2): true on the delivered factor whose code the gate sent for this challenge. It is an answer-time mark, never stored: deliver sets it on copies.")
     url: Optional[StrictStr] = None
-    __properties: ClassVar[List[str]] = ["countryCode", "enabled", "isPreferred", "mfaRememberInHours", "mfaType", "url"]
+    __properties: ClassVar[List[str]] = ["countryCode", "destination", "enabled", "isPreferred", "mfaRememberInHours", "mfaType", "sent", "url"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -86,10 +88,12 @@ class IamMfaProps(BaseModel):
 
         _obj = cls.model_validate({
             "countryCode": obj.get("countryCode"),
+            "destination": obj.get("destination"),
             "enabled": obj.get("enabled"),
             "isPreferred": obj.get("isPreferred"),
             "mfaRememberInHours": obj.get("mfaRememberInHours"),
             "mfaType": obj.get("mfaType"),
+            "sent": obj.get("sent"),
             "url": obj.get("url")
         })
         return _obj

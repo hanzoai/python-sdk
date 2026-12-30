@@ -28,7 +28,7 @@ class GitJobView(BaseModel):
     """ # noqa: E501
     name: Optional[StrictStr] = Field(default=None, description="Name is the job's id in the workflow document.")
     needs: Optional[List[StrictStr]] = Field(default=None, description="Needs are the jobs this one waits for.")
-    pool: Optional[StrictStr] = Field(default=None, description="Pool is where the job would run. Here it is the declared pool carrying every one of those labels, or empty when no pool does — which is the answer to \"why is nothing running\". On the forge it is the label set, sorted and joined by \"+\", that the platform starts a runner for when the job queues, and empty when no node in the cluster can run it (macOS, Windows) or the job asks for nothing.")
+    pool: Optional[StrictStr] = Field(default=None, description="Pool is where the job would run. Here it is the declared pool carrying every one of those labels, or empty when no pool does — which is the answer to \"why is nothing running\". On Hanzo Factory it is the label set, sorted and joined by \"+\", that the platform starts a runner for when the job queues, and empty when no node in the cluster can run it (macOS, Windows) or the job asks for nothing.")
     runs_on: Optional[List[StrictStr]] = Field(default=None, description="RunsOn is the labels the job asked for.", alias="runsOn")
     uses: Optional[StrictStr] = Field(default=None, description="Uses is the reusable workflow the job calls instead of running steps of its own, such as hanzoai/ci/.github/workflows/build.yml@v2.1.21; its jobs run where that workflow says.")
     __properties: ClassVar[List[str]] = ["name", "needs", "pool", "runsOn", "uses"]

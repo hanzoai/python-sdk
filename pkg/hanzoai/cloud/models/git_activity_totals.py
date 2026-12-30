@@ -37,14 +37,14 @@ class GitActivityTotals(BaseModel):
     merges: Optional[StrictInt] = Field(default=None, description="Merges is how many of those have more than one parent.")
     mirrors: Optional[StrictInt] = Field(default=None, description="Mirrors is how many are pull mirrors of github.com.")
     months: Optional[List[StrictInt]] = Field(default=None, description="Months is Commits per calendar month, oldest first, one per entry of the document's Months.")
-    orgs: Optional[StrictInt] = Field(default=None, description="Orgs is how many orgs the estate holds on the forge.")
+    orgs: Optional[StrictInt] = Field(default=None, description="Orgs is how many orgs the estate holds on Hanzo Factory.")
     ours: Optional[StrictInt] = Field(default=None, description="Ours is how many of those the estate's people authored: an address a member of an estate org commits with, or one at an estate domain.")
     ours_months: Optional[List[StrictInt]] = Field(default=None, description="OursMonths is Ours per calendar month, as Months.", alias="oursMonths")
     own: Optional[StrictInt] = Field(default=None, description="Own is commits found in at least one repository GitHub does not call a fork.")
     people: Optional[StrictInt] = Field(default=None, description="People is how many of those are the estate's own.")
     private: Optional[StrictInt] = Field(default=None, description="Private is how many only their members can read. They are counted, never named.")
     public: Optional[StrictInt] = Field(default=None, description="Public is how many of them anyone can read.")
-    repos: Optional[StrictInt] = Field(default=None, description="Repos is how many repositories the scope holds on the forge.")
+    repos: Optional[StrictInt] = Field(default=None, description="Repos is how many repositories the scope holds on Hanzo Factory.")
     __properties: ClassVar[List[str]] = ["active", "active30", "commits", "contributors", "empty", "forks", "last", "mergeMonths", "merges", "mirrors", "months", "orgs", "ours", "oursMonths", "own", "people", "private", "public", "repos"]
 
     model_config = ConfigDict(

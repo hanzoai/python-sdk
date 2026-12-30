@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from typing import Optional, Set
 from typing_extensions import Self
@@ -31,9 +31,11 @@ class SocialChannelConnectIn(BaseModel):
     fields: Optional[Dict[str, StrictStr]] = Field(default=None, description="Fields holds any additional non-secret connector parameters.")
     group: Optional[StrictStr] = Field(default=None, description="Group optionally assigns the connected channel to an employee or brand group (for example \"Antje Worring\" or \"Hanzo AI\").")
     handle: Optional[StrictStr] = Field(default=None, description="Handle records a display handle when registering a channel without immediate OAuth redirect.")
+    label: Optional[StrictStr] = Field(default=None, description="Label optionally names a personal connection slot when Personal is true.")
+    personal: Optional[StrictBool] = Field(default=None, description="Personal connects the channel strictly under the caller's own personal user slot rather than shared org credentials.")
     provider: Optional[StrictStr] = Field(default=None, description="Provider is the network to connect (for example \"x\", \"linkedin\", \"facebook\", \"instagram\", \"bluesky\", \"discord-webhook\").")
     var_return: Optional[StrictStr] = Field(default=None, description="Return is the optional validated HTTPS URL to redirect the browser back to after OAuth consent completes.", alias="return")
-    __properties: ClassVar[List[str]] = ["accountId", "credential", "fields", "group", "handle", "provider", "return"]
+    __properties: ClassVar[List[str]] = ["accountId", "credential", "fields", "group", "handle", "label", "personal", "provider", "return"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -91,6 +93,8 @@ class SocialChannelConnectIn(BaseModel):
             "fields": obj.get("fields"),
             "group": obj.get("group"),
             "handle": obj.get("handle"),
+            "label": obj.get("label"),
+            "personal": obj.get("personal"),
             "provider": obj.get("provider"),
             "return": obj.get("return")
         })

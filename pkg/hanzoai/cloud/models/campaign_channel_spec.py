@@ -27,12 +27,15 @@ class CampaignChannelSpec(BaseModel):
     CampaignChannelSpec
     """ # noqa: E501
     account: Optional[StrictStr] = Field(default=None, description="Account is the provider account this channel runs under: an ad-account, a page or a mailing-list id. An executor may replace it at launch with the account it actually used.")
+    adset_id: Optional[StrictStr] = Field(default=None, description="AdSetID is the provider ad-set or ad-group id recorded at launch when delivery targeting was created.", alias="adsetId")
+    creative_id: Optional[StrictStr] = Field(default=None, description="CreativeID is the provider creative id attached at launch.", alias="creativeId")
     detail: Optional[StrictStr] = Field(default=None, description="Detail is the last outcome in one secret-free line — the failure reason, or what the executor reported. Absent when there is nothing to explain.")
     external_id: Optional[StrictStr] = Field(default=None, description="ExternalID is the provider-side id of the running execution, recorded by the orchestrator at launch and handed back verbatim to read spend or to pause. Server-owned and absent until this channel has launched; anything a caller sends for it is dropped.", alias="externalId")
     kind: Optional[StrictStr] = Field(default=None, description="Kind is the channel and the identity a campaign holds at most one of: paid, organic or email. It picks the executor the launch fans out to.")
+    placements: Optional[List[StrictStr]] = Field(default=None, description="Placements lists target ad surfaces for this channel (for example facebook, instagram, reddit). Optional.")
     platform: Optional[StrictStr] = Field(default=None, description="Platform is the provider within the kind — meta, google, x, instagram, or the email provider.")
     status: Optional[StrictStr] = Field(default=None, description="Status is this channel's own launch outcome, not the campaign's: pending (added, never launched), live, paused, failed (Detail says why) or unavailable (no executor wired on this deployment). Server-owned — a caller can never assert it.")
-    __properties: ClassVar[List[str]] = ["account", "detail", "externalId", "kind", "platform", "status"]
+    __properties: ClassVar[List[str]] = ["account", "adsetId", "creativeId", "detail", "externalId", "kind", "placements", "platform", "status"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -86,9 +89,12 @@ class CampaignChannelSpec(BaseModel):
 
         _obj = cls.model_validate({
             "account": obj.get("account"),
+            "adsetId": obj.get("adsetId"),
+            "creativeId": obj.get("creativeId"),
             "detail": obj.get("detail"),
             "externalId": obj.get("externalId"),
             "kind": obj.get("kind"),
+            "placements": obj.get("placements"),
             "platform": obj.get("platform"),
             "status": obj.get("status")
         })

@@ -26,7 +26,7 @@ class SandboxSandbox(BaseModel):
     """
     SandboxSandbox
     """ # noqa: E501
-    actor: Optional[StrictStr] = Field(default=None, description="Actor is the subject who LEASED this sandbox — the validated caller of the act that took the lease, never a value a request supplied. A sandbox is its lessee's: it holds their session, and a coding run's holds a write key to a repository and the codebase's secrets. So the org gates which store a row is in, and this gates who in the org may act on it (holder.holds): the lessee, or an admin of the org, or a SuperAdmin. Empty is a lease taken by the org's own background work, which no person holds.")
+    actor: Optional[StrictStr] = Field(default=None, description="Actor is the subject who LEASED this sandbox — the validated caller of the act that took the lease, never a value a request supplied. A sandbox is its lessee's: it holds their session, and a coding run's holds a write key to a repository and the codebase's secrets. So the org gates which store a row is in, and this gates who in the org may act on it (holder.holds).")
     var_class: Optional[StrictStr] = Field(default=None, description="Class is what the sandbox is FOR, and it decides the image, the working directory and the isolation: \"exec\" for a code-interpreter call (workdir /mnt/data, no project, bounded per org), \"dev\" for a workspace bound to a project (workdir /work, single-attach), \"desktop\" for one with a screen.", alias="class")
     cluster: Optional[StrictStr] = Field(default=None, description="Cluster is the attached cluster this sandbox runs on — the fleet-local name the lease named — or empty for the home cluster. Immutable for the life of the lease, like the pod it locates: every later call into the sandbox reads it to reach the right apiserver.")
     connected_at: Optional[StrictInt] = Field(default=None, description="ConnectedAt is when somebody was last known to have this sandbox's project OPEN, Unix seconds. It is a fact with an EXPIRY rather than a flag: a watcher restamps it every beat of its stream, and it goes stale on its own when the stream dies, so nothing has to be turned off by a process that may not be there any more. The reaper reads it to choose WHICH idle allowance applies — see lifecycle.go.  Zero means nobody has said so, which puts the sandbox on the short clock.", alias="connectedAt")
@@ -37,12 +37,14 @@ class SandboxSandbox(BaseModel):
     image: Optional[StrictStr] = Field(default=None, description="Image is the container image this sandbox is actually running — the one the class chose, or an override the policy admitted. It is what ran, not what was asked for.")
     kind: Optional[StrictStr] = Field(default=None, description="Kind is the resource family this row belongs to. Always \"sandbox\" here; it exists because the store this shares is keyed across kinds.")
     last_used_at: Optional[StrictInt] = Field(default=None, description="LastUsedAt is when the sandbox last did work, Unix seconds. The reaper reads it: a sandbox idle past the idle window is reclaimed even inside its TTL, because an idle lease is capacity nobody is using.", alias="lastUsedAt")
+    network: Optional[StrictStr] = Field(default=None, description="Network is the sandbox's networking mode: \"\" for a standard isolated sandbox, or \"zt\" for a native Hanzo Zero Trust dark microVM mediated by an ephemeral zt-tunnel sidecar.")
     org: Optional[StrictStr] = Field(default=None, description="Org is the org that holds the lease — the validated caller's, never a value a request supplied. It is also the store's key, so a sandbox is not merely filtered out of another org's answers; it is unreachable from them.")
     project: Optional[StrictStr] = Field(default=None, description="Project is the project this sandbox is bound to. A dev or desktop sandbox has one and is SINGLE-ATTACH under it, so asking twice resumes rather than leasing a second; an exec sandbox has none.")
     runtime: Optional[StrictStr] = Field(default=None, description="Runtime is the isolation boundary this sandbox GOT, which is not always the one it asked for: a caller states a preference and runtimeFor answers with what the sandbox can actually have. Reported so a person comparing two runtimes is comparing the runtimes they got rather than the ones they typed — the difference between those two is the whole reason to record it.  Empty means the node's default runtime, which is a real answer and not a missing one.  This is not a copy that can go stale. runtimeClassName is IMMUTABLE on a pod, a sandbox's pod is created once and never recreated (restartPolicy Never, no pool), and its name is never reused — so for as long as the pod this row names exists, it is running this runtime. The alternative, asking the apiserver on every read, buys nothing and costs a round trip per row.")
     status: Optional[StrictStr] = Field(default=None, description="Status is where the sandbox is in its life: \"pending\" while the pod is coming up, \"running\" once it can take work, \"error\" when it cannot, and \"parked\" when its pod is stopped and its disk kept, until a resume. Only a running sandbox takes an exec or mints an interactive ticket.")
     volume: Optional[StrictStr] = Field(default=None, description="Volume is the persistent volume attached to the sandbox, when it has one. A project sandbox keeps its work across leases through the project's disk; a sandbox with no project has one only if its lease asked for a disk of its own, which keeps its files across a park and is deleted with the lease. Without either, everything is lost with the pod.")
-    __properties: ClassVar[List[str]] = ["actor", "class", "cluster", "connectedAt", "createdAt", "error", "expiresAt", "id", "image", "kind", "lastUsedAt", "org", "project", "runtime", "status", "volume"]
+    zt_services: Optional[List[StrictStr]] = Field(default=None, description="ZTServices lists the org-scoped .zt services this sandbox is permitted to dial through its zt-tunnel sidecar over loopback. Empty on a \"zt\" sandbox means a fully air-gapped dark microVM with no Dial policy.", alias="ztServices")
+    __properties: ClassVar[List[str]] = ["actor", "class", "cluster", "connectedAt", "createdAt", "error", "expiresAt", "id", "image", "kind", "lastUsedAt", "network", "org", "project", "runtime", "status", "volume", "ztServices"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -106,11 +108,13 @@ class SandboxSandbox(BaseModel):
             "image": obj.get("image"),
             "kind": obj.get("kind"),
             "lastUsedAt": obj.get("lastUsedAt"),
+            "network": obj.get("network"),
             "org": obj.get("org"),
             "project": obj.get("project"),
             "runtime": obj.get("runtime"),
             "status": obj.get("status"),
-            "volume": obj.get("volume")
+            "volume": obj.get("volume"),
+            "ztServices": obj.get("ztServices")
         })
         return _obj
 

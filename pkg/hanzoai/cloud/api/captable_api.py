@@ -29,6 +29,7 @@ from hanzoai.cloud.models.captable_captable_equity_plans import CaptableCaptable
 from hanzoai.cloud.models.captable_captable_invested import CaptableCaptableInvested
 from hanzoai.cloud.models.captable_captable_investment_in import CaptableCaptableInvestmentIn
 from hanzoai.cloud.models.captable_captable_investments import CaptableCaptableInvestments
+from hanzoai.cloud.models.captable_captable_ledger import CaptableCaptableLedger
 from hanzoai.cloud.models.captable_captable_notes import CaptableCaptableNotes
 from hanzoai.cloud.models.captable_captable_option_in import CaptableCaptableOptionIn
 from hanzoai.cloud.models.captable_captable_options import CaptableCaptableOptions
@@ -87,7 +88,7 @@ class CaptableApi:
     ) -> CaptableCaptableDeleted:
         """Removes one of the caller org's convertible notes, taking its principal out of the cap table's unconverted-instrument totals.
 
-        Removes one of the caller org's convertible notes, taking its principal out of the cap table's unconverted-instrument totals. An id this org does not hold is not found.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
+        Removes one of the caller org's convertible notes, taking its principal out of the cap table's unconverted-instrument totals. The ledger keeps the note's issuance and records a cancellation beside it. An id this org does not hold is not found.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
 
         :param id: ID is the convertible note to delete. (required)
         :type id: str
@@ -154,7 +155,7 @@ class CaptableApi:
     ) -> ApiResponse[CaptableCaptableDeleted]:
         """Removes one of the caller org's convertible notes, taking its principal out of the cap table's unconverted-instrument totals.
 
-        Removes one of the caller org's convertible notes, taking its principal out of the cap table's unconverted-instrument totals. An id this org does not hold is not found.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
+        Removes one of the caller org's convertible notes, taking its principal out of the cap table's unconverted-instrument totals. The ledger keeps the note's issuance and records a cancellation beside it. An id this org does not hold is not found.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
 
         :param id: ID is the convertible note to delete. (required)
         :type id: str
@@ -221,7 +222,7 @@ class CaptableApi:
     ) -> RESTResponseType:
         """Removes one of the caller org's convertible notes, taking its principal out of the cap table's unconverted-instrument totals.
 
-        Removes one of the caller org's convertible notes, taking its principal out of the cap table's unconverted-instrument totals. An id this org does not hold is not found.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
+        Removes one of the caller org's convertible notes, taking its principal out of the cap table's unconverted-instrument totals. The ledger keeps the note's issuance and records a cancellation beside it. An id this org does not hold is not found.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
 
         :param id: ID is the convertible note to delete. (required)
         :type id: str
@@ -349,7 +350,7 @@ class CaptableApi:
     ) -> CaptableCaptableDeleted:
         """Removes one of the caller org's option grants, taking its shares out of the cap table's granted-options and fully-diluted counts.
 
-        Removes one of the caller org's option grants, taking its shares out of the cap table's granted-options and fully-diluted counts. An id this org does not hold is not found.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
+        Removes one of the caller org's option grants, taking its shares out of the cap table's granted-options and fully-diluted counts. The ledger keeps the grant's issuance and records a cancellation beside it. An id this org does not hold is not found.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
 
         :param id: ID is the option grant to delete. (required)
         :type id: str
@@ -416,7 +417,7 @@ class CaptableApi:
     ) -> ApiResponse[CaptableCaptableDeleted]:
         """Removes one of the caller org's option grants, taking its shares out of the cap table's granted-options and fully-diluted counts.
 
-        Removes one of the caller org's option grants, taking its shares out of the cap table's granted-options and fully-diluted counts. An id this org does not hold is not found.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
+        Removes one of the caller org's option grants, taking its shares out of the cap table's granted-options and fully-diluted counts. The ledger keeps the grant's issuance and records a cancellation beside it. An id this org does not hold is not found.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
 
         :param id: ID is the option grant to delete. (required)
         :type id: str
@@ -483,7 +484,7 @@ class CaptableApi:
     ) -> RESTResponseType:
         """Removes one of the caller org's option grants, taking its shares out of the cap table's granted-options and fully-diluted counts.
 
-        Removes one of the caller org's option grants, taking its shares out of the cap table's granted-options and fully-diluted counts. An id this org does not hold is not found.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
+        Removes one of the caller org's option grants, taking its shares out of the cap table's granted-options and fully-diluted counts. The ledger keeps the grant's issuance and records a cancellation beside it. An id this org does not hold is not found.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
 
         :param id: ID is the option grant to delete. (required)
         :type id: str
@@ -611,7 +612,7 @@ class CaptableApi:
     ) -> CaptableCaptableDeleted:
         """Removes one of the caller org's SAFEs, taking its capital out of the cap table's unconverted-instrument totals.
 
-        Removes one of the caller org's SAFEs, taking its capital out of the cap table's unconverted-instrument totals. An id this org does not hold is not found.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
+        Removes one of the caller org's SAFEs, taking its capital out of the cap table's unconverted-instrument totals. The ledger keeps the SAFE's issuance and records a cancellation beside it. An id this org does not hold is not found.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
 
         :param id: ID is the SAFE to delete. (required)
         :type id: str
@@ -678,7 +679,7 @@ class CaptableApi:
     ) -> ApiResponse[CaptableCaptableDeleted]:
         """Removes one of the caller org's SAFEs, taking its capital out of the cap table's unconverted-instrument totals.
 
-        Removes one of the caller org's SAFEs, taking its capital out of the cap table's unconverted-instrument totals. An id this org does not hold is not found.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
+        Removes one of the caller org's SAFEs, taking its capital out of the cap table's unconverted-instrument totals. The ledger keeps the SAFE's issuance and records a cancellation beside it. An id this org does not hold is not found.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
 
         :param id: ID is the SAFE to delete. (required)
         :type id: str
@@ -745,7 +746,7 @@ class CaptableApi:
     ) -> RESTResponseType:
         """Removes one of the caller org's SAFEs, taking its capital out of the cap table's unconverted-instrument totals.
 
-        Removes one of the caller org's SAFEs, taking its capital out of the cap table's unconverted-instrument totals. An id this org does not hold is not found.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
+        Removes one of the caller org's SAFEs, taking its capital out of the cap table's unconverted-instrument totals. The ledger keeps the SAFE's issuance and records a cancellation beside it. An id this org does not hold is not found.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
 
         :param id: ID is the SAFE to delete. (required)
         :type id: str
@@ -873,7 +874,7 @@ class CaptableApi:
     ) -> CaptableCaptableDeleted:
         """Removes one of the caller org's share certificates, taking its shares out of the cap table's outstanding and fully-diluted counts.
 
-        Removes one of the caller org's share certificates, taking its shares out of the cap table's outstanding and fully-diluted counts. An id this org does not hold is not found.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
+        Removes one of the caller org's share certificates, taking its shares out of the cap table's outstanding and fully-diluted counts. The ledger keeps the certificate's issuance and records a cancellation beside it. An id this org does not hold is not found.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
 
         :param id: ID is the share certificate to delete. (required)
         :type id: str
@@ -940,7 +941,7 @@ class CaptableApi:
     ) -> ApiResponse[CaptableCaptableDeleted]:
         """Removes one of the caller org's share certificates, taking its shares out of the cap table's outstanding and fully-diluted counts.
 
-        Removes one of the caller org's share certificates, taking its shares out of the cap table's outstanding and fully-diluted counts. An id this org does not hold is not found.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
+        Removes one of the caller org's share certificates, taking its shares out of the cap table's outstanding and fully-diluted counts. The ledger keeps the certificate's issuance and records a cancellation beside it. An id this org does not hold is not found.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
 
         :param id: ID is the share certificate to delete. (required)
         :type id: str
@@ -1007,7 +1008,7 @@ class CaptableApi:
     ) -> RESTResponseType:
         """Removes one of the caller org's share certificates, taking its shares out of the cap table's outstanding and fully-diluted counts.
 
-        Removes one of the caller org's share certificates, taking its shares out of the cap table's outstanding and fully-diluted counts. An id this org does not hold is not found.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
+        Removes one of the caller org's share certificates, taking its shares out of the cap table's outstanding and fully-diluted counts. The ledger keeps the certificate's issuance and records a cancellation beside it. An id this org does not hold is not found.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
 
         :param id: ID is the share certificate to delete. (required)
         :type id: str
@@ -1135,7 +1136,7 @@ class CaptableApi:
     ) -> CaptableCaptableDeleted:
         """Removes one of the caller org's stakeholders.
 
-        Removes one of the caller org's stakeholders. It REFUSES to orphan issued equity: a holder that still holds share certificates or option grants cannot be deleted, and answers 400 saying so — release or transfer the holdings first. An id this org does not hold is not found.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
+        Removes one of the caller org's stakeholders. It REFUSES to orphan issued equity: a holder that still holds share certificates, option grants, SAFEs, convertible notes or investments cannot be deleted, and answers 400 saying so — transfer or delete the holdings first. An id this org does not hold is not found.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
 
         :param id: ID is the stakeholder to delete. (required)
         :type id: str
@@ -1202,7 +1203,7 @@ class CaptableApi:
     ) -> ApiResponse[CaptableCaptableDeleted]:
         """Removes one of the caller org's stakeholders.
 
-        Removes one of the caller org's stakeholders. It REFUSES to orphan issued equity: a holder that still holds share certificates or option grants cannot be deleted, and answers 400 saying so — release or transfer the holdings first. An id this org does not hold is not found.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
+        Removes one of the caller org's stakeholders. It REFUSES to orphan issued equity: a holder that still holds share certificates, option grants, SAFEs, convertible notes or investments cannot be deleted, and answers 400 saying so — transfer or delete the holdings first. An id this org does not hold is not found.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
 
         :param id: ID is the stakeholder to delete. (required)
         :type id: str
@@ -1269,7 +1270,7 @@ class CaptableApi:
     ) -> RESTResponseType:
         """Removes one of the caller org's stakeholders.
 
-        Removes one of the caller org's stakeholders. It REFUSES to orphan issued equity: a holder that still holds share certificates or option grants cannot be deleted, and answers 400 saying so — release or transfer the holdings first. An id this org does not hold is not found.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
+        Removes one of the caller org's stakeholders. It REFUSES to orphan issued equity: a holder that still holds share certificates, option grants, SAFEs, convertible notes or investments cannot be deleted, and answers 400 saying so — transfer or delete the holdings first. An id this org does not hold is not found.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
 
         :param id: ID is the stakeholder to delete. (required)
         :type id: str
@@ -2137,7 +2138,7 @@ class CaptableApi:
     ) -> CaptableCaptableInvestments:
         """Returns the caller org's investments, newest first.
 
-        Returns the caller org's investments, newest first. It spans every round, so it is the flat ledger of cheques written into the company, each naming its investor and the round it went into.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
+        Returns the caller org's investments, newest first. It spans every round, so it is the flat list of cheques written into the company, each naming its investor and the round it went into.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -2200,7 +2201,7 @@ class CaptableApi:
     ) -> ApiResponse[CaptableCaptableInvestments]:
         """Returns the caller org's investments, newest first.
 
-        Returns the caller org's investments, newest first. It spans every round, so it is the flat ledger of cheques written into the company, each naming its investor and the round it went into.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
+        Returns the caller org's investments, newest first. It spans every round, so it is the flat list of cheques written into the company, each naming its investor and the round it went into.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -2263,7 +2264,7 @@ class CaptableApi:
     ) -> RESTResponseType:
         """Returns the caller org's investments, newest first.
 
-        Returns the caller org's investments, newest first. It spans every round, so it is the flat ledger of cheques written into the company, each naming its investor and the round it went into.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
+        Returns the caller org's investments, newest first. It spans every round, so it is the flat list of cheques written into the company, each naming its investor and the round it went into.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -2351,6 +2352,253 @@ class CaptableApi:
         return self.api_client.param_serialize(
             method='GET',
             resource_path='/v1/captable/investments',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_captable_ledger(
+        self,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> CaptableCaptableLedger:
+        """Returns the caller org's ledger: the chronological, append-only record of what happened to its securities, oldest first.
+
+        Returns the caller org's ledger: the chronological, append-only record of what happened to its securities, oldest first. Each entry is an ISSUANCE (a share certificate, option grant, SAFE, convertible note or investment was recorded), a TRANSFER (shares moved from one holder to another, from POST /v1/captable/shares/transfer) or a CANCELLATION (a certificate, grant, SAFE or note was deleted). A deleted row's issuance stays on the ledger beside its cancellation, so deleting never erases history.  Replaying the SHARES entries — an issuance adds its quantity to its holder, a transfer moves it, a cancellation removes it — gives each holder's certificates as the summary counts them. A SAFE, a note and an investment carry money in amount and a quantity of 0.  The ledger is derived from this company's own rows and recorded transfers on every call and is never cached. Nothing here is wired to a chain: it records what was entered in this cap table, not what an on-chain registry holds.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
+
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_captable_ledger_serialize(
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CaptableCaptableLedger",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_captable_ledger_with_http_info(
+        self,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[CaptableCaptableLedger]:
+        """Returns the caller org's ledger: the chronological, append-only record of what happened to its securities, oldest first.
+
+        Returns the caller org's ledger: the chronological, append-only record of what happened to its securities, oldest first. Each entry is an ISSUANCE (a share certificate, option grant, SAFE, convertible note or investment was recorded), a TRANSFER (shares moved from one holder to another, from POST /v1/captable/shares/transfer) or a CANCELLATION (a certificate, grant, SAFE or note was deleted). A deleted row's issuance stays on the ledger beside its cancellation, so deleting never erases history.  Replaying the SHARES entries — an issuance adds its quantity to its holder, a transfer moves it, a cancellation removes it — gives each holder's certificates as the summary counts them. A SAFE, a note and an investment carry money in amount and a quantity of 0.  The ledger is derived from this company's own rows and recorded transfers on every call and is never cached. Nothing here is wired to a chain: it records what was entered in this cap table, not what an on-chain registry holds.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
+
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_captable_ledger_serialize(
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CaptableCaptableLedger",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_captable_ledger_without_preload_content(
+        self,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Returns the caller org's ledger: the chronological, append-only record of what happened to its securities, oldest first.
+
+        Returns the caller org's ledger: the chronological, append-only record of what happened to its securities, oldest first. Each entry is an ISSUANCE (a share certificate, option grant, SAFE, convertible note or investment was recorded), a TRANSFER (shares moved from one holder to another, from POST /v1/captable/shares/transfer) or a CANCELLATION (a certificate, grant, SAFE or note was deleted). A deleted row's issuance stays on the ledger beside its cancellation, so deleting never erases history.  Replaying the SHARES entries — an issuance adds its quantity to its holder, a transfer moves it, a cancellation removes it — gives each holder's certificates as the summary counts them. A SAFE, a note and an investment carry money in amount and a quantity of 0.  The ledger is derived from this company's own rows and recorded transfers on every call and is never cached. Nothing here is wired to a chain: it records what was entered in this cap table, not what an on-chain registry holds.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
+
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_captable_ledger_serialize(
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "CaptableCaptableLedger",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_captable_ledger_serialize(
+        self,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/captable/ledger',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
@@ -3124,9 +3372,9 @@ class CaptableApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> CaptableCaptableRoundDetail:
-        """Returns one of the caller org's fundraising rounds together with every investment written into it, oldest first.
+        """Returns one of the caller org's fundraising rounds together with every investment written into it, oldest first, and — for a priced round — what the company's SAFEs and notes would convert into at its price.
 
-        Returns one of the caller org's fundraising rounds together with every investment written into it, oldest first. A round id that does not exist in the caller's org is not found — including one that exists in another tenant, since the org comes from the caller's principal and is part of the lookup.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
+        Returns one of the caller org's fundraising rounds together with every investment written into it, oldest first, and — for a priced round — what the company's SAFEs and notes would convert into at its price. A round id that does not exist in the caller's org is not found — including one that exists in another tenant, since the org comes from the caller's principal and is part of the lookup.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
 
         :param id: ID is the round to read. It is the path segment: the URL is the addressing authority, and the org it is resolved in comes from the caller's principal, so an id from another tenant is simply not found. (required)
         :type id: str
@@ -3191,9 +3439,9 @@ class CaptableApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[CaptableCaptableRoundDetail]:
-        """Returns one of the caller org's fundraising rounds together with every investment written into it, oldest first.
+        """Returns one of the caller org's fundraising rounds together with every investment written into it, oldest first, and — for a priced round — what the company's SAFEs and notes would convert into at its price.
 
-        Returns one of the caller org's fundraising rounds together with every investment written into it, oldest first. A round id that does not exist in the caller's org is not found — including one that exists in another tenant, since the org comes from the caller's principal and is part of the lookup.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
+        Returns one of the caller org's fundraising rounds together with every investment written into it, oldest first, and — for a priced round — what the company's SAFEs and notes would convert into at its price. A round id that does not exist in the caller's org is not found — including one that exists in another tenant, since the org comes from the caller's principal and is part of the lookup.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
 
         :param id: ID is the round to read. It is the path segment: the URL is the addressing authority, and the org it is resolved in comes from the caller's principal, so an id from another tenant is simply not found. (required)
         :type id: str
@@ -3258,9 +3506,9 @@ class CaptableApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Returns one of the caller org's fundraising rounds together with every investment written into it, oldest first.
+        """Returns one of the caller org's fundraising rounds together with every investment written into it, oldest first, and — for a priced round — what the company's SAFEs and notes would convert into at its price.
 
-        Returns one of the caller org's fundraising rounds together with every investment written into it, oldest first. A round id that does not exist in the caller's org is not found — including one that exists in another tenant, since the org comes from the caller's principal and is part of the lookup.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
+        Returns one of the caller org's fundraising rounds together with every investment written into it, oldest first, and — for a priced round — what the company's SAFEs and notes would convert into at its price. A round id that does not exist in the caller's org is not found — including one that exists in another tenant, since the org comes from the caller's principal and is part of the lookup.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
 
         :param id: ID is the round to read. It is the path segment: the URL is the addressing authority, and the org it is resolved in comes from the caller's principal, so an id from another tenant is simply not found. (required)
         :type id: str
@@ -7461,7 +7709,7 @@ class CaptableApi:
     ) -> CaptableCaptableTransferred:
         """Moves shares from one stakeholder to another.
 
-        Moves shares from one stakeholder to another.  Omit `quantity` to transfer the whole certificate, which REASSIGNS it and mints no new share. Send a quantity below the amount held to SPLIT it — the source certificate keeps the remainder, and a split additionally requires `certificateId` for the new certificate, which must be unique in the company. A quantity outside 1..held is refused, so a transfer can never over-issue.  Both outcomes answer 200: a transfer records a movement between holders and mints no security of its own, which is why this is not a 201 the way an investment is.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
+        Moves shares from one stakeholder to another.  Omit `quantity` to transfer the whole certificate, which REASSIGNS it and mints no new share. Send a quantity below the amount held to SPLIT it — the source certificate keeps the remainder, and a split additionally requires `certificateId` for the new certificate, which must be unique in the company. A quantity outside 1..held is refused, so a transfer can never over-issue, and so is a transfer to the holder the certificate is already with.  Every transfer writes a durable record — from holder, to holder, class, quantity, price, date and the certificate it landed on — which GET /v1/captable/ledger reads, in the same transaction as the move. `date` defaults to today and `pricePerShare` to the certificate's own price.  Both outcomes answer 200: a transfer records a movement between holders and mints no security of its own, which is why this is not a 201 the way an investment is.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
 
         :param captable_captable_share_transfer: (required)
         :type captable_captable_share_transfer: CaptableCaptableShareTransfer
@@ -7528,7 +7776,7 @@ class CaptableApi:
     ) -> ApiResponse[CaptableCaptableTransferred]:
         """Moves shares from one stakeholder to another.
 
-        Moves shares from one stakeholder to another.  Omit `quantity` to transfer the whole certificate, which REASSIGNS it and mints no new share. Send a quantity below the amount held to SPLIT it — the source certificate keeps the remainder, and a split additionally requires `certificateId` for the new certificate, which must be unique in the company. A quantity outside 1..held is refused, so a transfer can never over-issue.  Both outcomes answer 200: a transfer records a movement between holders and mints no security of its own, which is why this is not a 201 the way an investment is.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
+        Moves shares from one stakeholder to another.  Omit `quantity` to transfer the whole certificate, which REASSIGNS it and mints no new share. Send a quantity below the amount held to SPLIT it — the source certificate keeps the remainder, and a split additionally requires `certificateId` for the new certificate, which must be unique in the company. A quantity outside 1..held is refused, so a transfer can never over-issue, and so is a transfer to the holder the certificate is already with.  Every transfer writes a durable record — from holder, to holder, class, quantity, price, date and the certificate it landed on — which GET /v1/captable/ledger reads, in the same transaction as the move. `date` defaults to today and `pricePerShare` to the certificate's own price.  Both outcomes answer 200: a transfer records a movement between holders and mints no security of its own, which is why this is not a 201 the way an investment is.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
 
         :param captable_captable_share_transfer: (required)
         :type captable_captable_share_transfer: CaptableCaptableShareTransfer
@@ -7595,7 +7843,7 @@ class CaptableApi:
     ) -> RESTResponseType:
         """Moves shares from one stakeholder to another.
 
-        Moves shares from one stakeholder to another.  Omit `quantity` to transfer the whole certificate, which REASSIGNS it and mints no new share. Send a quantity below the amount held to SPLIT it — the source certificate keeps the remainder, and a split additionally requires `certificateId` for the new certificate, which must be unique in the company. A quantity outside 1..held is refused, so a transfer can never over-issue.  Both outcomes answer 200: a transfer records a movement between holders and mints no security of its own, which is why this is not a 201 the way an investment is.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
+        Moves shares from one stakeholder to another.  Omit `quantity` to transfer the whole certificate, which REASSIGNS it and mints no new share. Send a quantity below the amount held to SPLIT it — the source certificate keeps the remainder, and a split additionally requires `certificateId` for the new certificate, which must be unique in the company. A quantity outside 1..held is refused, so a transfer can never over-issue, and so is a transfer to the holder the certificate is already with.  Every transfer writes a durable record — from holder, to holder, class, quantity, price, date and the certificate it landed on — which GET /v1/captable/ledger reads, in the same transaction as the move. `date` defaults to today and `pricePerShare` to the certificate's own price.  Both outcomes answer 200: a transfer records a movement between holders and mints no security of its own, which is why this is not a 201 the way an investment is.  Only a SuperAdmin or an admin of the org may call it; a member who is neither is refused 403.
 
         :param captable_captable_share_transfer: (required)
         :type captable_captable_share_transfer: CaptableCaptableShareTransfer
@@ -7735,7 +7983,7 @@ class CaptableApi:
     ) -> None:
         """Add stakeholders to the cap table
 
-        Records the people and institutions that can hold equity — the rows every share, option, SAFE, note and investment is issued to.  The body is ONE stakeholder object or an ARRAY of them, and the array is the point: a whole roster loads in a single call. Email is the identity within the company, so a stakeholder whose email is already on the table is SKIPPED rather than duplicated or rejected — the 201 reports how many rows were actually inserted, which is what makes re-running an import safe. Validation is all-or-nothing across the batch: one bad entry refuses the whole array.  Writes the caller's OWN cap table: the org resolved from the validated principal selects the tenant's store and scopes every row, so there is no field by which a caller can write into another company's table; a request with no validated org is refused 401, and one from a member who is neither a SuperAdmin nor an admin of the org is refused 403. The whole write runs in one transaction, so a refusal leaves nothing behind. Validation is the cap-table bundle's and so is its refusal: a bad body comes back as {success:false, message, errors:[…]} with the failing fields listed, and numeric fields accept a number OR a numeric string. Bodies are capped at 1 MiB.
+        Records the people and institutions that can hold equity — the rows every share, option, SAFE, note and investment is issued to.  The body is ONE stakeholder object or an ARRAY of them, and the array is the point: a whole roster loads in a single call. Email is the identity within the company, so a stakeholder whose email is already on the table is SKIPPED rather than duplicated or rejected — the 201 reports how many rows were actually inserted, which is what makes re-running an import safe. Validation is all-or-nothing across the batch: one bad entry refuses the whole array.  Writes the caller's OWN cap table: the org resolved from the validated principal selects the tenant's store and scopes every row, so there is no field by which a caller can write into another company's table; a request with no validated org is refused 401, and one from a member who is neither a SuperAdmin nor an admin of the org is refused 403. The whole write runs in one transaction, so a refusal leaves nothing behind. A bad body comes back as {success:false, message, errors:[…]} with the failing fields listed. Bodies are capped at 1 MiB.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -7797,7 +8045,7 @@ class CaptableApi:
     ) -> ApiResponse[None]:
         """Add stakeholders to the cap table
 
-        Records the people and institutions that can hold equity — the rows every share, option, SAFE, note and investment is issued to.  The body is ONE stakeholder object or an ARRAY of them, and the array is the point: a whole roster loads in a single call. Email is the identity within the company, so a stakeholder whose email is already on the table is SKIPPED rather than duplicated or rejected — the 201 reports how many rows were actually inserted, which is what makes re-running an import safe. Validation is all-or-nothing across the batch: one bad entry refuses the whole array.  Writes the caller's OWN cap table: the org resolved from the validated principal selects the tenant's store and scopes every row, so there is no field by which a caller can write into another company's table; a request with no validated org is refused 401, and one from a member who is neither a SuperAdmin nor an admin of the org is refused 403. The whole write runs in one transaction, so a refusal leaves nothing behind. Validation is the cap-table bundle's and so is its refusal: a bad body comes back as {success:false, message, errors:[…]} with the failing fields listed, and numeric fields accept a number OR a numeric string. Bodies are capped at 1 MiB.
+        Records the people and institutions that can hold equity — the rows every share, option, SAFE, note and investment is issued to.  The body is ONE stakeholder object or an ARRAY of them, and the array is the point: a whole roster loads in a single call. Email is the identity within the company, so a stakeholder whose email is already on the table is SKIPPED rather than duplicated or rejected — the 201 reports how many rows were actually inserted, which is what makes re-running an import safe. Validation is all-or-nothing across the batch: one bad entry refuses the whole array.  Writes the caller's OWN cap table: the org resolved from the validated principal selects the tenant's store and scopes every row, so there is no field by which a caller can write into another company's table; a request with no validated org is refused 401, and one from a member who is neither a SuperAdmin nor an admin of the org is refused 403. The whole write runs in one transaction, so a refusal leaves nothing behind. A bad body comes back as {success:false, message, errors:[…]} with the failing fields listed. Bodies are capped at 1 MiB.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -7859,7 +8107,7 @@ class CaptableApi:
     ) -> RESTResponseType:
         """Add stakeholders to the cap table
 
-        Records the people and institutions that can hold equity — the rows every share, option, SAFE, note and investment is issued to.  The body is ONE stakeholder object or an ARRAY of them, and the array is the point: a whole roster loads in a single call. Email is the identity within the company, so a stakeholder whose email is already on the table is SKIPPED rather than duplicated or rejected — the 201 reports how many rows were actually inserted, which is what makes re-running an import safe. Validation is all-or-nothing across the batch: one bad entry refuses the whole array.  Writes the caller's OWN cap table: the org resolved from the validated principal selects the tenant's store and scopes every row, so there is no field by which a caller can write into another company's table; a request with no validated org is refused 401, and one from a member who is neither a SuperAdmin nor an admin of the org is refused 403. The whole write runs in one transaction, so a refusal leaves nothing behind. Validation is the cap-table bundle's and so is its refusal: a bad body comes back as {success:false, message, errors:[…]} with the failing fields listed, and numeric fields accept a number OR a numeric string. Bodies are capped at 1 MiB.
+        Records the people and institutions that can hold equity — the rows every share, option, SAFE, note and investment is issued to.  The body is ONE stakeholder object or an ARRAY of them, and the array is the point: a whole roster loads in a single call. Email is the identity within the company, so a stakeholder whose email is already on the table is SKIPPED rather than duplicated or rejected — the 201 reports how many rows were actually inserted, which is what makes re-running an import safe. Validation is all-or-nothing across the batch: one bad entry refuses the whole array.  Writes the caller's OWN cap table: the org resolved from the validated principal selects the tenant's store and scopes every row, so there is no field by which a caller can write into another company's table; a request with no validated org is refused 401, and one from a member who is neither a SuperAdmin nor an admin of the org is refused 403. The whole write runs in one transaction, so a refusal leaves nothing behind. A bad body comes back as {success:false, message, errors:[…]} with the failing fields listed. Bodies are capped at 1 MiB.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request

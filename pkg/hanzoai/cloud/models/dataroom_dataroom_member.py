@@ -31,13 +31,14 @@ class DataroomDataroomMember(BaseModel):
     dataroom_document_id: Optional[StrictStr] = Field(default=None, description="DataroomDocumentId is the membership id — this document's place in THIS room, distinct from the document id.", alias="dataroomDocumentId")
     file_key: Optional[StrictStr] = Field(default=None, description="FileKey is the opaque object-storage key the bytes are stored under.", alias="fileKey")
     file_size: Optional[StrictInt] = Field(default=None, description="FileSize is the stored byte count, null when it was not recorded.", alias="fileSize")
+    folder_path: Optional[StrictStr] = Field(default=None, description="FolderPath is the optional relative folder/file path inside the room (e.g. \"00_Executive_Deck/00_Deck.pdf\").", alias="folderPath")
     id: Optional[StrictStr] = Field(default=None, description="ID is the document id.")
     name: Optional[StrictStr] = Field(default=None, description="Name is the document's display name.")
     num_pages: Optional[StrictInt] = Field(default=None, description="NumPages is the page count, null when it was not supplied at upload.", alias="numPages")
     order_index: Optional[StrictInt] = Field(default=None, description="OrderIndex is the document's place in the viewer's list, null when it was added without one. Unordered documents sort last.", alias="orderIndex")
     type: Optional[StrictStr] = Field(default=None, description="Type is the document's kind, null when it was not recorded.")
     updated_at: Optional[StrictInt] = Field(default=None, description="UpdatedAt is when the document row last changed, in unix milliseconds.", alias="updatedAt")
-    __properties: ClassVar[List[str]] = ["contentType", "createdAt", "dataroomDocumentId", "fileKey", "fileSize", "id", "name", "numPages", "orderIndex", "type", "updatedAt"]
+    __properties: ClassVar[List[str]] = ["contentType", "createdAt", "dataroomDocumentId", "fileKey", "fileSize", "folderPath", "id", "name", "numPages", "orderIndex", "type", "updatedAt"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -95,6 +96,7 @@ class DataroomDataroomMember(BaseModel):
             "dataroomDocumentId": obj.get("dataroomDocumentId"),
             "fileKey": obj.get("fileKey"),
             "fileSize": obj.get("fileSize"),
+            "folderPath": obj.get("folderPath"),
             "id": obj.get("id"),
             "name": obj.get("name"),
             "numPages": obj.get("numPages"),

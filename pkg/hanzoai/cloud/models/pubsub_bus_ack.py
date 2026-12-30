@@ -19,6 +19,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
+from hanzoai.cloud.models.pubsub_realtime import PubsubRealtime
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -28,9 +29,10 @@ class PubsubBusAck(BaseModel):
     """ # noqa: E501
     duplicate: Optional[StrictBool] = Field(default=None, description="Duplicate is true when JetStream deduplicated the message by its Nats-Msg-Id instead of storing it again.")
     ok: Optional[StrictBool] = Field(default=None, description="OK is true when the bus accepted the message.")
+    realtime: Optional[PubsubRealtime] = Field(default=None, description="Realtime advertises the unified binary ZAP primary endpoint (/v1/zap), binary WebSocket fallback (/v1/ws), and canonical tenant subject for live subscriptions.")
     seq: Optional[StrictInt] = Field(default=None, description="Seq is the message's sequence in that stream.")
     stream: Optional[StrictStr] = Field(default=None, description="Stream is the stream that stored the message — absent when no stream captures the subject and the message went out core (fire-and-forget).")
-    __properties: ClassVar[List[str]] = ["duplicate", "ok", "seq", "stream"]
+    __properties: ClassVar[List[str]] = ["duplicate", "ok", "realtime", "seq", "stream"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -71,6 +73,9 @@ class PubsubBusAck(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of realtime
+        if self.realtime:
+            _dict['realtime'] = self.realtime.to_dict()
         return _dict
 
     @classmethod
@@ -85,6 +90,7 @@ class PubsubBusAck(BaseModel):
         _obj = cls.model_validate({
             "duplicate": obj.get("duplicate"),
             "ok": obj.get("ok"),
+            "realtime": PubsubRealtime.from_dict(obj["realtime"]) if obj.get("realtime") is not None else None,
             "seq": obj.get("seq"),
             "stream": obj.get("stream")
         })

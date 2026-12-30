@@ -20,6 +20,7 @@ import json
 from pydantic import BaseModel, ConfigDict, Field
 from typing import Any, ClassVar, Dict, List, Optional
 from hanzoai.cloud.models.world_news_item import WorldNewsItem
+from hanzoai.cloud.models.world_realtime import WorldRealtime
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -28,7 +29,8 @@ class WorldNewsResponse(BaseModel):
     WorldNewsResponse
     """ # noqa: E501
     items: Optional[List[WorldNewsItem]] = Field(default=None, description="Items is the merged, filtered, deduped feed, freshest first and capped at 50. A source that failed is skipped rather than failing the read, so this can be shorter than the pipeline's reach — it is never an error.")
-    __properties: ClassVar[List[str]] = ["items"]
+    realtime: Optional[WorldRealtime] = Field(default=None, description="Realtime advertises the unified binary ZAP primary endpoint (/v1/zap), binary WebSocket fallback (/v1/ws), and canonical tenant subject for live updates.")
+    __properties: ClassVar[List[str]] = ["items", "realtime"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -76,6 +78,9 @@ class WorldNewsResponse(BaseModel):
                 if _item_items:
                     _items.append(_item_items.to_dict())
             _dict['items'] = _items
+        # override the default output from pydantic by calling `to_dict()` of realtime
+        if self.realtime:
+            _dict['realtime'] = self.realtime.to_dict()
         return _dict
 
     @classmethod
@@ -88,7 +93,8 @@ class WorldNewsResponse(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
-            "items": [WorldNewsItem.from_dict(_item) for _item in obj["items"]] if obj.get("items") is not None else None
+            "items": [WorldNewsItem.from_dict(_item) for _item in obj["items"]] if obj.get("items") is not None else None,
+            "realtime": WorldRealtime.from_dict(obj["realtime"]) if obj.get("realtime") is not None else None
         })
         return _obj
 

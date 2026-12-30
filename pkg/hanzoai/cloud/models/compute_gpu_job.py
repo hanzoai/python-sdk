@@ -19,6 +19,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
+from hanzoai.cloud.models.compute_gpu_progress import ComputeGpuProgress
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -26,21 +27,31 @@ class ComputeGpuJob(BaseModel):
     """
     ComputeGpuJob
     """ # noqa: E501
-    attempt: Optional[StrictInt] = Field(default=None, description="Attempt is which try this is, counting from 1. Above 1 means the job was retried after a failed or abandoned run.")
-    close_time: Optional[StrictStr] = Field(default=None, description="CloseTime is when the job reached a terminal state, RFC 3339. Empty means it is still live — queued, running or stalled.", alias="closeTime")
+    attempt: Optional[StrictInt] = Field(default=None, description="Attempt is which try this is, counting from 1.")
+    close_time: Optional[StrictStr] = Field(default=None, description="CloseTime is when the job reached a terminal state, RFC 3339.", alias="closeTime")
+    experiment_id: Optional[StrictStr] = Field(default=None, description="ExperimentID is the Hanzo Research experiment identifier associated with this job.")
     failure_cause: Optional[StrictStr] = Field(default=None, description="FailureCause is the engine's reason the job failed. Empty unless it did.", alias="failureCause")
-    gpu: Optional[StrictStr] = Field(default=None, description="GPU is the node this job is aimed AT — the lane \"gpu:<node>\" it was submitted on. Empty means the shared any-GPU lane: it was not aimed anywhere and the first free worker takes it.")
-    id: Optional[StrictStr] = Field(default=None, description="ID is the job's id, and the id the cancel route takes. The dispatcher sets it equal to the render's prompt id, so it is the same value the studio knows the job by.")
-    label: Optional[StrictStr] = Field(default=None, description="Label is the cheap human name for the render — the output filename prefix lifted out of the submitted graph. Empty when the graph carried none. The graph itself is never in this list; the tasks describe endpoint serves it.")
-    last_heartbeat: Optional[StrictStr] = Field(default=None, description="LastHeartbeat is the claiming worker's most recent beat on this job, RFC 3339 — the evidence a long render is still alive rather than wedged.", alias="lastHeartbeat")
-    lease_expiry: Optional[StrictStr] = Field(default=None, description="LeaseExpiry is when the worker's claim lapses, RFC 3339. Past it with the job still STARTED, the claimant is presumed dead and Status reads \"stalled\".", alias="leaseExpiry")
+    gpu: Optional[StrictStr] = Field(default=None, description="GPU is the device id of the machine this job is aimed AT — the lane \"gpu:<id>\" it was submitted on. Empty means the shared any-GPU lane.")
+    gpu_index: Optional[StrictInt] = Field(default=None, description="GPUIndex is the zero-based physical GPU index targeted on a multi-GPU device, when pinned.")
+    hypothesis_id: Optional[StrictStr] = Field(default=None, description="HypothesisID is the preregistered Science hypothesis identifier associated with this job.")
+    id: Optional[StrictStr] = Field(default=None, description="ID is the job's id, and the id the cancel route takes.")
+    label: Optional[StrictStr] = Field(default=None, description="Label is the cheap human name for the job (e.g. benchmark name or SaveImage prefix).")
+    last_heartbeat: Optional[StrictStr] = Field(default=None, description="LastHeartbeat is the claiming worker's most recent beat on this job, RFC 3339.", alias="lastHeartbeat")
+    lease_expiry: Optional[StrictStr] = Field(default=None, description="LeaseExpiry is when the worker's claim lapses, RFC 3339.", alias="leaseExpiry")
+    lineage_id: Optional[StrictStr] = Field(default=None, description="LineageID is the Zoo model lineage or specimen ancestry identifier associated with this job.")
+    namespace: Optional[StrictStr] = Field(default=None, description="Namespace is the durable engine namespace holding this job (\"gpu\", or legacy \"gpu-jobs\" for in-flight jobs submitted before rollout).")
+    progress: Optional[ComputeGpuProgress] = Field(default=None, description="Progress carries the latest live worker progress extracted from activity heartbeat details.")
     result: Optional[Any] = None
-    run_id: Optional[StrictStr] = Field(default=None, description="RunID identifies this execution of the job. It equals ID for a job the dispatcher submitted, which is why a cancel that omits it still works.", alias="runId")
-    start_time: Optional[StrictStr] = Field(default=None, description="StartTime is when a worker began executing the job, RFC 3339. Empty while it is still queued.", alias="startTime")
-    status: Optional[StrictStr] = Field(default=None, description="Status is the job's lifecycle state: queued, running, completed, failed or canceled — plus \"stalled\", which is this surface's own reading of a job that is STARTED whose worker died: its lease has elapsed and no reaper has taken it back yet. Without it such a job reads \"running\" forever. An engine state this surface does not recognize passes through lower-cased rather than being coerced into one of these.")
-    type: Optional[StrictStr] = Field(default=None, description="Type is the work being done (\"studio.render\") — what the claiming worker has to be able to execute.")
-    worker: Optional[StrictStr] = Field(default=None, description="Worker is the node that actually CLAIMED the job, which is not always the one it was aimed at: a shared-lane job has no GPU but does have a Worker once picked up. Empty while the job is still waiting.")
-    __properties: ClassVar[List[str]] = ["attempt", "closeTime", "failureCause", "gpu", "id", "label", "lastHeartbeat", "leaseExpiry", "result", "runId", "startTime", "status", "type", "worker"]
+    run_id: Optional[StrictStr] = Field(default=None, description="RunID identifies this execution of the job.", alias="runId")
+    science_run_id: Optional[StrictStr] = Field(default=None, description="ScienceRunID is the Science Ledger run identifier associated with this job.")
+    species: Optional[StrictStr] = Field(default=None, description="Species is the canonical Zoo top-level AI species associated with this job.")
+    start_time: Optional[StrictStr] = Field(default=None, description="StartTime is when a worker began executing the job, RFC 3339.", alias="startTime")
+    status: Optional[StrictStr] = Field(default=None, description="Status is the job's lifecycle state: queued, running, completed, failed or canceled — plus \"stalled\" when a STARTED job's lease has elapsed.")
+    study_id: Optional[StrictStr] = Field(default=None, description="StudyID is the Hanzo Research study identifier associated with this job.")
+    type: Optional[StrictStr] = Field(default=None, description="Type is the work being done (\"research.bench\", \"engine.serve\", \"studio.render\", \"fn.run\", \"hanzod.run\") — what the claiming worker has to be able to execute.")
+    worker: Optional[StrictStr] = Field(default=None, description="Worker is the node that actually CLAIMED the job. Empty while still waiting.")
+    zoo_family: Optional[StrictStr] = Field(default=None, description="ZooFamily is the canonical Zoo model family identifier (explicitly supplied or deterministically inferred from species, model, label, or job id).")
+    __properties: ClassVar[List[str]] = ["attempt", "closeTime", "experiment_id", "failureCause", "gpu", "gpu_index", "hypothesis_id", "id", "label", "lastHeartbeat", "leaseExpiry", "lineage_id", "namespace", "progress", "result", "runId", "science_run_id", "species", "startTime", "status", "study_id", "type", "worker", "zoo_family"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -81,6 +92,9 @@ class ComputeGpuJob(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of progress
+        if self.progress:
+            _dict['progress'] = self.progress.to_dict()
         # set to None if result (nullable) is None
         # and model_fields_set contains the field
         if self.result is None and "result" in self.model_fields_set:
@@ -100,18 +114,28 @@ class ComputeGpuJob(BaseModel):
         _obj = cls.model_validate({
             "attempt": obj.get("attempt"),
             "closeTime": obj.get("closeTime"),
+            "experiment_id": obj.get("experiment_id"),
             "failureCause": obj.get("failureCause"),
             "gpu": obj.get("gpu"),
+            "gpu_index": obj.get("gpu_index"),
+            "hypothesis_id": obj.get("hypothesis_id"),
             "id": obj.get("id"),
             "label": obj.get("label"),
             "lastHeartbeat": obj.get("lastHeartbeat"),
             "leaseExpiry": obj.get("leaseExpiry"),
+            "lineage_id": obj.get("lineage_id"),
+            "namespace": obj.get("namespace"),
+            "progress": ComputeGpuProgress.from_dict(obj["progress"]) if obj.get("progress") is not None else None,
             "result": obj.get("result"),
             "runId": obj.get("runId"),
+            "science_run_id": obj.get("science_run_id"),
+            "species": obj.get("species"),
             "startTime": obj.get("startTime"),
             "status": obj.get("status"),
+            "study_id": obj.get("study_id"),
             "type": obj.get("type"),
-            "worker": obj.get("worker")
+            "worker": obj.get("worker"),
+            "zoo_family": obj.get("zoo_family")
         })
         return _obj
 

@@ -26,10 +26,10 @@ class TaskComment(BaseModel):
     """
     TaskComment
     """ # noqa: E501
-    author: Optional[StrictStr] = Field(default=None, description="Author is who wrote it: their name, else their forge login.")
+    author: Optional[StrictStr] = Field(default=None, description="Author is who wrote it: their name, else their Factory login.")
     body: Optional[StrictStr] = Field(default=None, description="Body is what was written, as markdown.")
     created_at: Optional[StrictStr] = Field(default=None, description="CreatedAt is when it was written, RFC 3339.", alias="createdAt")
-    id: Optional[StrictInt] = Field(default=None, description="ID is the forge's id for the comment.")
+    id: Optional[StrictInt] = Field(default=None, description="ID is Hanzo Factory's id for the comment.")
     __properties: ClassVar[List[str]] = ["author", "body", "createdAt", "id"]
 
     model_config = ConfigDict(

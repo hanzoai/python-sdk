@@ -29,10 +29,11 @@ class Scale(BaseModel):
     created_time: Optional[StrictStr] = Field(default=None, alias="createdTime")
     display_name: Optional[StrictStr] = Field(default=None, alias="displayName")
     name: Optional[StrictStr] = None
+    organization: Optional[StrictStr] = None
     owner: Optional[StrictStr] = None
     state: Optional[StrictStr] = None
     text: Optional[StrictStr] = None
-    __properties: ClassVar[List[str]] = ["createdTime", "displayName", "name", "owner", "state", "text"]
+    __properties: ClassVar[List[str]] = ["createdTime", "displayName", "name", "organization", "owner", "state", "text"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -88,6 +89,7 @@ class Scale(BaseModel):
             "createdTime": obj.get("createdTime"),
             "displayName": obj.get("displayName"),
             "name": obj.get("name"),
+            "organization": obj.get("organization"),
             "owner": obj.get("owner"),
             "state": obj.get("state"),
             "text": obj.get("text")

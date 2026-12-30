@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from typing import Optional, Set
 from typing_extensions import Self
@@ -36,9 +36,12 @@ class WalletWallet(BaseModel):
     id: Optional[StrictStr] = Field(default=None, description="ID is the wallet id, minted by the server as \"wal_\" + 24 hex. It is the last segment of the key ref, and it is the LEDGER SUBJECT an x402 payment into this wallet credits — so it names money as well as key material.")
     name: Optional[StrictStr] = Field(default=None, description="Name is the display label given at creation. It addresses nothing: the key ref is derived from the scope and the id, so renaming moves no material.")
     org: Optional[StrictStr] = Field(default=None, description="Org is the tenant. It is the hard isolation boundary, always present and never crossed, stamped from the validated principal rather than read from a request. It is also the first segment of the key ref, which is what stops another tenant from addressing this material.")
+    pq_protected: Optional[StrictBool] = Field(default=None, description="PQProtected reports whether this wallet carries post-quantum FIPS 204 ML-DSA-65 signing protection (\"pulsar\" and \"hybrid\" schemes).")
+    pq_public_key: Optional[StrictStr] = Field(default=None, description="PQPublicKey is the hex-encoded ML-DSA-65 (Pulsar-65) public key for post-quantum (\"pulsar\" and \"hybrid\") wallets. Empty for classical-only wallets.")
     project: Optional[StrictStr] = Field(default=None, description="Project narrows within the org to one project. On a wallet it is the caller's ambient X-Project-Id at creation and never a body field, so key material cannot be addressed under a scope no minter validated; the DEFAULT project collapses to empty, which is what keeps an org's default-scope wallet on the un-suffixed ref. Empty means the dimension is unused.")
+    scheme: Optional[StrictStr] = Field(default=None, description="Scheme is the cryptographic signature family backing this wallet: \"pulsar\" (pure post-quantum FIPS 204 ML-DSA-65), \"hybrid\" (EVM secp256k1 paired with ML-DSA-65), \"frost\" (Ed25519), or \"secp256k1\" (legacy EVM). P-256 is never accepted.")
     tier: Optional[StrictStr] = Field(default=None, description="Tier is the wallet tier the ring keys its TierPolicy on: hot, warm, cold, gas, bridge, contract_admin, validator, quarantine or disaster_recovery. It defaults to hot and is refused at the boundary if it is none of the nine.")
-    __properties: ClassVar[List[str]] = ["accountId", "address", "agent", "chain", "createdAt", "custody", "financeAccount", "id", "name", "org", "project", "tier"]
+    __properties: ClassVar[List[str]] = ["accountId", "address", "agent", "chain", "createdAt", "custody", "financeAccount", "id", "name", "org", "pq_protected", "pq_public_key", "project", "scheme", "tier"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -101,7 +104,10 @@ class WalletWallet(BaseModel):
             "id": obj.get("id"),
             "name": obj.get("name"),
             "org": obj.get("org"),
+            "pq_protected": obj.get("pq_protected"),
+            "pq_public_key": obj.get("pq_public_key"),
             "project": obj.get("project"),
+            "scheme": obj.get("scheme"),
             "tier": obj.get("tier")
         })
         return _obj

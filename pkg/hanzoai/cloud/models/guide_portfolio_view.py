@@ -36,7 +36,7 @@ class GuidePortfolioView(BaseModel):
     studio_org: Optional[StrictStr] = Field(default=None, description="StudioOrg is the studio organization whose portfolio is summarized.", alias="studioOrg")
     total_budget_micro_usd: Optional[StrictInt] = Field(default=None, description="TotalBudgetMicroUSD is the sum of initial budgets allocated across all ventures in integer micro-USD.", alias="totalBudgetMicroUSD")
     total_spend_micro_usd: Optional[StrictInt] = Field(default=None, description="TotalSpendMicroUSD is the cumulative spend across all ventures in integer micro-USD.", alias="totalSpendMicroUSD")
-    total_ventures: Optional[StrictInt] = Field(default=None, description="TotalVentures is the total number of ventures registered in the studio portfolio.", alias="totalVentures")
+    total_ventures: Optional[StrictInt] = Field(default=None, description="TotalVentures is how many ventures in the studio portfolio the caller holds a seat on.", alias="totalVentures")
     ventures: Optional[List[GuideVentureRecord]] = Field(default=None, description="Ventures is the per-venture operational rollup ordered by creation time.")
     __properties: ClassVar[List[str]] = ["activeVentures", "failedRuns", "formedVentures", "offboardedVentures", "pausedVentures", "pendingDecisions", "studioOrg", "totalBudgetMicroUSD", "totalSpendMicroUSD", "totalVentures", "ventures"]
 

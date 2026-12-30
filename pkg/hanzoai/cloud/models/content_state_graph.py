@@ -19,6 +19,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
+from hanzoai.cloud.models.content_paper_state_graph import ContentPaperStateGraph
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -28,9 +29,10 @@ class ContentStateGraph(BaseModel):
     """ # noqa: E501
     initial: Optional[StrictStr] = Field(default=None, description="Initial is the state a fresh document starts in — \"draft\". A stored document with no status at all is read as this too.")
     live: Optional[StrictStr] = Field(default=None, description="Live is the ONE state that is publicly readable — \"published\". The site pulls only documents in it, so reaching Live IS site-publish; every other state is invisible to a reader.")
+    paper: Optional[ContentPaperStateGraph] = Field(default=None, description="Paper is the four-stage editorial lifecycle for native LaTeX cms.Paper manuscripts (Draft → In Review → Approved → Published), returned alongside the marketing graph so consoles render both boards from one contract.")
     states: Optional[List[StrictStr]] = Field(default=None, description="States is every lifecycle state in canonical order: draft, in_review, approved, queued, published, archived. The console lays its board columns out in exactly this order, so the order is part of the answer.")
     transitions: Optional[Dict[str, List[StrictStr]]] = Field(default=None, description="Transitions maps each state to the states it may move to. A target absent from a state's list is REFUSED, at the endpoint and again at the storage boundary — this is the whole rule, not a hint for the UI. A state never lists itself; a move that changes nothing is always legal.")
-    __properties: ClassVar[List[str]] = ["initial", "live", "states", "transitions"]
+    __properties: ClassVar[List[str]] = ["initial", "live", "paper", "states", "transitions"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -71,6 +73,9 @@ class ContentStateGraph(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of paper
+        if self.paper:
+            _dict['paper'] = self.paper.to_dict()
         return _dict
 
     @classmethod
@@ -85,6 +90,7 @@ class ContentStateGraph(BaseModel):
         _obj = cls.model_validate({
             "initial": obj.get("initial"),
             "live": obj.get("live"),
+            "paper": ContentPaperStateGraph.from_dict(obj["paper"]) if obj.get("paper") is not None else None,
             "states": obj.get("states"),
             "transitions": obj.get("transitions")
         })

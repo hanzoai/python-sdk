@@ -20,6 +20,7 @@ import json
 from pydantic import BaseModel, ConfigDict, Field, StrictBool
 from typing import Any, ClassVar, Dict, List, Optional
 from hanzoai.cloud.models.knowledge_hit import KnowledgeHit
+from hanzoai.cloud.models.knowledge_recall_receipt import KnowledgeRecallReceipt
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -29,7 +30,8 @@ class KnowledgeSearchOut(BaseModel):
     """ # noqa: E501
     degraded: Optional[StrictBool] = Field(default=None, description="Degraded is true when a leg FAILED — the query could not be embedded, or a store could not be read — and Hits are what the other leg found, possibly nothing. A RAG caller continues with what it got instead of failing the turn. Absent on a normal answer, including one from a deployment that runs only one of the legs.")
     hits: Optional[List[KnowledgeHit]] = Field(default=None, description="Hits are the matching documents, most relevant first: the order is the two legs fused, so a document both the semantic and the keyword leg found comes before one only a single leg found.")
-    __properties: ClassVar[List[str]] = ["degraded", "hits"]
+    recall_receipt: Optional[KnowledgeRecallReceipt] = Field(default=None, description="RecallReceipt is the Pure-PQ ML-DSA-65 signed receipt proving exact query, returned hit order, commit hashes, timestamp, tenant, and session_id.")
+    __properties: ClassVar[List[str]] = ["degraded", "hits", "recall_receipt"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -77,6 +79,9 @@ class KnowledgeSearchOut(BaseModel):
                 if _item_hits:
                     _items.append(_item_hits.to_dict())
             _dict['hits'] = _items
+        # override the default output from pydantic by calling `to_dict()` of recall_receipt
+        if self.recall_receipt:
+            _dict['recall_receipt'] = self.recall_receipt.to_dict()
         return _dict
 
     @classmethod
@@ -90,7 +95,8 @@ class KnowledgeSearchOut(BaseModel):
 
         _obj = cls.model_validate({
             "degraded": obj.get("degraded"),
-            "hits": [KnowledgeHit.from_dict(_item) for _item in obj["hits"]] if obj.get("hits") is not None else None
+            "hits": [KnowledgeHit.from_dict(_item) for _item in obj["hits"]] if obj.get("hits") is not None else None,
+            "recall_receipt": KnowledgeRecallReceipt.from_dict(obj["recall_receipt"]) if obj.get("recall_receipt") is not None else None
         })
         return _obj
 

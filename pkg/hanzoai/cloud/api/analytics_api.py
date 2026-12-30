@@ -16,8 +16,8 @@ from pydantic import validate_call, Field, StrictFloat, StrictStr, StrictInt
 from typing import Any, Dict, List, Optional, Tuple, Union
 from typing_extensions import Annotated
 
-from pydantic import Field, StrictBytes, StrictStr
-from typing import Optional, Tuple, Union
+from pydantic import Field, StrictStr
+from typing import Optional
 from typing_extensions import Annotated
 from hanzoai.cloud.models.analytics_analytics_overview_out import AnalyticsAnalyticsOverviewOut
 from hanzoai.cloud.models.analytics_freshness_out import AnalyticsFreshnessOut
@@ -25,6 +25,7 @@ from hanzoai.cloud.models.analytics_health_out import AnalyticsHealthOut
 from hanzoai.cloud.models.analytics_metrics_out import AnalyticsMetricsOut
 from hanzoai.cloud.models.analytics_query_in import AnalyticsQueryIn
 from hanzoai.cloud.models.analytics_query_out import AnalyticsQueryOut
+from hanzoai.cloud.models.analytics_stream_out import AnalyticsStreamOut
 
 from hanzoai.cloud.api_client import ApiClient, RequestSerialized
 from hanzoai.cloud.api_response import ApiResponse
@@ -1359,8 +1360,11 @@ class AnalyticsApi:
 
 
     @validate_call
-    def get_analytics_stream(
+    def analytics_stream(
         self,
+        scope: Annotated[Optional[StrictStr], Field(description="Scope optionally requests \"global\" (SuperAdmin only) or \"org\".")] = None,
+        org: Annotated[Optional[StrictStr], Field(description="Org optionally targets one organization slug (SuperAdmin or caller's own org).")] = None,
+        since_version: Annotated[Optional[StrictStr], Field(description="SinceVersion optionally names the caller's last-seen revision to check whether it is up to date.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1373,11 +1377,17 @@ class AnalyticsApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> bytearray:
-        """Stream coalesced real-time analytics updates as Server-Sent Events
+    ) -> AnalyticsStreamOut:
+        """Returns the current analytics KPI snapshot and canonical ZAP realtime subscription metadata (/v1/zap + /v1/ws) for the caller's authorized scope.
 
-        Holds one text/event-stream open per viewer while coalescing all viewers on the same authorized scope (`global` for SuperAdmin, `org:<slug>` for tenant callers) onto ONE shared backend refresh loop. Publishes monotonic `version` integers: `event: snapshot` on connect, `event: delta` when the version advances, and `: ping` every 25s. Pass `?since_version=<n>` on reconnect to receive `: up-to-date` instead of resending an unchanged snapshot.
+        Returns the current analytics KPI snapshot and canonical ZAP realtime subscription metadata (/v1/zap + /v1/ws) for the caller's authorized scope. Live updates are delivered over the unified ZAP event bus rather than a per-service SSE hub.
 
+        :param scope: Scope optionally requests \"global\" (SuperAdmin only) or \"org\".
+        :type scope: str
+        :param org: Org optionally targets one organization slug (SuperAdmin or caller's own org).
+        :type org: str
+        :param since_version: SinceVersion optionally names the caller's last-seen revision to check whether it is up to date.
+        :type since_version: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -1400,7 +1410,10 @@ class AnalyticsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._get_analytics_stream_serialize(
+        _param = self._analytics_stream_serialize(
+            scope=scope,
+            org=org,
+            since_version=since_version,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -1408,7 +1421,7 @@ class AnalyticsApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '2XX': "bytearray",
+            '200': "AnalyticsStreamOut",
         }
         response_data = self.api_client.call_api(
             *_param,
@@ -1422,8 +1435,11 @@ class AnalyticsApi:
 
 
     @validate_call
-    def get_analytics_stream_with_http_info(
+    def analytics_stream_with_http_info(
         self,
+        scope: Annotated[Optional[StrictStr], Field(description="Scope optionally requests \"global\" (SuperAdmin only) or \"org\".")] = None,
+        org: Annotated[Optional[StrictStr], Field(description="Org optionally targets one organization slug (SuperAdmin or caller's own org).")] = None,
+        since_version: Annotated[Optional[StrictStr], Field(description="SinceVersion optionally names the caller's last-seen revision to check whether it is up to date.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1436,11 +1452,17 @@ class AnalyticsApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[bytearray]:
-        """Stream coalesced real-time analytics updates as Server-Sent Events
+    ) -> ApiResponse[AnalyticsStreamOut]:
+        """Returns the current analytics KPI snapshot and canonical ZAP realtime subscription metadata (/v1/zap + /v1/ws) for the caller's authorized scope.
 
-        Holds one text/event-stream open per viewer while coalescing all viewers on the same authorized scope (`global` for SuperAdmin, `org:<slug>` for tenant callers) onto ONE shared backend refresh loop. Publishes monotonic `version` integers: `event: snapshot` on connect, `event: delta` when the version advances, and `: ping` every 25s. Pass `?since_version=<n>` on reconnect to receive `: up-to-date` instead of resending an unchanged snapshot.
+        Returns the current analytics KPI snapshot and canonical ZAP realtime subscription metadata (/v1/zap + /v1/ws) for the caller's authorized scope. Live updates are delivered over the unified ZAP event bus rather than a per-service SSE hub.
 
+        :param scope: Scope optionally requests \"global\" (SuperAdmin only) or \"org\".
+        :type scope: str
+        :param org: Org optionally targets one organization slug (SuperAdmin or caller's own org).
+        :type org: str
+        :param since_version: SinceVersion optionally names the caller's last-seen revision to check whether it is up to date.
+        :type since_version: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -1463,7 +1485,10 @@ class AnalyticsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._get_analytics_stream_serialize(
+        _param = self._analytics_stream_serialize(
+            scope=scope,
+            org=org,
+            since_version=since_version,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -1471,7 +1496,7 @@ class AnalyticsApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '2XX': "bytearray",
+            '200': "AnalyticsStreamOut",
         }
         response_data = self.api_client.call_api(
             *_param,
@@ -1485,8 +1510,11 @@ class AnalyticsApi:
 
 
     @validate_call
-    def get_analytics_stream_without_preload_content(
+    def analytics_stream_without_preload_content(
         self,
+        scope: Annotated[Optional[StrictStr], Field(description="Scope optionally requests \"global\" (SuperAdmin only) or \"org\".")] = None,
+        org: Annotated[Optional[StrictStr], Field(description="Org optionally targets one organization slug (SuperAdmin or caller's own org).")] = None,
+        since_version: Annotated[Optional[StrictStr], Field(description="SinceVersion optionally names the caller's last-seen revision to check whether it is up to date.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1500,10 +1528,16 @@ class AnalyticsApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Stream coalesced real-time analytics updates as Server-Sent Events
+        """Returns the current analytics KPI snapshot and canonical ZAP realtime subscription metadata (/v1/zap + /v1/ws) for the caller's authorized scope.
 
-        Holds one text/event-stream open per viewer while coalescing all viewers on the same authorized scope (`global` for SuperAdmin, `org:<slug>` for tenant callers) onto ONE shared backend refresh loop. Publishes monotonic `version` integers: `event: snapshot` on connect, `event: delta` when the version advances, and `: ping` every 25s. Pass `?since_version=<n>` on reconnect to receive `: up-to-date` instead of resending an unchanged snapshot.
+        Returns the current analytics KPI snapshot and canonical ZAP realtime subscription metadata (/v1/zap + /v1/ws) for the caller's authorized scope. Live updates are delivered over the unified ZAP event bus rather than a per-service SSE hub.
 
+        :param scope: Scope optionally requests \"global\" (SuperAdmin only) or \"org\".
+        :type scope: str
+        :param org: Org optionally targets one organization slug (SuperAdmin or caller's own org).
+        :type org: str
+        :param since_version: SinceVersion optionally names the caller's last-seen revision to check whether it is up to date.
+        :type since_version: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -1526,7 +1560,10 @@ class AnalyticsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._get_analytics_stream_serialize(
+        _param = self._analytics_stream_serialize(
+            scope=scope,
+            org=org,
+            since_version=since_version,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -1534,7 +1571,7 @@ class AnalyticsApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '2XX': "bytearray",
+            '200': "AnalyticsStreamOut",
         }
         response_data = self.api_client.call_api(
             *_param,
@@ -1543,8 +1580,11 @@ class AnalyticsApi:
         return response_data.response
 
 
-    def _get_analytics_stream_serialize(
+    def _analytics_stream_serialize(
         self,
+        scope,
+        org,
+        since_version,
         _request_auth,
         _content_type,
         _headers,
@@ -1567,6 +1607,18 @@ class AnalyticsApi:
 
         # process the path parameters
         # process the query parameters
+        if scope is not None:
+            
+            _query_params.append(('scope', scope))
+            
+        if org is not None:
+            
+            _query_params.append(('org', org))
+            
+        if since_version is not None:
+            
+            _query_params.append(('since_version', since_version))
+            
         # process the header parameters
         # process the form parameters
         # process the body parameter
@@ -1576,7 +1628,8 @@ class AnalyticsApi:
         if 'Accept' not in _header_params:
             _header_params['Accept'] = self.api_client.select_header_accept(
                 [
-                    'text/event-stream'
+                    'application/json', 
+                    'application/problem+json'
                 ]
             )
 

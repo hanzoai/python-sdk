@@ -38,7 +38,7 @@ class CaptableCaptableShareClass(BaseModel):
     participation_cap_multiple: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="ParticipationCapMultiple caps participation on liquidation; 0 is uncapped.", alias="participationCapMultiple")
     prefix: Optional[StrictStr] = Field(default=None, description="Prefix is the certificate prefix, CS for common and PS for preferred.")
     price_per_share: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="PricePerShare is the issue price per share.", alias="pricePerShare")
-    seniority: Optional[StrictInt] = Field(default=None, description="Seniority orders classes in a liquidation waterfall; higher is more senior.")
+    seniority: Optional[StrictInt] = Field(default=None, description="Seniority is the class's rank in the liquidation order. The cap table records it; it does not compute a waterfall.")
     votes_per_share: Optional[StrictInt] = Field(default=None, description="VotesPerShare is how many votes one share of this class carries.", alias="votesPerShare")
     __properties: ClassVar[List[str]] = ["classType", "companyName", "conversionRights", "id", "idx", "initialSharesAuthorized", "liquidationPreferenceMultiple", "name", "parValue", "participationCapMultiple", "prefix", "pricePerShare", "seniority", "votesPerShare"]
 

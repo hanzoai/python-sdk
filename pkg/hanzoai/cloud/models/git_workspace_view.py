@@ -26,9 +26,9 @@ class GitWorkspaceView(BaseModel):
     """
     GitWorkspaceView
     """ # noqa: E501
-    login: Optional[StrictStr] = Field(default=None, description="Login is the caller's forge account in a made workspace.")
+    login: Optional[StrictStr] = Field(default=None, description="Login is the caller's Factory account in a made workspace.")
     made: Optional[StrictBool] = Field(default=None, description="Made says the platform made it for the org; false is the estate's.")
-    owner: Optional[StrictStr] = Field(default=None, description="Owner is the forge namespace.")
+    owner: Optional[StrictStr] = Field(default=None, description="Owner is Hanzo Factory namespace.")
     __properties: ClassVar[List[str]] = ["login", "made", "owner"]
 
     model_config = ConfigDict(

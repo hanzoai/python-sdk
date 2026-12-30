@@ -31,9 +31,12 @@ from hanzoai.cloud.models.project_projects_domain import ProjectProjectsDomain
 from hanzoai.cloud.models.project_projects_domains import ProjectProjectsDomains
 from hanzoai.cloud.models.project_projects_domains_bind import ProjectProjectsDomainsBind
 from hanzoai.cloud.models.project_projects_fork import ProjectProjectsFork
+from hanzoai.cloud.models.project_projects_move import ProjectProjectsMove
+from hanzoai.cloud.models.project_projects_moved import ProjectProjectsMoved
 from hanzoai.cloud.models.project_projects_objects import ProjectProjectsObjects
 from hanzoai.cloud.models.project_projects_project import ProjectProjectsProject
 from hanzoai.cloud.models.project_projects_publish import ProjectProjectsPublish
+from hanzoai.cloud.models.project_projects_purge_in import ProjectProjectsPurgeIn
 from hanzoai.cloud.models.project_projects_release import ProjectProjectsRelease
 from hanzoai.cloud.models.project_projects_site import ProjectProjectsSite
 from hanzoai.cloud.models.project_projects_site_deploy import ProjectProjectsSiteDeploy
@@ -3188,7 +3191,6 @@ class ProjectApi:
 
         # authentication setting
         _auth_settings: List[str] = [
-            'bearer'
         ]
 
         return self.api_client.param_serialize(
@@ -5989,6 +5991,296 @@ class ProjectApi:
 
 
     @validate_call
+    def post_project_by_slug_move(
+        self,
+        slug: Annotated[StrictStr, Field(description="Slug is the project to move, from the path: the slug it holds in the org it is leaving, and keeps in the one it joins.")],
+        project_projects_move: ProjectProjectsMove,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ProjectProjectsMoved:
+        """Takes a project from another org into yours, with its key and its event history.
+
+        Takes a project from another org into yours, with its key and its event history.  The key does not change, so the site tag already on the page keeps working and its next event lands in your org. Events the site sent before the move are copied into your org's history under the same project; the originals stay in the org the project left. The copy only adds, so calling again copies whatever has arrived since and nothing twice. If the copy fails after the project moved the answer is 502 and the project is already yours: call again to finish.  You must be an admin of both orgs, asked of IAM now, with both in the organisations your sign-in carries, and acting as yourself rather than as an operator. Anything less is one refusal that says nothing about which. A project that has been published (releases, deployments, a live site or a custom domain) answers 409: its files stay under its old org's prefix, and that does not move. So does a slug your org already holds.
+
+        :param slug: Slug is the project to move, from the path: the slug it holds in the org it is leaving, and keeps in the one it joins. (required)
+        :type slug: str
+        :param project_projects_move: (required)
+        :type project_projects_move: ProjectProjectsMove
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_project_by_slug_move_serialize(
+            slug=slug,
+            project_projects_move=project_projects_move,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProjectProjectsMoved",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_project_by_slug_move_with_http_info(
+        self,
+        slug: Annotated[StrictStr, Field(description="Slug is the project to move, from the path: the slug it holds in the org it is leaving, and keeps in the one it joins.")],
+        project_projects_move: ProjectProjectsMove,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ProjectProjectsMoved]:
+        """Takes a project from another org into yours, with its key and its event history.
+
+        Takes a project from another org into yours, with its key and its event history.  The key does not change, so the site tag already on the page keeps working and its next event lands in your org. Events the site sent before the move are copied into your org's history under the same project; the originals stay in the org the project left. The copy only adds, so calling again copies whatever has arrived since and nothing twice. If the copy fails after the project moved the answer is 502 and the project is already yours: call again to finish.  You must be an admin of both orgs, asked of IAM now, with both in the organisations your sign-in carries, and acting as yourself rather than as an operator. Anything less is one refusal that says nothing about which. A project that has been published (releases, deployments, a live site or a custom domain) answers 409: its files stay under its old org's prefix, and that does not move. So does a slug your org already holds.
+
+        :param slug: Slug is the project to move, from the path: the slug it holds in the org it is leaving, and keeps in the one it joins. (required)
+        :type slug: str
+        :param project_projects_move: (required)
+        :type project_projects_move: ProjectProjectsMove
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_project_by_slug_move_serialize(
+            slug=slug,
+            project_projects_move=project_projects_move,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProjectProjectsMoved",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_project_by_slug_move_without_preload_content(
+        self,
+        slug: Annotated[StrictStr, Field(description="Slug is the project to move, from the path: the slug it holds in the org it is leaving, and keeps in the one it joins.")],
+        project_projects_move: ProjectProjectsMove,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Takes a project from another org into yours, with its key and its event history.
+
+        Takes a project from another org into yours, with its key and its event history.  The key does not change, so the site tag already on the page keeps working and its next event lands in your org. Events the site sent before the move are copied into your org's history under the same project; the originals stay in the org the project left. The copy only adds, so calling again copies whatever has arrived since and nothing twice. If the copy fails after the project moved the answer is 502 and the project is already yours: call again to finish.  You must be an admin of both orgs, asked of IAM now, with both in the organisations your sign-in carries, and acting as yourself rather than as an operator. Anything less is one refusal that says nothing about which. A project that has been published (releases, deployments, a live site or a custom domain) answers 409: its files stay under its old org's prefix, and that does not move. So does a slug your org already holds.
+
+        :param slug: Slug is the project to move, from the path: the slug it holds in the org it is leaving, and keeps in the one it joins. (required)
+        :type slug: str
+        :param project_projects_move: (required)
+        :type project_projects_move: ProjectProjectsMove
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_project_by_slug_move_serialize(
+            slug=slug,
+            project_projects_move=project_projects_move,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ProjectProjectsMoved",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_project_by_slug_move_serialize(
+        self,
+        slug,
+        project_projects_move,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if slug is not None:
+            _path_params['slug'] = slug
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if project_projects_move is not None:
+            _body_params = project_projects_move
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/project/{slug}/move',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
     def post_project_by_slug_publish(
         self,
         slug: Annotated[StrictStr, Field(description="Slug is the site to publish, from the path.")],
@@ -6281,7 +6573,8 @@ class ProjectApi:
     @validate_call
     def post_project_by_slug_purge(
         self,
-        slug: Annotated[StrictStr, Field(description="Slug is the project to act on, from the path. It is unique within the caller's org and nowhere else, so another tenant's slug is a 404.")],
+        slug: Annotated[StrictStr, Field(description="Slug is the project's org-unique handle, from the path.")],
+        project_projects_purge_in: ProjectProjectsPurgeIn,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -6297,10 +6590,12 @@ class ProjectApi:
     ) -> ProjectProjectsProject:
         """Flushes the site's edge cache without redeploying anything.
 
-        Flushes the site's edge cache without redeploying anything.  It invalidates the edge cache-tag `site-<namespace>-<slug>` and stamps `lastPurgeAt` (unix seconds), and it NEVER writes or deletes the S3 origin — the live build keeps serving; only stale copies held at the edge drop, so the next request re-fetches the current artifact from origin. Idempotent, and an edge that is unconfigured or failing is not fatal: `lastPurgeAt` is still stamped and the answer is still the updated project.  Scope: a validated principal is required (401 without one) and the project is resolved within that principal's org, so another tenant's slug is a 404.
+        Flushes the site's edge cache without redeploying anything.  When `paths` is omitted, it invalidates the edge cache-tag `site-<namespace>-<slug>` and purges the project's mutable entrypoint URLs (`/`, `/index.html`, `/404.html`, `/config.json`) on `liveUrl` and all verified custom domains. When `paths` is provided, it invalidates only those exact canonical route URLs on `liveUrl` and all verified custom domains without purging the whole site cache-tag. In both modes it stamps `lastPurgeAt` (unix seconds) and sets `edgePurged` to report whether the edge actually accepted the invalidation. It NEVER writes or deletes the S3 origin — the live build keeps serving; only stale copies held at the edge drop, so the next request re-fetches the current artifact from origin. Idempotent, and an edge that is unconfigured or failing is not fatal: `lastPurgeAt` is still stamped, `edgePurged` reports false, and the answer is still the updated project.  Scope: a validated principal is required (401 without one) and the project is resolved within that principal's org, so another tenant's slug is a 404.
 
-        :param slug: Slug is the project to act on, from the path. It is unique within the caller's org and nowhere else, so another tenant's slug is a 404. (required)
+        :param slug: Slug is the project's org-unique handle, from the path. (required)
         :type slug: str
+        :param project_projects_purge_in: (required)
+        :type project_projects_purge_in: ProjectProjectsPurgeIn
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -6325,6 +6620,7 @@ class ProjectApi:
 
         _param = self._post_project_by_slug_purge_serialize(
             slug=slug,
+            project_projects_purge_in=project_projects_purge_in,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -6348,7 +6644,8 @@ class ProjectApi:
     @validate_call
     def post_project_by_slug_purge_with_http_info(
         self,
-        slug: Annotated[StrictStr, Field(description="Slug is the project to act on, from the path. It is unique within the caller's org and nowhere else, so another tenant's slug is a 404.")],
+        slug: Annotated[StrictStr, Field(description="Slug is the project's org-unique handle, from the path.")],
+        project_projects_purge_in: ProjectProjectsPurgeIn,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -6364,10 +6661,12 @@ class ProjectApi:
     ) -> ApiResponse[ProjectProjectsProject]:
         """Flushes the site's edge cache without redeploying anything.
 
-        Flushes the site's edge cache without redeploying anything.  It invalidates the edge cache-tag `site-<namespace>-<slug>` and stamps `lastPurgeAt` (unix seconds), and it NEVER writes or deletes the S3 origin — the live build keeps serving; only stale copies held at the edge drop, so the next request re-fetches the current artifact from origin. Idempotent, and an edge that is unconfigured or failing is not fatal: `lastPurgeAt` is still stamped and the answer is still the updated project.  Scope: a validated principal is required (401 without one) and the project is resolved within that principal's org, so another tenant's slug is a 404.
+        Flushes the site's edge cache without redeploying anything.  When `paths` is omitted, it invalidates the edge cache-tag `site-<namespace>-<slug>` and purges the project's mutable entrypoint URLs (`/`, `/index.html`, `/404.html`, `/config.json`) on `liveUrl` and all verified custom domains. When `paths` is provided, it invalidates only those exact canonical route URLs on `liveUrl` and all verified custom domains without purging the whole site cache-tag. In both modes it stamps `lastPurgeAt` (unix seconds) and sets `edgePurged` to report whether the edge actually accepted the invalidation. It NEVER writes or deletes the S3 origin — the live build keeps serving; only stale copies held at the edge drop, so the next request re-fetches the current artifact from origin. Idempotent, and an edge that is unconfigured or failing is not fatal: `lastPurgeAt` is still stamped, `edgePurged` reports false, and the answer is still the updated project.  Scope: a validated principal is required (401 without one) and the project is resolved within that principal's org, so another tenant's slug is a 404.
 
-        :param slug: Slug is the project to act on, from the path. It is unique within the caller's org and nowhere else, so another tenant's slug is a 404. (required)
+        :param slug: Slug is the project's org-unique handle, from the path. (required)
         :type slug: str
+        :param project_projects_purge_in: (required)
+        :type project_projects_purge_in: ProjectProjectsPurgeIn
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -6392,6 +6691,7 @@ class ProjectApi:
 
         _param = self._post_project_by_slug_purge_serialize(
             slug=slug,
+            project_projects_purge_in=project_projects_purge_in,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -6415,7 +6715,8 @@ class ProjectApi:
     @validate_call
     def post_project_by_slug_purge_without_preload_content(
         self,
-        slug: Annotated[StrictStr, Field(description="Slug is the project to act on, from the path. It is unique within the caller's org and nowhere else, so another tenant's slug is a 404.")],
+        slug: Annotated[StrictStr, Field(description="Slug is the project's org-unique handle, from the path.")],
+        project_projects_purge_in: ProjectProjectsPurgeIn,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -6431,10 +6732,12 @@ class ProjectApi:
     ) -> RESTResponseType:
         """Flushes the site's edge cache without redeploying anything.
 
-        Flushes the site's edge cache without redeploying anything.  It invalidates the edge cache-tag `site-<namespace>-<slug>` and stamps `lastPurgeAt` (unix seconds), and it NEVER writes or deletes the S3 origin — the live build keeps serving; only stale copies held at the edge drop, so the next request re-fetches the current artifact from origin. Idempotent, and an edge that is unconfigured or failing is not fatal: `lastPurgeAt` is still stamped and the answer is still the updated project.  Scope: a validated principal is required (401 without one) and the project is resolved within that principal's org, so another tenant's slug is a 404.
+        Flushes the site's edge cache without redeploying anything.  When `paths` is omitted, it invalidates the edge cache-tag `site-<namespace>-<slug>` and purges the project's mutable entrypoint URLs (`/`, `/index.html`, `/404.html`, `/config.json`) on `liveUrl` and all verified custom domains. When `paths` is provided, it invalidates only those exact canonical route URLs on `liveUrl` and all verified custom domains without purging the whole site cache-tag. In both modes it stamps `lastPurgeAt` (unix seconds) and sets `edgePurged` to report whether the edge actually accepted the invalidation. It NEVER writes or deletes the S3 origin — the live build keeps serving; only stale copies held at the edge drop, so the next request re-fetches the current artifact from origin. Idempotent, and an edge that is unconfigured or failing is not fatal: `lastPurgeAt` is still stamped, `edgePurged` reports false, and the answer is still the updated project.  Scope: a validated principal is required (401 without one) and the project is resolved within that principal's org, so another tenant's slug is a 404.
 
-        :param slug: Slug is the project to act on, from the path. It is unique within the caller's org and nowhere else, so another tenant's slug is a 404. (required)
+        :param slug: Slug is the project's org-unique handle, from the path. (required)
         :type slug: str
+        :param project_projects_purge_in: (required)
+        :type project_projects_purge_in: ProjectProjectsPurgeIn
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -6459,6 +6762,7 @@ class ProjectApi:
 
         _param = self._post_project_by_slug_purge_serialize(
             slug=slug,
+            project_projects_purge_in=project_projects_purge_in,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -6478,6 +6782,7 @@ class ProjectApi:
     def _post_project_by_slug_purge_serialize(
         self,
         slug,
+        project_projects_purge_in,
         _request_auth,
         _content_type,
         _headers,
@@ -6505,6 +6810,8 @@ class ProjectApi:
         # process the header parameters
         # process the form parameters
         # process the body parameter
+        if project_projects_purge_in is not None:
+            _body_params = project_projects_purge_in
 
 
         # set the HTTP header `Accept`
@@ -6516,6 +6823,19 @@ class ProjectApi:
                 ]
             )
 
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
 
         # authentication setting
         _auth_settings: List[str] = [
@@ -7126,7 +7446,7 @@ class ProjectApi:
     ) -> ProjectProjectsProject:
         """Creates a project seeded from a PUBLISHED EXAMPLE — either a starter-kit template from the ONE embedded gallery catalog, or any live project on the platform (an example a seeded creator published, or another org's app serving at <slug>.hanzo.app).
 
-        Creates a project seeded from a PUBLISHED EXAMPLE — either a starter-kit template from the ONE embedded gallery catalog, or any live project on the platform (an example a seeded creator published, or another org's app serving at <slug>.hanzo.app). Answers 201 with the new project.  `slug` names the PARENT to fork and is required. Templates resolve first, and the caller org's own private templates ahead of the public gallery, so a curated template slug keeps meaning the same thing even if someone later publishes a live project under it; `variant` picks that template's format/page/theme. If no template matches, the slug resolves to the UNIQUE live project that owns it across all orgs — the same resolution the site edge uses to serve <slug>.hanzo.app, so what you can browse is what you can fork.  `name` and `target` override the derived project name and slug; everything else is inherited from the parent. A live parent contributes its REPO, so the child builds from the same source — the parent's deployed bytes are never copied, because releases are per-tenant by design and the fork publishes its own. The parent it actually resolved is stamped on the child as `forkedFrom`, so attribution is a fact recorded at fork time rather than a claim reconstructed later.  A gallery template is COPIED instead: its source becomes a new private repository in the org's own code workspace on the forge — made on this first need if the org has none — and the project's `repo` is that copy, so what the org changes is its own and never the template everybody forks. A copy that cannot be made fails the fork with the forge's reason, and nothing is left behind. The copy is then published: built from its repository in a sandbox and served at the project's own address, answering `status: building` until it is `live`. Unless `target` names the project, its slug is numbered past any the org holds and any address another project serves at, so the copy has an address of its own to publish to.  It funnels through the SAME create path POST /v1/project uses, so slug validation, org scoping, ID minting and the 409 on a slug the caller's own org already uses are identical.  Scope: a validated principal is required (401 without one) and the child is created in THAT principal's org.
+        Creates a project seeded from a PUBLISHED EXAMPLE — either a starter-kit template from the ONE embedded gallery catalog, or any live project on the platform (an example a seeded creator published, or another org's app serving at <slug>.hanzo.app). Answers 201 with the new project.  `slug` names the PARENT to fork and is required. Templates resolve first, and the caller org's own private templates ahead of the public gallery, so a curated template slug keeps meaning the same thing even if someone later publishes a live project under it; `variant` picks that template's format/page/theme. If no template matches, the slug resolves to the UNIQUE live project that owns it across all orgs — the same resolution the site edge uses to serve <slug>.hanzo.app, so what you can browse is what you can fork.  `name` and `target` override the derived project name and slug; everything else is inherited from the parent. A live parent contributes its REPO, so the child builds from the same source — the parent's deployed bytes are never copied, because releases are per-tenant by design and the fork publishes its own. The parent it actually resolved is stamped on the child as `forkedFrom`, so attribution is a fact recorded at fork time rather than a claim reconstructed later.  A gallery template is COPIED instead: its source becomes a new private repository in the org's own code workspace on Hanzo Factory — made on this first need if the org has none — and the project's `repo` is that copy, so what the org changes is its own and never the template everybody forks. A copy that cannot be made fails the fork with Hanzo Factory's reason, and nothing is left behind. The copy is then published: built from its repository in a sandbox and served at the project's own address, answering `status: building` until it is `live`. Unless `target` names the project, its slug is numbered past any the org holds and any address another project serves at, so the copy has an address of its own to publish to.  It funnels through the SAME create path POST /v1/project uses, so slug validation, org scoping, ID minting and the 409 on a slug the caller's own org already uses are identical.  Scope: a validated principal is required (401 without one) and the child is created in THAT principal's org.
 
         :param project_projects_fork: (required)
         :type project_projects_fork: ProjectProjectsFork
@@ -7193,7 +7513,7 @@ class ProjectApi:
     ) -> ApiResponse[ProjectProjectsProject]:
         """Creates a project seeded from a PUBLISHED EXAMPLE — either a starter-kit template from the ONE embedded gallery catalog, or any live project on the platform (an example a seeded creator published, or another org's app serving at <slug>.hanzo.app).
 
-        Creates a project seeded from a PUBLISHED EXAMPLE — either a starter-kit template from the ONE embedded gallery catalog, or any live project on the platform (an example a seeded creator published, or another org's app serving at <slug>.hanzo.app). Answers 201 with the new project.  `slug` names the PARENT to fork and is required. Templates resolve first, and the caller org's own private templates ahead of the public gallery, so a curated template slug keeps meaning the same thing even if someone later publishes a live project under it; `variant` picks that template's format/page/theme. If no template matches, the slug resolves to the UNIQUE live project that owns it across all orgs — the same resolution the site edge uses to serve <slug>.hanzo.app, so what you can browse is what you can fork.  `name` and `target` override the derived project name and slug; everything else is inherited from the parent. A live parent contributes its REPO, so the child builds from the same source — the parent's deployed bytes are never copied, because releases are per-tenant by design and the fork publishes its own. The parent it actually resolved is stamped on the child as `forkedFrom`, so attribution is a fact recorded at fork time rather than a claim reconstructed later.  A gallery template is COPIED instead: its source becomes a new private repository in the org's own code workspace on the forge — made on this first need if the org has none — and the project's `repo` is that copy, so what the org changes is its own and never the template everybody forks. A copy that cannot be made fails the fork with the forge's reason, and nothing is left behind. The copy is then published: built from its repository in a sandbox and served at the project's own address, answering `status: building` until it is `live`. Unless `target` names the project, its slug is numbered past any the org holds and any address another project serves at, so the copy has an address of its own to publish to.  It funnels through the SAME create path POST /v1/project uses, so slug validation, org scoping, ID minting and the 409 on a slug the caller's own org already uses are identical.  Scope: a validated principal is required (401 without one) and the child is created in THAT principal's org.
+        Creates a project seeded from a PUBLISHED EXAMPLE — either a starter-kit template from the ONE embedded gallery catalog, or any live project on the platform (an example a seeded creator published, or another org's app serving at <slug>.hanzo.app). Answers 201 with the new project.  `slug` names the PARENT to fork and is required. Templates resolve first, and the caller org's own private templates ahead of the public gallery, so a curated template slug keeps meaning the same thing even if someone later publishes a live project under it; `variant` picks that template's format/page/theme. If no template matches, the slug resolves to the UNIQUE live project that owns it across all orgs — the same resolution the site edge uses to serve <slug>.hanzo.app, so what you can browse is what you can fork.  `name` and `target` override the derived project name and slug; everything else is inherited from the parent. A live parent contributes its REPO, so the child builds from the same source — the parent's deployed bytes are never copied, because releases are per-tenant by design and the fork publishes its own. The parent it actually resolved is stamped on the child as `forkedFrom`, so attribution is a fact recorded at fork time rather than a claim reconstructed later.  A gallery template is COPIED instead: its source becomes a new private repository in the org's own code workspace on Hanzo Factory — made on this first need if the org has none — and the project's `repo` is that copy, so what the org changes is its own and never the template everybody forks. A copy that cannot be made fails the fork with Hanzo Factory's reason, and nothing is left behind. The copy is then published: built from its repository in a sandbox and served at the project's own address, answering `status: building` until it is `live`. Unless `target` names the project, its slug is numbered past any the org holds and any address another project serves at, so the copy has an address of its own to publish to.  It funnels through the SAME create path POST /v1/project uses, so slug validation, org scoping, ID minting and the 409 on a slug the caller's own org already uses are identical.  Scope: a validated principal is required (401 without one) and the child is created in THAT principal's org.
 
         :param project_projects_fork: (required)
         :type project_projects_fork: ProjectProjectsFork
@@ -7260,7 +7580,7 @@ class ProjectApi:
     ) -> RESTResponseType:
         """Creates a project seeded from a PUBLISHED EXAMPLE — either a starter-kit template from the ONE embedded gallery catalog, or any live project on the platform (an example a seeded creator published, or another org's app serving at <slug>.hanzo.app).
 
-        Creates a project seeded from a PUBLISHED EXAMPLE — either a starter-kit template from the ONE embedded gallery catalog, or any live project on the platform (an example a seeded creator published, or another org's app serving at <slug>.hanzo.app). Answers 201 with the new project.  `slug` names the PARENT to fork and is required. Templates resolve first, and the caller org's own private templates ahead of the public gallery, so a curated template slug keeps meaning the same thing even if someone later publishes a live project under it; `variant` picks that template's format/page/theme. If no template matches, the slug resolves to the UNIQUE live project that owns it across all orgs — the same resolution the site edge uses to serve <slug>.hanzo.app, so what you can browse is what you can fork.  `name` and `target` override the derived project name and slug; everything else is inherited from the parent. A live parent contributes its REPO, so the child builds from the same source — the parent's deployed bytes are never copied, because releases are per-tenant by design and the fork publishes its own. The parent it actually resolved is stamped on the child as `forkedFrom`, so attribution is a fact recorded at fork time rather than a claim reconstructed later.  A gallery template is COPIED instead: its source becomes a new private repository in the org's own code workspace on the forge — made on this first need if the org has none — and the project's `repo` is that copy, so what the org changes is its own and never the template everybody forks. A copy that cannot be made fails the fork with the forge's reason, and nothing is left behind. The copy is then published: built from its repository in a sandbox and served at the project's own address, answering `status: building` until it is `live`. Unless `target` names the project, its slug is numbered past any the org holds and any address another project serves at, so the copy has an address of its own to publish to.  It funnels through the SAME create path POST /v1/project uses, so slug validation, org scoping, ID minting and the 409 on a slug the caller's own org already uses are identical.  Scope: a validated principal is required (401 without one) and the child is created in THAT principal's org.
+        Creates a project seeded from a PUBLISHED EXAMPLE — either a starter-kit template from the ONE embedded gallery catalog, or any live project on the platform (an example a seeded creator published, or another org's app serving at <slug>.hanzo.app). Answers 201 with the new project.  `slug` names the PARENT to fork and is required. Templates resolve first, and the caller org's own private templates ahead of the public gallery, so a curated template slug keeps meaning the same thing even if someone later publishes a live project under it; `variant` picks that template's format/page/theme. If no template matches, the slug resolves to the UNIQUE live project that owns it across all orgs — the same resolution the site edge uses to serve <slug>.hanzo.app, so what you can browse is what you can fork.  `name` and `target` override the derived project name and slug; everything else is inherited from the parent. A live parent contributes its REPO, so the child builds from the same source — the parent's deployed bytes are never copied, because releases are per-tenant by design and the fork publishes its own. The parent it actually resolved is stamped on the child as `forkedFrom`, so attribution is a fact recorded at fork time rather than a claim reconstructed later.  A gallery template is COPIED instead: its source becomes a new private repository in the org's own code workspace on Hanzo Factory — made on this first need if the org has none — and the project's `repo` is that copy, so what the org changes is its own and never the template everybody forks. A copy that cannot be made fails the fork with Hanzo Factory's reason, and nothing is left behind. The copy is then published: built from its repository in a sandbox and served at the project's own address, answering `status: building` until it is `live`. Unless `target` names the project, its slug is numbered past any the org holds and any address another project serves at, so the copy has an address of its own to publish to.  It funnels through the SAME create path POST /v1/project uses, so slug validation, org scoping, ID minting and the 409 on a slug the caller's own org already uses are identical.  Scope: a validated principal is required (401 without one) and the child is created in THAT principal's org.
 
         :param project_projects_fork: (required)
         :type project_projects_fork: ProjectProjectsFork

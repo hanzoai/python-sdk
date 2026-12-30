@@ -29,19 +29,42 @@ class MarketingBeta(BaseModel):
     MarketingBeta
     """ # noqa: E501
     actions: Optional[List[MarketingBetaAction]] = Field(default=None, description="Actions are the actions that earned points, oldest first.")
+    admitted_at: Optional[StrictStr] = Field(default=None, description="AdmittedAt is when the caller was admitted to the beta cohort, RFC 3339 in UTC.", alias="admittedAt")
     answers: Optional[List[MarketingBetaAnswer]] = Field(default=None, description="Answers are the application's answers.")
     applied: Optional[StrictBool] = Field(default=None, description="Applied is whether the account has applied: its record names a program.")
+    applied_at: Optional[StrictStr] = Field(default=None, description="AppliedAt is when the caller applied to the beta cohort, RFC 3339 in UTC.", alias="appliedAt")
+    available_slots: Optional[StrictInt] = Field(default=None, description="AvailableSlots is the server-computed number of unlock slots available to spend right now.", alias="availableSlots")
     betas: Optional[List[StrictStr]] = Field(default=None, description="Betas are the ids of the unreleased products asked for.")
+    chipset: Optional[StrictStr] = Field(default=None, description="Chipset names the applicant's processor or accelerator chipset.")
+    cluster_capacity: Optional[StrictStr] = Field(default=None, description="ClusterCapacity describes the applicant's workstation or cluster scale.")
+    completed: Optional[List[StrictStr]] = Field(default=None, description="Completed are the unlocked beta app ids the caller has marked tried or completed.")
+    daily_rate: Optional[StrictInt] = Field(default=None, description="DailyRate is how many additional beta apps accrue every 24 hours after the initial batch (default 1).", alias="dailyRate")
+    first_batch_completed_at: Optional[StrictStr] = Field(default=None, description="FirstBatchCompletedAt is the RFC 3339 UTC timestamp when the caller finished picking their initial batch.", alias="firstBatchCompletedAt")
     github: Optional[StrictStr] = Field(default=None, description="GitHub is the GitHub login the account's stars are counted for.")
+    hardware: Optional[StrictStr] = Field(default=None, description="Hardware describes the applicant's primary compute hardware.")
+    initial_picks: Optional[StrictInt] = Field(default=None, description="InitialPicks is how many beta apps an admitted user may unlock immediately (default 3).", alias="initialPicks")
+    intended_use_cases: Optional[StrictStr] = Field(default=None, description="IntendedUseCases describes the applicant's intended research or evaluation use cases.")
     lead: Optional[StrictStr] = Field(default=None, description="Lead is the reference the application was filed under as a lead.")
+    manual_approved: Optional[StrictBool] = Field(default=None, description="ManualApproved is true once an authorized SuperAdmin explicitly approves and selects the researcher.", alias="manualApproved")
+    manual_review_required: Optional[StrictBool] = Field(default=None, description="ManualReviewRequired is true when the application requests any restricted proprietary track (mugen, satori, zen8).", alias="manualReviewRequired")
+    memory: Optional[StrictStr] = Field(default=None, description="Memory describes the applicant's total system or GPU memory capacity.")
+    memory_gb: Optional[StrictInt] = Field(default=None, description="MemoryGB is the applicant's numeric system or GPU memory capacity in gigabytes.")
+    next_unlock_at: Optional[StrictStr] = Field(default=None, description="NextUnlockAt is the RFC 3339 UTC timestamp when the next daily unlock slot accrues.", alias="nextUnlockAt")
     of: Optional[StrictInt] = Field(default=None, description="Of is how many people are on the waitlist, as the board counts them.")
     place: Optional[StrictInt] = Field(default=None, description="Place is the record's place on the waitlist, 1 first; 0 with no record, or when the board did not answer.")
     points: Optional[StrictInt] = Field(default=None, description="Points is the sum of what Actions earned.")
     program: Optional[StrictStr] = Field(default=None, description="Program is the program applied to: beta, research or partner.")
+    queue_position: Optional[StrictInt] = Field(default=None, description="QueuePosition is the caller's 1-based FIFO position among pending applicants when status is \"pending\".", alias="queuePosition")
     requested: Optional[Dict[str, StrictStr]] = Field(default=None, description="Requested is when each of Betas was asked for, RFC 3339 in UTC, by id.")
+    requested_tracks: Optional[List[StrictStr]] = Field(default=None, description="RequestedTracks lists specific research or model tracks requested by the applicant.")
+    research_interests: Optional[List[StrictStr]] = Field(default=None, description="ResearchInterests lists the applicant's research interests and focus areas.")
+    restricted_tracks: Optional[List[StrictStr]] = Field(default=None, description="RestrictedTracks lists restricted proprietary research tracks (mugen, satori, zen8) requested on this application.", alias="restrictedTracks")
     score: Optional[StrictInt] = Field(default=None, description="Score is what the waitlist ranks the record by: Points, the account's referrals and its token usage (GET /v1/leaderboard/beta says how). 0 with no record, or when the board did not answer.")
     since: Optional[StrictStr] = Field(default=None, description="Since is when the record began, as the CRM stamped it; empty with no record.")
-    __properties: ClassVar[List[str]] = ["actions", "answers", "applied", "betas", "github", "lead", "of", "place", "points", "program", "requested", "score", "since"]
+    status: Optional[StrictStr] = Field(default=None, description="Status is the caller's controlled-beta admission state: \"none\", \"pending\", \"pending_manual_review\", or \"admitted\".")
+    total_apps: Optional[StrictInt] = Field(default=None, description="TotalApps is the total number of catalog apps in the progressive beta program (99).", alias="totalApps")
+    unlocked: Optional[List[StrictStr]] = Field(default=None, description="Unlocked are the catalog app ids the caller has unlocked in the progressive beta.")
+    __properties: ClassVar[List[str]] = ["actions", "admittedAt", "answers", "applied", "appliedAt", "availableSlots", "betas", "chipset", "cluster_capacity", "completed", "dailyRate", "firstBatchCompletedAt", "github", "hardware", "initialPicks", "intended_use_cases", "lead", "manualApproved", "manualReviewRequired", "memory", "memory_gb", "nextUnlockAt", "of", "place", "points", "program", "queuePosition", "requested", "requested_tracks", "research_interests", "restrictedTracks", "score", "since", "status", "totalApps", "unlocked"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -109,18 +132,41 @@ class MarketingBeta(BaseModel):
 
         _obj = cls.model_validate({
             "actions": [MarketingBetaAction.from_dict(_item) for _item in obj["actions"]] if obj.get("actions") is not None else None,
+            "admittedAt": obj.get("admittedAt"),
             "answers": [MarketingBetaAnswer.from_dict(_item) for _item in obj["answers"]] if obj.get("answers") is not None else None,
             "applied": obj.get("applied"),
+            "appliedAt": obj.get("appliedAt"),
+            "availableSlots": obj.get("availableSlots"),
             "betas": obj.get("betas"),
+            "chipset": obj.get("chipset"),
+            "cluster_capacity": obj.get("cluster_capacity"),
+            "completed": obj.get("completed"),
+            "dailyRate": obj.get("dailyRate"),
+            "firstBatchCompletedAt": obj.get("firstBatchCompletedAt"),
             "github": obj.get("github"),
+            "hardware": obj.get("hardware"),
+            "initialPicks": obj.get("initialPicks"),
+            "intended_use_cases": obj.get("intended_use_cases"),
             "lead": obj.get("lead"),
+            "manualApproved": obj.get("manualApproved"),
+            "manualReviewRequired": obj.get("manualReviewRequired"),
+            "memory": obj.get("memory"),
+            "memory_gb": obj.get("memory_gb"),
+            "nextUnlockAt": obj.get("nextUnlockAt"),
             "of": obj.get("of"),
             "place": obj.get("place"),
             "points": obj.get("points"),
             "program": obj.get("program"),
+            "queuePosition": obj.get("queuePosition"),
             "requested": obj.get("requested"),
+            "requested_tracks": obj.get("requested_tracks"),
+            "research_interests": obj.get("research_interests"),
+            "restrictedTracks": obj.get("restrictedTracks"),
             "score": obj.get("score"),
-            "since": obj.get("since")
+            "since": obj.get("since"),
+            "status": obj.get("status"),
+            "totalApps": obj.get("totalApps"),
+            "unlocked": obj.get("unlocked")
         })
         return _obj
 

@@ -32,6 +32,7 @@ class SocialPostCreateOut(BaseModel):
     content: Optional[StrictStr] = Field(default=None, description="Content is the stored post body text.")
     created_at: Optional[StrictInt] = Field(default=None, description="CreatedAt is when the post was created, in unix seconds.", alias="createdAt")
     error: Optional[StrictStr] = Field(default=None, description="Error carries any publish refusal message when an immediate publish failed.")
+    existing: Optional[List[StrictStr]] = Field(default=None, description="Existing names the posts an earlier create with the same idempotencyKey already made; they were not sent again.")
     external_group: Optional[StrictStr] = Field(default=None, description="ExternalGroup carries the employee or brand group name when targeted by group.", alias="externalGroup")
     external_id: Optional[StrictStr] = Field(default=None, description="ExternalID is the upstream post ID or URL when published immediately.", alias="externalId")
     id: Optional[StrictStr] = Field(default=None, description="ID is the primary created post identifier.")
@@ -41,7 +42,7 @@ class SocialPostCreateOut(BaseModel):
     schedule_at: Optional[StrictInt] = Field(default=None, description="ScheduleAt is the scheduled publish time in unix seconds.", alias="scheduleAt")
     status: Optional[StrictStr] = Field(default=None, description="Status is the resulting lifecycle state after creation (and immediate publish when requested).")
     updated_at: Optional[StrictInt] = Field(default=None, description="UpdatedAt is when the post was last updated, in unix seconds.", alias="updatedAt")
-    __properties: ClassVar[List[str]] = ["accountId", "channel", "content", "createdAt", "error", "externalGroup", "externalId", "id", "media", "posts", "releaseUrl", "scheduleAt", "status", "updatedAt"]
+    __properties: ClassVar[List[str]] = ["accountId", "channel", "content", "createdAt", "error", "existing", "externalGroup", "externalId", "id", "media", "posts", "releaseUrl", "scheduleAt", "status", "updatedAt"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -106,6 +107,7 @@ class SocialPostCreateOut(BaseModel):
             "content": obj.get("content"),
             "createdAt": obj.get("createdAt"),
             "error": obj.get("error"),
+            "existing": obj.get("existing"),
             "externalGroup": obj.get("externalGroup"),
             "externalId": obj.get("externalId"),
             "id": obj.get("id"),

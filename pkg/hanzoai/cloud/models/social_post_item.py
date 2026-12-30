@@ -27,22 +27,21 @@ class SocialPostItem(BaseModel):
     SocialPostItem
     """ # noqa: E501
     account_id: Optional[StrictStr] = Field(default=None, description="AccountID is the specific connected channel ID targeted by or used to publish this post.", alias="accountId")
-    channel: Optional[StrictStr] = Field(default=None, description="Channel is the target social network identifier (for example \"x\", \"linkedin\", \"bluesky\").")
+    channel: Optional[StrictStr] = Field(default=None, description="Channel is the target network identifier (for example \"x\", \"linkedin\", \"bluesky\").")
     content: Optional[StrictStr] = Field(default=None, description="Content is the post body text (up to 8192 characters).")
     created_at: Optional[StrictInt] = Field(default=None, description="CreatedAt is when the post was created, in unix seconds.", alias="createdAt")
     error: Optional[StrictStr] = Field(default=None, description="Error records the failure or partial-fanout reason from the last publish attempt, if any.")
     external_group: Optional[StrictStr] = Field(default=None, description="ExternalGroup is the employee, brand, or batch group associated with the post.", alias="externalGroup")
     external_id: Optional[StrictStr] = Field(default=None, description="ExternalID is the upstream network post ID or URL returned upon publish.", alias="externalId")
-    external_id_postiz: Optional[StrictStr] = Field(default=None, description="ExternalIDPostiz is the upstream calendar post ID when mirrored from post.hanzo.ai.", alias="externalIdPostiz")
-    external_integration_id: Optional[StrictStr] = Field(default=None, description="ExternalIntegrationId is the upstream channel integration ID when mirrored.", alias="externalIntegrationId")
+    external_integration_id: Optional[StrictStr] = Field(default=None, description="ExternalIntegrationId is the upstream connector account ID when bound.", alias="externalIntegrationId")
     id: Optional[StrictStr] = Field(default=None, description="ID is the unique post identifier.")
     media: Optional[List[StrictStr]] = Field(default=None, description="Media lists attached image or video URLs (always serialized as an array).")
-    origin: Optional[StrictStr] = Field(default=None, description="Origin indicates whether the post was created natively (\"native\") or mirrored (\"postiz\").")
+    origin: Optional[StrictStr] = Field(default=None, description="Origin indicates the post's creation source (\"native\").")
     release_url: Optional[StrictStr] = Field(default=None, description="ReleaseURL is the public permalink of the published post on the social network when known.", alias="releaseUrl")
     schedule_at: Optional[StrictInt] = Field(default=None, description="ScheduleAt is the scheduled publish time in unix seconds (0 when unscheduled or immediate).", alias="scheduleAt")
-    status: Optional[StrictStr] = Field(default=None, description="Status is the post lifecycle state: draft, scheduled, published, failed, or mirrored.")
+    status: Optional[StrictStr] = Field(default=None, description="Status is the post lifecycle state: draft, scheduled, submitted, published, failed, or rejected.")
     updated_at: Optional[StrictInt] = Field(default=None, description="UpdatedAt is when the post was last updated, in unix seconds.", alias="updatedAt")
-    __properties: ClassVar[List[str]] = ["accountId", "channel", "content", "createdAt", "error", "externalGroup", "externalId", "externalIdPostiz", "externalIntegrationId", "id", "media", "origin", "releaseUrl", "scheduleAt", "status", "updatedAt"]
+    __properties: ClassVar[List[str]] = ["accountId", "channel", "content", "createdAt", "error", "externalGroup", "externalId", "externalIntegrationId", "id", "media", "origin", "releaseUrl", "scheduleAt", "status", "updatedAt"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -102,7 +101,6 @@ class SocialPostItem(BaseModel):
             "error": obj.get("error"),
             "externalGroup": obj.get("externalGroup"),
             "externalId": obj.get("externalId"),
-            "externalIdPostiz": obj.get("externalIdPostiz"),
             "externalIntegrationId": obj.get("externalIntegrationId"),
             "id": obj.get("id"),
             "media": obj.get("media"),

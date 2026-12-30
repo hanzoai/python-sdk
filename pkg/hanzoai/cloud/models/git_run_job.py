@@ -36,7 +36,7 @@ class GitRunJob(BaseModel):
     started_at: Optional[datetime] = Field(default=None, description="StartedAt is when it started, RFC 3339; absent until it has.", alias="startedAt")
     status: Optional[StrictStr] = Field(default=None, description="Status is waiting, running, or how the job ended, as a run's is.")
     steps: Optional[List[GitRunStep]] = Field(default=None, description="Steps are the job's steps in order: where in it a failure was.")
-    url: Optional[StrictStr] = Field(default=None, description="URL is the job's page on the forge.")
+    url: Optional[StrictStr] = Field(default=None, description="URL is the job's page on Hanzo Factory.")
     __properties: ClassVar[List[str]] = ["endedAt", "id", "labels", "name", "runner", "startedAt", "status", "steps", "url"]
 
     model_config = ConfigDict(

@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from typing import Optional, Set
 from typing_extensions import Self
@@ -27,10 +27,13 @@ class FormCRM(BaseModel):
     FormCRM
     """ # noqa: E501
     company: Optional[StrictStr] = Field(default=None, description="Company is the ref of the field whose answer is the person's company.")
+    consent: Optional[StrictStr] = Field(default=None, description="Consent is the ref of the yes_no field that is the respondent's consent to be contacted. Its answer reaches the CRM exactly as given; unanswered, the CRM is told nothing.")
     email: Optional[StrictStr] = Field(default=None, description="Email is the ref of the field whose answer is the person's address. Empty, the first email field is. A signed-in respondent is always the address their account holds.")
+    intake: Optional[StrictBool] = Field(default=None, description="Intake files each completed response on arrival as a person plus an opportunity, instead of only on an existing person's timeline. It needs a claimed identity and an address or phone to know the person by.")
     list: Optional[StrictStr] = Field(default=None, description="List is the CRM list the person joins, by name (a subscribe form's mailing list). Empty joins none.")
     name: Optional[StrictStr] = Field(default=None, description="Name is the ref of the field whose answer is the person's name.")
-    __properties: ClassVar[List[str]] = ["company", "email", "list", "name"]
+    phone: Optional[StrictStr] = Field(default=None, description="Phone is the ref of the phone field whose answer is the person's phone.")
+    __properties: ClassVar[List[str]] = ["company", "consent", "email", "intake", "list", "name", "phone"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -84,9 +87,12 @@ class FormCRM(BaseModel):
 
         _obj = cls.model_validate({
             "company": obj.get("company"),
+            "consent": obj.get("consent"),
             "email": obj.get("email"),
+            "intake": obj.get("intake"),
             "list": obj.get("list"),
-            "name": obj.get("name")
+            "name": obj.get("name"),
+            "phone": obj.get("phone")
         })
         return _obj
 

@@ -39,9 +39,11 @@ class AutoAutomationPatch(BaseModel):
     permissions: Optional[StrictStr] = None
     post_to: Optional[List[StrictStr]] = Field(default=None, alias="postTo")
     project: Optional[StrictStr] = None
+    read_only: Optional[StrictBool] = Field(default=None, description="ReadOnly toggles read-only workspace mode; null clears it to false.", alias="readOnly")
+    sandbox: Optional[StrictStr] = Field(default=None, description="Sandbox replaces the execution sandbox policy; null or \"\" clears it.")
     schedule: Optional[AutoSchedule] = None
     target: Optional[StrictStr] = Field(default=None, description="Target replaces the registered execution target; null clears it.")
-    __properties: ClassVar[List[str]] = ["dir", "enabled", "event", "id", "instructions", "model", "name", "notify", "permissions", "postTo", "project", "schedule", "target"]
+    __properties: ClassVar[List[str]] = ["dir", "enabled", "event", "id", "instructions", "model", "name", "notify", "permissions", "postTo", "project", "readOnly", "sandbox", "schedule", "target"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -111,6 +113,8 @@ class AutoAutomationPatch(BaseModel):
             "permissions": obj.get("permissions"),
             "postTo": obj.get("postTo"),
             "project": obj.get("project"),
+            "readOnly": obj.get("readOnly"),
+            "sandbox": obj.get("sandbox"),
             "schedule": AutoSchedule.from_dict(obj["schedule"]) if obj.get("schedule") is not None else None,
             "target": obj.get("target")
         })

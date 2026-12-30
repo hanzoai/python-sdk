@@ -28,7 +28,7 @@ class AgentCodingTree(BaseModel):
     AgentCodingTree
     """ # noqa: E501
     entries: Optional[List[AgentCodingEntry]] = Field(default=None, description="Entries are the directory's immediate children, directories first.")
-    ref: Optional[StrictStr] = Field(default=None, description="Ref is the branch this was read at: the run's own once the forge holds it, its base until then.")
+    ref: Optional[StrictStr] = Field(default=None, description="Ref is the branch this was read at: the run's own once Hanzo Factory holds it, its base until then.")
     __properties: ClassVar[List[str]] = ["entries", "ref"]
 
     model_config = ConfigDict(

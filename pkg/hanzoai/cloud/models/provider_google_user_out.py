@@ -26,13 +26,18 @@ class ProviderGoogleUserOut(BaseModel):
     """
     ProviderGoogleUserOut
     """ # noqa: E501
+    calendar: Optional[StrictBool] = Field(default=None, description="Calendar is whether the grant includes Google Calendar access.")
     configured: Optional[StrictBool] = Field(default=None, description="Configured is whether this deployment holds the OAuth client. False means nobody can connect here yet, and connect answers 503.")
     connected: Optional[StrictBool] = Field(default=None, description="Connected is whether the caller has connected their own Google account in this org.")
     connected_at: Optional[StrictStr] = Field(default=None, description="ConnectedAt is when the connection was made, RFC 3339 UTC.", alias="connectedAt")
+    drive: Optional[StrictBool] = Field(default=None, description="Drive is whether the grant includes Google Drive access.")
     email: Optional[StrictStr] = Field(default=None, description="Email is the Google account they connected: the From of every message sent as them. Absent when not connected.")
     expires_at: Optional[StrictStr] = Field(default=None, description="ExpiresAt is when the current access token expires, RFC 3339 UTC. It is rotated before it does.", alias="expiresAt")
-    send: Optional[StrictBool] = Field(default=None, description="Send is whether the grant lets Hanzo send mail as them. A connection is only kept when it does, so this is Connected unless the person later narrowed the grant at Google.")
-    __properties: ClassVar[List[str]] = ["configured", "connected", "connectedAt", "email", "expiresAt", "send"]
+    gmail_read: Optional[StrictBool] = Field(default=None, description="GmailRead is whether the grant includes reading Gmail messages.", alias="gmailRead")
+    gmail_send: Optional[StrictBool] = Field(default=None, description="GmailSend is whether the grant includes sending Gmail messages.", alias="gmailSend")
+    scopes: Optional[List[StrictStr]] = Field(default=None, description="Scopes are the Google OAuth scopes currently granted on this connection.")
+    send: Optional[StrictBool] = Field(default=None, description="Send is whether the grant lets Hanzo send mail as them (legacy alias for gmailSend).")
+    __properties: ClassVar[List[str]] = ["calendar", "configured", "connected", "connectedAt", "drive", "email", "expiresAt", "gmailRead", "gmailSend", "scopes", "send"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -85,11 +90,16 @@ class ProviderGoogleUserOut(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
+            "calendar": obj.get("calendar"),
             "configured": obj.get("configured"),
             "connected": obj.get("connected"),
             "connectedAt": obj.get("connectedAt"),
+            "drive": obj.get("drive"),
             "email": obj.get("email"),
             "expiresAt": obj.get("expiresAt"),
+            "gmailRead": obj.get("gmailRead"),
+            "gmailSend": obj.get("gmailSend"),
+            "scopes": obj.get("scopes"),
             "send": obj.get("send")
         })
         return _obj
