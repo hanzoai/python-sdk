@@ -12,6 +12,9 @@
 - `network_evolution`: Heterogeneous federated co-evolution (v1 -> v2 -> v3) via
                        witness-preserving natural transformations
 - `evolution`: 20-generation closed-loop EvolutionBench & deterministic Science Ledger receipt
+- `storms`: Mathematical Storms — Cl(4,1) Conformal CSG/SDF lexicon unioning, self-bootstrapping
+            stratified Unicode glyph packet codec, Epistemic LoRA hot-loading & inhabitation,
+            Category of AI, and recursive self-studying heterogeneous Artificial Society
 """
 
 from hanzoai.satori.horns import (
@@ -29,6 +32,39 @@ from hanzoai.satori.horns import (
     CollectiveHornRegistry,
     run_horn_bench,
     assemble_federated_witnesses,
+)
+from hanzoai.satori.storms import (
+    DEFAULT_TIER0_AXIOMS,
+    AIAgent,
+    CSGBlindSpot,
+    CSGOperation,
+    ConformalBall,
+    EpistemicRule,
+    DeMorganReport,
+    EpistemicBreed,
+    MultivectorSDF,
+    EpistemicAdapter,
+    ArtificialSociety,
+    EpistemicFramework,
+    BootstrapTierReport,
+    BootstrapGlyphPacket,
+    SelfStudyRoundReport,
+    BootstrapUnpackResult,
+    CSGLexiconUnionResult,
+    SocietySelfStudyReceipt,
+    EpistemicInhabitationResult,
+    csg_union,
+    csg_intersect,
+    csg_complement,
+    csg_difference,
+    csg_smooth_union,
+    inhabit_and_derive,
+    union_lexicons_csg,
+    blind_unpack_packet,
+    run_society_self_study,
+    encode_bootstrap_packet,
+    verify_ai_category_laws,
+    verify_de_morgan_duality,
 )
 from hanzoai.satori.harness import (
     INITIAL_CAMPAIGNS,
@@ -210,4 +246,36 @@ __all__ = [
     "ConflictProbeResult",
     "EvolutionBenchReceipt",
     "run_evolution_bench",
+    # storms (Mathematical Storms)
+    "DEFAULT_TIER0_AXIOMS",
+    "CSGOperation",
+    "ConformalBall",
+    "MultivectorSDF",
+    "csg_union",
+    "csg_smooth_union",
+    "csg_intersect",
+    "csg_difference",
+    "csg_complement",
+    "DeMorganReport",
+    "verify_de_morgan_duality",
+    "CSGBlindSpot",
+    "CSGLexiconUnionResult",
+    "union_lexicons_csg",
+    "BootstrapTierReport",
+    "BootstrapGlyphPacket",
+    "BootstrapUnpackResult",
+    "encode_bootstrap_packet",
+    "blind_unpack_packet",
+    "EpistemicRule",
+    "EpistemicFramework",
+    "EpistemicAdapter",
+    "EpistemicInhabitationResult",
+    "inhabit_and_derive",
+    "EpistemicBreed",
+    "AIAgent",
+    "verify_ai_category_laws",
+    "SelfStudyRoundReport",
+    "SocietySelfStudyReceipt",
+    "ArtificialSociety",
+    "run_society_self_study",
 ]
