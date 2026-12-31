@@ -1,7 +1,8 @@
-"""Comprehensive test suite for `hanzoai.satori.storms` (Mathematical Storms).
+"""Comprehensive test suite for `hanzoai.satori.societies`.
 
-Verifies all 5 research concepts and adversarial edge cases:
-1. Hypergeometric Cl(4,1) Conformal CSG / SDF Lexicon Unioning:
+Verifies all Sekai CSG, Symbolic Packet, Epistemic Society, and Open-Network
+Contributor Workflow capabilities:
+1. Hypergeometric Cl(4,1) Conformal CSG / SDF Primitives (Sekai):
    - Exact -2*(P(x) . S) = ||x - c||^2 - r^2 multivector inner product identity
    - Conformal versor covariance (translation of dual sphere S' = T * S * ~T)
    - Exact CSG union/intersect/difference/complement & smooth polynomial smin_k
@@ -15,7 +16,11 @@ Verifies all 5 research concepts and adversarial edge cases:
    - Dynamic hot-loading without mutating frozen base agent/framework
    - Deriving strictly novel target-only theorems back-translated with proof traces
    - Formal validity preservation, roundtrip fidelity, and clean unloading
-4. Category of AI & 5. Recursive Self-Studying Artificial Society:
+4. Open-Network Contributor Workflow (ZIP-0903..0909):
+   - Claim open horn -> submit PartialWitness patches -> sheaf local-to-global
+     gluing -> KaiAcceptanceBoundary VERIFIED promotion + deterministic receipt
+   - Adversarial conflicting patches -> ObstructionWitness -> Kai fail-closed denial
+5. Category of AI & Recursive Self-Studying Epistemic Society (Zoo & Zen 8):
    - Category AI identity & associativity laws over composable EpistemicAdapters
    - 4 heterogeneous breeds (Formalist, Geometer, Empiricist, Obstructionist)
    - Empirical proof of strict Emergent Collective Epistemology outside union of
@@ -33,19 +38,20 @@ from dataclasses import replace
 import pytest
 
 from hanzoai.satori import (
-    AIAgent,
     Concept,
     Lexicon,
+    OpenCover,
+    HornStatus,
     ConformalBall,
     EpistemicRule,
     CgaMultivector,
     EpistemicBreed,
-    MultivectorSDF,
     ObstructionKind,
     EpistemicAdapter,
     SemanticRelation,
     ArtificialSociety,
     EpistemicFramework,
+    OpenNetworkContributorSession,
     csg_union,
     csg_intersect,
     csg_complement,
@@ -58,10 +64,11 @@ from hanzoai.satori import (
     encode_bootstrap_packet,
     verify_ai_category_laws,
     verify_de_morgan_duality,
+    run_open_network_contributor_workflow,
 )
 
 # ---------------------------------------------------------------------------
-# 1. Hypergeometric Conformal CSG / SDF Lexicon Unioning in Cl(4,1)
+# 1. Hypergeometric Conformal CSG / SDF Primitives in Cl(4,1) (Sekai)
 # ---------------------------------------------------------------------------
 
 
@@ -70,10 +77,8 @@ def test_conformal_ball_cl41_inner_product_and_versor_covariance() -> None:
     radius = 1.4
     ball = ConformalBall(center=center, radius=radius, concept_id="test_ball")
 
-    # S . S == r^2 in Cl(4,1)
     assert math.isclose(ball.multivector.conformal_norm_sq(), radius * radius, abs_tol=1e-12)
 
-    # Check exact -2 * (P(x) . S) == ||x - c||^2 - r^2 across interior, surface, exterior
     test_points = [
         center,
         (center[0] + radius, center[1], center[2]),
@@ -92,13 +97,11 @@ def test_conformal_ball_cl41_inner_product_and_versor_covariance() -> None:
         assert math.isclose(ball.conformal_power(pt), expected_power, abs_tol=1e-11)
         assert math.isclose(ball.signed_distance(pt), expected_sdf, abs_tol=1e-11)
 
-    # Roundtrip reconstruction directly from Cl(4,1) multivector
     recovered = ConformalBall.from_multivector(ball.multivector, concept_id="recovered")
     for a, b in zip(recovered.center, center, strict=True):
         assert math.isclose(a, b, abs_tol=1e-12)
     assert math.isclose(recovered.radius, radius, abs_tol=1e-12)
 
-    # Conformal translation versor covariance: T(delta) * S * ~T(delta) translates center by delta
     delta = (-0.5, 2.0, -1.25)
     translator = CgaMultivector.translator(delta)
     moved = ball.transform(translator)
@@ -118,25 +121,20 @@ def test_csg_operations_smooth_union_and_de_morgan_duality() -> None:
     diff = csg_difference(b1, b2)
     comp = csg_complement(b1)
 
-    # Midpoint (0,0,0) lies inside both balls (dist = 0.6 - 0.8 = -0.2)
     assert math.isclose(u_exact.signed_distance((0.0, 0.0, 0.0)), -0.2, abs_tol=1e-11)
     assert math.isclose(inter.signed_distance((0.0, 0.0, 0.0)), -0.2, abs_tol=1e-11)
-    # Smooth union strictly expands the blend neck at equidistant points: -0.2 - k/4 = -0.325
     assert math.isclose(u_smooth.signed_distance((0.0, 0.0, 0.0)), -0.325, abs_tol=1e-11)
     assert u_smooth.signed_distance((0.0, 0.0, 0.0)) < u_exact.signed_distance((0.0, 0.0, 0.0))
 
-    # Difference A \ B excludes midpoint inside B, keeps far side of A
     assert diff.signed_distance((0.0, 0.0, 0.0)) > 0.0
     assert diff.signed_distance((-1.1, 0.0, 0.0)) < 0.0
     assert math.isclose(comp.signed_distance(b1.center), 0.8, abs_tol=1e-11)
 
-    # Commutativity of smooth union
     u_smooth_rev = csg_smooth_union(b2, b1, k=0.5)
     for pt in [(0.0, 0.0, 0.0), (0.3, 0.4, -0.2), (-1.2, 0.5, 0.1)]:
         assert math.isclose(u_smooth.signed_distance(pt), u_smooth_rev.signed_distance(pt), abs_tol=1e-12)
         assert u_smooth.signed_distance(pt) <= u_exact.signed_distance(pt) + 1e-12
 
-    # Exact De Morgan duality verification
     dm = verify_de_morgan_duality(b1, b2)
     assert dm.verified is True
     assert dm.max_union_duality_error <= 1e-12
@@ -194,9 +192,7 @@ def test_union_lexicons_csg_preserves_containment_and_detects_bridges_and_blind_
     assert res.de_morgan_report.verified is True
     assert res.max_center_signed_distance < 0.0
     assert set(res.merged_lexicon.concepts.keys()) == {"alpha", "far_left", "beta", "far_right"}
-    # Alpha (-0.4) and Beta (+0.4) form a cross-lexicon smooth bridge at (0,0,0)
     assert any({a, b} == {"alpha", "beta"} for a, b, _ in res.smooth_bridge_pairs)
-    # Far-left (-2.5) and Far-right (+2.5) leave uncovered blind spots
     assert len(res.blind_spots) > 0
 
 
@@ -211,16 +207,13 @@ def test_bootstrap_glyph_packet_blind_unpack_and_compression() -> None:
 
     assert pkt.tier_count == 4
     assert len(pkt.tier_streams) == 3
-    # Every payload glyph must lie strictly inside Unicode Mathematical Operators U+2200..U+22FF
     for stream in pkt.tier_streams:
         assert len(stream) >= 10
         assert all(0x2200 <= ord(ch) <= 0x22FF for ch in stream)
 
-    # Compression and density checks
     assert pkt.symbol_compression_ratio > 2.0
     assert pkt.packed_concepts_per_token > pkt.raw_concepts_per_token
 
-    # Blind unpack without any external dictionary
     unpacked = blind_unpack_packet(pkt, reference_lexicon=lex)
     assert unpacked.succeeded is True
     assert unpacked.tiers_unlocked == 4
@@ -252,7 +245,6 @@ def test_bootstrap_glyph_packet_fails_closed_on_single_glyph_tamper() -> None:
     lex = Lexicon.canonical_research_lexicon()
     pkt = encode_bootstrap_packet(lex)
 
-    # Flip one mathematical glyph in Tier 2 stream
     s2 = pkt.tier_streams[1]
     flipped_char = chr(0x2200 + ((ord(s2[0]) - 0x2200 + 1) % 256))
     tampered_pkt = replace(pkt, tier_streams=(pkt.tier_streams[0], flipped_char + s2[1:], pkt.tier_streams[2]))
@@ -290,7 +282,6 @@ def test_epistemic_lora_hot_loading_derives_novel_theorems_without_mutation() ->
     assert "conformal_pushout_isometric" in result.proof_traces
     assert len(result.proof_traces["conformal_pushout_isometric"]) >= 3
 
-    # Verify frozen base agent was NOT mutated at all
     assert formalist.state_digest() == digest_before
     solo_after, _ = formalist.individual_closure()
     assert solo_after == solo_closure
@@ -328,7 +319,57 @@ def test_epistemic_lora_detects_contradiction_and_fails_validity() -> None:
 
 
 # ---------------------------------------------------------------------------
-# 4 & 5. Category of AI -> Recursive Self-Studying Artificial Society
+# 4. Open-Network Contributor Workflow (ZIP-0903 .. ZIP-0909)
+# ---------------------------------------------------------------------------
+
+
+def test_open_network_contributor_workflow_claim_submit_glue_and_kai_gate() -> None:
+    session = OpenNetworkContributorSession()
+    open_horns = session.list_open_horns()
+    assert len(open_horns) >= 3
+
+    horn_id = "semantic-reconstruction-001"
+    claimed = session.claim_horn(horn_id, contributor="researcher-alice")
+    assert claimed.status == HornStatus.CLAIMED
+    assert claimed.claimed_by == "researcher-alice"
+
+    cover = OpenCover(
+        cover_id="alice-bob-cover",
+        target_keys=frozenset({"cga_point", "residual_witness", "horn_filler"}),
+        patches={
+            "U_alice": frozenset({"cga_point", "residual_witness"}),
+            "U_bob": frozenset({"residual_witness", "horn_filler"}),
+        },
+    )
+    session.submit_partial_witness(
+        horn_id,
+        patch_id="U_alice",
+        contributor="researcher-alice",
+        assignments={"cga_point": "null_cone_ok", "residual_witness": "fiber_exact"},
+    )
+    session.submit_partial_witness(
+        horn_id,
+        patch_id="U_bob",
+        contributor="researcher-bob",
+        assignments={"residual_witness": "fiber_exact", "horn_filler": "cubical_verified"},
+    )
+    receipt = session.verify_and_finalize(horn_id, cover, proof_kernel_checked=True)
+    assert receipt.accepted is True
+    assert receipt.descent.glued is True
+    assert receipt.horn_status == HornStatus.VERIFIED
+    assert receipt.kai_decision.accepted is True
+    assert len(receipt.receipt_sha256) == 64
+
+    # Canonical end-to-end helper verifies both compatible gluing & conflict obstruction denial
+    wf = run_open_network_contributor_workflow()
+    assert wf["workflow_verified"] is True
+    assert wf["compatible_gluing_receipt"]["accepted"] is True
+    assert wf["conflict_obstruction_receipt"]["accepted"] is False
+    assert wf["conflict_obstruction_receipt"]["horn_status"] == "obstructed"
+
+
+# ---------------------------------------------------------------------------
+# 5. Category of AI -> Recursive Self-Studying Epistemic Society (Zoo & Zen 8)
 # ---------------------------------------------------------------------------
 
 
@@ -349,7 +390,6 @@ def test_category_of_ai_laws_and_society_strict_emergence() -> None:
     assert laws["associativity_checks"] >= 1
     assert laws["associativity_passed"] == laws["associativity_checks"]
 
-    # Individual reachability vs collective epistemology
     per_breed, union_solo = soc.individual_reachability()
     inhabitations, cross_traces = soc.cross_pollinate()
     assert all(ih.base_unmutated and ih.adapter_unloaded and ih.validity_preserved for ih in inhabitations)
@@ -367,7 +407,6 @@ def test_category_of_ai_laws_and_society_strict_emergence() -> None:
         "self_study_csg_blind_spots_resolved",
         "self_study_glyph_packet_verified",
     }
-    # Strictly outside the union of every individual agent's deductive closure
     assert len(emergent) >= 10
     assert "emergent_recursive_satori_fixed_point" in emergent
     for thm in emergent:
@@ -381,17 +420,15 @@ def test_run_society_self_study_recursive_rounds_and_deterministic_receipt() -> 
     receipt_a = run_society_self_study(rounds=3)
     receipt_b = run_society_self_study(rounds=3)
 
-    # Bit-for-bit deterministic SHA-256 Science Ledger receipt
     assert receipt_a.receipt_sha256 == receipt_b.receipt_sha256
     assert len(receipt_a.receipt_sha256) == 64
     assert receipt_a.deterministic_payload == receipt_b.deterministic_payload
 
-    # Collective emergence proved
     assert receipt_a.collective_closure_size > receipt_a.individual_union_size
     assert len(receipt_a.emergent_theorems) >= 10
     assert "emergent_recursive_satori_fixed_point" in receipt_a.emergent_theorems
+    assert receipt_a.open_network_workflow["workflow_verified"] is True
 
-    # All 3 recursive self-study rounds discovered & resolved horns + CSG blind spots
     assert len(receipt_a.round_reports) == 3
     total_horns_filled = sum(len(rr.horns_filled_this_round) for rr in receipt_a.round_reports)
     total_bs_resolved = sum(rr.blind_spots_resolved_this_round for rr in receipt_a.round_reports)
@@ -404,13 +441,13 @@ def test_run_society_self_study_recursive_rounds_and_deterministic_receipt() -> 
         assert rr.all_validities_preserved is True
         assert rr.glyph_packet_fidelity == 1.0
 
-    # Final stratified glyph packet compression & fail-closed tamper probe verified
     assert receipt_a.final_glyph_unpack.succeeded is True
     assert receipt_a.final_glyph_unpack.blind_reconstruction_fidelity == 1.0
     assert receipt_a.final_glyph_packet.symbol_compression_ratio > 2.5
     assert receipt_a.fail_closed_tamper_verified is True
 
-    # JSON serialization roundtrip clean
     parsed = json.loads(receipt_a.to_json())
     assert parsed["receipt_sha256"] == receipt_a.receipt_sha256
+    assert parsed["schema_version"] == "satori.societies.v1"
+    assert parsed["milestone"] == "sekai-csg-symbolic-packets-epistemic-societies"
     assert parsed["deterministic_payload"]["strictly_emergent"] is True

@@ -1,9 +1,8 @@
-"""Mathematical Storms Research Module for Zen 8 / Satori (`hanzoai.satori.storms`).
+"""Conformal CSG World Primitives, Symbolic Packets, Epistemic Societies, and Open-Network Contributor Workflow (`hanzoai.satori.societies`).
 
-Implements all 5 research concepts from Lee's "Mathematical Storms" exchange as
-100% pure-stdlib Python building directly on `hanzoai.satori`:
+100% pure-stdlib Python research module for Zen 8 / Satori, Sekai, and Zoo:
 
-1. Hypergeometric Conformal CSG / SDF Lexicon Unioning:
+1. Hypergeometric Conformal CSG / SDF Primitives (Sekai world-sim & lexicon unioning):
    - Real Cl(4,1) conformal balls S = P(c) - 0.5 * r^2 * e_inf where signed
      distance derives directly from the conformal inner product
      -2 * (P(x) . S) = ||x - c||^2 - r^2
@@ -18,7 +17,7 @@ Implements all 5 research concepts from Lee's "Mathematical Storms" exchange as
      Tier k deterministically derives the grammar/decoder key K_{k+1} for
      Tier k+1 (failing closed with an ObstructionWitness if Tier k is unsolved
      or tampered with)
-   - Measures real concepts-per-token, symbol/byte/token compression ratios,
+   - Measures real concepts-per-token, symbol/token/byte compression ratios,
      and blind reconstruction fidelity
 
 3. Semantic-Level Hot-Loading ("Epistemic LoRA") & Epistemic Inhabitation:
@@ -28,7 +27,7 @@ Implements all 5 research concepts from Lee's "Mathematical Storms" exchange as
    - Derives theorems accessible only in the target epistemology, back-translates
      them with formal validity preservation and proof traces, and cleanly unloads
 
-4. Category of AI & 5. Recursive Self-Studying Artificial Society:
+4. Category of AI & 5. Recursive Self-Studying Epistemic Society (Zoo & Zen 8):
    - Category AI whose objects are AIAgents and morphisms are composable
      EpistemicAdapters (verifying identity and associativity laws)
    - Heterogeneous 4-breed society (Formalist, Geometer, Empiricist,
@@ -38,7 +37,12 @@ Implements all 5 research concepts from Lee's "Mathematical Storms" exchange as
    - Recursive self-study rounds inspecting unfilled 2-horns (Lambda_1^2),
      F_2 Betti homology (beta_0, beta_1), and Cl(4,1) CSG/SDF blind spots,
      resolving discoveries, verifying stratified glyph-packet compression, and
-     emitting a deterministic SHA-256 Science Ledger receipt.
+     emitting a deterministic SHA-256 Science Ledger receipt
+
+6. Open-Network Contributor Workflow (ZIP-0903..0909):
+   - Claim open horn -> submit partial witness -> check sheaf local-to-global
+     gluing & independent Kai Acceptance Boundary promotion with deterministic
+     SHA-256 ContributorReceipt.
 """
 
 from __future__ import annotations
@@ -50,10 +54,25 @@ import time
 import zlib
 import hashlib
 from enum import Enum
-from typing import Any, Iterable, Sequence
+from typing import Any, Mapping, Iterable, Sequence
 from dataclasses import field, dataclass
 
-from hanzoai.satori.horns import ObstructionKind, ObstructionWitness
+from hanzoai.satori.horns import (
+    HornSuite,
+    OpenCover,
+    HornStatus,
+    HornProblem,
+    DescentResult,
+    PartialWitness,
+    ObstructionKind,
+    ObstructionWitness,
+    CollectiveHornRegistry,
+)
+from hanzoai.satori.harness import (
+    KaiDecision,
+    KaiEvidenceClass,
+    KaiAcceptanceBoundary,
+)
 from hanzoai.satori.lexicon import (
     Concept,
     Lexicon,
@@ -76,7 +95,7 @@ def _canonical_sha256(obj: Any) -> str:
 
 
 # ===========================================================================
-# 1. Hypergeometric Conformal CSG / SDF Lexicon Unioning in Cl(4,1)
+# 1. Hypergeometric Conformal CSG / SDF Primitives in Cl(4,1) (Sekai)
 # ===========================================================================
 
 
@@ -591,7 +610,11 @@ def union_lexicons_csg(
                     label=c.label,
                     definition=c.definition,
                     domain=c.domain,
-                    attributes={**c.attributes, "coords": list(balls[cid].center), "conformal_radius": balls[cid].radius},
+                    attributes={
+                        **c.attributes,
+                        "coords": list(balls[cid].center),
+                        "conformal_radius": balls[cid].radius,
+                    },
                     tags=c.tags,
                     provenance=c.provenance,
                     uncertainty=c.uncertainty,
@@ -670,11 +693,9 @@ def union_lexicons_csg(
             if d_sm > d_ex + 1e-9:
                 smooth_dom_ok = False
 
-            # Smooth bridge between concepts from distinct lexicons
             if concept_origin[ca].isdisjoint(concept_origin[cb]) and (d_ex - d_sm) > 1e-6:
                 smooth_bridges.append((ca, cb, round(d_ex - d_sm, 6)))
 
-            # Geometric blind spot (uncovered midpoint between concepts)
             if d_ex > blind_spot_threshold:
                 qkey = (int(round(mid[0] * 10)), int(round(mid[1] * 10)), int(round(mid[2] * 10)))
                 if qkey not in seen_blind_pts:
@@ -739,13 +760,7 @@ DEFAULT_TIER0_AXIOMS = (
 
 
 def _solve_tier0_axioms(tier0_axioms: str) -> tuple[int, ...]:
-    """Blind symbolic solver for Tier 0 self-contained mathematical axiom puzzles.
-
-    Derives every integer solution directly from first-principles algebra
-    (Cl(4,1) null pairing, Clifford dimension 2^n, F_2 boundary square,
-    Mobius Z_2 holonomy, and modular addition) parsed from `tier0_axioms`.
-    Raises ValueError if any axiom clause is missing or malformed.
-    """
+    """Blind symbolic solver for Tier 0 self-contained mathematical axiom puzzles."""
     clauses = [c.strip() for c in tier0_axioms.split("∧") if c.strip()]
     if len(clauses) < 5:
         raise ValueError(f"Tier 0 axiom header incomplete: expected >= 5 clauses, got {len(clauses)}")
@@ -761,11 +776,9 @@ def _solve_tier0_axioms(tier0_axioms: str) -> tuple[int, ...]:
                 raise ValueError(f"Unparseable dimension clause: {clause}")
             solutions.append(1 << int(m_pow.group(1)))
         elif "∂₁∘∂₂" in clause:
-            # Boundary of boundary of a 2-simplex over F_2: (e01 ^ e02 ^ e12) -> (v0^v1)^(v0^v2)^(v1^v2) == 0
             d1 = [0b011, 0b101, 0b110]
             solutions.append(d1[0] ^ d1[1] ^ d1[2])
         elif "w₁(Möbius)" in clause:
-            # Product of Z_2 transition cocycles (+1 on east overlap, -1 on west overlap)
             solutions.append(1 * (-1))
         else:
             m_mod = re.search(r"\((\d+)⊕(\d+)\)mod(\d+)", clause)
@@ -980,16 +993,9 @@ def encode_bootstrap_packet(
     tier0_axioms: str = DEFAULT_TIER0_AXIOMS,
     packet_id: str | None = None,
 ) -> BootstrapGlyphPacket:
-    """Encode a Lexicon into a 4-tier self-bootstrapping Unicode mathematical glyph packet.
-
-    Stratification:
-      - Tier 0: Self-contained minimal algebraic axioms/puzzles -> derives K_1
-      - Tier 1: Lexicon header + compact positional concept table -> puzzle sigma_1 -> K_2
-      - Tier 2: Indexed semantic relations -> F_2 Betti + open-horn puzzle sigma_2 -> K_3
-      - Tier 3: Indexed compositional rules + contexts -> full reconstruction
-    """
+    """Encode a Lexicon into a 4-tier self-bootstrapping Unicode mathematical glyph packet."""
     sigma0 = _solve_tier0_axioms(tier0_axioms)
-    k0 = hashlib.sha256(b"satori.storms.tier0:" + tier0_axioms.encode("utf-8")).digest()
+    k0 = hashlib.sha256(b"satori.societies.tier0:" + tier0_axioms.encode("utf-8")).digest()
     k1 = _derive_tier_key(k0, list(sigma0), 1)
 
     cids = sorted(lexicon.concepts.keys())
@@ -1017,7 +1023,7 @@ def encode_bootstrap_packet(
     sigma1 = _tier1_puzzle_invariant(lexicon.concepts)
     k2 = _derive_tier_key(k1, sigma1, 2)
 
-    # Tier 2: relations indexed by Tier 1 concept table (stratified dependency!)
+    # Tier 2: relations indexed by Tier 1 concept table
     sorted_rels = sorted(lexicon.relations, key=lambda r: r.key())
     t2_rels = [
         [
@@ -1071,7 +1077,6 @@ def encode_bootstrap_packet(
     tier_streams = (stream1, stream2, stream3)
     glyph_count = len(tier0_axioms) + sum(len(s) for s in tier_streams)
     utf8_bytes = len(tier0_axioms.encode("utf-8")) + sum(len(s.encode("utf-8")) for s in tier_streams)
-    # 4-glyph word framing matches standard ~4-char BPE token budgeting
     packed_token_budget = max(1, math.ceil(glyph_count / 4.0))
 
     return BootstrapGlyphPacket(
@@ -1100,10 +1105,7 @@ def blind_unpack_packet(
 ) -> BootstrapUnpackResult:
     """Blindly unpack a BootstrapGlyphPacket using ONLY its Tier 0 axioms and glyph streams.
 
-    Never reads any external codebook or side-channel payload.
     Fails closed with an ObstructionWitness if any tier k is unsolved or tampered.
-    Setting `simulate_unsolved_tier=k` injects a deliberately wrong solution at
-    tier k to prove fail-closed rejection of tier k+1.
     """
     reports: list[BootstrapTierReport] = []
     derived_keys: list[str] = []
@@ -1132,7 +1134,7 @@ def blind_unpack_packet(
             derived_keys_digest=_canonical_sha256(derived_keys),
         )
 
-    # --- Tier 0: Solve self-contained axioms ---
+    # --- Tier 0 ---
     try:
         sigma0 = _solve_tier0_axioms(packet.tier0_axioms)
     except Exception as exc:
@@ -1151,7 +1153,7 @@ def blind_unpack_packet(
     if simulate_unsolved_tier == 0:
         sigma0 = tuple(v + 1 for v in sigma0)
 
-    k0 = hashlib.sha256(b"satori.storms.tier0:" + packet.tier0_axioms.encode("utf-8")).digest()
+    k0 = hashlib.sha256(b"satori.societies.tier0:" + packet.tier0_axioms.encode("utf-8")).digest()
     k1 = _derive_tier_key(k0, list(sigma0), 1)
     k1_hex = k1.hex()[:16]
     derived_keys.append(k1_hex)
@@ -1168,7 +1170,7 @@ def blind_unpack_packet(
     if len(packet.tier_streams) != 3:
         return _fail_closed(1, f"Expected 3 stratified payload tiers, got {len(packet.tier_streams)}")
 
-    # --- Tier 1: Decode concepts & solve concept-table invariant ---
+    # --- Tier 1 ---
     try:
         t1 = _decode_tier_glyph_stream(packet.tier_streams[0], k1)
         lex_id, lex_ver, lex_prov = str(t1["h"][0]), str(t1["h"][1]), str(t1["h"][2])
@@ -1221,7 +1223,7 @@ def blind_unpack_packet(
             return cids_ordered[ref]
         return str(ref)
 
-    # --- Tier 2: Decode relations & solve F_2 simplicial homology invariant ---
+    # --- Tier 2 ---
     try:
         t2 = _decode_tier_glyph_stream(packet.tier_streams[1], k2)
         relations = tuple(
@@ -1273,7 +1275,7 @@ def blind_unpack_packet(
         )
     )
 
-    # --- Tier 3: Decode compositional rules & contexts ---
+    # --- Tier 3 ---
     try:
         t3 = _decode_tier_glyph_stream(packet.tier_streams[2], k3)
         rules = tuple(
@@ -1636,7 +1638,6 @@ def inhabit_and_derive(
     digest_before = base.state_digest()
     base_closure, base_traces = base_fw.derive()
 
-    # Hot-load phase (ephemeral inhabited context — zero mutation of base)
     forwarded, fwd_prov = adapter.translate_forward(base_closure)
     fwd_traces: dict[str, tuple[str, ...]] = {}
     for q, p in fwd_prov.items():
@@ -1650,7 +1651,6 @@ def inhabit_and_derive(
 
     synergistic = tuple(sorted(inhabited_closure - target_solo_closure - forwarded))
 
-    # Back-translate derived target theorems via G into base vocabulary
     back_translated_set, bwd_prov = adapter.translate_backward(inhabited_closure)
     strictly_novel = tuple(sorted(back_translated_set - base_closure))
 
@@ -1666,9 +1666,10 @@ def inhabit_and_derive(
     roundtrip_fidelity = adapter.functor_roundtrip_fidelity(base_closure)
     consistent_base = base_fw.is_consistent(base_closure | back_translated_set)
     consistent_target = adapter.target_framework.is_consistent(inhabited_closure)
-    validity_preserved = all_traces_valid and consistent_base and consistent_target and (roundtrip_fidelity >= 1.0 - 1e-9)
+    validity_preserved = (
+        all_traces_valid and consistent_base and consistent_target and (roundtrip_fidelity >= 1.0 - 1e-9)
+    )
 
-    # Clean unload phase — verify zero base mutation
     digest_after = base.state_digest()
     base_unmutated = digest_before == digest_after
     adapter_unloaded = True if not isinstance(base, AIAgent) else (len(base.active_adapters) == 0)
@@ -1691,12 +1692,273 @@ def inhabit_and_derive(
 
 
 # ===========================================================================
-# 4 & 5. Category of AI -> Recursive Self-Studying Artificial Society
+# 4. Open-Network Contributor Workflow (ZIP-0903 .. ZIP-0909)
+# ===========================================================================
+
+OPEN_NETWORK_ZIP_REFS: tuple[str, ...] = (
+    "ZIP-0903",
+    "ZIP-0904",
+    "ZIP-0905",
+    "ZIP-0906",
+    "ZIP-0907",
+    "ZIP-0908",
+    "ZIP-0909",
+)
+
+
+@dataclass(frozen=True)
+class ContributorReceipt:
+    """Deterministic SHA-256 receipt for an open-network horn contribution (ZIP-0903..0909)."""
+
+    horn_id: str
+    contributor: str
+    zip_refs: tuple[str, ...]
+    horn_status: HornStatus
+    witness_count: int
+    descent: DescentResult
+    kai_decision: KaiDecision
+    accepted: bool
+    receipt_sha256: str = ""
+
+    def __post_init__(self) -> None:
+        if not self.receipt_sha256:
+            computed = _canonical_sha256(
+                {
+                    "horn_id": self.horn_id,
+                    "contributor": self.contributor,
+                    "zip_refs": list(self.zip_refs),
+                    "horn_status": self.horn_status.value,
+                    "witness_count": self.witness_count,
+                    "descent": self.descent.to_dict(),
+                    "kai_decision": self.kai_decision.to_dict(),
+                    "accepted": self.accepted,
+                }
+            )
+            object.__setattr__(self, "receipt_sha256", computed)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "horn_id": self.horn_id,
+            "contributor": self.contributor,
+            "zip_refs": list(self.zip_refs),
+            "horn_status": self.horn_status.value,
+            "witness_count": self.witness_count,
+            "glued": self.descent.glued,
+            "descent": self.descent.to_dict(),
+            "kai_decision": self.kai_decision.to_dict(),
+            "accepted": self.accepted,
+            "receipt_sha256": self.receipt_sha256,
+        }
+
+
+class OpenNetworkContributorSession:
+    """Open-network contributor workflow per ZIP-0903..0909:
+
+    1. Discover and claim an open horn in CollectiveHornRegistry
+    2. Submit PartialWitness patches over an OpenCover
+    3. Run sheaf local-to-global gluing (pairwise + triple cocycle verification)
+    4. Evaluate across the independent KaiAcceptanceBoundary and emit a
+       deterministic SHA-256 ContributorReceipt.
+    """
+
+    def __init__(
+        self,
+        registry: CollectiveHornRegistry | None = None,
+        *,
+        kai_boundary: KaiAcceptanceBoundary | None = None,
+        independent_checker_id: str = "zoo-satori-sheaf-descent+kai-v1",
+    ) -> None:
+        self.registry: CollectiveHornRegistry = (
+            registry if registry is not None else CollectiveHornRegistry.canonical_registry()
+        )
+        self.kai_boundary: KaiAcceptanceBoundary = (
+            kai_boundary if kai_boundary is not None else KaiAcceptanceBoundary()
+        )
+        self.independent_checker_id: str = independent_checker_id
+
+    def list_open_horns(self) -> tuple[HornProblem, ...]:
+        """List all claimable/in-progress horns in the collective registry."""
+        return tuple(
+            h
+            for h in self.registry.list_horns()
+            if h.status in (HornStatus.OPEN, HornStatus.CLAIMED, HornStatus.PARTIAL)
+        )
+
+    def claim_horn(self, horn_id: str, contributor: str) -> HornProblem:
+        """Claim an open horn for a human or AI contributor."""
+        if not contributor.strip():
+            raise ValueError("contributor identifier must be non-empty")
+        return self.registry.claim(horn_id, contributor)
+
+    def submit_partial_witness(
+        self,
+        horn_id: str,
+        *,
+        patch_id: str,
+        contributor: str,
+        assignments: Mapping[str, Any],
+        witness_id: str | None = None,
+        provenance: str = "zoo-open-network",
+        algebraic_degeneracy_flag: bool = False,
+        degeneracy_reason: str = "",
+    ) -> PartialWitness:
+        """Submit a typed PartialWitness on a patch of an OpenCover for `horn_id`."""
+        horn = self.registry.get(horn_id)
+        wid = witness_id or f"pw:{horn_id}:{patch_id}:{len(horn.partial_witnesses) + 1}"
+        witness = PartialWitness(
+            witness_id=wid,
+            patch_id=patch_id,
+            contributor=contributor,
+            assignments=dict(assignments),
+            provenance=provenance,
+            algebraic_degeneracy_flag=algebraic_degeneracy_flag,
+            degeneracy_reason=degeneracy_reason,
+        )
+        self.registry.attach_witness(horn_id, witness)
+        return witness
+
+    def verify_and_finalize(
+        self,
+        horn_id: str,
+        cover: OpenCover,
+        *,
+        contributor: str | None = None,
+        proof_kernel_checked: bool = True,
+    ) -> ContributorReceipt:
+        """Check sheaf gluing over `cover` and gate promotion via KaiAcceptanceBoundary."""
+        horn = self.registry.get(horn_id)
+        descent = self.registry.resolve_by_descent(horn_id, cover)
+
+        if descent.glued and descent.filler is not None:
+            decision = self.kai_boundary.evaluate(
+                KaiEvidenceClass.FORMALLY_VERIFIED,
+                independent_checker_id=self.independent_checker_id,
+                proof_kernel_checked=proof_kernel_checked,
+                empirical_receipt_hash=descent.filler.digest,
+            )
+            if decision.accepted:
+                horn.status = HornStatus.VERIFIED
+        else:
+            obs_hash = descent.obstruction.digest if descent.obstruction is not None else None
+            decision = self.kai_boundary.evaluate(
+                KaiEvidenceClass.CONTRADICTED,
+                independent_checker_id=self.independent_checker_id,
+                proof_kernel_checked=False,
+                empirical_receipt_hash=obs_hash,
+            )
+
+        who = contributor or horn.claimed_by or "anonymous-contributor"
+        return ContributorReceipt(
+            horn_id=horn_id,
+            contributor=who,
+            zip_refs=OPEN_NETWORK_ZIP_REFS,
+            horn_status=horn.status,
+            witness_count=len(horn.partial_witnesses),
+            descent=descent,
+            kai_decision=decision,
+            accepted=decision.accepted,
+        )
+
+
+def run_open_network_contributor_workflow() -> dict[str, Any]:
+    """Run canonical open-network contributor workflow (ZIP-0903..0909):
+
+    1. Compatible multi-contributor sheaf gluing -> GlobalFiller -> Kai VERIFIED
+    2. Conflicting patch probe -> ObstructionWitness -> Kai DENIED (fail-closed)
+    """
+    session = OpenNetworkContributorSession()
+    horn_id = "collective-sheaf-descent-003"
+    session.claim_horn(horn_id, contributor="zoo-contributor-formalist")
+
+    cover = OpenCover(
+        cover_id="zip0903-3patch-epistemic-cover",
+        target_keys=frozenset({"pushout", "conformal_sdf", "betti_f2", "glyph_codec"}),
+        patches={
+            "U_formalist": frozenset({"pushout", "conformal_sdf"}),
+            "U_geometer": frozenset({"conformal_sdf", "betti_f2"}),
+            "U_empiricist": frozenset({"betti_f2", "glyph_codec", "conformal_sdf"}),
+        },
+    )
+    session.submit_partial_witness(
+        horn_id,
+        patch_id="U_formalist",
+        contributor="zoo-contributor-formalist",
+        assignments={"pushout": "universal_unique", "conformal_sdf": "cl41_exact"},
+    )
+    session.submit_partial_witness(
+        horn_id,
+        patch_id="U_geometer",
+        contributor="zoo-contributor-geometer",
+        assignments={"conformal_sdf": "cl41_exact", "betti_f2": "d1_d2_zero"},
+    )
+    session.submit_partial_witness(
+        horn_id,
+        patch_id="U_empiricist",
+        contributor="zoo-contributor-empiricist",
+        assignments={"betti_f2": "d1_d2_zero", "glyph_codec": "blind_fidelity_1.0", "conformal_sdf": "cl41_exact"},
+    )
+    accepted_receipt = session.verify_and_finalize(horn_id, cover, proof_kernel_checked=True)
+
+    # Adversarial conflicting-patch probe on a second registered horn
+    conflict_horn_id = "zip0905-conflict-probe-004"
+    session.registry.register(
+        HornProblem(
+            id=conflict_horn_id,
+            suite=HornSuite.HORN_OBSTRUCTION,
+            source="OpenCover_conflict_probe",
+            target="ObstructionWitness",
+            dimension=2,
+            missing_face=1,
+            cubical_boundary_artifact="proofs/horns/obstructions/zip0905_conflict.agda",
+            preserve_full_residuals=True,
+            objectives=("obstruction_detection", "kai_fail_closed"),
+        )
+    )
+    session.claim_horn(conflict_horn_id, contributor="zoo-adversarial-probe")
+    conflict_cover = OpenCover(
+        cover_id="zip0905-conflict-2patch",
+        target_keys=frozenset({"shared_invariant", "left_only", "right_only"}),
+        patches={
+            "U_left": frozenset({"left_only", "shared_invariant"}),
+            "U_right": frozenset({"shared_invariant", "right_only"}),
+        },
+    )
+    session.submit_partial_witness(
+        conflict_horn_id,
+        patch_id="U_left",
+        contributor="zoo-contributor-a",
+        assignments={"left_only": "ok", "shared_invariant": "cl41_exact"},
+    )
+    session.submit_partial_witness(
+        conflict_horn_id,
+        patch_id="U_right",
+        contributor="zoo-contributor-b",
+        assignments={"shared_invariant": "divergent_claim", "right_only": "ok"},
+    )
+    rejected_receipt = session.verify_and_finalize(conflict_horn_id, conflict_cover, proof_kernel_checked=True)
+
+    return {
+        "zip_refs": list(OPEN_NETWORK_ZIP_REFS),
+        "compatible_gluing_receipt": accepted_receipt.to_dict(),
+        "conflict_obstruction_receipt": rejected_receipt.to_dict(),
+        "workflow_verified": (
+            accepted_receipt.accepted
+            and accepted_receipt.horn_status == HornStatus.VERIFIED
+            and not rejected_receipt.accepted
+            and rejected_receipt.horn_status == HornStatus.OBSTRUCTED
+            and rejected_receipt.descent.obstruction is not None
+            and rejected_receipt.descent.obstruction.kind == ObstructionKind.INCOMPATIBLE_SEMANTIC_CONSTRAINTS
+        ),
+    }
+
+
+# ===========================================================================
+# 5. Category of AI -> Recursive Self-Studying Epistemic Society (Zoo & Zen 8)
 # ===========================================================================
 
 
 class EpistemicBreed(str, Enum):
-    """The 4 heterogeneous epistemic breeds in the Satori Artificial Society."""
+    """The 4 heterogeneous epistemic breeds in the Satori Epistemic Society."""
 
     FORMALIST = "Formalist"
     GEOMETER = "Geometer"
@@ -1759,7 +2021,6 @@ def verify_ai_category_laws(
             id_dst = EpistemicAdapter.identity(by_fw[ad.target_framework.id])
             left_comp = id_src.compose(ad)
             right_comp = ad.compose(id_dst)
-            # Check on the domain of ad.forward_functor
             left_ok = all(
                 left_comp.forward_functor.get(k) == v
                 for k, v in ad.forward_functor.items()
@@ -1774,7 +2035,6 @@ def verify_ai_category_laws(
             if left_ok and right_ok:
                 id_passed += 1
 
-    # Check associativity on all composable triples (f: A->B, g: B->C, h: C->D)
     assoc_checks = 0
     assoc_passed = 0
     for f in adapters:
@@ -1851,7 +2111,7 @@ class SelfStudyRoundReport:
 
 @dataclass(frozen=True)
 class SocietySelfStudyReceipt:
-    """Deterministic SHA-256 Science Ledger receipt for the Mathematical Storms society study."""
+    """Deterministic SHA-256 Science Ledger receipt for the Epistemic Society self-study."""
 
     schema_version: str
     program: str
@@ -1869,6 +2129,7 @@ class SocietySelfStudyReceipt:
     final_glyph_unpack: BootstrapUnpackResult
     fail_closed_tamper_verified: bool
     category_laws: dict[str, Any]
+    open_network_workflow: dict[str, Any]
     deterministic_payload: dict[str, Any]
     telemetry: dict[str, Any]
     receipt_sha256: str
@@ -1889,7 +2150,7 @@ class SocietySelfStudyReceipt:
 
 
 class ArtificialSociety:
-    """Heterogeneous multi-breed Artificial Society with epistemic hot-loading and collective closure."""
+    """Heterogeneous multi-breed Epistemic Society with hot-loading and collective closure."""
 
     def __init__(
         self,
@@ -1907,7 +2168,7 @@ class ArtificialSociety:
 
     @classmethod
     def canonical_society(cls) -> ArtificialSociety:
-        """Instantiate the canonical 4-breed Satori Artificial Society:
+        """Instantiate the canonical 4-breed Satori Epistemic Society:
         Formalist, Geometer, Empiricist, and Obstructionist.
         """
         # --- 1. Formalist ---
@@ -2530,33 +2791,19 @@ def run_society_self_study(
     rounds: int = 3,
     smooth_k: float = 0.45,
 ) -> SocietySelfStudyReceipt:
-    """Execute recursive self-study rounds over the heterogeneous Artificial Society.
-
-    In each round:
-      1. Unions the society's lexicons in Cl(4,1) via Conformal CSG/SDF and scans
-         for geometric blind spots + verifies containment & De Morgan duality.
-      2. Inspects the collective lexicon's F_2 simplicial homology (beta_0, beta_1)
-         and discovers unfilled inner 2-horns (Lambda_1^2).
-      3. Runs Epistemic LoRA hot-loading cross-pollination across breeds, verifying
-         zero base mutation and formal validity preservation.
-      4. Fills top open 2-horns and synthesizes bridge concepts into the deepest
-         CSG/SDF blind spots, updating the collective lexicon for the next round.
-      5. Compresses the updated collective lexicon into a self-bootstrapping
-         stratified Unicode mathematical glyph packet and verifies blind unpacking.
-      6. Computes Collective Epistemology closure and proves strict emergence over
-         the union of all individual agents' deductive closures.
-    Emits a deterministic SHA-256 Science Ledger receipt.
+    """Execute recursive self-study rounds over the heterogeneous Epistemic Society
+    plus the open-network contributor workflow (ZIP-0903..0909) and emit a
+    deterministic SHA-256 Science Ledger receipt.
     """
     if rounds < 1:
         raise ValueError(f"rounds must be >= 1, got {rounds}")
     t_start = time.perf_counter_ns()
     soc = society if society is not None else ArtificialSociety.canonical_society()
 
-    # Baseline solo reachability & Category AI law verification
     per_breed_closures, individual_union = soc.individual_reachability()
     category_laws = verify_ai_category_laws(soc.agents, soc.adapters)
+    open_network_workflow = run_open_network_contributor_workflow()
 
-    # Seed collective lexicon by unioning all agents' lexicons via Cl(4,1) CSG
     initial_csg = union_lexicons_csg(
         [a.lexicon for a in soc.agents],
         smooth_k=smooth_k,
@@ -2564,7 +2811,6 @@ def run_society_self_study(
     )
     collective_lex = initial_csg.merged_lexicon
 
-    # Add cross-breed bridge relations so the collective starts with rich cross-breed 2-horns
     seed_bridge_rels = (
         SemanticRelation("proof_kernel", "anchors", "conformal_ball", 0.95, "cross_breed"),
         SemanticRelation("smooth_csg_field", "monitored_by", "betti_homology", 0.94, "cross_breed"),
@@ -2594,7 +2840,6 @@ def run_society_self_study(
     final_unpack: BootstrapUnpackResult | None = None
 
     for r_idx in range(1, rounds + 1):
-        # 1. Inspect current collective CSG/SDF volume & blind spots
         csg_scan = union_lexicons_csg(
             [collective_lex],
             smooth_k=smooth_k,
@@ -2603,13 +2848,11 @@ def run_society_self_study(
         betti_before = compute_betti_numbers(collective_lex)
         open_horns = discover_open_horns(collective_lex)
 
-        # 2. Cross-breed Epistemic LoRA hot-loading
         inhabitations, round_traces = soc.cross_pollinate()
         all_inhabitations = inhabitations
         for thm, tr in round_traces.items():
             all_cross_traces.setdefault(thm, tr)
 
-        # 3. Resolve top open 2-horns (up to 3 per round)
         horns_to_fill = open_horns[:3]
         new_rels = list(collective_lex.relations)
         rel_keys = {r.key() for r in new_rels}
@@ -2623,7 +2866,6 @@ def run_society_self_study(
         if filled_ids:
             observed_facts.add("self_study_open_2horns_filled")
 
-        # 4. Synthesize bridge concept(s) into deepest CSG/SDF blind spot(s) (up to 2 per round)
         new_concepts = dict(collective_lex.concepts)
         new_rules = list(collective_lex.rules)
         resolved_bs = 0
@@ -2668,7 +2910,6 @@ def run_society_self_study(
         if resolved_bs > 0:
             observed_facts.add("self_study_csg_blind_spots_resolved")
 
-        # Update collective lexicon
         collective_lex = Lexicon(
             id=f"society-collective-round-{r_idx}",
             version=f"1.{r_idx}.0",
@@ -2686,7 +2927,6 @@ def run_society_self_study(
         )
         betti_after = compute_betti_numbers(collective_lex)
 
-        # 5. Re-scan updated CSG volume & verify stratified glyph-packet roundtrip
         final_csg = union_lexicons_csg(
             [collective_lex],
             smooth_k=smooth_k,
@@ -2697,7 +2937,6 @@ def run_society_self_study(
         if final_unpack.succeeded and final_unpack.blind_reconstruction_fidelity >= 1.0 - 1e-9:
             observed_facts.add("self_study_glyph_packet_verified")
 
-        # 6. Compute collective deductive closure & newly emergent theorems
         coll_closure, _ = soc.collective_closure(
             cross_pollination_traces=all_cross_traces,
             empirical_round_facts=observed_facts,
@@ -2732,7 +2971,6 @@ def run_society_self_study(
 
     assert final_packet is not None and final_unpack is not None
 
-    # Final adversarial fail-closed probe on stratified glyph packet (simulate unsolved Tier 1)
     tamper_probe = blind_unpack_packet(final_packet, simulate_unsolved_tier=1)
     fail_closed_verified = (not tamper_probe.succeeded) and (tamper_probe.failed_tier == 2)
 
@@ -2772,6 +3010,7 @@ def run_society_self_study(
             "obstruction_kind": tamper_probe.obstruction.kind.value if tamper_probe.obstruction else None,
             "verified": fail_closed_verified,
         },
+        "open_network_contributor_workflow": open_network_workflow,
         "self_study_rounds": [rr.to_dict() for rr in round_reports],
     }
 
@@ -2785,9 +3024,9 @@ def run_society_self_study(
     }
 
     return SocietySelfStudyReceipt(
-        schema_version="satori.storms.v1",
+        schema_version="satori.societies.v1",
         program="Zen 8 / Satori Collective Recursive Intelligence",
-        milestone="mathematical-storms-research-sdk",
+        milestone="sekai-csg-symbolic-packets-epistemic-societies",
         implementation_language="python",
         rounds=rounds,
         breed_individual_closure_sizes=breed_sizes,
@@ -2801,6 +3040,7 @@ def run_society_self_study(
         final_glyph_unpack=final_unpack,
         fail_closed_tamper_verified=fail_closed_verified,
         category_laws=category_laws,
+        open_network_workflow=open_network_workflow,
         deterministic_payload=deterministic_payload,
         telemetry=telemetry,
         receipt_sha256=receipt_sha256,

@@ -12,9 +12,10 @@
 - `network_evolution`: Heterogeneous federated co-evolution (v1 -> v2 -> v3) via
                        witness-preserving natural transformations
 - `evolution`: 20-generation closed-loop EvolutionBench & deterministic Science Ledger receipt
-- `storms`: Mathematical Storms — Cl(4,1) Conformal CSG/SDF lexicon unioning, self-bootstrapping
-            stratified Unicode glyph packet codec, Epistemic LoRA hot-loading & inhabitation,
-            Category of AI, and recursive self-studying heterogeneous Artificial Society
+- `societies`: Conformal Cl(4,1) CSG/SDF world-sim primitives (Sekai), Self-Bootstrapping
+               Stratified Symbolic Glyph Packets, Epistemic LoRA Hot-Loading, Category of AI,
+               Recursive Self-Studying Epistemic Societies (Zoo & Zen 8), and Open-Network
+               Contributor Workflow (ZIP-0903..0909)
 """
 
 from hanzoai.satori.horns import (
@@ -32,39 +33,6 @@ from hanzoai.satori.horns import (
     CollectiveHornRegistry,
     run_horn_bench,
     assemble_federated_witnesses,
-)
-from hanzoai.satori.storms import (
-    DEFAULT_TIER0_AXIOMS,
-    AIAgent,
-    CSGBlindSpot,
-    CSGOperation,
-    ConformalBall,
-    EpistemicRule,
-    DeMorganReport,
-    EpistemicBreed,
-    MultivectorSDF,
-    EpistemicAdapter,
-    ArtificialSociety,
-    EpistemicFramework,
-    BootstrapTierReport,
-    BootstrapGlyphPacket,
-    SelfStudyRoundReport,
-    BootstrapUnpackResult,
-    CSGLexiconUnionResult,
-    SocietySelfStudyReceipt,
-    EpistemicInhabitationResult,
-    csg_union,
-    csg_intersect,
-    csg_complement,
-    csg_difference,
-    csg_smooth_union,
-    inhabit_and_derive,
-    union_lexicons_csg,
-    blind_unpack_packet,
-    run_society_self_study,
-    encode_bootstrap_packet,
-    verify_ai_category_laws,
-    verify_de_morgan_duality,
 )
 from hanzoai.satori.harness import (
     INITIAL_CAMPAIGNS,
@@ -140,6 +108,43 @@ from hanzoai.satori.evolution import (
     GenerationArmMetrics,
     EvolutionBenchReceipt,
     run_evolution_bench,
+)
+from hanzoai.satori.societies import (
+    DEFAULT_TIER0_AXIOMS,
+    OPEN_NETWORK_ZIP_REFS,
+    AIAgent,
+    CSGBlindSpot,
+    CSGOperation,
+    ConformalBall,
+    EpistemicRule,
+    DeMorganReport,
+    EpistemicBreed,
+    MultivectorSDF,
+    EpistemicAdapter,
+    ArtificialSociety,
+    ContributorReceipt,
+    EpistemicFramework,
+    BootstrapTierReport,
+    BootstrapGlyphPacket,
+    SelfStudyRoundReport,
+    BootstrapUnpackResult,
+    CSGLexiconUnionResult,
+    SocietySelfStudyReceipt,
+    EpistemicInhabitationResult,
+    OpenNetworkContributorSession,
+    csg_union,
+    csg_intersect,
+    csg_complement,
+    csg_difference,
+    csg_smooth_union,
+    inhabit_and_derive,
+    union_lexicons_csg,
+    blind_unpack_packet,
+    run_society_self_study,
+    encode_bootstrap_packet,
+    verify_ai_category_laws,
+    verify_de_morgan_duality,
+    run_open_network_contributor_workflow,
 )
 from hanzoai.satori.network_evolution import (
     SubstrateVersion,
@@ -246,8 +251,9 @@ __all__ = [
     "ConflictProbeResult",
     "EvolutionBenchReceipt",
     "run_evolution_bench",
-    # storms (Mathematical Storms)
+    # societies (Sekai CSG, Symbolic Packets, Epistemic Societies, Open-Network Workflow)
     "DEFAULT_TIER0_AXIOMS",
+    "OPEN_NETWORK_ZIP_REFS",
     "CSGOperation",
     "ConformalBall",
     "MultivectorSDF",
@@ -271,6 +277,9 @@ __all__ = [
     "EpistemicAdapter",
     "EpistemicInhabitationResult",
     "inhabit_and_derive",
+    "ContributorReceipt",
+    "OpenNetworkContributorSession",
+    "run_open_network_contributor_workflow",
     "EpistemicBreed",
     "AIAgent",
     "verify_ai_category_laws",
