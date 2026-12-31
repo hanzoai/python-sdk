@@ -7,6 +7,11 @@
 - `horns`: Collective Horn Registry, 8-class Obstruction taxonomy, Sheaf Descent, HornBench
 - `harness`: 12 Research Operators, Satori Candidates, 10-Objective Pareto Frontier,
              Witnessed HMEM, Transition System S_t, Kai Boundary, 15 Campaigns, Science Ledger
+- `category`: Categorical Pushout Knowledge Editing, F_2 Simplicial Homology (Betti numbers),
+              Open 2-Horn Discovery, Hopf/Mobius Twisted-Cocycle & Cl(4,1) Witt Diagnostics
+- `network_evolution`: Heterogeneous federated co-evolution (v1 -> v2 -> v3) via
+                       witness-preserving natural transformations
+- `evolution`: 20-generation closed-loop EvolutionBench & deterministic Science Ledger receipt
 """
 
 from hanzoai.satori.horns import (
@@ -68,6 +73,18 @@ from hanzoai.satori.witness import (
     decode_with_witness,
     encode_with_witness,
 )
+from hanzoai.satori.category import (
+    BettiNumbers,
+    PushoutResult,
+    OpenHornHypothesis,
+    WittNullConeDiagnostic,
+    TwistedCocycleDiagnostic,
+    pushout_edit,
+    discover_open_horns,
+    compute_betti_numbers,
+    verify_witt_null_cone,
+    verify_twisted_cocycle_obstruction,
+)
 from hanzoai.satori.geometry import (
     ALGEBRA_CATALOG,
     CayleyDickson,
@@ -79,6 +96,24 @@ from hanzoai.satori.geometry import (
     verify_sedenion_zero_divisor,
     verify_octonion_non_associativity,
     verify_quaternion_non_commutativity,
+)
+from hanzoai.satori.evolution import (
+    EVOLUTION_BENCH_ARMS,
+    ArmEvolutionSummary,
+    ConflictProbeResult,
+    GenerationArmMetrics,
+    EvolutionBenchReceipt,
+    run_evolution_bench,
+)
+from hanzoai.satori.network_evolution import (
+    SubstrateVersion,
+    VersionedEncoding,
+    NaturalTransformation,
+    NetworkEvolutionReport,
+    CrossVersionTransferResult,
+    decode_versioned,
+    encode_versioned,
+    evolve_and_interoperate,
 )
 
 __all__ = [
@@ -148,4 +183,31 @@ __all__ = [
     "INITIAL_CAMPAIGNS",
     "ScienceLedgerReceipt",
     "run_milestone1",
+    # category (Phase 2)
+    "PushoutResult",
+    "pushout_edit",
+    "BettiNumbers",
+    "compute_betti_numbers",
+    "OpenHornHypothesis",
+    "discover_open_horns",
+    "TwistedCocycleDiagnostic",
+    "verify_twisted_cocycle_obstruction",
+    "WittNullConeDiagnostic",
+    "verify_witt_null_cone",
+    # network_evolution (Phase 2)
+    "SubstrateVersion",
+    "VersionedEncoding",
+    "encode_versioned",
+    "decode_versioned",
+    "NaturalTransformation",
+    "CrossVersionTransferResult",
+    "NetworkEvolutionReport",
+    "evolve_and_interoperate",
+    # evolution (Phase 2)
+    "EVOLUTION_BENCH_ARMS",
+    "GenerationArmMetrics",
+    "ArmEvolutionSummary",
+    "ConflictProbeResult",
+    "EvolutionBenchReceipt",
+    "run_evolution_bench",
 ]
