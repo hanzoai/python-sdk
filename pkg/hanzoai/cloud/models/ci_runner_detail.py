@@ -37,8 +37,10 @@ class CiRunnerDetail(BaseModel):
     last_online: Optional[datetime] = Field(default=None, description="LastOnline is when the runner last contacted Hanzo Factory.", alias="lastOnline")
     name: Optional[StrictStr] = Field(default=None, description="Name is the runner's registered name.")
     online: Optional[StrictBool] = Field(default=None, description="Online is true when Hanzo Factory heard from the runner within its liveness window.")
+    sandbox: Optional[StrictStr] = Field(default=None, description="Sandbox names the runner's microVM isolation runtime (e.g. \"hanzo-vm\").")
     status: Optional[StrictStr] = Field(default=None, description="Status is online, busy, offline, or disabled.")
-    __properties: ClassVar[List[str]] = ["busy", "capacity", "disabled", "ephemeral", "id", "labels", "lastActive", "lastOnline", "name", "online", "status"]
+    trust_plane: Optional[StrictStr] = Field(default=None, description="TrustPlane classifies the runner's isolation plane (\"corp-private\" or \"community-oss\").", alias="trustPlane")
+    __properties: ClassVar[List[str]] = ["busy", "capacity", "disabled", "ephemeral", "id", "labels", "lastActive", "lastOnline", "name", "online", "sandbox", "status", "trustPlane"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -101,7 +103,9 @@ class CiRunnerDetail(BaseModel):
             "lastOnline": obj.get("lastOnline"),
             "name": obj.get("name"),
             "online": obj.get("online"),
-            "status": obj.get("status")
+            "sandbox": obj.get("sandbox"),
+            "status": obj.get("status"),
+            "trustPlane": obj.get("trustPlane")
         })
         return _obj
 

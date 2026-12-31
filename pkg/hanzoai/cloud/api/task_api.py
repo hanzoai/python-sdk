@@ -1625,7 +1625,7 @@ class TaskApi:
     ) -> TaskBoardView:
         """Returns one board of your org by its key — the repository name.
 
-        Returns one board of your org by its key — the repository name. 404 when your org has no repository under that key, or when your own forge account cannot see it.
+        Returns one board of your org by its key — the repository name. 404 when your org has no repository under that key, or when your own Hanzo Factory account cannot see it.
 
         :param key: Key is the project's org-unique handle: 2-8 uppercase alphanumerics starting with a letter (\"ENG\", \"OPS2\"). Matched case-insensitively. (required)
         :type key: str
@@ -1692,7 +1692,7 @@ class TaskApi:
     ) -> ApiResponse[TaskBoardView]:
         """Returns one board of your org by its key — the repository name.
 
-        Returns one board of your org by its key — the repository name. 404 when your org has no repository under that key, or when your own forge account cannot see it.
+        Returns one board of your org by its key — the repository name. 404 when your org has no repository under that key, or when your own Hanzo Factory account cannot see it.
 
         :param key: Key is the project's org-unique handle: 2-8 uppercase alphanumerics starting with a letter (\"ENG\", \"OPS2\"). Matched case-insensitively. (required)
         :type key: str
@@ -1759,7 +1759,7 @@ class TaskApi:
     ) -> RESTResponseType:
         """Returns one board of your org by its key — the repository name.
 
-        Returns one board of your org by its key — the repository name. 404 when your org has no repository under that key, or when your own forge account cannot see it.
+        Returns one board of your org by its key — the repository name. 404 when your org has no repository under that key, or when your own Hanzo Factory account cannot see it.
 
         :param key: Key is the project's org-unique handle: 2-8 uppercase alphanumerics starting with a letter (\"ENG\", \"OPS2\"). Matched case-insensitively. (required)
         :type key: str
@@ -3615,7 +3615,7 @@ class TaskApi:
     @validate_call
     def post_task_projects_by_key_issues(
         self,
-        key: Annotated[StrictStr, Field(description="Key is the board — the repository name, from the path. `owner/name`, or `github.com/owner/name`, names a repository on GitHub that no board on the forge stands for.")],
+        key: Annotated[StrictStr, Field(description="Key is the board — the repository name, from the path. `owner/name`, or `github.com/owner/name`, names a repository on GitHub that no board on Hanzo Factory stands for.")],
         task_new_issue: TaskNewIssue,
         idempotency_key: Optional[StrictStr] = None,
         _request_timeout: Union[
@@ -3631,11 +3631,11 @@ class TaskApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> TaskIssueView:
-        """Opens a work item on the board, filed as YOU, where the repository lives: an issue on the deployment's forge, or on GitHub for a repository Hanzo Factory mirrors from there or does not hold at all.
+        """Opens a work item on the board, filed as YOU, where the repository lives: an issue on Hanzo Factory, or on GitHub for a repository Hanzo Factory mirrors from there or does not hold at all.
 
-        Opens a work item on the board, filed as YOU, where the repository lives: an issue on the deployment's forge, or on GitHub for a repository Hanzo Factory mirrors from there or does not hold at all. Answers 201 with the card: its `number`, its `id`, and the issue's address as `url`. A create that cannot say what it made answers 502, never an empty 2xx.  The column and priority are written as LABELS, which is what makes the card and the issue the same object: someone relabelling in the web UI has moved your card.  Asked for in a chat thread, the issue is bound to that thread, and what happens to it on GitHub is said there.
+        Opens a work item on the board, filed as YOU, where the repository lives: an issue on Hanzo Factory, or on GitHub for a repository Hanzo Factory mirrors from there or does not hold at all. Answers 201 with the card: its `number`, its `id`, and the issue's address as `url`. A create that cannot say what it made answers 502, never an empty 2xx.  The column and priority are written as LABELS, which is what makes the card and the issue the same object: someone relabelling in the web UI has moved your card.  Asked for in a chat thread, the issue is bound to that thread, and what happens to it on GitHub is said there.
 
-        :param key: Key is the board — the repository name, from the path. `owner/name`, or `github.com/owner/name`, names a repository on GitHub that no board on the forge stands for. (required)
+        :param key: Key is the board — the repository name, from the path. `owner/name`, or `github.com/owner/name`, names a repository on GitHub that no board on Hanzo Factory stands for. (required)
         :type key: str
         :param task_new_issue: (required)
         :type task_new_issue: TaskNewIssue
@@ -3690,7 +3690,7 @@ class TaskApi:
     @validate_call
     def post_task_projects_by_key_issues_with_http_info(
         self,
-        key: Annotated[StrictStr, Field(description="Key is the board — the repository name, from the path. `owner/name`, or `github.com/owner/name`, names a repository on GitHub that no board on the forge stands for.")],
+        key: Annotated[StrictStr, Field(description="Key is the board — the repository name, from the path. `owner/name`, or `github.com/owner/name`, names a repository on GitHub that no board on Hanzo Factory stands for.")],
         task_new_issue: TaskNewIssue,
         idempotency_key: Optional[StrictStr] = None,
         _request_timeout: Union[
@@ -3706,11 +3706,11 @@ class TaskApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[TaskIssueView]:
-        """Opens a work item on the board, filed as YOU, where the repository lives: an issue on the deployment's forge, or on GitHub for a repository Hanzo Factory mirrors from there or does not hold at all.
+        """Opens a work item on the board, filed as YOU, where the repository lives: an issue on Hanzo Factory, or on GitHub for a repository Hanzo Factory mirrors from there or does not hold at all.
 
-        Opens a work item on the board, filed as YOU, where the repository lives: an issue on the deployment's forge, or on GitHub for a repository Hanzo Factory mirrors from there or does not hold at all. Answers 201 with the card: its `number`, its `id`, and the issue's address as `url`. A create that cannot say what it made answers 502, never an empty 2xx.  The column and priority are written as LABELS, which is what makes the card and the issue the same object: someone relabelling in the web UI has moved your card.  Asked for in a chat thread, the issue is bound to that thread, and what happens to it on GitHub is said there.
+        Opens a work item on the board, filed as YOU, where the repository lives: an issue on Hanzo Factory, or on GitHub for a repository Hanzo Factory mirrors from there or does not hold at all. Answers 201 with the card: its `number`, its `id`, and the issue's address as `url`. A create that cannot say what it made answers 502, never an empty 2xx.  The column and priority are written as LABELS, which is what makes the card and the issue the same object: someone relabelling in the web UI has moved your card.  Asked for in a chat thread, the issue is bound to that thread, and what happens to it on GitHub is said there.
 
-        :param key: Key is the board — the repository name, from the path. `owner/name`, or `github.com/owner/name`, names a repository on GitHub that no board on the forge stands for. (required)
+        :param key: Key is the board — the repository name, from the path. `owner/name`, or `github.com/owner/name`, names a repository on GitHub that no board on Hanzo Factory stands for. (required)
         :type key: str
         :param task_new_issue: (required)
         :type task_new_issue: TaskNewIssue
@@ -3765,7 +3765,7 @@ class TaskApi:
     @validate_call
     def post_task_projects_by_key_issues_without_preload_content(
         self,
-        key: Annotated[StrictStr, Field(description="Key is the board — the repository name, from the path. `owner/name`, or `github.com/owner/name`, names a repository on GitHub that no board on the forge stands for.")],
+        key: Annotated[StrictStr, Field(description="Key is the board — the repository name, from the path. `owner/name`, or `github.com/owner/name`, names a repository on GitHub that no board on Hanzo Factory stands for.")],
         task_new_issue: TaskNewIssue,
         idempotency_key: Optional[StrictStr] = None,
         _request_timeout: Union[
@@ -3781,11 +3781,11 @@ class TaskApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Opens a work item on the board, filed as YOU, where the repository lives: an issue on the deployment's forge, or on GitHub for a repository Hanzo Factory mirrors from there or does not hold at all.
+        """Opens a work item on the board, filed as YOU, where the repository lives: an issue on Hanzo Factory, or on GitHub for a repository Hanzo Factory mirrors from there or does not hold at all.
 
-        Opens a work item on the board, filed as YOU, where the repository lives: an issue on the deployment's forge, or on GitHub for a repository Hanzo Factory mirrors from there or does not hold at all. Answers 201 with the card: its `number`, its `id`, and the issue's address as `url`. A create that cannot say what it made answers 502, never an empty 2xx.  The column and priority are written as LABELS, which is what makes the card and the issue the same object: someone relabelling in the web UI has moved your card.  Asked for in a chat thread, the issue is bound to that thread, and what happens to it on GitHub is said there.
+        Opens a work item on the board, filed as YOU, where the repository lives: an issue on Hanzo Factory, or on GitHub for a repository Hanzo Factory mirrors from there or does not hold at all. Answers 201 with the card: its `number`, its `id`, and the issue's address as `url`. A create that cannot say what it made answers 502, never an empty 2xx.  The column and priority are written as LABELS, which is what makes the card and the issue the same object: someone relabelling in the web UI has moved your card.  Asked for in a chat thread, the issue is bound to that thread, and what happens to it on GitHub is said there.
 
-        :param key: Key is the board — the repository name, from the path. `owner/name`, or `github.com/owner/name`, names a repository on GitHub that no board on the forge stands for. (required)
+        :param key: Key is the board — the repository name, from the path. `owner/name`, or `github.com/owner/name`, names a repository on GitHub that no board on Hanzo Factory stands for. (required)
         :type key: str
         :param task_new_issue: (required)
         :type task_new_issue: TaskNewIssue

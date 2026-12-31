@@ -904,6 +904,12 @@ __all__ = [
     "ComputeClusterDetailView",
     "ComputeClusterList",
     "ComputeClusterView",
+    "ComputeCommunityClaimOut",
+    "ComputeCommunityClaimReq",
+    "ComputeCommunityQuorumVerifyReq",
+    "ComputeCommunityReceiptOut",
+    "ComputeCommunityReceiptReq",
+    "ComputeCommunitySandboxPolicy",
     "ComputeComputeReceiptConsumption",
     "ComputeComputeReceiptEnvelope",
     "ComputeComputeReceiptList",
@@ -970,6 +976,8 @@ __all__ = [
     "ComputeProviderUpsertReq",
     "ComputeProviderUsage",
     "ComputeProviderView",
+    "ComputeQuorumDecision",
+    "ComputeQuorumSubmission",
     "ComputeReadingReq",
     "ComputeReadingView",
     "ComputeRenewReservationIn",
@@ -982,6 +990,9 @@ __all__ = [
     "ComputeSampleIngest",
     "ComputeSampleList",
     "ComputeSampleView",
+    "ComputeScopedCommunityLease",
+    "ComputeScopedRepoDescriptor",
+    "ComputeScopedUploadTarget",
     "ComputeShareLinkReq",
     "ComputeSiAtHomeBindIn",
     "ComputeSiAtHomeBindOut",
@@ -1061,16 +1072,49 @@ __all__ = [
     "CrmCrmAIAssistOut",
     "CrmCrmAnalyticsOut",
     "CrmCrmApplication",
+    "CrmCrmAutomation",
+    "CrmCrmChannelConnectIn",
+    "CrmCrmChannelConnectOut",
+    "CrmCrmChannelDMIn",
+    "CrmCrmChannelDMOut",
+    "CrmCrmChannelEventIn",
+    "CrmCrmChannelEventOut",
+    "CrmCrmChannelGroup",
     "CrmCrmChannelMetric",
+    "CrmCrmChannelPost",
+    "CrmCrmChannelProvider",
+    "CrmCrmChannelProviderDeleteOut",
+    "CrmCrmChannelProviderOut",
+    "CrmCrmChannelProviderStatus",
+    "CrmCrmChannelProviderUpsertIn",
+    "CrmCrmChannelProvidersOut",
+    "CrmCrmChannelsHubOut",
+    "CrmCrmChannelsSummary",
+    "CrmCrmCommerceSummary",
+    "CrmCrmConnectedChannel",
     "CrmCrmCreateApplicationIn",
     "CrmCrmCreateRecordIn",
+    "CrmCrmCreateShortLinkIn",
+    "CrmCrmDMAckIn",
+    "CrmCrmDMAckOut",
+    "CrmCrmDMMessage",
+    "CrmCrmDMThread",
+    "CrmCrmDMThreadsOut",
+    "CrmCrmDMThreadsSummary",
+    "CrmCrmDeleteAutomationOut",
     "CrmCrmDeleteRecordOut",
+    "CrmCrmDeleteShortLinkOut",
+    "CrmCrmEvaluateSegmentIn",
+    "CrmCrmEvaluateSegmentOut",
     "CrmCrmFieldSchema",
     "CrmCrmGetRecordOut",
     "CrmCrmInboundEmailIn",
     "CrmCrmInboundEmailOut",
     "CrmCrmListApplicationsOut",
+    "CrmCrmListAutomationsOut",
     "CrmCrmListRecordsOut",
+    "CrmCrmListSegmentPresetsOut",
+    "CrmCrmListShortLinksOut",
     "CrmCrmLogActivityIn",
     "CrmCrmLogActivityOut",
     "CrmCrmMergeRecordsIn",
@@ -1079,16 +1123,31 @@ __all__ = [
     "CrmCrmMoveDealStageOut",
     "CrmCrmObjectSchema",
     "CrmCrmObjectsOut",
+    "CrmCrmOmnichannelIn",
+    "CrmCrmOmnichannelOut",
     "CrmCrmOutreachFunnel",
     "CrmCrmPipelineSummary",
+    "CrmCrmRFMTierMetric",
     "CrmCrmRecordOut",
+    "CrmCrmRecordTransactionIn",
+    "CrmCrmRecordTransactionOut",
     "CrmCrmReparentCount",
+    "CrmCrmRunAutomationIn",
+    "CrmCrmRunAutomationOut",
     "CrmCrmSearchHit",
     "CrmCrmSearchOut",
+    "CrmCrmSegmentCondition",
+    "CrmCrmSegmentPreset",
+    "CrmCrmShopifyWebhookIn",
+    "CrmCrmShopifyWebhookOut",
+    "CrmCrmShortLink",
     "CrmCrmStageMetric",
     "CrmCrmTaskMetrics",
     "CrmCrmUpdateApplicationIn",
     "CrmCrmUpdateRecordIn",
+    "CrmCrmUpsertAutomationIn",
+    "CrmCrmWarehouseSummary",
+    "CrmTransactionItem",
     "DataroomDataroomAddDocument",
     "DataroomDataroomAuditEvent",
     "DataroomDataroomAuditPage",
@@ -1267,6 +1326,11 @@ __all__ = [
     "ExplorerOracleView",
     "ExplorerOraclesOut",
     "Extracted",
+    "FactoryJob",
+    "FactoryJobRepository",
+    "FactoryJobRepositoryOwner",
+    "FactoryJobWorkflowJob",
+    "FactoryLaunched",
     "File",
     "FinanceAccount",
     "FinanceAskRequest",
@@ -1350,11 +1414,6 @@ __all__ = [
     "FlagOrgOptinIn",
     "FlagOrgOptinOut",
     "FlagPlatformOut",
-    "ForgeJob",
-    "ForgeJobRepository",
-    "ForgeJobRepositoryOwner",
-    "ForgeJobWorkflowJob",
-    "ForgeLaunched",
     "FormAnswer",
     "FormCRM",
     "FormChoice",
@@ -1472,15 +1531,20 @@ __all__ = [
     "GitCombinedStatus",
     "GitCommitJSON",
     "GitCommitsJSON",
+    "GitCreateIssueCommentReq",
+    "GitCreatePullCommentReq",
+    "GitCreatePullReviewReq",
     "GitCreateReq",
+    "GitDiffFileView",
     "GitFileJSON",
     "GitFilesJSON",
     "GitGcOut",
+    "GitIssueCommentList",
+    "GitIssueCommentView",
+    "GitIssueList",
+    "GitIssueView",
     "GitJobLog",
     "GitJobView",
-    "GitKeyIn",
-    "GitKeyList",
-    "GitKeyView",
     "GitLink",
     "GitLinkAll",
     "GitLinkReq",
@@ -1488,6 +1552,7 @@ __all__ = [
     "GitMirrorList",
     "GitMirrorTargetReq",
     "GitMirrorTargetView",
+    "GitOpenIssueReq",
     "GitOpenReq",
     "GitPackageRefView",
     "GitPatchIn",
@@ -1496,7 +1561,12 @@ __all__ = [
     "GitPoolHealth",
     "GitPoolList",
     "GitPoolView",
+    "GitPullCommentList",
+    "GitPullCommentView",
+    "GitPullDiffView",
     "GitPullList",
+    "GitPullReviewList",
+    "GitPullReviewView",
     "GitPullView",
     "GitPushFile",
     "GitPushReq",
@@ -1521,6 +1591,8 @@ __all__ = [
     "GitTreeEntryJSON",
     "GitTreeJSON",
     "GitUnmatched",
+    "GitUpdateIssueReq",
+    "GitUpdatePullReq",
     "GitUsageRepo",
     "GitUsageView",
     "GitWorkflowList",
@@ -1694,8 +1766,6 @@ __all__ = [
     "IamRole",
     "IamRolesDeleteOutput",
     "IamRolesListOutput",
-    "IamRunnerCredentialInput",
-    "IamRunnerCredentialOutput",
     "IamSamlItem",
     "IamScheme",
     "IamScopeDescription",
@@ -3852,6 +3922,7 @@ __all__ = [
     "ScienceBenchmarkSubmitIn",
     "ScienceBenchmarkSubmitOut",
     "ScienceBenchmarkSummaryOut",
+    "ScienceBenchmarksOut",
     "ScienceBetaBoard",
     "ScienceBetaRow",
     "ScienceBoard",
@@ -3869,6 +3940,7 @@ __all__ = [
     "ScienceChainNetworkState",
     "ScienceChainOut",
     "ScienceChainOverview",
+    "ScienceChallengesOut",
     "ScienceClaim",
     "ScienceClaimLeaseIn",
     "ScienceClaimRow",
@@ -3877,6 +3949,7 @@ __all__ = [
     "ScienceCommonsOut",
     "ScienceCompareOut",
     "ScienceConfirmWeightAuditIn",
+    "ScienceContributionsOut",
     "ScienceCreateBody",
     "ScienceCreateHypothesisIn",
     "ScienceCreateRunIn",
@@ -3888,15 +3961,24 @@ __all__ = [
     "ScienceDatasetsOut",
     "ScienceDecideBody",
     "ScienceEvalRunRef",
+    "ScienceEvaluationsOut",
     "ScienceEvaluatorList",
     "ScienceEvaluatorReq",
     "ScienceEvaluatorView",
+    "ScienceEvolutionDeltaOut",
+    "ScienceEvolutionDeltaReceipt",
+    "ScienceEvolutionDeltasOut",
+    "ScienceEvolutionRound",
+    "ScienceEvolutionRoundOut",
+    "ScienceEvolutionRoundsOut",
     "ScienceExpectedRunState",
     "ScienceExperimentList",
+    "ScienceExperimentsOut",
     "ScienceFamiliesOut",
     "ScienceFamilyDetailOut",
     "ScienceFamilyReadiness",
     "ScienceFamilySummary",
+    "ScienceFederatedDeltaEnvelope",
     "ScienceFederatedOut",
     "ScienceFederatedOverview",
     "ScienceFederatedRound",
@@ -3946,22 +4028,23 @@ __all__ = [
     "ScienceModelDetailOut",
     "ScienceModelFamilySummary",
     "ScienceModelHistory",
-    "ScienceModelPricing",
-    "ScienceModelRadar",
     "ScienceModelStat",
-    "ScienceModelTelemetry",
     "ScienceModelsOut",
     "ScienceMonetizationSpec",
+    "ScienceNetworkEndpoints",
+    "ScienceNetworkOut",
     "ScienceOperation",
     "ScienceOperationBinding",
     "ScienceOperationIn",
     "ScienceOperationList",
+    "ScienceOptimizationsOut",
     "ScienceOptinView",
     "ScienceOrgOptinReq",
     "ScienceOrgOptinView",
     "ScienceOutcome",
     "ScienceOverviewOut",
     "SciencePairing",
+    "SciencePapersOut",
     "SciencePayoutsOut",
     "SciencePlannedRun",
     "SciencePoAIAnchor",
@@ -3979,10 +4062,8 @@ __all__ = [
     "ScienceProtocolMinimalEditBudget",
     "ScienceProtocolSpecList",
     "ScienceProxyOut",
-    "SciencePublicationState",
     "SciencePublishIn",
     "SciencePublishOut",
-    "SciencePublishedClaim",
     "SciencePulseSeries",
     "SciencePulseTally",
     "SciencePulseView",
@@ -3993,18 +4074,23 @@ __all__ = [
     "ScienceQuasarState",
     "ScienceRecallHit",
     "ScienceRecallReceipt",
+    "ScienceReceiptsOut",
     "ScienceRegisteredHypothesis",
     "ScienceReleaseIndexEntry",
     "ScienceReleaseIndexGroup",
     "ScienceReleaseIndexOut",
     "ScienceReleaseIndexSummary",
     "ScienceReleaseLeaseIn",
+    "ScienceReleasesOut",
+    "ScienceReleasesSummary",
     "ScienceRenewLeaseIn",
+    "ScienceReplicationsOut",
     "ScienceResearchAllocationUpdate",
     "ScienceResearchAllocationView",
     "ScienceReviewIn",
     "ScienceReviewIssue",
     "ScienceReviewOut",
+    "ScienceRewardsOut",
     "ScienceRun",
     "ScienceRunAntiForgerySummary",
     "ScienceRunDispatch",
@@ -4044,10 +4130,12 @@ __all__ = [
     "ScienceTrial",
     "ScienceUpdateGenerationIn",
     "ScienceUpdatesOut",
+    "ScienceUpsertEvolutionRoundIn",
     "ScienceUpsertWeightAuditIn",
     "ScienceUpstreamStatus",
     "ScienceUserOptinReq",
     "ScienceUserOptinView",
+    "ScienceVerificationsOut",
     "ScienceWeightAudit",
     "ScienceWeightAuditChecks",
     "ScienceWeightAuditOut",
@@ -4055,35 +4143,46 @@ __all__ = [
     "ScienceZooAncestorNode",
     "ScienceZooAncestorsOut",
     "ScienceZooBaseModelRef",
+    "ScienceZooBenchmarkSummary",
+    "ScienceZooChallenge",
+    "ScienceZooClaimEntry",
+    "ScienceZooClaimsOut",
+    "ScienceZooContribution",
     "ScienceZooDataset",
     "ScienceZooDescendantNode",
     "ScienceZooDescendantsOut",
+    "ScienceZooEvaluation",
     "ScienceZooEvolutionSummary",
+    "ScienceZooExperiment",
     "ScienceZooFamilyGovernance",
     "ScienceZooGPUSummary",
     "ScienceZooGatePatch",
-    "ScienceZooGateResult",
     "ScienceZooGateSpec",
     "ScienceZooGateUpdateIn",
     "ScienceZooGatesSummary",
     "ScienceZooGenerationDetailOut",
-    "ScienceZooGenerationSummary",
     "ScienceZooGenerationsOut",
     "ScienceZooGovernanceContract",
     "ScienceZooHomeOut",
+    "ScienceZooHypothesesOut",
+    "ScienceZooHypothesis",
     "ScienceZooKPIs",
     "ScienceZooLineageEdge",
     "ScienceZooLineagePolicy",
     "ScienceZooLineageSummary",
     "ScienceZooMeasure",
-    "ScienceZooModel",
-    "ScienceZooModelFormat",
     "ScienceZooModelProvenance",
+    "ScienceZooOptimization",
+    "ScienceZooPaper",
     "ScienceZooPublishClaimIn",
     "ScienceZooPublishUpdateIn",
     "ScienceZooRealtime",
     "ScienceZooRealtimeSubjects",
+    "ScienceZooReceipt",
     "ScienceZooRelationCounts",
+    "ScienceZooReleaseEntry",
+    "ScienceZooReplication",
+    "ScienceZooRewardEntry",
     "ScienceZooRun",
     "ScienceZooRunRef",
     "ScienceZooRunsOut",
@@ -4094,6 +4193,7 @@ __all__ = [
     "ScienceZooStatusUpdateIn",
     "ScienceZooUpdateEntry",
     "ScienceZooUpdatePostIn",
+    "ScienceZooVerification",
     "ScienceZooVoteURLs",
     "SearchBackendStatus",
     "SearchCatalogPage",
@@ -5589,6 +5689,12 @@ from hanzoai.cloud.models.compute_cluster_detached import ComputeClusterDetached
 from hanzoai.cloud.models.compute_cluster_detail_view import ComputeClusterDetailView as ComputeClusterDetailView
 from hanzoai.cloud.models.compute_cluster_list import ComputeClusterList as ComputeClusterList
 from hanzoai.cloud.models.compute_cluster_view import ComputeClusterView as ComputeClusterView
+from hanzoai.cloud.models.compute_community_claim_out import ComputeCommunityClaimOut as ComputeCommunityClaimOut
+from hanzoai.cloud.models.compute_community_claim_req import ComputeCommunityClaimReq as ComputeCommunityClaimReq
+from hanzoai.cloud.models.compute_community_quorum_verify_req import ComputeCommunityQuorumVerifyReq as ComputeCommunityQuorumVerifyReq
+from hanzoai.cloud.models.compute_community_receipt_out import ComputeCommunityReceiptOut as ComputeCommunityReceiptOut
+from hanzoai.cloud.models.compute_community_receipt_req import ComputeCommunityReceiptReq as ComputeCommunityReceiptReq
+from hanzoai.cloud.models.compute_community_sandbox_policy import ComputeCommunitySandboxPolicy as ComputeCommunitySandboxPolicy
 from hanzoai.cloud.models.compute_compute_receipt_consumption import ComputeComputeReceiptConsumption as ComputeComputeReceiptConsumption
 from hanzoai.cloud.models.compute_compute_receipt_envelope import ComputeComputeReceiptEnvelope as ComputeComputeReceiptEnvelope
 from hanzoai.cloud.models.compute_compute_receipt_list import ComputeComputeReceiptList as ComputeComputeReceiptList
@@ -5655,6 +5761,8 @@ from hanzoai.cloud.models.compute_provider_status import ComputeProviderStatus a
 from hanzoai.cloud.models.compute_provider_upsert_req import ComputeProviderUpsertReq as ComputeProviderUpsertReq
 from hanzoai.cloud.models.compute_provider_usage import ComputeProviderUsage as ComputeProviderUsage
 from hanzoai.cloud.models.compute_provider_view import ComputeProviderView as ComputeProviderView
+from hanzoai.cloud.models.compute_quorum_decision import ComputeQuorumDecision as ComputeQuorumDecision
+from hanzoai.cloud.models.compute_quorum_submission import ComputeQuorumSubmission as ComputeQuorumSubmission
 from hanzoai.cloud.models.compute_reading_req import ComputeReadingReq as ComputeReadingReq
 from hanzoai.cloud.models.compute_reading_view import ComputeReadingView as ComputeReadingView
 from hanzoai.cloud.models.compute_renew_reservation_in import ComputeRenewReservationIn as ComputeRenewReservationIn
@@ -5667,6 +5775,9 @@ from hanzoai.cloud.models.compute_sample_accepted import ComputeSampleAccepted a
 from hanzoai.cloud.models.compute_sample_ingest import ComputeSampleIngest as ComputeSampleIngest
 from hanzoai.cloud.models.compute_sample_list import ComputeSampleList as ComputeSampleList
 from hanzoai.cloud.models.compute_sample_view import ComputeSampleView as ComputeSampleView
+from hanzoai.cloud.models.compute_scoped_community_lease import ComputeScopedCommunityLease as ComputeScopedCommunityLease
+from hanzoai.cloud.models.compute_scoped_repo_descriptor import ComputeScopedRepoDescriptor as ComputeScopedRepoDescriptor
+from hanzoai.cloud.models.compute_scoped_upload_target import ComputeScopedUploadTarget as ComputeScopedUploadTarget
 from hanzoai.cloud.models.compute_share_link_req import ComputeShareLinkReq as ComputeShareLinkReq
 from hanzoai.cloud.models.compute_si_at_home_bind_in import ComputeSiAtHomeBindIn as ComputeSiAtHomeBindIn
 from hanzoai.cloud.models.compute_si_at_home_bind_out import ComputeSiAtHomeBindOut as ComputeSiAtHomeBindOut
@@ -5746,16 +5857,49 @@ from hanzoai.cloud.models.crm_crm_ai_assist_in import CrmCrmAIAssistIn as CrmCrm
 from hanzoai.cloud.models.crm_crm_ai_assist_out import CrmCrmAIAssistOut as CrmCrmAIAssistOut
 from hanzoai.cloud.models.crm_crm_analytics_out import CrmCrmAnalyticsOut as CrmCrmAnalyticsOut
 from hanzoai.cloud.models.crm_crm_application import CrmCrmApplication as CrmCrmApplication
+from hanzoai.cloud.models.crm_crm_automation import CrmCrmAutomation as CrmCrmAutomation
+from hanzoai.cloud.models.crm_crm_channel_connect_in import CrmCrmChannelConnectIn as CrmCrmChannelConnectIn
+from hanzoai.cloud.models.crm_crm_channel_connect_out import CrmCrmChannelConnectOut as CrmCrmChannelConnectOut
+from hanzoai.cloud.models.crm_crm_channel_dmin import CrmCrmChannelDMIn as CrmCrmChannelDMIn
+from hanzoai.cloud.models.crm_crm_channel_dm_out import CrmCrmChannelDMOut as CrmCrmChannelDMOut
+from hanzoai.cloud.models.crm_crm_channel_event_in import CrmCrmChannelEventIn as CrmCrmChannelEventIn
+from hanzoai.cloud.models.crm_crm_channel_event_out import CrmCrmChannelEventOut as CrmCrmChannelEventOut
+from hanzoai.cloud.models.crm_crm_channel_group import CrmCrmChannelGroup as CrmCrmChannelGroup
 from hanzoai.cloud.models.crm_crm_channel_metric import CrmCrmChannelMetric as CrmCrmChannelMetric
+from hanzoai.cloud.models.crm_crm_channel_post import CrmCrmChannelPost as CrmCrmChannelPost
+from hanzoai.cloud.models.crm_crm_channel_provider import CrmCrmChannelProvider as CrmCrmChannelProvider
+from hanzoai.cloud.models.crm_crm_channel_provider_delete_out import CrmCrmChannelProviderDeleteOut as CrmCrmChannelProviderDeleteOut
+from hanzoai.cloud.models.crm_crm_channel_provider_out import CrmCrmChannelProviderOut as CrmCrmChannelProviderOut
+from hanzoai.cloud.models.crm_crm_channel_provider_status import CrmCrmChannelProviderStatus as CrmCrmChannelProviderStatus
+from hanzoai.cloud.models.crm_crm_channel_provider_upsert_in import CrmCrmChannelProviderUpsertIn as CrmCrmChannelProviderUpsertIn
+from hanzoai.cloud.models.crm_crm_channel_providers_out import CrmCrmChannelProvidersOut as CrmCrmChannelProvidersOut
+from hanzoai.cloud.models.crm_crm_channels_hub_out import CrmCrmChannelsHubOut as CrmCrmChannelsHubOut
+from hanzoai.cloud.models.crm_crm_channels_summary import CrmCrmChannelsSummary as CrmCrmChannelsSummary
+from hanzoai.cloud.models.crm_crm_commerce_summary import CrmCrmCommerceSummary as CrmCrmCommerceSummary
+from hanzoai.cloud.models.crm_crm_connected_channel import CrmCrmConnectedChannel as CrmCrmConnectedChannel
 from hanzoai.cloud.models.crm_crm_create_application_in import CrmCrmCreateApplicationIn as CrmCrmCreateApplicationIn
 from hanzoai.cloud.models.crm_crm_create_record_in import CrmCrmCreateRecordIn as CrmCrmCreateRecordIn
+from hanzoai.cloud.models.crm_crm_create_short_link_in import CrmCrmCreateShortLinkIn as CrmCrmCreateShortLinkIn
+from hanzoai.cloud.models.crm_crm_dm_ack_in import CrmCrmDMAckIn as CrmCrmDMAckIn
+from hanzoai.cloud.models.crm_crm_dm_ack_out import CrmCrmDMAckOut as CrmCrmDMAckOut
+from hanzoai.cloud.models.crm_crm_dm_message import CrmCrmDMMessage as CrmCrmDMMessage
+from hanzoai.cloud.models.crm_crm_dm_thread import CrmCrmDMThread as CrmCrmDMThread
+from hanzoai.cloud.models.crm_crm_dm_threads_out import CrmCrmDMThreadsOut as CrmCrmDMThreadsOut
+from hanzoai.cloud.models.crm_crm_dm_threads_summary import CrmCrmDMThreadsSummary as CrmCrmDMThreadsSummary
+from hanzoai.cloud.models.crm_crm_delete_automation_out import CrmCrmDeleteAutomationOut as CrmCrmDeleteAutomationOut
 from hanzoai.cloud.models.crm_crm_delete_record_out import CrmCrmDeleteRecordOut as CrmCrmDeleteRecordOut
+from hanzoai.cloud.models.crm_crm_delete_short_link_out import CrmCrmDeleteShortLinkOut as CrmCrmDeleteShortLinkOut
+from hanzoai.cloud.models.crm_crm_evaluate_segment_in import CrmCrmEvaluateSegmentIn as CrmCrmEvaluateSegmentIn
+from hanzoai.cloud.models.crm_crm_evaluate_segment_out import CrmCrmEvaluateSegmentOut as CrmCrmEvaluateSegmentOut
 from hanzoai.cloud.models.crm_crm_field_schema import CrmCrmFieldSchema as CrmCrmFieldSchema
 from hanzoai.cloud.models.crm_crm_get_record_out import CrmCrmGetRecordOut as CrmCrmGetRecordOut
 from hanzoai.cloud.models.crm_crm_inbound_email_in import CrmCrmInboundEmailIn as CrmCrmInboundEmailIn
 from hanzoai.cloud.models.crm_crm_inbound_email_out import CrmCrmInboundEmailOut as CrmCrmInboundEmailOut
 from hanzoai.cloud.models.crm_crm_list_applications_out import CrmCrmListApplicationsOut as CrmCrmListApplicationsOut
+from hanzoai.cloud.models.crm_crm_list_automations_out import CrmCrmListAutomationsOut as CrmCrmListAutomationsOut
 from hanzoai.cloud.models.crm_crm_list_records_out import CrmCrmListRecordsOut as CrmCrmListRecordsOut
+from hanzoai.cloud.models.crm_crm_list_segment_presets_out import CrmCrmListSegmentPresetsOut as CrmCrmListSegmentPresetsOut
+from hanzoai.cloud.models.crm_crm_list_short_links_out import CrmCrmListShortLinksOut as CrmCrmListShortLinksOut
 from hanzoai.cloud.models.crm_crm_log_activity_in import CrmCrmLogActivityIn as CrmCrmLogActivityIn
 from hanzoai.cloud.models.crm_crm_log_activity_out import CrmCrmLogActivityOut as CrmCrmLogActivityOut
 from hanzoai.cloud.models.crm_crm_merge_records_in import CrmCrmMergeRecordsIn as CrmCrmMergeRecordsIn
@@ -5764,16 +5908,31 @@ from hanzoai.cloud.models.crm_crm_move_deal_stage_in import CrmCrmMoveDealStageI
 from hanzoai.cloud.models.crm_crm_move_deal_stage_out import CrmCrmMoveDealStageOut as CrmCrmMoveDealStageOut
 from hanzoai.cloud.models.crm_crm_object_schema import CrmCrmObjectSchema as CrmCrmObjectSchema
 from hanzoai.cloud.models.crm_crm_objects_out import CrmCrmObjectsOut as CrmCrmObjectsOut
+from hanzoai.cloud.models.crm_crm_omnichannel_in import CrmCrmOmnichannelIn as CrmCrmOmnichannelIn
+from hanzoai.cloud.models.crm_crm_omnichannel_out import CrmCrmOmnichannelOut as CrmCrmOmnichannelOut
 from hanzoai.cloud.models.crm_crm_outreach_funnel import CrmCrmOutreachFunnel as CrmCrmOutreachFunnel
 from hanzoai.cloud.models.crm_crm_pipeline_summary import CrmCrmPipelineSummary as CrmCrmPipelineSummary
+from hanzoai.cloud.models.crm_crm_rfm_tier_metric import CrmCrmRFMTierMetric as CrmCrmRFMTierMetric
 from hanzoai.cloud.models.crm_crm_record_out import CrmCrmRecordOut as CrmCrmRecordOut
+from hanzoai.cloud.models.crm_crm_record_transaction_in import CrmCrmRecordTransactionIn as CrmCrmRecordTransactionIn
+from hanzoai.cloud.models.crm_crm_record_transaction_out import CrmCrmRecordTransactionOut as CrmCrmRecordTransactionOut
 from hanzoai.cloud.models.crm_crm_reparent_count import CrmCrmReparentCount as CrmCrmReparentCount
+from hanzoai.cloud.models.crm_crm_run_automation_in import CrmCrmRunAutomationIn as CrmCrmRunAutomationIn
+from hanzoai.cloud.models.crm_crm_run_automation_out import CrmCrmRunAutomationOut as CrmCrmRunAutomationOut
 from hanzoai.cloud.models.crm_crm_search_hit import CrmCrmSearchHit as CrmCrmSearchHit
 from hanzoai.cloud.models.crm_crm_search_out import CrmCrmSearchOut as CrmCrmSearchOut
+from hanzoai.cloud.models.crm_crm_segment_condition import CrmCrmSegmentCondition as CrmCrmSegmentCondition
+from hanzoai.cloud.models.crm_crm_segment_preset import CrmCrmSegmentPreset as CrmCrmSegmentPreset
+from hanzoai.cloud.models.crm_crm_shopify_webhook_in import CrmCrmShopifyWebhookIn as CrmCrmShopifyWebhookIn
+from hanzoai.cloud.models.crm_crm_shopify_webhook_out import CrmCrmShopifyWebhookOut as CrmCrmShopifyWebhookOut
+from hanzoai.cloud.models.crm_crm_short_link import CrmCrmShortLink as CrmCrmShortLink
 from hanzoai.cloud.models.crm_crm_stage_metric import CrmCrmStageMetric as CrmCrmStageMetric
 from hanzoai.cloud.models.crm_crm_task_metrics import CrmCrmTaskMetrics as CrmCrmTaskMetrics
 from hanzoai.cloud.models.crm_crm_update_application_in import CrmCrmUpdateApplicationIn as CrmCrmUpdateApplicationIn
 from hanzoai.cloud.models.crm_crm_update_record_in import CrmCrmUpdateRecordIn as CrmCrmUpdateRecordIn
+from hanzoai.cloud.models.crm_crm_upsert_automation_in import CrmCrmUpsertAutomationIn as CrmCrmUpsertAutomationIn
+from hanzoai.cloud.models.crm_crm_warehouse_summary import CrmCrmWarehouseSummary as CrmCrmWarehouseSummary
+from hanzoai.cloud.models.crm_transaction_item import CrmTransactionItem as CrmTransactionItem
 from hanzoai.cloud.models.dataroom_dataroom_add_document import DataroomDataroomAddDocument as DataroomDataroomAddDocument
 from hanzoai.cloud.models.dataroom_dataroom_audit_event import DataroomDataroomAuditEvent as DataroomDataroomAuditEvent
 from hanzoai.cloud.models.dataroom_dataroom_audit_page import DataroomDataroomAuditPage as DataroomDataroomAuditPage
@@ -5952,6 +6111,11 @@ from hanzoai.cloud.models.explorer_indexers_out import ExplorerIndexersOut as Ex
 from hanzoai.cloud.models.explorer_oracle_view import ExplorerOracleView as ExplorerOracleView
 from hanzoai.cloud.models.explorer_oracles_out import ExplorerOraclesOut as ExplorerOraclesOut
 from hanzoai.cloud.models.extracted import Extracted as Extracted
+from hanzoai.cloud.models.factory_job import FactoryJob as FactoryJob
+from hanzoai.cloud.models.factory_job_repository import FactoryJobRepository as FactoryJobRepository
+from hanzoai.cloud.models.factory_job_repository_owner import FactoryJobRepositoryOwner as FactoryJobRepositoryOwner
+from hanzoai.cloud.models.factory_job_workflow_job import FactoryJobWorkflowJob as FactoryJobWorkflowJob
+from hanzoai.cloud.models.factory_launched import FactoryLaunched as FactoryLaunched
 from hanzoai.cloud.models.file import File as File
 from hanzoai.cloud.models.finance_account import FinanceAccount as FinanceAccount
 from hanzoai.cloud.models.finance_ask_request import FinanceAskRequest as FinanceAskRequest
@@ -6035,11 +6199,6 @@ from hanzoai.cloud.models.flag_optin_out import FlagOptinOut as FlagOptinOut
 from hanzoai.cloud.models.flag_org_optin_in import FlagOrgOptinIn as FlagOrgOptinIn
 from hanzoai.cloud.models.flag_org_optin_out import FlagOrgOptinOut as FlagOrgOptinOut
 from hanzoai.cloud.models.flag_platform_out import FlagPlatformOut as FlagPlatformOut
-from hanzoai.cloud.models.forge_job import ForgeJob as ForgeJob
-from hanzoai.cloud.models.forge_job_repository import ForgeJobRepository as ForgeJobRepository
-from hanzoai.cloud.models.forge_job_repository_owner import ForgeJobRepositoryOwner as ForgeJobRepositoryOwner
-from hanzoai.cloud.models.forge_job_workflow_job import ForgeJobWorkflowJob as ForgeJobWorkflowJob
-from hanzoai.cloud.models.forge_launched import ForgeLaunched as ForgeLaunched
 from hanzoai.cloud.models.form_answer import FormAnswer as FormAnswer
 from hanzoai.cloud.models.form_crm import FormCRM as FormCRM
 from hanzoai.cloud.models.form_choice import FormChoice as FormChoice
@@ -6157,15 +6316,20 @@ from hanzoai.cloud.models.git_blob_json import GitBlobJSON as GitBlobJSON
 from hanzoai.cloud.models.git_combined_status import GitCombinedStatus as GitCombinedStatus
 from hanzoai.cloud.models.git_commit_json import GitCommitJSON as GitCommitJSON
 from hanzoai.cloud.models.git_commits_json import GitCommitsJSON as GitCommitsJSON
+from hanzoai.cloud.models.git_create_issue_comment_req import GitCreateIssueCommentReq as GitCreateIssueCommentReq
+from hanzoai.cloud.models.git_create_pull_comment_req import GitCreatePullCommentReq as GitCreatePullCommentReq
+from hanzoai.cloud.models.git_create_pull_review_req import GitCreatePullReviewReq as GitCreatePullReviewReq
 from hanzoai.cloud.models.git_create_req import GitCreateReq as GitCreateReq
+from hanzoai.cloud.models.git_diff_file_view import GitDiffFileView as GitDiffFileView
 from hanzoai.cloud.models.git_file_json import GitFileJSON as GitFileJSON
 from hanzoai.cloud.models.git_files_json import GitFilesJSON as GitFilesJSON
 from hanzoai.cloud.models.git_gc_out import GitGcOut as GitGcOut
+from hanzoai.cloud.models.git_issue_comment_list import GitIssueCommentList as GitIssueCommentList
+from hanzoai.cloud.models.git_issue_comment_view import GitIssueCommentView as GitIssueCommentView
+from hanzoai.cloud.models.git_issue_list import GitIssueList as GitIssueList
+from hanzoai.cloud.models.git_issue_view import GitIssueView as GitIssueView
 from hanzoai.cloud.models.git_job_log import GitJobLog as GitJobLog
 from hanzoai.cloud.models.git_job_view import GitJobView as GitJobView
-from hanzoai.cloud.models.git_key_in import GitKeyIn as GitKeyIn
-from hanzoai.cloud.models.git_key_list import GitKeyList as GitKeyList
-from hanzoai.cloud.models.git_key_view import GitKeyView as GitKeyView
 from hanzoai.cloud.models.git_link import GitLink as GitLink
 from hanzoai.cloud.models.git_link_all import GitLinkAll as GitLinkAll
 from hanzoai.cloud.models.git_link_req import GitLinkReq as GitLinkReq
@@ -6173,6 +6337,7 @@ from hanzoai.cloud.models.git_linked import GitLinked as GitLinked
 from hanzoai.cloud.models.git_mirror_list import GitMirrorList as GitMirrorList
 from hanzoai.cloud.models.git_mirror_target_req import GitMirrorTargetReq as GitMirrorTargetReq
 from hanzoai.cloud.models.git_mirror_target_view import GitMirrorTargetView as GitMirrorTargetView
+from hanzoai.cloud.models.git_open_issue_req import GitOpenIssueReq as GitOpenIssueReq
 from hanzoai.cloud.models.git_open_req import GitOpenReq as GitOpenReq
 from hanzoai.cloud.models.git_package_ref_view import GitPackageRefView as GitPackageRefView
 from hanzoai.cloud.models.git_patch_in import GitPatchIn as GitPatchIn
@@ -6181,7 +6346,12 @@ from hanzoai.cloud.models.git_pool_declared import GitPoolDeclared as GitPoolDec
 from hanzoai.cloud.models.git_pool_health import GitPoolHealth as GitPoolHealth
 from hanzoai.cloud.models.git_pool_list import GitPoolList as GitPoolList
 from hanzoai.cloud.models.git_pool_view import GitPoolView as GitPoolView
+from hanzoai.cloud.models.git_pull_comment_list import GitPullCommentList as GitPullCommentList
+from hanzoai.cloud.models.git_pull_comment_view import GitPullCommentView as GitPullCommentView
+from hanzoai.cloud.models.git_pull_diff_view import GitPullDiffView as GitPullDiffView
 from hanzoai.cloud.models.git_pull_list import GitPullList as GitPullList
+from hanzoai.cloud.models.git_pull_review_list import GitPullReviewList as GitPullReviewList
+from hanzoai.cloud.models.git_pull_review_view import GitPullReviewView as GitPullReviewView
 from hanzoai.cloud.models.git_pull_view import GitPullView as GitPullView
 from hanzoai.cloud.models.git_push_file import GitPushFile as GitPushFile
 from hanzoai.cloud.models.git_push_req import GitPushReq as GitPushReq
@@ -6206,6 +6376,8 @@ from hanzoai.cloud.models.git_subscription_view import GitSubscriptionView as Gi
 from hanzoai.cloud.models.git_tree_entry_json import GitTreeEntryJSON as GitTreeEntryJSON
 from hanzoai.cloud.models.git_tree_json import GitTreeJSON as GitTreeJSON
 from hanzoai.cloud.models.git_unmatched import GitUnmatched as GitUnmatched
+from hanzoai.cloud.models.git_update_issue_req import GitUpdateIssueReq as GitUpdateIssueReq
+from hanzoai.cloud.models.git_update_pull_req import GitUpdatePullReq as GitUpdatePullReq
 from hanzoai.cloud.models.git_usage_repo import GitUsageRepo as GitUsageRepo
 from hanzoai.cloud.models.git_usage_view import GitUsageView as GitUsageView
 from hanzoai.cloud.models.git_workflow_list import GitWorkflowList as GitWorkflowList
@@ -6379,8 +6551,6 @@ from hanzoai.cloud.models.iam_revoke_request import IamRevokeRequest as IamRevok
 from hanzoai.cloud.models.iam_role import IamRole as IamRole
 from hanzoai.cloud.models.iam_roles_delete_output import IamRolesDeleteOutput as IamRolesDeleteOutput
 from hanzoai.cloud.models.iam_roles_list_output import IamRolesListOutput as IamRolesListOutput
-from hanzoai.cloud.models.iam_runner_credential_input import IamRunnerCredentialInput as IamRunnerCredentialInput
-from hanzoai.cloud.models.iam_runner_credential_output import IamRunnerCredentialOutput as IamRunnerCredentialOutput
 from hanzoai.cloud.models.iam_saml_item import IamSamlItem as IamSamlItem
 from hanzoai.cloud.models.iam_scheme import IamScheme as IamScheme
 from hanzoai.cloud.models.iam_scope_description import IamScopeDescription as IamScopeDescription
@@ -8537,6 +8707,7 @@ from hanzoai.cloud.models.science_benchmark_spec_list import ScienceBenchmarkSpe
 from hanzoai.cloud.models.science_benchmark_submit_in import ScienceBenchmarkSubmitIn as ScienceBenchmarkSubmitIn
 from hanzoai.cloud.models.science_benchmark_submit_out import ScienceBenchmarkSubmitOut as ScienceBenchmarkSubmitOut
 from hanzoai.cloud.models.science_benchmark_summary_out import ScienceBenchmarkSummaryOut as ScienceBenchmarkSummaryOut
+from hanzoai.cloud.models.science_benchmarks_out import ScienceBenchmarksOut as ScienceBenchmarksOut
 from hanzoai.cloud.models.science_beta_board import ScienceBetaBoard as ScienceBetaBoard
 from hanzoai.cloud.models.science_beta_row import ScienceBetaRow as ScienceBetaRow
 from hanzoai.cloud.models.science_board import ScienceBoard as ScienceBoard
@@ -8554,6 +8725,7 @@ from hanzoai.cloud.models.science_canonical_protocol_spec import ScienceCanonica
 from hanzoai.cloud.models.science_chain_network_state import ScienceChainNetworkState as ScienceChainNetworkState
 from hanzoai.cloud.models.science_chain_out import ScienceChainOut as ScienceChainOut
 from hanzoai.cloud.models.science_chain_overview import ScienceChainOverview as ScienceChainOverview
+from hanzoai.cloud.models.science_challenges_out import ScienceChallengesOut as ScienceChallengesOut
 from hanzoai.cloud.models.science_claim import ScienceClaim as ScienceClaim
 from hanzoai.cloud.models.science_claim_lease_in import ScienceClaimLeaseIn as ScienceClaimLeaseIn
 from hanzoai.cloud.models.science_claim_row import ScienceClaimRow as ScienceClaimRow
@@ -8562,6 +8734,7 @@ from hanzoai.cloud.models.science_commons_artifact import ScienceCommonsArtifact
 from hanzoai.cloud.models.science_commons_out import ScienceCommonsOut as ScienceCommonsOut
 from hanzoai.cloud.models.science_compare_out import ScienceCompareOut as ScienceCompareOut
 from hanzoai.cloud.models.science_confirm_weight_audit_in import ScienceConfirmWeightAuditIn as ScienceConfirmWeightAuditIn
+from hanzoai.cloud.models.science_contributions_out import ScienceContributionsOut as ScienceContributionsOut
 from hanzoai.cloud.models.science_create_body import ScienceCreateBody as ScienceCreateBody
 from hanzoai.cloud.models.science_create_hypothesis_in import ScienceCreateHypothesisIn as ScienceCreateHypothesisIn
 from hanzoai.cloud.models.science_create_run_in import ScienceCreateRunIn as ScienceCreateRunIn
@@ -8573,15 +8746,24 @@ from hanzoai.cloud.models.science_dataset_view import ScienceDatasetView as Scie
 from hanzoai.cloud.models.science_datasets_out import ScienceDatasetsOut as ScienceDatasetsOut
 from hanzoai.cloud.models.science_decide_body import ScienceDecideBody as ScienceDecideBody
 from hanzoai.cloud.models.science_eval_run_ref import ScienceEvalRunRef as ScienceEvalRunRef
+from hanzoai.cloud.models.science_evaluations_out import ScienceEvaluationsOut as ScienceEvaluationsOut
 from hanzoai.cloud.models.science_evaluator_list import ScienceEvaluatorList as ScienceEvaluatorList
 from hanzoai.cloud.models.science_evaluator_req import ScienceEvaluatorReq as ScienceEvaluatorReq
 from hanzoai.cloud.models.science_evaluator_view import ScienceEvaluatorView as ScienceEvaluatorView
+from hanzoai.cloud.models.science_evolution_delta_out import ScienceEvolutionDeltaOut as ScienceEvolutionDeltaOut
+from hanzoai.cloud.models.science_evolution_delta_receipt import ScienceEvolutionDeltaReceipt as ScienceEvolutionDeltaReceipt
+from hanzoai.cloud.models.science_evolution_deltas_out import ScienceEvolutionDeltasOut as ScienceEvolutionDeltasOut
+from hanzoai.cloud.models.science_evolution_round import ScienceEvolutionRound as ScienceEvolutionRound
+from hanzoai.cloud.models.science_evolution_round_out import ScienceEvolutionRoundOut as ScienceEvolutionRoundOut
+from hanzoai.cloud.models.science_evolution_rounds_out import ScienceEvolutionRoundsOut as ScienceEvolutionRoundsOut
 from hanzoai.cloud.models.science_expected_run_state import ScienceExpectedRunState as ScienceExpectedRunState
 from hanzoai.cloud.models.science_experiment_list import ScienceExperimentList as ScienceExperimentList
+from hanzoai.cloud.models.science_experiments_out import ScienceExperimentsOut as ScienceExperimentsOut
 from hanzoai.cloud.models.science_families_out import ScienceFamiliesOut as ScienceFamiliesOut
 from hanzoai.cloud.models.science_family_detail_out import ScienceFamilyDetailOut as ScienceFamilyDetailOut
 from hanzoai.cloud.models.science_family_readiness import ScienceFamilyReadiness as ScienceFamilyReadiness
 from hanzoai.cloud.models.science_family_summary import ScienceFamilySummary as ScienceFamilySummary
+from hanzoai.cloud.models.science_federated_delta_envelope import ScienceFederatedDeltaEnvelope as ScienceFederatedDeltaEnvelope
 from hanzoai.cloud.models.science_federated_out import ScienceFederatedOut as ScienceFederatedOut
 from hanzoai.cloud.models.science_federated_overview import ScienceFederatedOverview as ScienceFederatedOverview
 from hanzoai.cloud.models.science_federated_round import ScienceFederatedRound as ScienceFederatedRound
@@ -8631,22 +8813,23 @@ from hanzoai.cloud.models.science_memory_banks_out import ScienceMemoryBanksOut 
 from hanzoai.cloud.models.science_model_detail_out import ScienceModelDetailOut as ScienceModelDetailOut
 from hanzoai.cloud.models.science_model_family_summary import ScienceModelFamilySummary as ScienceModelFamilySummary
 from hanzoai.cloud.models.science_model_history import ScienceModelHistory as ScienceModelHistory
-from hanzoai.cloud.models.science_model_pricing import ScienceModelPricing as ScienceModelPricing
-from hanzoai.cloud.models.science_model_radar import ScienceModelRadar as ScienceModelRadar
 from hanzoai.cloud.models.science_model_stat import ScienceModelStat as ScienceModelStat
-from hanzoai.cloud.models.science_model_telemetry import ScienceModelTelemetry as ScienceModelTelemetry
 from hanzoai.cloud.models.science_models_out import ScienceModelsOut as ScienceModelsOut
 from hanzoai.cloud.models.science_monetization_spec import ScienceMonetizationSpec as ScienceMonetizationSpec
+from hanzoai.cloud.models.science_network_endpoints import ScienceNetworkEndpoints as ScienceNetworkEndpoints
+from hanzoai.cloud.models.science_network_out import ScienceNetworkOut as ScienceNetworkOut
 from hanzoai.cloud.models.science_operation import ScienceOperation as ScienceOperation
 from hanzoai.cloud.models.science_operation_binding import ScienceOperationBinding as ScienceOperationBinding
 from hanzoai.cloud.models.science_operation_in import ScienceOperationIn as ScienceOperationIn
 from hanzoai.cloud.models.science_operation_list import ScienceOperationList as ScienceOperationList
+from hanzoai.cloud.models.science_optimizations_out import ScienceOptimizationsOut as ScienceOptimizationsOut
 from hanzoai.cloud.models.science_optin_view import ScienceOptinView as ScienceOptinView
 from hanzoai.cloud.models.science_org_optin_req import ScienceOrgOptinReq as ScienceOrgOptinReq
 from hanzoai.cloud.models.science_org_optin_view import ScienceOrgOptinView as ScienceOrgOptinView
 from hanzoai.cloud.models.science_outcome import ScienceOutcome as ScienceOutcome
 from hanzoai.cloud.models.science_overview_out import ScienceOverviewOut as ScienceOverviewOut
 from hanzoai.cloud.models.science_pairing import SciencePairing as SciencePairing
+from hanzoai.cloud.models.science_papers_out import SciencePapersOut as SciencePapersOut
 from hanzoai.cloud.models.science_payouts_out import SciencePayoutsOut as SciencePayoutsOut
 from hanzoai.cloud.models.science_planned_run import SciencePlannedRun as SciencePlannedRun
 from hanzoai.cloud.models.science_po_ai_anchor import SciencePoAIAnchor as SciencePoAIAnchor
@@ -8664,10 +8847,8 @@ from hanzoai.cloud.models.science_protocol_micro_gate import ScienceProtocolMicr
 from hanzoai.cloud.models.science_protocol_minimal_edit_budget import ScienceProtocolMinimalEditBudget as ScienceProtocolMinimalEditBudget
 from hanzoai.cloud.models.science_protocol_spec_list import ScienceProtocolSpecList as ScienceProtocolSpecList
 from hanzoai.cloud.models.science_proxy_out import ScienceProxyOut as ScienceProxyOut
-from hanzoai.cloud.models.science_publication_state import SciencePublicationState as SciencePublicationState
 from hanzoai.cloud.models.science_publish_in import SciencePublishIn as SciencePublishIn
 from hanzoai.cloud.models.science_publish_out import SciencePublishOut as SciencePublishOut
-from hanzoai.cloud.models.science_published_claim import SciencePublishedClaim as SciencePublishedClaim
 from hanzoai.cloud.models.science_pulse_series import SciencePulseSeries as SciencePulseSeries
 from hanzoai.cloud.models.science_pulse_tally import SciencePulseTally as SciencePulseTally
 from hanzoai.cloud.models.science_pulse_view import SciencePulseView as SciencePulseView
@@ -8678,18 +8859,23 @@ from hanzoai.cloud.models.science_quasar_service_lease import ScienceQuasarServi
 from hanzoai.cloud.models.science_quasar_state import ScienceQuasarState as ScienceQuasarState
 from hanzoai.cloud.models.science_recall_hit import ScienceRecallHit as ScienceRecallHit
 from hanzoai.cloud.models.science_recall_receipt import ScienceRecallReceipt as ScienceRecallReceipt
+from hanzoai.cloud.models.science_receipts_out import ScienceReceiptsOut as ScienceReceiptsOut
 from hanzoai.cloud.models.science_registered_hypothesis import ScienceRegisteredHypothesis as ScienceRegisteredHypothesis
 from hanzoai.cloud.models.science_release_index_entry import ScienceReleaseIndexEntry as ScienceReleaseIndexEntry
 from hanzoai.cloud.models.science_release_index_group import ScienceReleaseIndexGroup as ScienceReleaseIndexGroup
 from hanzoai.cloud.models.science_release_index_out import ScienceReleaseIndexOut as ScienceReleaseIndexOut
 from hanzoai.cloud.models.science_release_index_summary import ScienceReleaseIndexSummary as ScienceReleaseIndexSummary
 from hanzoai.cloud.models.science_release_lease_in import ScienceReleaseLeaseIn as ScienceReleaseLeaseIn
+from hanzoai.cloud.models.science_releases_out import ScienceReleasesOut as ScienceReleasesOut
+from hanzoai.cloud.models.science_releases_summary import ScienceReleasesSummary as ScienceReleasesSummary
 from hanzoai.cloud.models.science_renew_lease_in import ScienceRenewLeaseIn as ScienceRenewLeaseIn
+from hanzoai.cloud.models.science_replications_out import ScienceReplicationsOut as ScienceReplicationsOut
 from hanzoai.cloud.models.science_research_allocation_update import ScienceResearchAllocationUpdate as ScienceResearchAllocationUpdate
 from hanzoai.cloud.models.science_research_allocation_view import ScienceResearchAllocationView as ScienceResearchAllocationView
 from hanzoai.cloud.models.science_review_in import ScienceReviewIn as ScienceReviewIn
 from hanzoai.cloud.models.science_review_issue import ScienceReviewIssue as ScienceReviewIssue
 from hanzoai.cloud.models.science_review_out import ScienceReviewOut as ScienceReviewOut
+from hanzoai.cloud.models.science_rewards_out import ScienceRewardsOut as ScienceRewardsOut
 from hanzoai.cloud.models.science_run import ScienceRun as ScienceRun
 from hanzoai.cloud.models.science_run_anti_forgery_summary import ScienceRunAntiForgerySummary as ScienceRunAntiForgerySummary
 from hanzoai.cloud.models.science_run_dispatch import ScienceRunDispatch as ScienceRunDispatch
@@ -8729,10 +8915,12 @@ from hanzoai.cloud.models.science_trace_view import ScienceTraceView as ScienceT
 from hanzoai.cloud.models.science_trial import ScienceTrial as ScienceTrial
 from hanzoai.cloud.models.science_update_generation_in import ScienceUpdateGenerationIn as ScienceUpdateGenerationIn
 from hanzoai.cloud.models.science_updates_out import ScienceUpdatesOut as ScienceUpdatesOut
+from hanzoai.cloud.models.science_upsert_evolution_round_in import ScienceUpsertEvolutionRoundIn as ScienceUpsertEvolutionRoundIn
 from hanzoai.cloud.models.science_upsert_weight_audit_in import ScienceUpsertWeightAuditIn as ScienceUpsertWeightAuditIn
 from hanzoai.cloud.models.science_upstream_status import ScienceUpstreamStatus as ScienceUpstreamStatus
 from hanzoai.cloud.models.science_user_optin_req import ScienceUserOptinReq as ScienceUserOptinReq
 from hanzoai.cloud.models.science_user_optin_view import ScienceUserOptinView as ScienceUserOptinView
+from hanzoai.cloud.models.science_verifications_out import ScienceVerificationsOut as ScienceVerificationsOut
 from hanzoai.cloud.models.science_weight_audit import ScienceWeightAudit as ScienceWeightAudit
 from hanzoai.cloud.models.science_weight_audit_checks import ScienceWeightAuditChecks as ScienceWeightAuditChecks
 from hanzoai.cloud.models.science_weight_audit_out import ScienceWeightAuditOut as ScienceWeightAuditOut
@@ -8740,35 +8928,46 @@ from hanzoai.cloud.models.science_zip_spec import ScienceZIPSpec as ScienceZIPSp
 from hanzoai.cloud.models.science_zoo_ancestor_node import ScienceZooAncestorNode as ScienceZooAncestorNode
 from hanzoai.cloud.models.science_zoo_ancestors_out import ScienceZooAncestorsOut as ScienceZooAncestorsOut
 from hanzoai.cloud.models.science_zoo_base_model_ref import ScienceZooBaseModelRef as ScienceZooBaseModelRef
+from hanzoai.cloud.models.science_zoo_benchmark_summary import ScienceZooBenchmarkSummary as ScienceZooBenchmarkSummary
+from hanzoai.cloud.models.science_zoo_challenge import ScienceZooChallenge as ScienceZooChallenge
+from hanzoai.cloud.models.science_zoo_claim_entry import ScienceZooClaimEntry as ScienceZooClaimEntry
+from hanzoai.cloud.models.science_zoo_claims_out import ScienceZooClaimsOut as ScienceZooClaimsOut
+from hanzoai.cloud.models.science_zoo_contribution import ScienceZooContribution as ScienceZooContribution
 from hanzoai.cloud.models.science_zoo_dataset import ScienceZooDataset as ScienceZooDataset
 from hanzoai.cloud.models.science_zoo_descendant_node import ScienceZooDescendantNode as ScienceZooDescendantNode
 from hanzoai.cloud.models.science_zoo_descendants_out import ScienceZooDescendantsOut as ScienceZooDescendantsOut
+from hanzoai.cloud.models.science_zoo_evaluation import ScienceZooEvaluation as ScienceZooEvaluation
 from hanzoai.cloud.models.science_zoo_evolution_summary import ScienceZooEvolutionSummary as ScienceZooEvolutionSummary
+from hanzoai.cloud.models.science_zoo_experiment import ScienceZooExperiment as ScienceZooExperiment
 from hanzoai.cloud.models.science_zoo_family_governance import ScienceZooFamilyGovernance as ScienceZooFamilyGovernance
 from hanzoai.cloud.models.science_zoo_gpu_summary import ScienceZooGPUSummary as ScienceZooGPUSummary
 from hanzoai.cloud.models.science_zoo_gate_patch import ScienceZooGatePatch as ScienceZooGatePatch
-from hanzoai.cloud.models.science_zoo_gate_result import ScienceZooGateResult as ScienceZooGateResult
 from hanzoai.cloud.models.science_zoo_gate_spec import ScienceZooGateSpec as ScienceZooGateSpec
 from hanzoai.cloud.models.science_zoo_gate_update_in import ScienceZooGateUpdateIn as ScienceZooGateUpdateIn
 from hanzoai.cloud.models.science_zoo_gates_summary import ScienceZooGatesSummary as ScienceZooGatesSummary
 from hanzoai.cloud.models.science_zoo_generation_detail_out import ScienceZooGenerationDetailOut as ScienceZooGenerationDetailOut
-from hanzoai.cloud.models.science_zoo_generation_summary import ScienceZooGenerationSummary as ScienceZooGenerationSummary
 from hanzoai.cloud.models.science_zoo_generations_out import ScienceZooGenerationsOut as ScienceZooGenerationsOut
 from hanzoai.cloud.models.science_zoo_governance_contract import ScienceZooGovernanceContract as ScienceZooGovernanceContract
 from hanzoai.cloud.models.science_zoo_home_out import ScienceZooHomeOut as ScienceZooHomeOut
+from hanzoai.cloud.models.science_zoo_hypotheses_out import ScienceZooHypothesesOut as ScienceZooHypothesesOut
+from hanzoai.cloud.models.science_zoo_hypothesis import ScienceZooHypothesis as ScienceZooHypothesis
 from hanzoai.cloud.models.science_zoo_kpis import ScienceZooKPIs as ScienceZooKPIs
 from hanzoai.cloud.models.science_zoo_lineage_edge import ScienceZooLineageEdge as ScienceZooLineageEdge
 from hanzoai.cloud.models.science_zoo_lineage_policy import ScienceZooLineagePolicy as ScienceZooLineagePolicy
 from hanzoai.cloud.models.science_zoo_lineage_summary import ScienceZooLineageSummary as ScienceZooLineageSummary
 from hanzoai.cloud.models.science_zoo_measure import ScienceZooMeasure as ScienceZooMeasure
-from hanzoai.cloud.models.science_zoo_model import ScienceZooModel as ScienceZooModel
-from hanzoai.cloud.models.science_zoo_model_format import ScienceZooModelFormat as ScienceZooModelFormat
 from hanzoai.cloud.models.science_zoo_model_provenance import ScienceZooModelProvenance as ScienceZooModelProvenance
+from hanzoai.cloud.models.science_zoo_optimization import ScienceZooOptimization as ScienceZooOptimization
+from hanzoai.cloud.models.science_zoo_paper import ScienceZooPaper as ScienceZooPaper
 from hanzoai.cloud.models.science_zoo_publish_claim_in import ScienceZooPublishClaimIn as ScienceZooPublishClaimIn
 from hanzoai.cloud.models.science_zoo_publish_update_in import ScienceZooPublishUpdateIn as ScienceZooPublishUpdateIn
 from hanzoai.cloud.models.science_zoo_realtime import ScienceZooRealtime as ScienceZooRealtime
 from hanzoai.cloud.models.science_zoo_realtime_subjects import ScienceZooRealtimeSubjects as ScienceZooRealtimeSubjects
+from hanzoai.cloud.models.science_zoo_receipt import ScienceZooReceipt as ScienceZooReceipt
 from hanzoai.cloud.models.science_zoo_relation_counts import ScienceZooRelationCounts as ScienceZooRelationCounts
+from hanzoai.cloud.models.science_zoo_release_entry import ScienceZooReleaseEntry as ScienceZooReleaseEntry
+from hanzoai.cloud.models.science_zoo_replication import ScienceZooReplication as ScienceZooReplication
+from hanzoai.cloud.models.science_zoo_reward_entry import ScienceZooRewardEntry as ScienceZooRewardEntry
 from hanzoai.cloud.models.science_zoo_run import ScienceZooRun as ScienceZooRun
 from hanzoai.cloud.models.science_zoo_run_ref import ScienceZooRunRef as ScienceZooRunRef
 from hanzoai.cloud.models.science_zoo_runs_out import ScienceZooRunsOut as ScienceZooRunsOut
@@ -8779,6 +8978,7 @@ from hanzoai.cloud.models.science_zoo_specimen_weights import ScienceZooSpecimen
 from hanzoai.cloud.models.science_zoo_status_update_in import ScienceZooStatusUpdateIn as ScienceZooStatusUpdateIn
 from hanzoai.cloud.models.science_zoo_update_entry import ScienceZooUpdateEntry as ScienceZooUpdateEntry
 from hanzoai.cloud.models.science_zoo_update_post_in import ScienceZooUpdatePostIn as ScienceZooUpdatePostIn
+from hanzoai.cloud.models.science_zoo_verification import ScienceZooVerification as ScienceZooVerification
 from hanzoai.cloud.models.science_zoo_vote_urls import ScienceZooVoteURLs as ScienceZooVoteURLs
 from hanzoai.cloud.models.search_backend_status import SearchBackendStatus as SearchBackendStatus
 from hanzoai.cloud.models.search_catalog_page import SearchCatalogPage as SearchCatalogPage

@@ -28,6 +28,7 @@ class ScienceFormatVariant(BaseModel):
     """ # noqa: E501
     format: Optional[StrictStr] = None
     hf_repo: Optional[StrictStr] = None
+    hf_revision: Optional[StrictStr] = None
     hf_url: Optional[StrictStr] = None
     name: Optional[StrictStr] = None
     notes: Optional[StrictStr] = None
@@ -35,7 +36,7 @@ class ScienceFormatVariant(BaseModel):
     sha256_ready: Optional[StrictBool] = None
     size: Optional[StrictStr] = None
     status: Optional[StrictStr] = None
-    __properties: ClassVar[List[str]] = ["format", "hf_repo", "hf_url", "name", "notes", "precision", "sha256_ready", "size", "status"]
+    __properties: ClassVar[List[str]] = ["format", "hf_repo", "hf_revision", "hf_url", "name", "notes", "precision", "sha256_ready", "size", "status"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -90,6 +91,7 @@ class ScienceFormatVariant(BaseModel):
         _obj = cls.model_validate({
             "format": obj.get("format"),
             "hf_repo": obj.get("hf_repo"),
+            "hf_revision": obj.get("hf_revision"),
             "hf_url": obj.get("hf_url"),
             "name": obj.get("name"),
             "notes": obj.get("notes"),

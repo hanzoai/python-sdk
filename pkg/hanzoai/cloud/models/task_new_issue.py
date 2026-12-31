@@ -28,7 +28,7 @@ class TaskNewIssue(BaseModel):
     TaskNewIssue
     """ # noqa: E501
     description: Optional[StrictStr] = Field(default=None, description="Description becomes the issue body.")
-    key: Optional[StrictStr] = Field(default=None, description="Key is the board — the repository name, from the path. `owner/name`, or `github.com/owner/name`, names a repository on GitHub that no board on the forge stands for.")
+    key: Optional[StrictStr] = Field(default=None, description="Key is the board — the repository name, from the path. `owner/name`, or `github.com/owner/name`, names a repository on GitHub that no board on Hanzo Factory stands for.")
     priority: Optional[StrictStr] = Field(default=None, description="Priority is one of none, urgent, high, medium or low.")
     reply: Optional[TaskReply] = Field(default=None, description="Reply is the conversation the issue was asked for in. A chat turn writes its own thread here, over anything else (apps/agents replyto.go); it is not a value to choose. The issue is bound to it, and what happens to the issue next — comments, closing, who holds it, a pull request that closes it — is said there.")
     status: Optional[StrictStr] = Field(default=None, description="Status is the board column to open into: backlog, todo, in_progress, done or canceled. Empty opens into backlog.")

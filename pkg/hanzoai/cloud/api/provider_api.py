@@ -19,8 +19,8 @@ from typing_extensions import Annotated
 from pydantic import Field, StrictBool, StrictInt, StrictStr
 from typing import Any, Dict, Optional
 from typing_extensions import Annotated
-from hanzoai.cloud.models.forge_job import ForgeJob
-from hanzoai.cloud.models.forge_launched import ForgeLaunched
+from hanzoai.cloud.models.factory_job import FactoryJob
+from hanzoai.cloud.models.factory_launched import FactoryLaunched
 from hanzoai.cloud.models.provider_authorize_out import ProviderAuthorizeOut
 from hanzoai.cloud.models.provider_connect_in import ProviderConnectIn
 from hanzoai.cloud.models.provider_connect_out import ProviderConnectOut
@@ -18398,9 +18398,9 @@ class ProviderApi:
 
 
     @validate_call
-    def post_provider_forge_webhook(
+    def post_provider_factory_webhook(
         self,
-        forge_job: Optional[ForgeJob] = None,
+        factory_job: Optional[FactoryJob] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -18413,13 +18413,13 @@ class ProviderApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ForgeLaunched:
-        """Forge workflow_job webhook
+    ) -> FactoryLaunched:
+        """Factory workflow_job webhook
 
-        Receives Hanzo Factory's workflow_job delivery. The signature over the raw body is checked against the secret at KMS forge.WebhookRef before anything is decoded; a queued job becomes one ephemeral runner Job on the cluster, started for exactly that job: its runner takes that job and no other, under its org's own runner credential, which only the pod's broker holds. A job of a pull request, of any action, also writes what its commit's runs say to GitHub as the commit status hanzo/ci. Every other action is answered 200 and ignored.
+        Receives Hanzo Factory's workflow_job delivery. The signature over the raw body is checked against the secret at KMS factory.WebhookRef before anything is decoded; a queued job becomes one ephemeral runner Job on the cluster, started for exactly that job: its runner takes that job and no other, under its org's own runner credential, which only the pod's broker holds. A job of a pull request, of any action, also writes what its commit's runs say to GitHub as the commit status hanzo/ci. Every other action is answered 200 and ignored.
 
-        :param forge_job:
-        :type forge_job: ForgeJob
+        :param factory_job:
+        :type factory_job: FactoryJob
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -18442,8 +18442,8 @@ class ProviderApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._post_provider_forge_webhook_serialize(
-            forge_job=forge_job,
+        _param = self._post_provider_factory_webhook_serialize(
+            factory_job=factory_job,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -18451,7 +18451,7 @@ class ProviderApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '2XX': "ForgeLaunched",
+            '2XX': "FactoryLaunched",
         }
         response_data = self.api_client.call_api(
             *_param,
@@ -18465,9 +18465,9 @@ class ProviderApi:
 
 
     @validate_call
-    def post_provider_forge_webhook_with_http_info(
+    def post_provider_factory_webhook_with_http_info(
         self,
-        forge_job: Optional[ForgeJob] = None,
+        factory_job: Optional[FactoryJob] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -18480,13 +18480,13 @@ class ProviderApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[ForgeLaunched]:
-        """Forge workflow_job webhook
+    ) -> ApiResponse[FactoryLaunched]:
+        """Factory workflow_job webhook
 
-        Receives Hanzo Factory's workflow_job delivery. The signature over the raw body is checked against the secret at KMS forge.WebhookRef before anything is decoded; a queued job becomes one ephemeral runner Job on the cluster, started for exactly that job: its runner takes that job and no other, under its org's own runner credential, which only the pod's broker holds. A job of a pull request, of any action, also writes what its commit's runs say to GitHub as the commit status hanzo/ci. Every other action is answered 200 and ignored.
+        Receives Hanzo Factory's workflow_job delivery. The signature over the raw body is checked against the secret at KMS factory.WebhookRef before anything is decoded; a queued job becomes one ephemeral runner Job on the cluster, started for exactly that job: its runner takes that job and no other, under its org's own runner credential, which only the pod's broker holds. A job of a pull request, of any action, also writes what its commit's runs say to GitHub as the commit status hanzo/ci. Every other action is answered 200 and ignored.
 
-        :param forge_job:
-        :type forge_job: ForgeJob
+        :param factory_job:
+        :type factory_job: FactoryJob
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -18509,8 +18509,8 @@ class ProviderApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._post_provider_forge_webhook_serialize(
-            forge_job=forge_job,
+        _param = self._post_provider_factory_webhook_serialize(
+            factory_job=factory_job,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -18518,7 +18518,7 @@ class ProviderApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '2XX': "ForgeLaunched",
+            '2XX': "FactoryLaunched",
         }
         response_data = self.api_client.call_api(
             *_param,
@@ -18532,9 +18532,9 @@ class ProviderApi:
 
 
     @validate_call
-    def post_provider_forge_webhook_without_preload_content(
+    def post_provider_factory_webhook_without_preload_content(
         self,
-        forge_job: Optional[ForgeJob] = None,
+        factory_job: Optional[FactoryJob] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -18548,12 +18548,12 @@ class ProviderApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Forge workflow_job webhook
+        """Factory workflow_job webhook
 
-        Receives Hanzo Factory's workflow_job delivery. The signature over the raw body is checked against the secret at KMS forge.WebhookRef before anything is decoded; a queued job becomes one ephemeral runner Job on the cluster, started for exactly that job: its runner takes that job and no other, under its org's own runner credential, which only the pod's broker holds. A job of a pull request, of any action, also writes what its commit's runs say to GitHub as the commit status hanzo/ci. Every other action is answered 200 and ignored.
+        Receives Hanzo Factory's workflow_job delivery. The signature over the raw body is checked against the secret at KMS factory.WebhookRef before anything is decoded; a queued job becomes one ephemeral runner Job on the cluster, started for exactly that job: its runner takes that job and no other, under its org's own runner credential, which only the pod's broker holds. A job of a pull request, of any action, also writes what its commit's runs say to GitHub as the commit status hanzo/ci. Every other action is answered 200 and ignored.
 
-        :param forge_job:
-        :type forge_job: ForgeJob
+        :param factory_job:
+        :type factory_job: FactoryJob
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -18576,8 +18576,8 @@ class ProviderApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._post_provider_forge_webhook_serialize(
-            forge_job=forge_job,
+        _param = self._post_provider_factory_webhook_serialize(
+            factory_job=factory_job,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -18585,7 +18585,7 @@ class ProviderApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '2XX': "ForgeLaunched",
+            '2XX': "FactoryLaunched",
         }
         response_data = self.api_client.call_api(
             *_param,
@@ -18594,9 +18594,9 @@ class ProviderApi:
         return response_data.response
 
 
-    def _post_provider_forge_webhook_serialize(
+    def _post_provider_factory_webhook_serialize(
         self,
-        forge_job,
+        factory_job,
         _request_auth,
         _content_type,
         _headers,
@@ -18622,8 +18622,8 @@ class ProviderApi:
         # process the header parameters
         # process the form parameters
         # process the body parameter
-        if forge_job is not None:
-            _body_params = forge_job
+        if factory_job is not None:
+            _body_params = factory_job
 
 
         # set the HTTP header `Accept`
@@ -18655,7 +18655,7 @@ class ProviderApi:
 
         return self.api_client.param_serialize(
             method='POST',
-            resource_path='/v1/provider/forge/webhook',
+            resource_path='/v1/provider/factory/webhook',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
@@ -22869,7 +22869,7 @@ class ProviderApi:
     ) -> None:
         """GitLab webhook
 
-        The address GitLab delivers Merge Request, Issue, Note, and Push hooks to. Each verified delivery is handed to the automations engine as a verified `gitlab` trigger (skipping bot actors to prevent automation loops), enabling unified tri-forge (Factory, GitHub, GitLab) triage into Hanzo Inbox.  Authentication is the secret token GitLab echoes in `X-Gitlab-Token`, verified fail-closed in constant time against the organization's KMS secret (with `GITLAB_WEBHOOK_SECRET` fallback for group/system hooks). Missing or invalid tokens are refused with 401; unknown organizations and unsupported event kinds answer a benign 200 so GitLab does not retry-storm.  The caller here is the PLATFORM, not a Hanzo tenant, so there is no bearer and no principal. The signature check IS the authentication, and it fails closed. The tenant is never read from the payload either: it is resolved from the verified platform identifier through the connection map, so an event from a workspace nobody connected does nothing. Refusals are written with their own status rather than being flattened to a 500, so a rejected signature reads as 401 and a malformed body as 400.
+        The address GitLab delivers Merge Request, Issue, Note, and Push hooks to. Each verified delivery is handed to the automations engine as a verified `gitlab` trigger (skipping bot actors to prevent automation loops), enabling unified tri-provider (Factory, GitHub, GitLab) triage into Hanzo Inbox.  Authentication is the secret token GitLab echoes in `X-Gitlab-Token`, verified fail-closed in constant time against the organization's KMS secret (with `GITLAB_WEBHOOK_SECRET` fallback for group/system hooks). Missing or invalid tokens are refused with 401; unknown organizations and unsupported event kinds answer a benign 200 so GitLab does not retry-storm.  The caller here is the PLATFORM, not a Hanzo tenant, so there is no bearer and no principal. The signature check IS the authentication, and it fails closed. The tenant is never read from the payload either: it is resolved from the verified platform identifier through the connection map, so an event from a workspace nobody connected does nothing. Refusals are written with their own status rather than being flattened to a 500, so a rejected signature reads as 401 and a malformed body as 400.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -22931,7 +22931,7 @@ class ProviderApi:
     ) -> ApiResponse[None]:
         """GitLab webhook
 
-        The address GitLab delivers Merge Request, Issue, Note, and Push hooks to. Each verified delivery is handed to the automations engine as a verified `gitlab` trigger (skipping bot actors to prevent automation loops), enabling unified tri-forge (Factory, GitHub, GitLab) triage into Hanzo Inbox.  Authentication is the secret token GitLab echoes in `X-Gitlab-Token`, verified fail-closed in constant time against the organization's KMS secret (with `GITLAB_WEBHOOK_SECRET` fallback for group/system hooks). Missing or invalid tokens are refused with 401; unknown organizations and unsupported event kinds answer a benign 200 so GitLab does not retry-storm.  The caller here is the PLATFORM, not a Hanzo tenant, so there is no bearer and no principal. The signature check IS the authentication, and it fails closed. The tenant is never read from the payload either: it is resolved from the verified platform identifier through the connection map, so an event from a workspace nobody connected does nothing. Refusals are written with their own status rather than being flattened to a 500, so a rejected signature reads as 401 and a malformed body as 400.
+        The address GitLab delivers Merge Request, Issue, Note, and Push hooks to. Each verified delivery is handed to the automations engine as a verified `gitlab` trigger (skipping bot actors to prevent automation loops), enabling unified tri-provider (Factory, GitHub, GitLab) triage into Hanzo Inbox.  Authentication is the secret token GitLab echoes in `X-Gitlab-Token`, verified fail-closed in constant time against the organization's KMS secret (with `GITLAB_WEBHOOK_SECRET` fallback for group/system hooks). Missing or invalid tokens are refused with 401; unknown organizations and unsupported event kinds answer a benign 200 so GitLab does not retry-storm.  The caller here is the PLATFORM, not a Hanzo tenant, so there is no bearer and no principal. The signature check IS the authentication, and it fails closed. The tenant is never read from the payload either: it is resolved from the verified platform identifier through the connection map, so an event from a workspace nobody connected does nothing. Refusals are written with their own status rather than being flattened to a 500, so a rejected signature reads as 401 and a malformed body as 400.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -22993,7 +22993,7 @@ class ProviderApi:
     ) -> RESTResponseType:
         """GitLab webhook
 
-        The address GitLab delivers Merge Request, Issue, Note, and Push hooks to. Each verified delivery is handed to the automations engine as a verified `gitlab` trigger (skipping bot actors to prevent automation loops), enabling unified tri-forge (Factory, GitHub, GitLab) triage into Hanzo Inbox.  Authentication is the secret token GitLab echoes in `X-Gitlab-Token`, verified fail-closed in constant time against the organization's KMS secret (with `GITLAB_WEBHOOK_SECRET` fallback for group/system hooks). Missing or invalid tokens are refused with 401; unknown organizations and unsupported event kinds answer a benign 200 so GitLab does not retry-storm.  The caller here is the PLATFORM, not a Hanzo tenant, so there is no bearer and no principal. The signature check IS the authentication, and it fails closed. The tenant is never read from the payload either: it is resolved from the verified platform identifier through the connection map, so an event from a workspace nobody connected does nothing. Refusals are written with their own status rather than being flattened to a 500, so a rejected signature reads as 401 and a malformed body as 400.
+        The address GitLab delivers Merge Request, Issue, Note, and Push hooks to. Each verified delivery is handed to the automations engine as a verified `gitlab` trigger (skipping bot actors to prevent automation loops), enabling unified tri-provider (Factory, GitHub, GitLab) triage into Hanzo Inbox.  Authentication is the secret token GitLab echoes in `X-Gitlab-Token`, verified fail-closed in constant time against the organization's KMS secret (with `GITLAB_WEBHOOK_SECRET` fallback for group/system hooks). Missing or invalid tokens are refused with 401; unknown organizations and unsupported event kinds answer a benign 200 so GitLab does not retry-storm.  The caller here is the PLATFORM, not a Hanzo tenant, so there is no bearer and no principal. The signature check IS the authentication, and it fails closed. The tenant is never read from the payload either: it is resolved from the verified platform identifier through the connection map, so an event from a workspace nobody connected does nothing. Refusals are written with their own status rather than being flattened to a 500, so a rejected signature reads as 401 and a malformed body as 400.
 
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request

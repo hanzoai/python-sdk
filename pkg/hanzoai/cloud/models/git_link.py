@@ -29,7 +29,7 @@ class GitLink(BaseModel):
     clone_url: Optional[StrictStr] = Field(default=None, description="CloneURL is the address its history is fetched from and pushed to.", alias="cloneUrl")
     name: Optional[StrictStr] = Field(default=None, description="Name is the repository's name on its provider.")
     owner: Optional[StrictStr] = Field(default=None, description="Owner is the account the repository belongs to on its provider.")
-    provider: Optional[StrictStr] = Field(default=None, description="Provider is \"github\", \"forge\" (git.hanzo.ai, Hanzo's own), or \"git\" for any other host.")
+    provider: Optional[StrictStr] = Field(default=None, description="Provider is \"github\", \"factory\" (git.hanzo.ai, Hanzo's own), or \"git\" for any other host.")
     __properties: ClassVar[List[str]] = ["cloneUrl", "name", "owner", "provider"]
 
     model_config = ConfigDict(

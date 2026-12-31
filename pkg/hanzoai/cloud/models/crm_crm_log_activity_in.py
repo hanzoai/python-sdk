@@ -33,7 +33,7 @@ class CrmCrmLogActivityIn(BaseModel):
     company_id: Optional[StrictStr] = Field(default=None, description="CompanyID links the activity to a company record.")
     data: Optional[Any] = None
     direction: Optional[StrictStr] = Field(default=None, description="Direction is optional: \"in\" for inbound or \"out\" for outbound.")
-    kind: Optional[StrictStr] = Field(default=None, description="Kind is the activity kind (call, meeting, note, email, task, sms, whatsapp, chat, form, order, booking, system).")
+    kind: Optional[StrictStr] = Field(default=None, description="Kind is the activity kind (call, meeting, note, email, task, sms, whatsapp, chat, form, order, booking, system, dm, pr, social, insight).")
     opportunity_id: Optional[StrictStr] = Field(default=None, description="OpportunityID links the activity to an opportunity record.")
     person_id: Optional[StrictStr] = Field(default=None, description="PersonID links the activity to a person record.")
     snippet: Optional[StrictStr] = Field(default=None, description="Snippet is a short plain-text summary (derived from body when omitted).")

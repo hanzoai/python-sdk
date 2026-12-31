@@ -28,7 +28,7 @@ class SyncEndpointReq(BaseModel):
     """ # noqa: E501
     connector: Optional[StrictStr] = Field(default=None, description="Connector names the stored credential to reach this endpoint with.")
     locator: Optional[StrictStr] = Field(default=None, description="Locator addresses the resource. For a git source it is the https clone URL on the provider's own host, with no embedded credentials; for a native target it is the repository name.")
-    provider: Optional[StrictStr] = Field(default=None, description="Provider is the platform: github, gitlab, forge, or hanzo-git; a target defaults to the native Hanzo Factory / Hanzo Git plane.")
+    provider: Optional[StrictStr] = Field(default=None, description="Provider is the platform: github, gitlab, factory, or hanzo-git; a target defaults to the native Hanzo Factory / Hanzo Git plane.")
     __properties: ClassVar[List[str]] = ["connector", "locator", "provider"]
 
     model_config = ConfigDict(

@@ -29,7 +29,7 @@ class ProvisioningProvisionedSummary(BaseModel):
     created_at: Optional[StrictInt] = Field(default=None, description="CreatedAt is when the resource was provisioned, in unix seconds.", alias="createdAt")
     host: Optional[StrictStr] = Field(default=None, description="Host is the address that actually routes to this resource — a dedicated instance's own in-cluster Service, or the public gateway for a shared one. Never the internal admin address of a shared backend.")
     id: Optional[StrictStr] = Field(default=None, description="ID is the resource's server-minted handle, \"rs_\"-prefixed.")
-    kind: Optional[StrictStr] = Field(default=None, description="Kind is the product: sql, vector, datastore, kv, search, s3 or docdb.")
+    kind: Optional[StrictStr] = Field(default=None, description="Kind is sql, kv, datastore, vector, search, or s3.")
     name: Optional[StrictStr] = Field(default=None, description="Name is the org-unique slug the caller provisioned the resource under.")
     port: Optional[StrictInt] = Field(default=None, description="Port is the port a client connects to on Host.")
     status: Optional[StrictStr] = Field(default=None, description="Status is \"ready\", or \"provisioning\" while a dedicated instance is still being materialized by the operator.")

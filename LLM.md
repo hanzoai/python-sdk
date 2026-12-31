@@ -35,8 +35,8 @@ the two that did, failed.
 regenerate, bump, tag, then push `HEAD:main` and `refs/tags/v<next>` in one push.
 `actions/checkout` leaves an `http.<host>.extraheader` behind, that config is
 multi-valued, and the server honours the first `Authorization` it reads, so the
-push travelled as the forge's own Actions user (uid **-2**) rather than as
-`FORGE_TOKEN`. The forge starts no run for a ref that user pushed — loop
+push travelled as the Factory's own Actions user (uid **-2**) rather than as
+`FACTORY_TOKEN`. The Factory starts no run for a ref that user pushed — loop
 prevention, working as designed. So the tag was on the remote, `publish-pypi.yml`
 was in the tree at that commit, its `push: tags:` matched it, and there was no
 event to match: v3.2.3, v3.2.4, v3.2.6, v3.2.7, v3.2.8 and v3.2.10 have zero runs

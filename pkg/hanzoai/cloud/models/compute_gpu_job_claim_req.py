@@ -33,8 +33,10 @@ class ComputeGpuJobClaimReq(BaseModel):
     lease_seconds: Optional[StrictInt] = Field(default=None, description="LeaseSeconds bounds the initial exclusive claim lease duration in seconds (default 120, min 10, max 3600).")
     reservation_id: Optional[StrictStr] = Field(default=None, description="ReservationID authorizes execution on a device held under an active exclusive reservation.")
     run_id: Optional[StrictStr] = Field(default=None, description="RunID optionally identifies the workflow run execution; defaults to ID when omitted.")
+    sandbox: Optional[StrictStr] = Field(default=None, description="Sandbox optionally declares the claiming worker's isolation runtime (e.g. \"hanzo-vm\").")
+    trust_plane: Optional[StrictStr] = Field(default=None, description="TrustPlane optionally declares the claiming worker's trust plane (\"corp-private\" or \"community-oss\"); Plane-1 workers are rejected fail-closed on corp-private GPU queues.")
     worker_id: Optional[StrictStr] = Field(default=None, description="WorkerID identifies the claiming compute worker node; defaults to the authenticated principal when omitted.")
-    __properties: ClassVar[List[str]] = ["device_fencing_token", "device_id", "id", "idempotency_key", "lease_seconds", "reservation_id", "run_id", "worker_id"]
+    __properties: ClassVar[List[str]] = ["device_fencing_token", "device_id", "id", "idempotency_key", "lease_seconds", "reservation_id", "run_id", "sandbox", "trust_plane", "worker_id"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -94,6 +96,8 @@ class ComputeGpuJobClaimReq(BaseModel):
             "lease_seconds": obj.get("lease_seconds"),
             "reservation_id": obj.get("reservation_id"),
             "run_id": obj.get("run_id"),
+            "sandbox": obj.get("sandbox"),
+            "trust_plane": obj.get("trust_plane"),
             "worker_id": obj.get("worker_id")
         })
         return _obj

@@ -43,7 +43,7 @@ class GitActivityOut(BaseModel):
     ours_daily: Optional[Dict[str, StrictInt]] = Field(default=None, description="OursDaily is the estate's own commits per UTC day.", alias="oursDaily")
     read: Optional[StrictStr] = Field(default=None, description="Read is when the index wrote this, RFC 3339 UTC.")
     repos: Optional[GitActivityPage] = Field(default=None, description="Repos is the page of public repositories asked for.")
-    source: Optional[StrictStr] = Field(default=None, description="Source names what was read: \"forge\", its repositories and database.")
+    source: Optional[StrictStr] = Field(default=None, description="Source names what was read: \"factory\", its repositories and database.")
     totals: Optional[GitActivityTotals] = Field(default=None, description="Totals is the whole estate.")
     unread: Optional[StrictInt] = Field(default=None, description="Unread is how many such repositories there are.")
     window: Optional[GitActivityWindow] = Field(default=None, description="Window is the span counted.")

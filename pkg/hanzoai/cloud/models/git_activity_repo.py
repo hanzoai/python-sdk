@@ -29,7 +29,7 @@ class GitActivityRepo(BaseModel):
     active30: Optional[StrictBool] = Field(default=None, description="Active30 is whether it has a commit in the last 30 days.")
     commits: Optional[StrictInt] = Field(default=None, description="Commits is its distinct commits in the window.")
     description: Optional[StrictStr] = Field(default=None, description="Description is the repository's own.")
-    forge: Optional[StrictStr] = Field(default=None, description="Forge is its page on Hanzo Factory.")
+    factory: Optional[StrictStr] = Field(default=None, description="Factory is its page on Hanzo Factory.")
     fork: Optional[StrictBool] = Field(default=None, description="Fork is whether GitHub calls it a fork.")
     github: Optional[StrictStr] = Field(default=None, description="GitHub is its page on GitHub when GitHub publishes it.")
     group: Optional[StrictStr] = Field(default=None, description="Group is the group that owns the org.")
@@ -41,7 +41,7 @@ class GitActivityRepo(BaseModel):
     ours: Optional[StrictInt] = Field(default=None, description="Ours is how many of those the estate's people authored.")
     repo: Optional[StrictStr] = Field(default=None, description="Repo is org/name.")
     stars: Optional[StrictInt] = Field(default=None, description="Stars is its stars on Hanzo Factory.")
-    __properties: ClassVar[List[str]] = ["active30", "commits", "description", "forge", "fork", "github", "group", "last", "merges", "mirror", "months", "org", "ours", "repo", "stars"]
+    __properties: ClassVar[List[str]] = ["active30", "commits", "description", "factory", "fork", "github", "group", "last", "merges", "mirror", "months", "org", "ours", "repo", "stars"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -97,7 +97,7 @@ class GitActivityRepo(BaseModel):
             "active30": obj.get("active30"),
             "commits": obj.get("commits"),
             "description": obj.get("description"),
-            "forge": obj.get("forge"),
+            "factory": obj.get("factory"),
             "fork": obj.get("fork"),
             "github": obj.get("github"),
             "group": obj.get("group"),

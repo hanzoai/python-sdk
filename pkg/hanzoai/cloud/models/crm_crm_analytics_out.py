@@ -20,9 +20,11 @@ import json
 from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt
 from typing import Any, ClassVar, Dict, List, Optional, Union
 from hanzoai.cloud.models.crm_crm_channel_metric import CrmCrmChannelMetric
+from hanzoai.cloud.models.crm_crm_commerce_summary import CrmCrmCommerceSummary
 from hanzoai.cloud.models.crm_crm_outreach_funnel import CrmCrmOutreachFunnel
 from hanzoai.cloud.models.crm_crm_pipeline_summary import CrmCrmPipelineSummary
 from hanzoai.cloud.models.crm_crm_task_metrics import CrmCrmTaskMetrics
+from hanzoai.cloud.models.crm_crm_warehouse_summary import CrmCrmWarehouseSummary
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -33,6 +35,7 @@ class CrmCrmAnalyticsOut(BaseModel):
     activities_count: Optional[StrictInt] = Field(default=None, description="ActivitiesCount is the total number of outreach and timeline activities across all channels.")
     candidates_count: Optional[StrictInt] = Field(default=None, description="CandidatesCount is the total number of hiring candidates in the organization's CRM.")
     channels: Optional[List[CrmCrmChannelMetric]] = Field(default=None, description="Channels breaks down recorded activities across every active outreach channel.")
+    commerce: Optional[CrmCrmCommerceSummary] = Field(default=None, description="Commerce summarizes customer LTV, orders, refunds, store credit, and RFM segmentation.")
     companies_count: Optional[StrictInt] = Field(default=None, description="CompaniesCount is the total number of companies in the organization's CRM.")
     inbound_count: Optional[StrictInt] = Field(default=None, description="InboundCount is the total number of inbound replies and form/order events (direction=\"in\").")
     opportunities_count: Optional[StrictInt] = Field(default=None, description="OpportunitiesCount is the total number of opportunities across included pipelines.")
@@ -40,8 +43,9 @@ class CrmCrmAnalyticsOut(BaseModel):
     people_count: Optional[StrictInt] = Field(default=None, description="PeopleCount is the total number of people in the organization's CRM.")
     pipelines: Optional[List[CrmCrmPipelineSummary]] = Field(default=None, description="Pipelines breaks down deal count, dollar amount, and win rate per pipeline and stage.")
     tasks: Optional[CrmCrmTaskMetrics] = Field(default=None, description="Tasks summarizes open, overdue, and completed tasks.")
+    warehouse: Optional[CrmCrmWarehouseSummary] = Field(default=None, description="Warehouse summarizes Insights and commerce metrics queried from Hanzo Datastore when configured.")
     win_rate: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="WinRate is the overall closed win rate across included pipelines.")
-    __properties: ClassVar[List[str]] = ["activities_count", "candidates_count", "channels", "companies_count", "inbound_count", "opportunities_count", "outreach", "people_count", "pipelines", "tasks", "win_rate"]
+    __properties: ClassVar[List[str]] = ["activities_count", "candidates_count", "channels", "commerce", "companies_count", "inbound_count", "opportunities_count", "outreach", "people_count", "pipelines", "tasks", "warehouse", "win_rate"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -89,6 +93,9 @@ class CrmCrmAnalyticsOut(BaseModel):
                 if _item_channels:
                     _items.append(_item_channels.to_dict())
             _dict['channels'] = _items
+        # override the default output from pydantic by calling `to_dict()` of commerce
+        if self.commerce:
+            _dict['commerce'] = self.commerce.to_dict()
         # override the default output from pydantic by calling `to_dict()` of outreach
         if self.outreach:
             _dict['outreach'] = self.outreach.to_dict()
@@ -102,6 +109,9 @@ class CrmCrmAnalyticsOut(BaseModel):
         # override the default output from pydantic by calling `to_dict()` of tasks
         if self.tasks:
             _dict['tasks'] = self.tasks.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of warehouse
+        if self.warehouse:
+            _dict['warehouse'] = self.warehouse.to_dict()
         return _dict
 
     @classmethod
@@ -117,6 +127,7 @@ class CrmCrmAnalyticsOut(BaseModel):
             "activities_count": obj.get("activities_count"),
             "candidates_count": obj.get("candidates_count"),
             "channels": [CrmCrmChannelMetric.from_dict(_item) for _item in obj["channels"]] if obj.get("channels") is not None else None,
+            "commerce": CrmCrmCommerceSummary.from_dict(obj["commerce"]) if obj.get("commerce") is not None else None,
             "companies_count": obj.get("companies_count"),
             "inbound_count": obj.get("inbound_count"),
             "opportunities_count": obj.get("opportunities_count"),
@@ -124,6 +135,7 @@ class CrmCrmAnalyticsOut(BaseModel):
             "people_count": obj.get("people_count"),
             "pipelines": [CrmCrmPipelineSummary.from_dict(_item) for _item in obj["pipelines"]] if obj.get("pipelines") is not None else None,
             "tasks": CrmCrmTaskMetrics.from_dict(obj["tasks"]) if obj.get("tasks") is not None else None,
+            "warehouse": CrmCrmWarehouseSummary.from_dict(obj["warehouse"]) if obj.get("warehouse") is not None else None,
             "win_rate": obj.get("win_rate")
         })
         return _obj

@@ -35,7 +35,7 @@ class CiRunCompletedReceipt(BaseModel):
     last_error: Optional[StrictStr] = Field(default=None, description="LastError records the most recent transient delivery error when DeliveryState is pending.", alias="lastError")
     matched_flows: Optional[StrictInt] = Field(default=None, description="MatchedFlows is how many downstream automation workflows were triggered.", alias="matchedFlows")
     org: Optional[StrictStr] = Field(default=None, description="Org is the IAM org whose durable automation plane received the event.")
-    provenance: Optional[StrictStr] = Field(default=None, description="Provenance records how the event was authenticated (webhook:hmac, poller:forge, or principal:<id>).")
+    provenance: Optional[StrictStr] = Field(default=None, description="Provenance records how the event was authenticated (webhook:hmac, poller:factory, or principal:<id>).")
     repo: Optional[StrictStr] = Field(default=None, description="Repo is the full repository slug (\"owner/name\").")
     run_id: Optional[StrictInt] = Field(default=None, description="RunID is Hanzo Factory workflow run identifier.", alias="runId")
     sha: Optional[StrictStr] = Field(default=None, description="SHA is the commit SHA.")

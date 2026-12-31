@@ -34,7 +34,7 @@ class CdVersion(BaseModel):
     pinned: Optional[StrictBool] = Field(default=None, description="Pinned is whether the service's current release declares it.")
     run: Optional[StrictInt] = Field(default=None, description="Run is the newest run on the commit, by its id on Hanzo Factory, as `hanzo git runs get` takes it with the repository.")
     smoked: Optional[List[StrictStr]] = Field(default=None, description="Smoked are the image digests the pipeline booted and recorded at the version's commit (refs/tags/smoked/sha256-<digest>). Empty means no image of it was ever proven to boot, so nothing may pin it.")
-    state: Optional[StrictStr] = Field(default=None, description="State answers \"is this commit green?\": passed, failed, running, queued or none, over the latest attempt of each workflow on it. A superseded attempt counts only for a job of it that ran and did not pass (forge.Speaks): it can fail the commit, never pass it.")
+    state: Optional[StrictStr] = Field(default=None, description="State answers \"is this commit green?\": passed, failed, running, queued or none, over the latest attempt of each workflow on it. A superseded attempt counts only for a job of it that ran and did not pass (factory.Speaks): it can fail the commit, never pass it.")
     tag: Optional[StrictStr] = Field(default=None, description="Tag is the version, such as v8.5.1131.")
     url: Optional[StrictStr] = Field(default=None, description="URL is that run's page on Hanzo Factory.")
     __properties: ClassVar[List[str]] = ["commit", "failed", "live", "number", "pinned", "run", "smoked", "state", "tag", "url"]

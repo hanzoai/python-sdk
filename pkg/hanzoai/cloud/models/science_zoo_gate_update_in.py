@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, StrictStr
+from pydantic import BaseModel, ConfigDict, StrictBool, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from hanzoai.cloud.models.science_zoo_gate_patch import ScienceZooGatePatch
 from typing import Optional, Set
@@ -27,6 +27,8 @@ class ScienceZooGateUpdateIn(BaseModel):
     """
     ScienceZooGateUpdateIn
     """ # noqa: E501
+    artifact_revision: Optional[StrictStr] = None
+    certified: Optional[StrictBool] = None
     checkpoint_sha256: Optional[StrictStr] = None
     format: Optional[StrictStr] = None
     gate_binary: Optional[StrictStr] = None
@@ -37,7 +39,7 @@ class ScienceZooGateUpdateIn(BaseModel):
     label: Optional[StrictStr] = None
     note: Optional[StrictStr] = None
     role: Optional[StrictStr] = None
-    __properties: ClassVar[List[str]] = ["checkpoint_sha256", "format", "gate_binary", "gates", "hardware_class", "hf_repo", "id", "label", "note", "role"]
+    __properties: ClassVar[List[str]] = ["artifact_revision", "certified", "checkpoint_sha256", "format", "gate_binary", "gates", "hardware_class", "hf_repo", "id", "label", "note", "role"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -97,6 +99,8 @@ class ScienceZooGateUpdateIn(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
+            "artifact_revision": obj.get("artifact_revision"),
+            "certified": obj.get("certified"),
             "checkpoint_sha256": obj.get("checkpoint_sha256"),
             "format": obj.get("format"),
             "gate_binary": obj.get("gate_binary"),

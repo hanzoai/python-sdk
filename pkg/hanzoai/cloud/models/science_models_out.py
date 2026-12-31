@@ -19,7 +19,6 @@ import json
 
 from pydantic import BaseModel, ConfigDict, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
-from hanzoai.cloud.models.science_zoo_model import ScienceZooModel
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -28,7 +27,7 @@ class ScienceModelsOut(BaseModel):
     ScienceModelsOut
     """ # noqa: E501
     by_family: Optional[Dict[str, StrictInt]] = None
-    data: Optional[List[ScienceZooModel]] = None
+    data: Optional[List[Any]] = None
     total: Optional[StrictInt] = None
     visibility: Optional[StrictStr] = None
     __properties: ClassVar[List[str]] = ["by_family", "data", "total", "visibility"]
@@ -72,13 +71,6 @@ class ScienceModelsOut(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
-        # override the default output from pydantic by calling `to_dict()` of each item in data (list)
-        _items = []
-        if self.data:
-            for _item_data in self.data:
-                if _item_data:
-                    _items.append(_item_data.to_dict())
-            _dict['data'] = _items
         return _dict
 
     @classmethod
@@ -92,7 +84,7 @@ class ScienceModelsOut(BaseModel):
 
         _obj = cls.model_validate({
             "by_family": obj.get("by_family"),
-            "data": [ScienceZooModel.from_dict(_item) for _item in obj["data"]] if obj.get("data") is not None else None,
+            "data": obj.get("data"),
             "total": obj.get("total"),
             "visibility": obj.get("visibility")
         })

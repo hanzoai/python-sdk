@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional, Union
 from typing import Optional, Set
 from typing_extensions import Self
@@ -26,12 +26,15 @@ class ScienceZooGatePatch(BaseModel):
     """
     ScienceZooGatePatch
     """ # noqa: E501
+    artifact_revision: Optional[StrictStr] = None
+    certified: Optional[StrictBool] = None
     detail: Optional[StrictStr] = None
     gate: Optional[StrictStr] = None
+    measured_sha256: Optional[StrictStr] = None
     receipt_ref: Optional[StrictStr] = None
     score: Optional[Union[StrictFloat, StrictInt]] = None
     status: Optional[StrictStr] = Field(default=None, description="pass | fail | running | pending | blocked")
-    __properties: ClassVar[List[str]] = ["detail", "gate", "receipt_ref", "score", "status"]
+    __properties: ClassVar[List[str]] = ["artifact_revision", "certified", "detail", "gate", "measured_sha256", "receipt_ref", "score", "status"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -84,8 +87,11 @@ class ScienceZooGatePatch(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
+            "artifact_revision": obj.get("artifact_revision"),
+            "certified": obj.get("certified"),
             "detail": obj.get("detail"),
             "gate": obj.get("gate"),
+            "measured_sha256": obj.get("measured_sha256"),
             "receipt_ref": obj.get("receipt_ref"),
             "score": obj.get("score"),
             "status": obj.get("status")

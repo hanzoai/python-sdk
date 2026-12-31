@@ -19,7 +19,6 @@ import json
 
 from pydantic import BaseModel, ConfigDict, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
-from hanzoai.cloud.models.science_zoo_generation_summary import ScienceZooGenerationSummary
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -27,8 +26,8 @@ class ScienceZooGenerationsOut(BaseModel):
     """
     ScienceZooGenerationsOut
     """ # noqa: E501
-    core: Optional[List[ScienceZooGenerationSummary]] = None
-    specialists: Optional[List[ScienceZooGenerationSummary]] = None
+    core: Optional[List[Any]] = None
+    specialists: Optional[List[Any]] = None
     total: Optional[StrictInt] = None
     visibility: Optional[StrictStr] = None
     __properties: ClassVar[List[str]] = ["core", "specialists", "total", "visibility"]
@@ -72,20 +71,6 @@ class ScienceZooGenerationsOut(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
-        # override the default output from pydantic by calling `to_dict()` of each item in core (list)
-        _items = []
-        if self.core:
-            for _item_core in self.core:
-                if _item_core:
-                    _items.append(_item_core.to_dict())
-            _dict['core'] = _items
-        # override the default output from pydantic by calling `to_dict()` of each item in specialists (list)
-        _items = []
-        if self.specialists:
-            for _item_specialists in self.specialists:
-                if _item_specialists:
-                    _items.append(_item_specialists.to_dict())
-            _dict['specialists'] = _items
         return _dict
 
     @classmethod
@@ -98,8 +83,8 @@ class ScienceZooGenerationsOut(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
-            "core": [ScienceZooGenerationSummary.from_dict(_item) for _item in obj["core"]] if obj.get("core") is not None else None,
-            "specialists": [ScienceZooGenerationSummary.from_dict(_item) for _item in obj["specialists"]] if obj.get("specialists") is not None else None,
+            "core": obj.get("core"),
+            "specialists": obj.get("specialists"),
             "total": obj.get("total"),
             "visibility": obj.get("visibility")
         })

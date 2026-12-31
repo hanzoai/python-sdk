@@ -19,8 +19,6 @@ import json
 
 from pydantic import BaseModel, ConfigDict, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
-from hanzoai.cloud.models.science_zoo_generation_summary import ScienceZooGenerationSummary
-from hanzoai.cloud.models.science_zoo_model import ScienceZooModel
 from hanzoai.cloud.models.science_zoo_update_entry import ScienceZooUpdateEntry
 from typing import Optional, Set
 from typing_extensions import Self
@@ -29,8 +27,8 @@ class ScienceZooGenerationDetailOut(BaseModel):
     """
     ScienceZooGenerationDetailOut
     """ # noqa: E501
-    generation: Optional[ScienceZooGenerationSummary] = None
-    models: Optional[List[ScienceZooModel]] = None
+    generation: Optional[Any] = None
+    models: Optional[List[Any]] = None
     updates: Optional[List[ScienceZooUpdateEntry]] = None
     visibility: Optional[StrictStr] = None
     __properties: ClassVar[List[str]] = ["generation", "models", "updates", "visibility"]
@@ -74,16 +72,6 @@ class ScienceZooGenerationDetailOut(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
-        # override the default output from pydantic by calling `to_dict()` of generation
-        if self.generation:
-            _dict['generation'] = self.generation.to_dict()
-        # override the default output from pydantic by calling `to_dict()` of each item in models (list)
-        _items = []
-        if self.models:
-            for _item_models in self.models:
-                if _item_models:
-                    _items.append(_item_models.to_dict())
-            _dict['models'] = _items
         # override the default output from pydantic by calling `to_dict()` of each item in updates (list)
         _items = []
         if self.updates:
@@ -91,6 +79,11 @@ class ScienceZooGenerationDetailOut(BaseModel):
                 if _item_updates:
                     _items.append(_item_updates.to_dict())
             _dict['updates'] = _items
+        # set to None if generation (nullable) is None
+        # and model_fields_set contains the field
+        if self.generation is None and "generation" in self.model_fields_set:
+            _dict['generation'] = None
+
         return _dict
 
     @classmethod
@@ -103,8 +96,8 @@ class ScienceZooGenerationDetailOut(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
-            "generation": ScienceZooGenerationSummary.from_dict(obj["generation"]) if obj.get("generation") is not None else None,
-            "models": [ScienceZooModel.from_dict(_item) for _item in obj["models"]] if obj.get("models") is not None else None,
+            "generation": obj.get("generation"),
+            "models": obj.get("models"),
             "updates": [ScienceZooUpdateEntry.from_dict(_item) for _item in obj["updates"]] if obj.get("updates") is not None else None,
             "visibility": obj.get("visibility")
         })

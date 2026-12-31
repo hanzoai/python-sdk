@@ -34,7 +34,7 @@ class GitPullView(BaseModel):
     merged_rev: Optional[StrictStr] = Field(default=None, description="MergedRev is what base points at now that the merge landed. Empty while the proposal is open.", alias="mergedRev")
     number: Optional[StrictInt] = Field(default=None, description="Number is the proposal's per-repo handle, dense from 1.")
     repo: Optional[StrictStr] = Field(default=None, description="Repo is the repository the proposal belongs to.")
-    state: Optional[StrictStr] = Field(default=None, description="State is \"open\" or \"merged\".")
+    state: Optional[StrictStr] = Field(default=None, description="State is \"open\", \"closed\", or \"merged\".")
     title: Optional[StrictStr] = Field(default=None, description="Title is the one-line summary.")
     updated_at: Optional[StrictStr] = Field(default=None, description="UpdatedAt is RFC 3339 UTC.", alias="updatedAt")
     __properties: ClassVar[List[str]] = ["author", "base", "body", "createdAt", "head", "mergedRev", "number", "repo", "state", "title", "updatedAt"]

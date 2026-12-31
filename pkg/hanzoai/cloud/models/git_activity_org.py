@@ -31,7 +31,7 @@ class GitActivityOrg(BaseModel):
     commits: Optional[StrictInt] = Field(default=None, description="Commits is distinct commits in the window, each counted once in this scope: every commit the scope's repositories hold, the upstream projects carried and kept current included.")
     contributors: Optional[StrictInt] = Field(default=None, description="Contributors is distinct author addresses in the window, counted and never named.")
     empty: Optional[StrictInt] = Field(default=None, description="Empty is how many hold no commit.")
-    forge: Optional[StrictStr] = Field(default=None, description="Forge is the org's page on Hanzo Factory.")
+    factory: Optional[StrictStr] = Field(default=None, description="Factory is the org's page on Hanzo Factory.")
     github: Optional[StrictStr] = Field(default=None, description="GitHub is the org's page on GitHub; empty for a namespace only Hanzo Factory has.")
     group: Optional[StrictStr] = Field(default=None, description="Group is the group that owns it.")
     last: Optional[StrictStr] = Field(default=None, description="Last is the newest commit time in the scope, RFC 3339 UTC; empty when none.")
@@ -46,7 +46,7 @@ class GitActivityOrg(BaseModel):
     private: Optional[StrictInt] = Field(default=None, description="Private is how many only their members can read. They are counted, never named.")
     public: Optional[StrictInt] = Field(default=None, description="Public is how many of them anyone can read.")
     repos: Optional[StrictInt] = Field(default=None, description="Repos is how many repositories the scope holds on Hanzo Factory.")
-    __properties: ClassVar[List[str]] = ["active", "active30", "commits", "contributors", "empty", "forge", "github", "group", "last", "mergeMonths", "merges", "mirrors", "months", "name", "ours", "oursMonths", "people", "private", "public", "repos"]
+    __properties: ClassVar[List[str]] = ["active", "active30", "commits", "contributors", "empty", "factory", "github", "group", "last", "mergeMonths", "merges", "mirrors", "months", "name", "ours", "oursMonths", "people", "private", "public", "repos"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -104,7 +104,7 @@ class GitActivityOrg(BaseModel):
             "commits": obj.get("commits"),
             "contributors": obj.get("contributors"),
             "empty": obj.get("empty"),
-            "forge": obj.get("forge"),
+            "factory": obj.get("factory"),
             "github": obj.get("github"),
             "group": obj.get("group"),
             "last": obj.get("last"),

@@ -59,11 +59,13 @@ class ComputeByoWorker(BaseModel):
     os: Optional[StrictStr] = Field(default=None, description="Os is the host's operating system: linux, darwin or windows.")
     provider: Optional[StrictStr] = Field(default=None, description="Provider is always \"byo\": this machine is the operator's, not one Hanzo provisioned. It exists so a fold into the machines/GPUs pages says which rows are rented and which are the customer's own.")
     rocm: Optional[StrictStr] = Field(default=None, description="Rocm is the host's ROCm version. AMD hosts report it; empty otherwise.")
+    sandbox: Optional[StrictStr] = Field(default=None, description="Sandbox names the worker's workload isolation runtime (e.g. \"hanzo-vm\" ephemeral microVM required for Plane-1 community-oss workers).")
     status: Optional[StrictStr] = Field(default=None, description="Status is \"online\" when the last heartbeat landed within 90s, else \"offline\" — so it is a fact about heartbeat freshness, not about the box being powered on. A worker that has never beaten reads offline.")
     tee_tier: Optional[StrictStr] = Field(default=None, description="TeeTier classifies the worker's hardware confidential-computing attestation tier: confidential-tee-io, confidential-cc, confidential-cpu, public, or unattested.")
+    trust_plane: Optional[StrictStr] = Field(default=None, description="TrustPlane identifies the worker's hard trust boundary: \"corp-private\" (Plane 0 prod fleet) or \"community-oss\" (Plane 1 outbound-only worker bee).")
     version: Optional[StrictStr] = Field(default=None, description="Version is the `hanzo` CLI version running on the node. It is what to check when a worker is missing a field a newer registration reports.")
-    workload_classes: Optional[List[StrictStr]] = Field(default=None, description="WorkloadClasses lists supported workload classes advertised by this worker (e.g. confidential_inference, tee_training, tier0_edge).")
-    __properties: ClassVar[List[str]] = ["activeDevSessions", "activeResearchRuns", "arch", "attestation_ready", "busy", "busyReason", "capabilities", "composite_attestation_root", "cpuModel", "cpus", "cuda", "driver", "engine", "firstSeen", "gpuBusy", "gpuBusyReason", "gpuUtil", "gpus", "hip", "hostname", "id", "jobQueue", "lanes", "lastHeartbeat", "location", "memory", "models", "os", "provider", "rocm", "status", "tee_tier", "version", "workload_classes"]
+    workload_classes: Optional[List[StrictStr]] = Field(default=None, description="WorkloadClasses lists supported workload classes advertised by this worker (e.g. confidential_inference, tee_training, tier0_edge, oss-ci, open-research, free-sandbox).")
+    __properties: ClassVar[List[str]] = ["activeDevSessions", "activeResearchRuns", "arch", "attestation_ready", "busy", "busyReason", "capabilities", "composite_attestation_root", "cpuModel", "cpus", "cuda", "driver", "engine", "firstSeen", "gpuBusy", "gpuBusyReason", "gpuUtil", "gpus", "hip", "hostname", "id", "jobQueue", "lanes", "lastHeartbeat", "location", "memory", "models", "os", "provider", "rocm", "sandbox", "status", "tee_tier", "trust_plane", "version", "workload_classes"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -163,8 +165,10 @@ class ComputeByoWorker(BaseModel):
             "os": obj.get("os"),
             "provider": obj.get("provider"),
             "rocm": obj.get("rocm"),
+            "sandbox": obj.get("sandbox"),
             "status": obj.get("status"),
             "tee_tier": obj.get("tee_tier"),
+            "trust_plane": obj.get("trust_plane"),
             "version": obj.get("version"),
             "workload_classes": obj.get("workload_classes")
         })

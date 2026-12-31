@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, StrictStr
+from pydantic import BaseModel, ConfigDict, StrictBool, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from typing import Optional, Set
 from typing_extensions import Self
@@ -28,6 +28,7 @@ class ScienceZooStatusUpdateIn(BaseModel):
     """ # noqa: E501
     active_job_id: Optional[StrictStr] = None
     blockers: Optional[List[StrictStr]] = None
+    certified: Optional[StrictBool] = None
     eta: Optional[StrictStr] = None
     hardware_class: Optional[StrictStr] = None
     id: Optional[StrictStr] = None
@@ -35,7 +36,7 @@ class ScienceZooStatusUpdateIn(BaseModel):
     owner: Optional[StrictStr] = None
     status: Optional[StrictStr] = None
     summary: Optional[StrictStr] = None
-    __properties: ClassVar[List[str]] = ["active_job_id", "blockers", "eta", "hardware_class", "id", "notes", "owner", "status", "summary"]
+    __properties: ClassVar[List[str]] = ["active_job_id", "blockers", "certified", "eta", "hardware_class", "id", "notes", "owner", "status", "summary"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -90,6 +91,7 @@ class ScienceZooStatusUpdateIn(BaseModel):
         _obj = cls.model_validate({
             "active_job_id": obj.get("active_job_id"),
             "blockers": obj.get("blockers"),
+            "certified": obj.get("certified"),
             "eta": obj.get("eta"),
             "hardware_class": obj.get("hardware_class"),
             "id": obj.get("id"),

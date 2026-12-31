@@ -635,9 +635,9 @@ class CiApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> CiGenesisLedger:
-        """Evaluates where one commit stands across all six Genesis states (source_merged, manual_qualification, native_ci_qualified, release_authorization, deployed, live_acceptance_verified) from authoritative Forge, CI run, and attestation evidence.
+        """Evaluates where one commit stands across all six Genesis states (source_merged, manual_qualification, native_ci_qualified, release_authorization, deployed, live_acceptance_verified) from authoritative Hanzo Factory, CI run, and attestation evidence.
 
-        Evaluates where one commit stands across all six Genesis states (source_merged, manual_qualification, native_ci_qualified, release_authorization, deployed, live_acceptance_verified) from authoritative Forge, CI run, and attestation evidence.
+        Evaluates where one commit stands across all six Genesis states (source_merged, manual_qualification, native_ci_qualified, release_authorization, deployed, live_acceptance_verified) from authoritative Hanzo Factory, CI run, and attestation evidence.
 
         :param repo: Repo is the repository (\"owner/name\").
         :type repo: str
@@ -706,9 +706,9 @@ class CiApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[CiGenesisLedger]:
-        """Evaluates where one commit stands across all six Genesis states (source_merged, manual_qualification, native_ci_qualified, release_authorization, deployed, live_acceptance_verified) from authoritative Forge, CI run, and attestation evidence.
+        """Evaluates where one commit stands across all six Genesis states (source_merged, manual_qualification, native_ci_qualified, release_authorization, deployed, live_acceptance_verified) from authoritative Hanzo Factory, CI run, and attestation evidence.
 
-        Evaluates where one commit stands across all six Genesis states (source_merged, manual_qualification, native_ci_qualified, release_authorization, deployed, live_acceptance_verified) from authoritative Forge, CI run, and attestation evidence.
+        Evaluates where one commit stands across all six Genesis states (source_merged, manual_qualification, native_ci_qualified, release_authorization, deployed, live_acceptance_verified) from authoritative Hanzo Factory, CI run, and attestation evidence.
 
         :param repo: Repo is the repository (\"owner/name\").
         :type repo: str
@@ -777,9 +777,9 @@ class CiApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Evaluates where one commit stands across all six Genesis states (source_merged, manual_qualification, native_ci_qualified, release_authorization, deployed, live_acceptance_verified) from authoritative Forge, CI run, and attestation evidence.
+        """Evaluates where one commit stands across all six Genesis states (source_merged, manual_qualification, native_ci_qualified, release_authorization, deployed, live_acceptance_verified) from authoritative Hanzo Factory, CI run, and attestation evidence.
 
-        Evaluates where one commit stands across all six Genesis states (source_merged, manual_qualification, native_ci_qualified, release_authorization, deployed, live_acceptance_verified) from authoritative Forge, CI run, and attestation evidence.
+        Evaluates where one commit stands across all six Genesis states (source_merged, manual_qualification, native_ci_qualified, release_authorization, deployed, live_acceptance_verified) from authoritative Hanzo Factory, CI run, and attestation evidence.
 
         :param repo: Repo is the repository (\"owner/name\").
         :type repo: str
@@ -1465,6 +1465,7 @@ class CiApi:
         self,
         label: Annotated[Optional[StrictStr], Field(description="Label filters runners that advertise this label.")] = None,
         status: Annotated[Optional[StrictStr], Field(description="Status filters runners by status (online, offline, busy, idle, disabled).")] = None,
+        plane: Annotated[Optional[StrictStr], Field(description="Plane filters runners by trust plane (\"corp-private\" or \"community-oss\").")] = None,
         include_offline: Annotated[Optional[StrictBool], Field(description="IncludeOffline includes offline/stale runners when true; defaults to false unless Status explicitly requests offline.")] = None,
         _request_timeout: Union[
             None,
@@ -1481,12 +1482,14 @@ class CiApi:
     ) -> CiRunnersResponse:
         """Returns live runner inventory, labels, online/busy status, and capacity directly from Hanzo Factory.
 
-        Returns live runner inventory, labels, online/busy status, and capacity directly from Hanzo Factory. Propagates Forge errors explicitly as 502/503.
+        Returns live runner inventory, labels, online/busy status, and capacity directly from Hanzo Factory. Propagates Hanzo Factory errors explicitly as 502/503.
 
         :param label: Label filters runners that advertise this label.
         :type label: str
         :param status: Status filters runners by status (online, offline, busy, idle, disabled).
         :type status: str
+        :param plane: Plane filters runners by trust plane (\"corp-private\" or \"community-oss\").
+        :type plane: str
         :param include_offline: IncludeOffline includes offline/stale runners when true; defaults to false unless Status explicitly requests offline.
         :type include_offline: bool
         :param _request_timeout: timeout setting for this request. If one
@@ -1514,6 +1517,7 @@ class CiApi:
         _param = self._get_ci_runners_serialize(
             label=label,
             status=status,
+            plane=plane,
             include_offline=include_offline,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -1540,6 +1544,7 @@ class CiApi:
         self,
         label: Annotated[Optional[StrictStr], Field(description="Label filters runners that advertise this label.")] = None,
         status: Annotated[Optional[StrictStr], Field(description="Status filters runners by status (online, offline, busy, idle, disabled).")] = None,
+        plane: Annotated[Optional[StrictStr], Field(description="Plane filters runners by trust plane (\"corp-private\" or \"community-oss\").")] = None,
         include_offline: Annotated[Optional[StrictBool], Field(description="IncludeOffline includes offline/stale runners when true; defaults to false unless Status explicitly requests offline.")] = None,
         _request_timeout: Union[
             None,
@@ -1556,12 +1561,14 @@ class CiApi:
     ) -> ApiResponse[CiRunnersResponse]:
         """Returns live runner inventory, labels, online/busy status, and capacity directly from Hanzo Factory.
 
-        Returns live runner inventory, labels, online/busy status, and capacity directly from Hanzo Factory. Propagates Forge errors explicitly as 502/503.
+        Returns live runner inventory, labels, online/busy status, and capacity directly from Hanzo Factory. Propagates Hanzo Factory errors explicitly as 502/503.
 
         :param label: Label filters runners that advertise this label.
         :type label: str
         :param status: Status filters runners by status (online, offline, busy, idle, disabled).
         :type status: str
+        :param plane: Plane filters runners by trust plane (\"corp-private\" or \"community-oss\").
+        :type plane: str
         :param include_offline: IncludeOffline includes offline/stale runners when true; defaults to false unless Status explicitly requests offline.
         :type include_offline: bool
         :param _request_timeout: timeout setting for this request. If one
@@ -1589,6 +1596,7 @@ class CiApi:
         _param = self._get_ci_runners_serialize(
             label=label,
             status=status,
+            plane=plane,
             include_offline=include_offline,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -1615,6 +1623,7 @@ class CiApi:
         self,
         label: Annotated[Optional[StrictStr], Field(description="Label filters runners that advertise this label.")] = None,
         status: Annotated[Optional[StrictStr], Field(description="Status filters runners by status (online, offline, busy, idle, disabled).")] = None,
+        plane: Annotated[Optional[StrictStr], Field(description="Plane filters runners by trust plane (\"corp-private\" or \"community-oss\").")] = None,
         include_offline: Annotated[Optional[StrictBool], Field(description="IncludeOffline includes offline/stale runners when true; defaults to false unless Status explicitly requests offline.")] = None,
         _request_timeout: Union[
             None,
@@ -1631,12 +1640,14 @@ class CiApi:
     ) -> RESTResponseType:
         """Returns live runner inventory, labels, online/busy status, and capacity directly from Hanzo Factory.
 
-        Returns live runner inventory, labels, online/busy status, and capacity directly from Hanzo Factory. Propagates Forge errors explicitly as 502/503.
+        Returns live runner inventory, labels, online/busy status, and capacity directly from Hanzo Factory. Propagates Hanzo Factory errors explicitly as 502/503.
 
         :param label: Label filters runners that advertise this label.
         :type label: str
         :param status: Status filters runners by status (online, offline, busy, idle, disabled).
         :type status: str
+        :param plane: Plane filters runners by trust plane (\"corp-private\" or \"community-oss\").
+        :type plane: str
         :param include_offline: IncludeOffline includes offline/stale runners when true; defaults to false unless Status explicitly requests offline.
         :type include_offline: bool
         :param _request_timeout: timeout setting for this request. If one
@@ -1664,6 +1675,7 @@ class CiApi:
         _param = self._get_ci_runners_serialize(
             label=label,
             status=status,
+            plane=plane,
             include_offline=include_offline,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -1685,6 +1697,7 @@ class CiApi:
         self,
         label,
         status,
+        plane,
         include_offline,
         _request_auth,
         _content_type,
@@ -1715,6 +1728,10 @@ class CiApi:
         if status is not None:
             
             _query_params.append(('status', status))
+            
+        if plane is not None:
+            
+            _query_params.append(('plane', plane))
             
         if include_offline is not None:
             
@@ -1761,7 +1778,7 @@ class CiApi:
     @validate_call
     def get_ci_runs(
         self,
-        org: Annotated[Optional[StrictStr], Field(description="Org filters runs to a single forge organization within the caller's scope.")] = None,
+        org: Annotated[Optional[StrictStr], Field(description="Org filters runs to a single Hanzo Factory organization within the caller's scope.")] = None,
         repo: Annotated[Optional[StrictStr], Field(description="Repo filters runs to a repository (\"owner/name\" or \"name\" when Org is set).")] = None,
         ref: Annotated[Optional[StrictStr], Field(description="Ref filters runs to a branch or tag ref name.")] = None,
         sha: Annotated[Optional[StrictStr], Field(description="SHA filters runs to a commit SHA (full SHA or prefix).")] = None,
@@ -1783,9 +1800,9 @@ class CiApi:
     ) -> CiExecutions:
         """Lists recent builds across the caller's authorized namespaces, newest first, with optional org, repo, ref, sha, status, conclusion, and limit filters.
 
-        Lists recent builds across the caller's authorized namespaces, newest first, with optional org, repo, ref, sha, status, conclusion, and limit filters. Upstream Forge failures propagate explicitly as 502/503 instead of returning a misleading empty list.
+        Lists recent builds across the caller's authorized namespaces, newest first, with optional org, repo, ref, sha, status, conclusion, and limit filters. Upstream Hanzo Factory failures propagate explicitly as 502/503 instead of returning a misleading empty list.
 
-        :param org: Org filters runs to a single forge organization within the caller's scope.
+        :param org: Org filters runs to a single Hanzo Factory organization within the caller's scope.
         :type org: str
         :param repo: Repo filters runs to a repository (\"owner/name\" or \"name\" when Org is set).
         :type repo: str
@@ -1852,7 +1869,7 @@ class CiApi:
     @validate_call
     def get_ci_runs_with_http_info(
         self,
-        org: Annotated[Optional[StrictStr], Field(description="Org filters runs to a single forge organization within the caller's scope.")] = None,
+        org: Annotated[Optional[StrictStr], Field(description="Org filters runs to a single Hanzo Factory organization within the caller's scope.")] = None,
         repo: Annotated[Optional[StrictStr], Field(description="Repo filters runs to a repository (\"owner/name\" or \"name\" when Org is set).")] = None,
         ref: Annotated[Optional[StrictStr], Field(description="Ref filters runs to a branch or tag ref name.")] = None,
         sha: Annotated[Optional[StrictStr], Field(description="SHA filters runs to a commit SHA (full SHA or prefix).")] = None,
@@ -1874,9 +1891,9 @@ class CiApi:
     ) -> ApiResponse[CiExecutions]:
         """Lists recent builds across the caller's authorized namespaces, newest first, with optional org, repo, ref, sha, status, conclusion, and limit filters.
 
-        Lists recent builds across the caller's authorized namespaces, newest first, with optional org, repo, ref, sha, status, conclusion, and limit filters. Upstream Forge failures propagate explicitly as 502/503 instead of returning a misleading empty list.
+        Lists recent builds across the caller's authorized namespaces, newest first, with optional org, repo, ref, sha, status, conclusion, and limit filters. Upstream Hanzo Factory failures propagate explicitly as 502/503 instead of returning a misleading empty list.
 
-        :param org: Org filters runs to a single forge organization within the caller's scope.
+        :param org: Org filters runs to a single Hanzo Factory organization within the caller's scope.
         :type org: str
         :param repo: Repo filters runs to a repository (\"owner/name\" or \"name\" when Org is set).
         :type repo: str
@@ -1943,7 +1960,7 @@ class CiApi:
     @validate_call
     def get_ci_runs_without_preload_content(
         self,
-        org: Annotated[Optional[StrictStr], Field(description="Org filters runs to a single forge organization within the caller's scope.")] = None,
+        org: Annotated[Optional[StrictStr], Field(description="Org filters runs to a single Hanzo Factory organization within the caller's scope.")] = None,
         repo: Annotated[Optional[StrictStr], Field(description="Repo filters runs to a repository (\"owner/name\" or \"name\" when Org is set).")] = None,
         ref: Annotated[Optional[StrictStr], Field(description="Ref filters runs to a branch or tag ref name.")] = None,
         sha: Annotated[Optional[StrictStr], Field(description="SHA filters runs to a commit SHA (full SHA or prefix).")] = None,
@@ -1965,9 +1982,9 @@ class CiApi:
     ) -> RESTResponseType:
         """Lists recent builds across the caller's authorized namespaces, newest first, with optional org, repo, ref, sha, status, conclusion, and limit filters.
 
-        Lists recent builds across the caller's authorized namespaces, newest first, with optional org, repo, ref, sha, status, conclusion, and limit filters. Upstream Forge failures propagate explicitly as 502/503 instead of returning a misleading empty list.
+        Lists recent builds across the caller's authorized namespaces, newest first, with optional org, repo, ref, sha, status, conclusion, and limit filters. Upstream Hanzo Factory failures propagate explicitly as 502/503 instead of returning a misleading empty list.
 
-        :param org: Org filters runs to a single forge organization within the caller's scope.
+        :param org: Org filters runs to a single Hanzo Factory organization within the caller's scope.
         :type org: str
         :param repo: Repo filters runs to a repository (\"owner/name\" or \"name\" when Org is set).
         :type repo: str
@@ -2127,7 +2144,7 @@ class CiApi:
     @validate_call
     def get_ci_runs_by_id(
         self,
-        id: Annotated[StrictStr, Field(description="ID is the numeric Forge workflow run identifier from the :id path segment.")],
+        id: Annotated[StrictStr, Field(description="ID is the numeric Hanzo Factory workflow run identifier from the :id path segment.")],
         repo: Annotated[Optional[StrictStr], Field(description="Repo is the repository owning the run (\"owner/name\"). Optional when the run is present in the CI snapshot or durable event index.")] = None,
         _request_timeout: Union[
             None,
@@ -2146,7 +2163,7 @@ class CiApi:
 
         Returns detailed metadata, timing, verdict, and matrix jobs for one CI run.
 
-        :param id: ID is the numeric Forge workflow run identifier from the :id path segment. (required)
+        :param id: ID is the numeric Hanzo Factory workflow run identifier from the :id path segment. (required)
         :type id: str
         :param repo: Repo is the repository owning the run (\"owner/name\"). Optional when the run is present in the CI snapshot or durable event index.
         :type repo: str
@@ -2198,7 +2215,7 @@ class CiApi:
     @validate_call
     def get_ci_runs_by_id_with_http_info(
         self,
-        id: Annotated[StrictStr, Field(description="ID is the numeric Forge workflow run identifier from the :id path segment.")],
+        id: Annotated[StrictStr, Field(description="ID is the numeric Hanzo Factory workflow run identifier from the :id path segment.")],
         repo: Annotated[Optional[StrictStr], Field(description="Repo is the repository owning the run (\"owner/name\"). Optional when the run is present in the CI snapshot or durable event index.")] = None,
         _request_timeout: Union[
             None,
@@ -2217,7 +2234,7 @@ class CiApi:
 
         Returns detailed metadata, timing, verdict, and matrix jobs for one CI run.
 
-        :param id: ID is the numeric Forge workflow run identifier from the :id path segment. (required)
+        :param id: ID is the numeric Hanzo Factory workflow run identifier from the :id path segment. (required)
         :type id: str
         :param repo: Repo is the repository owning the run (\"owner/name\"). Optional when the run is present in the CI snapshot or durable event index.
         :type repo: str
@@ -2269,7 +2286,7 @@ class CiApi:
     @validate_call
     def get_ci_runs_by_id_without_preload_content(
         self,
-        id: Annotated[StrictStr, Field(description="ID is the numeric Forge workflow run identifier from the :id path segment.")],
+        id: Annotated[StrictStr, Field(description="ID is the numeric Hanzo Factory workflow run identifier from the :id path segment.")],
         repo: Annotated[Optional[StrictStr], Field(description="Repo is the repository owning the run (\"owner/name\"). Optional when the run is present in the CI snapshot or durable event index.")] = None,
         _request_timeout: Union[
             None,
@@ -2288,7 +2305,7 @@ class CiApi:
 
         Returns detailed metadata, timing, verdict, and matrix jobs for one CI run.
 
-        :param id: ID is the numeric Forge workflow run identifier from the :id path segment. (required)
+        :param id: ID is the numeric Hanzo Factory workflow run identifier from the :id path segment. (required)
         :type id: str
         :param repo: Repo is the repository owning the run (\"owner/name\"). Optional when the run is present in the CI snapshot or durable event index.
         :type repo: str
@@ -2406,7 +2423,7 @@ class CiApi:
     @validate_call
     def get_ci_runs_by_id_artifacts(
         self,
-        id: Annotated[StrictStr, Field(description="ID is the numeric Forge workflow run identifier from the :id path segment.")],
+        id: Annotated[StrictStr, Field(description="ID is the numeric Hanzo Factory workflow run identifier from the :id path segment.")],
         repo: Annotated[Optional[StrictStr], Field(description="Repo is the repository owning the run (\"owner/name\"). Optional when the run is present in the CI snapshot or durable event index.")] = None,
         _request_timeout: Union[
             None,
@@ -2425,7 +2442,7 @@ class CiApi:
 
         Returns Factory run artifacts plus commit-linked OCI digest, SBOM, and provenance metadata for one CI run.
 
-        :param id: ID is the numeric Forge workflow run identifier from the :id path segment. (required)
+        :param id: ID is the numeric Hanzo Factory workflow run identifier from the :id path segment. (required)
         :type id: str
         :param repo: Repo is the repository owning the run (\"owner/name\"). Optional when the run is present in the CI snapshot or durable event index.
         :type repo: str
@@ -2477,7 +2494,7 @@ class CiApi:
     @validate_call
     def get_ci_runs_by_id_artifacts_with_http_info(
         self,
-        id: Annotated[StrictStr, Field(description="ID is the numeric Forge workflow run identifier from the :id path segment.")],
+        id: Annotated[StrictStr, Field(description="ID is the numeric Hanzo Factory workflow run identifier from the :id path segment.")],
         repo: Annotated[Optional[StrictStr], Field(description="Repo is the repository owning the run (\"owner/name\"). Optional when the run is present in the CI snapshot or durable event index.")] = None,
         _request_timeout: Union[
             None,
@@ -2496,7 +2513,7 @@ class CiApi:
 
         Returns Factory run artifacts plus commit-linked OCI digest, SBOM, and provenance metadata for one CI run.
 
-        :param id: ID is the numeric Forge workflow run identifier from the :id path segment. (required)
+        :param id: ID is the numeric Hanzo Factory workflow run identifier from the :id path segment. (required)
         :type id: str
         :param repo: Repo is the repository owning the run (\"owner/name\"). Optional when the run is present in the CI snapshot or durable event index.
         :type repo: str
@@ -2548,7 +2565,7 @@ class CiApi:
     @validate_call
     def get_ci_runs_by_id_artifacts_without_preload_content(
         self,
-        id: Annotated[StrictStr, Field(description="ID is the numeric Forge workflow run identifier from the :id path segment.")],
+        id: Annotated[StrictStr, Field(description="ID is the numeric Hanzo Factory workflow run identifier from the :id path segment.")],
         repo: Annotated[Optional[StrictStr], Field(description="Repo is the repository owning the run (\"owner/name\"). Optional when the run is present in the CI snapshot or durable event index.")] = None,
         _request_timeout: Union[
             None,
@@ -2567,7 +2584,7 @@ class CiApi:
 
         Returns Factory run artifacts plus commit-linked OCI digest, SBOM, and provenance metadata for one CI run.
 
-        :param id: ID is the numeric Forge workflow run identifier from the :id path segment. (required)
+        :param id: ID is the numeric Hanzo Factory workflow run identifier from the :id path segment. (required)
         :type id: str
         :param repo: Repo is the repository owning the run (\"owner/name\"). Optional when the run is present in the CI snapshot or durable event index.
         :type repo: str
@@ -2685,7 +2702,7 @@ class CiApi:
     @validate_call
     def get_ci_runs_by_id_jobs(
         self,
-        id: Annotated[StrictStr, Field(description="ID is the numeric Forge workflow run identifier from the :id path segment.")],
+        id: Annotated[StrictStr, Field(description="ID is the numeric Hanzo Factory workflow run identifier from the :id path segment.")],
         repo: Annotated[Optional[StrictStr], Field(description="Repo is the repository owning the run (\"owner/name\"). Optional when the run is present in the CI snapshot or durable event index.")] = None,
         _request_timeout: Union[
             None,
@@ -2704,7 +2721,7 @@ class CiApi:
 
         Returns the matrix jobs and per-step execution results for one CI run.
 
-        :param id: ID is the numeric Forge workflow run identifier from the :id path segment. (required)
+        :param id: ID is the numeric Hanzo Factory workflow run identifier from the :id path segment. (required)
         :type id: str
         :param repo: Repo is the repository owning the run (\"owner/name\"). Optional when the run is present in the CI snapshot or durable event index.
         :type repo: str
@@ -2756,7 +2773,7 @@ class CiApi:
     @validate_call
     def get_ci_runs_by_id_jobs_with_http_info(
         self,
-        id: Annotated[StrictStr, Field(description="ID is the numeric Forge workflow run identifier from the :id path segment.")],
+        id: Annotated[StrictStr, Field(description="ID is the numeric Hanzo Factory workflow run identifier from the :id path segment.")],
         repo: Annotated[Optional[StrictStr], Field(description="Repo is the repository owning the run (\"owner/name\"). Optional when the run is present in the CI snapshot or durable event index.")] = None,
         _request_timeout: Union[
             None,
@@ -2775,7 +2792,7 @@ class CiApi:
 
         Returns the matrix jobs and per-step execution results for one CI run.
 
-        :param id: ID is the numeric Forge workflow run identifier from the :id path segment. (required)
+        :param id: ID is the numeric Hanzo Factory workflow run identifier from the :id path segment. (required)
         :type id: str
         :param repo: Repo is the repository owning the run (\"owner/name\"). Optional when the run is present in the CI snapshot or durable event index.
         :type repo: str
@@ -2827,7 +2844,7 @@ class CiApi:
     @validate_call
     def get_ci_runs_by_id_jobs_without_preload_content(
         self,
-        id: Annotated[StrictStr, Field(description="ID is the numeric Forge workflow run identifier from the :id path segment.")],
+        id: Annotated[StrictStr, Field(description="ID is the numeric Hanzo Factory workflow run identifier from the :id path segment.")],
         repo: Annotated[Optional[StrictStr], Field(description="Repo is the repository owning the run (\"owner/name\"). Optional when the run is present in the CI snapshot or durable event index.")] = None,
         _request_timeout: Union[
             None,
@@ -2846,7 +2863,7 @@ class CiApi:
 
         Returns the matrix jobs and per-step execution results for one CI run.
 
-        :param id: ID is the numeric Forge workflow run identifier from the :id path segment. (required)
+        :param id: ID is the numeric Hanzo Factory workflow run identifier from the :id path segment. (required)
         :type id: str
         :param repo: Repo is the repository owning the run (\"owner/name\"). Optional when the run is present in the CI snapshot or durable event index.
         :type repo: str
@@ -2964,7 +2981,7 @@ class CiApi:
     @validate_call
     def get_ci_runs_by_id_logs(
         self,
-        id: Annotated[StrictStr, Field(description="ID is the numeric Forge workflow run identifier from the :id path segment.")],
+        id: Annotated[StrictStr, Field(description="ID is the numeric Hanzo Factory workflow run identifier from the :id path segment.")],
         repo: Annotated[Optional[StrictStr], Field(description="Repo is the repository owning the run (\"owner/name\"). Optional when the run is present in the CI snapshot or durable event index.")] = None,
         job: Annotated[Optional[StrictStr], Field(description="Job narrows logs to one job by its numeric ID or workflow job name. Empty returns logs for failed jobs (or all jobs up to the per-request bound when none failed).")] = None,
         _request_timeout: Union[
@@ -2984,7 +3001,7 @@ class CiApi:
 
         Returns bounded build/job logs and extracted failure lines for one CI run. Returns an explicit error when the requested job or its logs are unavailable.
 
-        :param id: ID is the numeric Forge workflow run identifier from the :id path segment. (required)
+        :param id: ID is the numeric Hanzo Factory workflow run identifier from the :id path segment. (required)
         :type id: str
         :param repo: Repo is the repository owning the run (\"owner/name\"). Optional when the run is present in the CI snapshot or durable event index.
         :type repo: str
@@ -3039,7 +3056,7 @@ class CiApi:
     @validate_call
     def get_ci_runs_by_id_logs_with_http_info(
         self,
-        id: Annotated[StrictStr, Field(description="ID is the numeric Forge workflow run identifier from the :id path segment.")],
+        id: Annotated[StrictStr, Field(description="ID is the numeric Hanzo Factory workflow run identifier from the :id path segment.")],
         repo: Annotated[Optional[StrictStr], Field(description="Repo is the repository owning the run (\"owner/name\"). Optional when the run is present in the CI snapshot or durable event index.")] = None,
         job: Annotated[Optional[StrictStr], Field(description="Job narrows logs to one job by its numeric ID or workflow job name. Empty returns logs for failed jobs (or all jobs up to the per-request bound when none failed).")] = None,
         _request_timeout: Union[
@@ -3059,7 +3076,7 @@ class CiApi:
 
         Returns bounded build/job logs and extracted failure lines for one CI run. Returns an explicit error when the requested job or its logs are unavailable.
 
-        :param id: ID is the numeric Forge workflow run identifier from the :id path segment. (required)
+        :param id: ID is the numeric Hanzo Factory workflow run identifier from the :id path segment. (required)
         :type id: str
         :param repo: Repo is the repository owning the run (\"owner/name\"). Optional when the run is present in the CI snapshot or durable event index.
         :type repo: str
@@ -3114,7 +3131,7 @@ class CiApi:
     @validate_call
     def get_ci_runs_by_id_logs_without_preload_content(
         self,
-        id: Annotated[StrictStr, Field(description="ID is the numeric Forge workflow run identifier from the :id path segment.")],
+        id: Annotated[StrictStr, Field(description="ID is the numeric Hanzo Factory workflow run identifier from the :id path segment.")],
         repo: Annotated[Optional[StrictStr], Field(description="Repo is the repository owning the run (\"owner/name\"). Optional when the run is present in the CI snapshot or durable event index.")] = None,
         job: Annotated[Optional[StrictStr], Field(description="Job narrows logs to one job by its numeric ID or workflow job name. Empty returns logs for failed jobs (or all jobs up to the per-request bound when none failed).")] = None,
         _request_timeout: Union[
@@ -3134,7 +3151,7 @@ class CiApi:
 
         Returns bounded build/job logs and extracted failure lines for one CI run. Returns an explicit error when the requested job or its logs are unavailable.
 
-        :param id: ID is the numeric Forge workflow run identifier from the :id path segment. (required)
+        :param id: ID is the numeric Hanzo Factory workflow run identifier from the :id path segment. (required)
         :type id: str
         :param repo: Repo is the repository owning the run (\"owner/name\"). Optional when the run is present in the CI snapshot or durable event index.
         :type repo: str

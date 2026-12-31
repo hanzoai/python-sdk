@@ -34,9 +34,11 @@ class ComputeFleetSpec(BaseModel):
     gpus: Optional[StrictInt] = Field(default=None, description="GPUs is how many accelerators the unit has. For a cluster it is the vendor totals summed across every node, so it counts cards, not machines.")
     memory: Optional[StrictInt] = Field(default=None, description="Memory is total system RAM in BYTES — not GB, and not what is free right now (fleetMetrics carries that). Absent when the source reports no RAM figure.")
     os: Optional[StrictStr] = Field(default=None, description="OS is the operating system the unit runs: linux, darwin or windows. Empty when the source does not report one — a cluster row does not.")
+    sandbox: Optional[StrictStr] = Field(default=None, description="Sandbox names the unit's workload isolation runtime (e.g. \"hanzo-vm\").")
     tee_tier: Optional[StrictStr] = Field(default=None, description="TeeTier classifies the unit's hardware confidential-computing attestation tier: confidential-tee-io, confidential-cc, confidential-cpu, public, or unattested.")
+    trust_plane: Optional[StrictStr] = Field(default=None, description="TrustPlane classifies the unit's trust boundary (\"corp-private\" or \"community-oss\").")
     workload_classes: Optional[List[StrictStr]] = Field(default=None, description="WorkloadClasses lists supported workload classes advertised by this unit.")
-    __properties: ClassVar[List[str]] = ["arch", "attestation_ready", "composite_attestation_root", "cpus", "gpuModel", "gpus", "memory", "os", "tee_tier", "workload_classes"]
+    __properties: ClassVar[List[str]] = ["arch", "attestation_ready", "composite_attestation_root", "cpus", "gpuModel", "gpus", "memory", "os", "sandbox", "tee_tier", "trust_plane", "workload_classes"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -97,7 +99,9 @@ class ComputeFleetSpec(BaseModel):
             "gpus": obj.get("gpus"),
             "memory": obj.get("memory"),
             "os": obj.get("os"),
+            "sandbox": obj.get("sandbox"),
             "tee_tier": obj.get("tee_tier"),
+            "trust_plane": obj.get("trust_plane"),
             "workload_classes": obj.get("workload_classes")
         })
         return _obj

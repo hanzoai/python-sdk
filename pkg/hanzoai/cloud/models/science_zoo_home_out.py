@@ -20,7 +20,6 @@ import json
 from pydantic import BaseModel, ConfigDict, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from hanzoai.cloud.models.science_zoo_gate_spec import ScienceZooGateSpec
-from hanzoai.cloud.models.science_zoo_generation_summary import ScienceZooGenerationSummary
 from hanzoai.cloud.models.science_zoo_gpu_summary import ScienceZooGPUSummary
 from hanzoai.cloud.models.science_zoo_kpis import ScienceZooKPIs
 from hanzoai.cloud.models.science_zoo_realtime import ScienceZooRealtime
@@ -36,12 +35,12 @@ class ScienceZooHomeOut(BaseModel):
     gate_policy: Optional[StrictStr] = None
     gate_specs: Optional[List[ScienceZooGateSpec]] = None
     generated_at: Optional[StrictStr] = None
-    generations: Optional[List[ScienceZooGenerationSummary]] = None
+    generations: Optional[List[Any]] = None
     gpu: Optional[ScienceZooGPUSummary] = None
     kpis: Optional[ScienceZooKPIs] = None
     realtime: Optional[ScienceZooRealtime] = None
     recent_updates: Optional[List[ScienceZooUpdateEntry]] = None
-    specialists: Optional[List[ScienceZooGenerationSummary]] = None
+    specialists: Optional[List[Any]] = None
     visibility: Optional[StrictStr] = None
     __properties: ClassVar[List[str]] = ["dashboard_url", "gate_policy", "gate_specs", "generated_at", "generations", "gpu", "kpis", "realtime", "recent_updates", "specialists", "visibility"]
 
@@ -91,13 +90,6 @@ class ScienceZooHomeOut(BaseModel):
                 if _item_gate_specs:
                     _items.append(_item_gate_specs.to_dict())
             _dict['gate_specs'] = _items
-        # override the default output from pydantic by calling `to_dict()` of each item in generations (list)
-        _items = []
-        if self.generations:
-            for _item_generations in self.generations:
-                if _item_generations:
-                    _items.append(_item_generations.to_dict())
-            _dict['generations'] = _items
         # override the default output from pydantic by calling `to_dict()` of gpu
         if self.gpu:
             _dict['gpu'] = self.gpu.to_dict()
@@ -114,13 +106,6 @@ class ScienceZooHomeOut(BaseModel):
                 if _item_recent_updates:
                     _items.append(_item_recent_updates.to_dict())
             _dict['recent_updates'] = _items
-        # override the default output from pydantic by calling `to_dict()` of each item in specialists (list)
-        _items = []
-        if self.specialists:
-            for _item_specialists in self.specialists:
-                if _item_specialists:
-                    _items.append(_item_specialists.to_dict())
-            _dict['specialists'] = _items
         return _dict
 
     @classmethod
@@ -137,12 +122,12 @@ class ScienceZooHomeOut(BaseModel):
             "gate_policy": obj.get("gate_policy"),
             "gate_specs": [ScienceZooGateSpec.from_dict(_item) for _item in obj["gate_specs"]] if obj.get("gate_specs") is not None else None,
             "generated_at": obj.get("generated_at"),
-            "generations": [ScienceZooGenerationSummary.from_dict(_item) for _item in obj["generations"]] if obj.get("generations") is not None else None,
+            "generations": obj.get("generations"),
             "gpu": ScienceZooGPUSummary.from_dict(obj["gpu"]) if obj.get("gpu") is not None else None,
             "kpis": ScienceZooKPIs.from_dict(obj["kpis"]) if obj.get("kpis") is not None else None,
             "realtime": ScienceZooRealtime.from_dict(obj["realtime"]) if obj.get("realtime") is not None else None,
             "recent_updates": [ScienceZooUpdateEntry.from_dict(_item) for _item in obj["recent_updates"]] if obj.get("recent_updates") is not None else None,
-            "specialists": [ScienceZooGenerationSummary.from_dict(_item) for _item in obj["specialists"]] if obj.get("specialists") is not None else None,
+            "specialists": obj.get("specialists"),
             "visibility": obj.get("visibility")
         })
         return _obj

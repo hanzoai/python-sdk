@@ -31,7 +31,7 @@ class CdBuilt(BaseModel):
     failed: Optional[List[CdFailedJob]] = Field(default=None, description="Failed are the jobs that failed in the runs on the commit that count, with the lines of each log that say what failed.")
     number: Optional[StrictInt] = Field(default=None, description="Number is that run's number in the repository, as Hanzo Factory's page shows it.")
     run: Optional[StrictInt] = Field(default=None, description="Run is the newest run on the commit, by its id on Hanzo Factory, as `hanzo git runs get` takes it with the repository.")
-    state: Optional[StrictStr] = Field(default=None, description="State answers \"is this commit green?\": passed, failed, running, queued or none, over the latest attempt of each workflow on it. A superseded attempt counts only for a job of it that ran and did not pass (forge.Speaks): it can fail the commit, never pass it.")
+    state: Optional[StrictStr] = Field(default=None, description="State answers \"is this commit green?\": passed, failed, running, queued or none, over the latest attempt of each workflow on it. A superseded attempt counts only for a job of it that ran and did not pass (factory.Speaks): it can fail the commit, never pass it.")
     url: Optional[StrictStr] = Field(default=None, description="URL is that run's page on Hanzo Factory.")
     __properties: ClassVar[List[str]] = ["commit", "failed", "number", "run", "state", "url"]
 

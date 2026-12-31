@@ -17,7 +17,7 @@ from typing import Any, Dict, List, Optional, Tuple, Union
 from typing_extensions import Annotated
 
 from pydantic import Field, StrictBool, StrictBytes, StrictInt, StrictStr
-from typing import Optional, Tuple, Union
+from typing import Any, Optional, Tuple, Union
 from typing_extensions import Annotated
 from hanzoai.cloud.models.science_activity_view import ScienceActivityView
 from hanzoai.cloud.models.science_agent_delete_out import ScienceAgentDeleteOut
@@ -36,6 +36,7 @@ from hanzoai.cloud.models.science_benchmark_spec_list import ScienceBenchmarkSpe
 from hanzoai.cloud.models.science_benchmark_submit_in import ScienceBenchmarkSubmitIn
 from hanzoai.cloud.models.science_benchmark_submit_out import ScienceBenchmarkSubmitOut
 from hanzoai.cloud.models.science_benchmark_summary_out import ScienceBenchmarkSummaryOut
+from hanzoai.cloud.models.science_benchmarks_out import ScienceBenchmarksOut
 from hanzoai.cloud.models.science_beta_board import ScienceBetaBoard
 from hanzoai.cloud.models.science_board import ScienceBoard
 from hanzoai.cloud.models.science_bounty_board import ScienceBountyBoard
@@ -44,12 +45,14 @@ from hanzoai.cloud.models.science_cancel_run_out import ScienceCancelRunOut
 from hanzoai.cloud.models.science_canonical_benchmark_spec import ScienceCanonicalBenchmarkSpec
 from hanzoai.cloud.models.science_canonical_protocol_spec import ScienceCanonicalProtocolSpec
 from hanzoai.cloud.models.science_chain_out import ScienceChainOut
+from hanzoai.cloud.models.science_challenges_out import ScienceChallengesOut
 from hanzoai.cloud.models.science_claim_lease_in import ScienceClaimLeaseIn
 from hanzoai.cloud.models.science_claims_out import ScienceClaimsOut
 from hanzoai.cloud.models.science_commons_artifact import ScienceCommonsArtifact
 from hanzoai.cloud.models.science_commons_out import ScienceCommonsOut
 from hanzoai.cloud.models.science_compare_out import ScienceCompareOut
 from hanzoai.cloud.models.science_confirm_weight_audit_in import ScienceConfirmWeightAuditIn
+from hanzoai.cloud.models.science_contributions_out import ScienceContributionsOut
 from hanzoai.cloud.models.science_create_body import ScienceCreateBody
 from hanzoai.cloud.models.science_create_hypothesis_in import ScienceCreateHypothesisIn
 from hanzoai.cloud.models.science_create_run_in import ScienceCreateRunIn
@@ -59,12 +62,19 @@ from hanzoai.cloud.models.science_dataset_req import ScienceDatasetReq
 from hanzoai.cloud.models.science_dataset_view import ScienceDatasetView
 from hanzoai.cloud.models.science_datasets_out import ScienceDatasetsOut
 from hanzoai.cloud.models.science_decide_body import ScienceDecideBody
+from hanzoai.cloud.models.science_evaluations_out import ScienceEvaluationsOut
 from hanzoai.cloud.models.science_evaluator_list import ScienceEvaluatorList
 from hanzoai.cloud.models.science_evaluator_req import ScienceEvaluatorReq
 from hanzoai.cloud.models.science_evaluator_view import ScienceEvaluatorView
+from hanzoai.cloud.models.science_evolution_delta_out import ScienceEvolutionDeltaOut
+from hanzoai.cloud.models.science_evolution_deltas_out import ScienceEvolutionDeltasOut
+from hanzoai.cloud.models.science_evolution_round_out import ScienceEvolutionRoundOut
+from hanzoai.cloud.models.science_evolution_rounds_out import ScienceEvolutionRoundsOut
 from hanzoai.cloud.models.science_experiment_list import ScienceExperimentList
+from hanzoai.cloud.models.science_experiments_out import ScienceExperimentsOut
 from hanzoai.cloud.models.science_families_out import ScienceFamiliesOut
 from hanzoai.cloud.models.science_family_detail_out import ScienceFamilyDetailOut
+from hanzoai.cloud.models.science_federated_delta_envelope import ScienceFederatedDeltaEnvelope
 from hanzoai.cloud.models.science_federated_out import ScienceFederatedOut
 from hanzoai.cloud.models.science_fleet_out import ScienceFleetOut
 from hanzoai.cloud.models.science_galaxy_view import ScienceGalaxyView
@@ -87,14 +97,17 @@ from hanzoai.cloud.models.science_memory_bank import ScienceMemoryBank
 from hanzoai.cloud.models.science_memory_banks_out import ScienceMemoryBanksOut
 from hanzoai.cloud.models.science_model_detail_out import ScienceModelDetailOut
 from hanzoai.cloud.models.science_models_out import ScienceModelsOut
+from hanzoai.cloud.models.science_network_out import ScienceNetworkOut
 from hanzoai.cloud.models.science_operation import ScienceOperation
 from hanzoai.cloud.models.science_operation_in import ScienceOperationIn
 from hanzoai.cloud.models.science_operation_list import ScienceOperationList
+from hanzoai.cloud.models.science_optimizations_out import ScienceOptimizationsOut
 from hanzoai.cloud.models.science_optin_view import ScienceOptinView
 from hanzoai.cloud.models.science_org_optin_req import ScienceOrgOptinReq
 from hanzoai.cloud.models.science_org_optin_view import ScienceOrgOptinView
 from hanzoai.cloud.models.science_overview_out import ScienceOverviewOut
 from hanzoai.cloud.models.science_pairing import SciencePairing
+from hanzoai.cloud.models.science_papers_out import SciencePapersOut
 from hanzoai.cloud.models.science_payouts_out import SciencePayoutsOut
 from hanzoai.cloud.models.science_post_update_in import SciencePostUpdateIn
 from hanzoai.cloud.models.science_post_update_out import SciencePostUpdateOut
@@ -110,13 +123,17 @@ from hanzoai.cloud.models.science_publish_out import SciencePublishOut
 from hanzoai.cloud.models.science_pulse_view import SciencePulseView
 from hanzoai.cloud.models.science_put_claims_in import SciencePutClaimsIn
 from hanzoai.cloud.models.science_put_claims_out import SciencePutClaimsOut
+from hanzoai.cloud.models.science_receipts_out import ScienceReceiptsOut
 from hanzoai.cloud.models.science_release_index_out import ScienceReleaseIndexOut
 from hanzoai.cloud.models.science_release_lease_in import ScienceReleaseLeaseIn
+from hanzoai.cloud.models.science_releases_out import ScienceReleasesOut
 from hanzoai.cloud.models.science_renew_lease_in import ScienceRenewLeaseIn
+from hanzoai.cloud.models.science_replications_out import ScienceReplicationsOut
 from hanzoai.cloud.models.science_research_allocation_update import ScienceResearchAllocationUpdate
 from hanzoai.cloud.models.science_research_allocation_view import ScienceResearchAllocationView
 from hanzoai.cloud.models.science_review_in import ScienceReviewIn
 from hanzoai.cloud.models.science_review_out import ScienceReviewOut
+from hanzoai.cloud.models.science_rewards_out import ScienceRewardsOut
 from hanzoai.cloud.models.science_run import ScienceRun
 from hanzoai.cloud.models.science_run_request import ScienceRunRequest
 from hanzoai.cloud.models.science_run_summary import ScienceRunSummary
@@ -142,16 +159,20 @@ from hanzoai.cloud.models.science_trace_list import ScienceTraceList
 from hanzoai.cloud.models.science_trial import ScienceTrial
 from hanzoai.cloud.models.science_update_generation_in import ScienceUpdateGenerationIn
 from hanzoai.cloud.models.science_updates_out import ScienceUpdatesOut
+from hanzoai.cloud.models.science_upsert_evolution_round_in import ScienceUpsertEvolutionRoundIn
 from hanzoai.cloud.models.science_upsert_weight_audit_in import ScienceUpsertWeightAuditIn
 from hanzoai.cloud.models.science_user_optin_req import ScienceUserOptinReq
 from hanzoai.cloud.models.science_user_optin_view import ScienceUserOptinView
+from hanzoai.cloud.models.science_verifications_out import ScienceVerificationsOut
 from hanzoai.cloud.models.science_weight_audit_out import ScienceWeightAuditOut
 from hanzoai.cloud.models.science_zoo_ancestors_out import ScienceZooAncestorsOut
+from hanzoai.cloud.models.science_zoo_claims_out import ScienceZooClaimsOut
 from hanzoai.cloud.models.science_zoo_descendants_out import ScienceZooDescendantsOut
 from hanzoai.cloud.models.science_zoo_gate_update_in import ScienceZooGateUpdateIn
 from hanzoai.cloud.models.science_zoo_generation_detail_out import ScienceZooGenerationDetailOut
 from hanzoai.cloud.models.science_zoo_generations_out import ScienceZooGenerationsOut
 from hanzoai.cloud.models.science_zoo_home_out import ScienceZooHomeOut
+from hanzoai.cloud.models.science_zoo_hypotheses_out import ScienceZooHypothesesOut
 from hanzoai.cloud.models.science_zoo_publish_update_in import ScienceZooPublishUpdateIn
 from hanzoai.cloud.models.science_zoo_runs_out import ScienceZooRunsOut
 from hanzoai.cloud.models.science_zoo_specimen_out import ScienceZooSpecimenOut
@@ -17452,6 +17473,320 @@ class ScienceApi:
 
 
     @validate_call
+    def get_zoo_benchmarks(
+        self,
+        project: Optional[StrictStr] = None,
+        q: Optional[StrictStr] = None,
+        org: Optional[StrictStr] = None,
+        include_private: Optional[StrictBool] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ScienceBenchmarksOut:
+        """Returns canonical benchmark specifications and live observed run coverage from the Science Ledger.
+
+        Returns canonical benchmark specifications and live observed run coverage from the Science Ledger.
+
+        :param project:
+        :type project: str
+        :param q:
+        :type q: str
+        :param org:
+        :type org: str
+        :param include_private:
+        :type include_private: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_benchmarks_serialize(
+            project=project,
+            q=q,
+            org=org,
+            include_private=include_private,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ScienceBenchmarksOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_zoo_benchmarks_with_http_info(
+        self,
+        project: Optional[StrictStr] = None,
+        q: Optional[StrictStr] = None,
+        org: Optional[StrictStr] = None,
+        include_private: Optional[StrictBool] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ScienceBenchmarksOut]:
+        """Returns canonical benchmark specifications and live observed run coverage from the Science Ledger.
+
+        Returns canonical benchmark specifications and live observed run coverage from the Science Ledger.
+
+        :param project:
+        :type project: str
+        :param q:
+        :type q: str
+        :param org:
+        :type org: str
+        :param include_private:
+        :type include_private: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_benchmarks_serialize(
+            project=project,
+            q=q,
+            org=org,
+            include_private=include_private,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ScienceBenchmarksOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_zoo_benchmarks_without_preload_content(
+        self,
+        project: Optional[StrictStr] = None,
+        q: Optional[StrictStr] = None,
+        org: Optional[StrictStr] = None,
+        include_private: Optional[StrictBool] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Returns canonical benchmark specifications and live observed run coverage from the Science Ledger.
+
+        Returns canonical benchmark specifications and live observed run coverage from the Science Ledger.
+
+        :param project:
+        :type project: str
+        :param q:
+        :type q: str
+        :param org:
+        :type org: str
+        :param include_private:
+        :type include_private: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_benchmarks_serialize(
+            project=project,
+            q=q,
+            org=org,
+            include_private=include_private,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ScienceBenchmarksOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_zoo_benchmarks_serialize(
+        self,
+        project,
+        q,
+        org,
+        include_private,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        if project is not None:
+            
+            _query_params.append(('project', project))
+            
+        if q is not None:
+            
+            _query_params.append(('q', q))
+            
+        if org is not None:
+            
+            _query_params.append(('org', org))
+            
+        if include_private is not None:
+            
+            _query_params.append(('include_private', include_private))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/zoo/benchmarks',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
     def get_zoo_chain(
         self,
         _request_timeout: Union[
@@ -17682,6 +18017,685 @@ class ScienceApi:
         return self.api_client.param_serialize(
             method='GET',
             resource_path='/v1/zoo/chain',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_zoo_challenges(
+        self,
+        status: Optional[StrictStr] = None,
+        domain: Optional[StrictStr] = None,
+        q: Optional[StrictStr] = None,
+        org: Optional[StrictStr] = None,
+        include_private: Optional[StrictBool] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ScienceChallengesOut:
+        """Returns open scientific challenges and benchmark tracks grounded in live Science Ledger studies and benchmarks.
+
+        Returns open scientific challenges and benchmark tracks grounded in live Science Ledger studies and benchmarks.
+
+        :param status:
+        :type status: str
+        :param domain:
+        :type domain: str
+        :param q:
+        :type q: str
+        :param org:
+        :type org: str
+        :param include_private:
+        :type include_private: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_challenges_serialize(
+            status=status,
+            domain=domain,
+            q=q,
+            org=org,
+            include_private=include_private,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ScienceChallengesOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_zoo_challenges_with_http_info(
+        self,
+        status: Optional[StrictStr] = None,
+        domain: Optional[StrictStr] = None,
+        q: Optional[StrictStr] = None,
+        org: Optional[StrictStr] = None,
+        include_private: Optional[StrictBool] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ScienceChallengesOut]:
+        """Returns open scientific challenges and benchmark tracks grounded in live Science Ledger studies and benchmarks.
+
+        Returns open scientific challenges and benchmark tracks grounded in live Science Ledger studies and benchmarks.
+
+        :param status:
+        :type status: str
+        :param domain:
+        :type domain: str
+        :param q:
+        :type q: str
+        :param org:
+        :type org: str
+        :param include_private:
+        :type include_private: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_challenges_serialize(
+            status=status,
+            domain=domain,
+            q=q,
+            org=org,
+            include_private=include_private,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ScienceChallengesOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_zoo_challenges_without_preload_content(
+        self,
+        status: Optional[StrictStr] = None,
+        domain: Optional[StrictStr] = None,
+        q: Optional[StrictStr] = None,
+        org: Optional[StrictStr] = None,
+        include_private: Optional[StrictBool] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Returns open scientific challenges and benchmark tracks grounded in live Science Ledger studies and benchmarks.
+
+        Returns open scientific challenges and benchmark tracks grounded in live Science Ledger studies and benchmarks.
+
+        :param status:
+        :type status: str
+        :param domain:
+        :type domain: str
+        :param q:
+        :type q: str
+        :param org:
+        :type org: str
+        :param include_private:
+        :type include_private: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_challenges_serialize(
+            status=status,
+            domain=domain,
+            q=q,
+            org=org,
+            include_private=include_private,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ScienceChallengesOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_zoo_challenges_serialize(
+        self,
+        status,
+        domain,
+        q,
+        org,
+        include_private,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        if status is not None:
+            
+            _query_params.append(('status', status))
+            
+        if domain is not None:
+            
+            _query_params.append(('domain', domain))
+            
+        if q is not None:
+            
+            _query_params.append(('q', q))
+            
+        if org is not None:
+            
+            _query_params.append(('org', org))
+            
+        if include_private is not None:
+            
+            _query_params.append(('include_private', include_private))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/zoo/challenges',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_zoo_claims(
+        self,
+        model: Optional[StrictStr] = None,
+        track: Optional[StrictStr] = None,
+        kind: Annotated[Optional[StrictStr], Field(description="editorial | confirmed_improvement | falsified")] = None,
+        q: Optional[StrictStr] = None,
+        org: Optional[StrictStr] = None,
+        include_private: Optional[StrictBool] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ScienceZooClaimsOut:
+        """Returns curated editorial claims (excluding private Zen 8 on public reads) and verified scientific discovery claims from the Science Ledger.
+
+        Returns curated editorial claims (excluding private Zen 8 on public reads) and verified scientific discovery claims from the Science Ledger.
+
+        :param model:
+        :type model: str
+        :param track:
+        :type track: str
+        :param kind: editorial | confirmed_improvement | falsified
+        :type kind: str
+        :param q:
+        :type q: str
+        :param org:
+        :type org: str
+        :param include_private:
+        :type include_private: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_claims_serialize(
+            model=model,
+            track=track,
+            kind=kind,
+            q=q,
+            org=org,
+            include_private=include_private,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ScienceZooClaimsOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_zoo_claims_with_http_info(
+        self,
+        model: Optional[StrictStr] = None,
+        track: Optional[StrictStr] = None,
+        kind: Annotated[Optional[StrictStr], Field(description="editorial | confirmed_improvement | falsified")] = None,
+        q: Optional[StrictStr] = None,
+        org: Optional[StrictStr] = None,
+        include_private: Optional[StrictBool] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ScienceZooClaimsOut]:
+        """Returns curated editorial claims (excluding private Zen 8 on public reads) and verified scientific discovery claims from the Science Ledger.
+
+        Returns curated editorial claims (excluding private Zen 8 on public reads) and verified scientific discovery claims from the Science Ledger.
+
+        :param model:
+        :type model: str
+        :param track:
+        :type track: str
+        :param kind: editorial | confirmed_improvement | falsified
+        :type kind: str
+        :param q:
+        :type q: str
+        :param org:
+        :type org: str
+        :param include_private:
+        :type include_private: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_claims_serialize(
+            model=model,
+            track=track,
+            kind=kind,
+            q=q,
+            org=org,
+            include_private=include_private,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ScienceZooClaimsOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_zoo_claims_without_preload_content(
+        self,
+        model: Optional[StrictStr] = None,
+        track: Optional[StrictStr] = None,
+        kind: Annotated[Optional[StrictStr], Field(description="editorial | confirmed_improvement | falsified")] = None,
+        q: Optional[StrictStr] = None,
+        org: Optional[StrictStr] = None,
+        include_private: Optional[StrictBool] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Returns curated editorial claims (excluding private Zen 8 on public reads) and verified scientific discovery claims from the Science Ledger.
+
+        Returns curated editorial claims (excluding private Zen 8 on public reads) and verified scientific discovery claims from the Science Ledger.
+
+        :param model:
+        :type model: str
+        :param track:
+        :type track: str
+        :param kind: editorial | confirmed_improvement | falsified
+        :type kind: str
+        :param q:
+        :type q: str
+        :param org:
+        :type org: str
+        :param include_private:
+        :type include_private: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_claims_serialize(
+            model=model,
+            track=track,
+            kind=kind,
+            q=q,
+            org=org,
+            include_private=include_private,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ScienceZooClaimsOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_zoo_claims_serialize(
+        self,
+        model,
+        track,
+        kind,
+        q,
+        org,
+        include_private,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        if model is not None:
+            
+            _query_params.append(('model', model))
+            
+        if track is not None:
+            
+            _query_params.append(('track', track))
+            
+        if kind is not None:
+            
+            _query_params.append(('kind', kind))
+            
+        if q is not None:
+            
+            _query_params.append(('q', q))
+            
+        if org is not None:
+            
+            _query_params.append(('org', org))
+            
+        if include_private is not None:
+            
+            _query_params.append(('include_private', include_private))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/zoo/claims',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
@@ -18324,6 +19338,354 @@ class ScienceApi:
 
 
     @validate_call
+    def get_zoo_contributions(
+        self,
+        kind: Annotated[Optional[StrictStr], Field(description="run | commons | poai_anchor")] = None,
+        contributor: Optional[StrictStr] = None,
+        domain: Optional[StrictStr] = None,
+        q: Optional[StrictStr] = None,
+        org: Optional[StrictStr] = None,
+        include_private: Optional[StrictBool] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ScienceContributionsOut:
+        """Returns verified scientific, commons, and on-chain PoAI contributions.
+
+        Returns verified scientific, commons, and on-chain PoAI contributions.
+
+        :param kind: run | commons | poai_anchor
+        :type kind: str
+        :param contributor:
+        :type contributor: str
+        :param domain:
+        :type domain: str
+        :param q:
+        :type q: str
+        :param org:
+        :type org: str
+        :param include_private:
+        :type include_private: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_contributions_serialize(
+            kind=kind,
+            contributor=contributor,
+            domain=domain,
+            q=q,
+            org=org,
+            include_private=include_private,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ScienceContributionsOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_zoo_contributions_with_http_info(
+        self,
+        kind: Annotated[Optional[StrictStr], Field(description="run | commons | poai_anchor")] = None,
+        contributor: Optional[StrictStr] = None,
+        domain: Optional[StrictStr] = None,
+        q: Optional[StrictStr] = None,
+        org: Optional[StrictStr] = None,
+        include_private: Optional[StrictBool] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ScienceContributionsOut]:
+        """Returns verified scientific, commons, and on-chain PoAI contributions.
+
+        Returns verified scientific, commons, and on-chain PoAI contributions.
+
+        :param kind: run | commons | poai_anchor
+        :type kind: str
+        :param contributor:
+        :type contributor: str
+        :param domain:
+        :type domain: str
+        :param q:
+        :type q: str
+        :param org:
+        :type org: str
+        :param include_private:
+        :type include_private: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_contributions_serialize(
+            kind=kind,
+            contributor=contributor,
+            domain=domain,
+            q=q,
+            org=org,
+            include_private=include_private,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ScienceContributionsOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_zoo_contributions_without_preload_content(
+        self,
+        kind: Annotated[Optional[StrictStr], Field(description="run | commons | poai_anchor")] = None,
+        contributor: Optional[StrictStr] = None,
+        domain: Optional[StrictStr] = None,
+        q: Optional[StrictStr] = None,
+        org: Optional[StrictStr] = None,
+        include_private: Optional[StrictBool] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Returns verified scientific, commons, and on-chain PoAI contributions.
+
+        Returns verified scientific, commons, and on-chain PoAI contributions.
+
+        :param kind: run | commons | poai_anchor
+        :type kind: str
+        :param contributor:
+        :type contributor: str
+        :param domain:
+        :type domain: str
+        :param q:
+        :type q: str
+        :param org:
+        :type org: str
+        :param include_private:
+        :type include_private: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_contributions_serialize(
+            kind=kind,
+            contributor=contributor,
+            domain=domain,
+            q=q,
+            org=org,
+            include_private=include_private,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ScienceContributionsOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_zoo_contributions_serialize(
+        self,
+        kind,
+        contributor,
+        domain,
+        q,
+        org,
+        include_private,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        if kind is not None:
+            
+            _query_params.append(('kind', kind))
+            
+        if contributor is not None:
+            
+            _query_params.append(('contributor', contributor))
+            
+        if domain is not None:
+            
+            _query_params.append(('domain', domain))
+            
+        if q is not None:
+            
+            _query_params.append(('q', q))
+            
+        if org is not None:
+            
+            _query_params.append(('org', org))
+            
+        if include_private is not None:
+            
+            _query_params.append(('include_private', include_private))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/zoo/contributions',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
     def get_zoo_dashboard(
         self,
         _request_timeout: Union[
@@ -18867,6 +20229,1545 @@ class ScienceApi:
         return self.api_client.param_serialize(
             method='GET',
             resource_path='/v1/zoo/datasets',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_zoo_evaluations(
+        self,
+        model: Optional[StrictStr] = None,
+        benchmark: Optional[StrictStr] = None,
+        study: Optional[StrictStr] = None,
+        split: Optional[StrictStr] = None,
+        outcome: Optional[StrictStr] = None,
+        q: Optional[StrictStr] = None,
+        org: Optional[StrictStr] = None,
+        include_private: Optional[StrictBool] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ScienceEvaluationsOut:
+        """Returns visible benchmark evaluation records from the Science Ledger.
+
+        Returns visible benchmark evaluation records from the Science Ledger.
+
+        :param model:
+        :type model: str
+        :param benchmark:
+        :type benchmark: str
+        :param study:
+        :type study: str
+        :param split:
+        :type split: str
+        :param outcome:
+        :type outcome: str
+        :param q:
+        :type q: str
+        :param org:
+        :type org: str
+        :param include_private:
+        :type include_private: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_evaluations_serialize(
+            model=model,
+            benchmark=benchmark,
+            study=study,
+            split=split,
+            outcome=outcome,
+            q=q,
+            org=org,
+            include_private=include_private,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ScienceEvaluationsOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_zoo_evaluations_with_http_info(
+        self,
+        model: Optional[StrictStr] = None,
+        benchmark: Optional[StrictStr] = None,
+        study: Optional[StrictStr] = None,
+        split: Optional[StrictStr] = None,
+        outcome: Optional[StrictStr] = None,
+        q: Optional[StrictStr] = None,
+        org: Optional[StrictStr] = None,
+        include_private: Optional[StrictBool] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ScienceEvaluationsOut]:
+        """Returns visible benchmark evaluation records from the Science Ledger.
+
+        Returns visible benchmark evaluation records from the Science Ledger.
+
+        :param model:
+        :type model: str
+        :param benchmark:
+        :type benchmark: str
+        :param study:
+        :type study: str
+        :param split:
+        :type split: str
+        :param outcome:
+        :type outcome: str
+        :param q:
+        :type q: str
+        :param org:
+        :type org: str
+        :param include_private:
+        :type include_private: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_evaluations_serialize(
+            model=model,
+            benchmark=benchmark,
+            study=study,
+            split=split,
+            outcome=outcome,
+            q=q,
+            org=org,
+            include_private=include_private,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ScienceEvaluationsOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_zoo_evaluations_without_preload_content(
+        self,
+        model: Optional[StrictStr] = None,
+        benchmark: Optional[StrictStr] = None,
+        study: Optional[StrictStr] = None,
+        split: Optional[StrictStr] = None,
+        outcome: Optional[StrictStr] = None,
+        q: Optional[StrictStr] = None,
+        org: Optional[StrictStr] = None,
+        include_private: Optional[StrictBool] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Returns visible benchmark evaluation records from the Science Ledger.
+
+        Returns visible benchmark evaluation records from the Science Ledger.
+
+        :param model:
+        :type model: str
+        :param benchmark:
+        :type benchmark: str
+        :param study:
+        :type study: str
+        :param split:
+        :type split: str
+        :param outcome:
+        :type outcome: str
+        :param q:
+        :type q: str
+        :param org:
+        :type org: str
+        :param include_private:
+        :type include_private: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_evaluations_serialize(
+            model=model,
+            benchmark=benchmark,
+            study=study,
+            split=split,
+            outcome=outcome,
+            q=q,
+            org=org,
+            include_private=include_private,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ScienceEvaluationsOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_zoo_evaluations_serialize(
+        self,
+        model,
+        benchmark,
+        study,
+        split,
+        outcome,
+        q,
+        org,
+        include_private,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        if model is not None:
+            
+            _query_params.append(('model', model))
+            
+        if benchmark is not None:
+            
+            _query_params.append(('benchmark', benchmark))
+            
+        if study is not None:
+            
+            _query_params.append(('study', study))
+            
+        if split is not None:
+            
+            _query_params.append(('split', split))
+            
+        if outcome is not None:
+            
+            _query_params.append(('outcome', outcome))
+            
+        if q is not None:
+            
+            _query_params.append(('q', q))
+            
+        if org is not None:
+            
+            _query_params.append(('org', org))
+            
+        if include_private is not None:
+            
+            _query_params.append(('include_private', include_private))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/zoo/evaluations',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_zoo_evolution_deltas(
+        self,
+        round_id: Optional[StrictStr] = None,
+        status: Optional[StrictStr] = None,
+        limit: Optional[StrictInt] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ScienceEvolutionDeltasOut:
+        """Serves GET /v1/zoo/evolution/deltas?round_id=...&limit=...
+
+        Serves GET /v1/zoo/evolution/deltas?round_id=...&limit=... — returns bounded, strictly sanitized public delta receipts (never raw filesystem paths or PII).
+
+        :param round_id:
+        :type round_id: str
+        :param status:
+        :type status: str
+        :param limit:
+        :type limit: int
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_evolution_deltas_serialize(
+            round_id=round_id,
+            status=status,
+            limit=limit,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ScienceEvolutionDeltasOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_zoo_evolution_deltas_with_http_info(
+        self,
+        round_id: Optional[StrictStr] = None,
+        status: Optional[StrictStr] = None,
+        limit: Optional[StrictInt] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ScienceEvolutionDeltasOut]:
+        """Serves GET /v1/zoo/evolution/deltas?round_id=...&limit=...
+
+        Serves GET /v1/zoo/evolution/deltas?round_id=...&limit=... — returns bounded, strictly sanitized public delta receipts (never raw filesystem paths or PII).
+
+        :param round_id:
+        :type round_id: str
+        :param status:
+        :type status: str
+        :param limit:
+        :type limit: int
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_evolution_deltas_serialize(
+            round_id=round_id,
+            status=status,
+            limit=limit,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ScienceEvolutionDeltasOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_zoo_evolution_deltas_without_preload_content(
+        self,
+        round_id: Optional[StrictStr] = None,
+        status: Optional[StrictStr] = None,
+        limit: Optional[StrictInt] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Serves GET /v1/zoo/evolution/deltas?round_id=...&limit=...
+
+        Serves GET /v1/zoo/evolution/deltas?round_id=...&limit=... — returns bounded, strictly sanitized public delta receipts (never raw filesystem paths or PII).
+
+        :param round_id:
+        :type round_id: str
+        :param status:
+        :type status: str
+        :param limit:
+        :type limit: int
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_evolution_deltas_serialize(
+            round_id=round_id,
+            status=status,
+            limit=limit,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ScienceEvolutionDeltasOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_zoo_evolution_deltas_serialize(
+        self,
+        round_id,
+        status,
+        limit,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        if round_id is not None:
+            
+            _query_params.append(('round_id', round_id))
+            
+        if status is not None:
+            
+            _query_params.append(('status', status))
+            
+        if limit is not None:
+            
+            _query_params.append(('limit', limit))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/zoo/evolution/deltas',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_zoo_evolution_rounds(
+        self,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ScienceEvolutionRoundsOut:
+        """Serves GET /v1/zoo/evolution/rounds — public list of Zen 8 federated evolution rounds with truthful delta counts and active round pointer.
+
+        Serves GET /v1/zoo/evolution/rounds — public list of Zen 8 federated evolution rounds with truthful delta counts and active round pointer.
+
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_evolution_rounds_serialize(
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ScienceEvolutionRoundsOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_zoo_evolution_rounds_with_http_info(
+        self,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ScienceEvolutionRoundsOut]:
+        """Serves GET /v1/zoo/evolution/rounds — public list of Zen 8 federated evolution rounds with truthful delta counts and active round pointer.
+
+        Serves GET /v1/zoo/evolution/rounds — public list of Zen 8 federated evolution rounds with truthful delta counts and active round pointer.
+
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_evolution_rounds_serialize(
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ScienceEvolutionRoundsOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_zoo_evolution_rounds_without_preload_content(
+        self,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Serves GET /v1/zoo/evolution/rounds — public list of Zen 8 federated evolution rounds with truthful delta counts and active round pointer.
+
+        Serves GET /v1/zoo/evolution/rounds — public list of Zen 8 federated evolution rounds with truthful delta counts and active round pointer.
+
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_evolution_rounds_serialize(
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ScienceEvolutionRoundsOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_zoo_evolution_rounds_serialize(
+        self,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/zoo/evolution/rounds',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_zoo_evolution_rounds_active(
+        self,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ScienceEvolutionRoundOut:
+        """Serves GET /v1/zoo/evolution/rounds/active — auto-discovery endpoint for opted-in `zoo.network` nodes.
+
+        Serves GET /v1/zoo/evolution/rounds/active — auto-discovery endpoint for opted-in `zoo.network` nodes.
+
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_evolution_rounds_active_serialize(
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ScienceEvolutionRoundOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_zoo_evolution_rounds_active_with_http_info(
+        self,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ScienceEvolutionRoundOut]:
+        """Serves GET /v1/zoo/evolution/rounds/active — auto-discovery endpoint for opted-in `zoo.network` nodes.
+
+        Serves GET /v1/zoo/evolution/rounds/active — auto-discovery endpoint for opted-in `zoo.network` nodes.
+
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_evolution_rounds_active_serialize(
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ScienceEvolutionRoundOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_zoo_evolution_rounds_active_without_preload_content(
+        self,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Serves GET /v1/zoo/evolution/rounds/active — auto-discovery endpoint for opted-in `zoo.network` nodes.
+
+        Serves GET /v1/zoo/evolution/rounds/active — auto-discovery endpoint for opted-in `zoo.network` nodes.
+
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_evolution_rounds_active_serialize(
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ScienceEvolutionRoundOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_zoo_evolution_rounds_active_serialize(
+        self,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/zoo/evolution/rounds/active',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_zoo_experiments(
+        self,
+        project: Optional[StrictStr] = None,
+        kind: Optional[StrictStr] = None,
+        subject: Optional[StrictStr] = None,
+        status: Optional[StrictStr] = None,
+        q: Optional[StrictStr] = None,
+        org: Optional[StrictStr] = None,
+        include_private: Optional[StrictBool] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ScienceExperimentsOut:
+        """Returns visible experiment records from the Science Ledger.
+
+        Returns visible experiment records from the Science Ledger.
+
+        :param project:
+        :type project: str
+        :param kind:
+        :type kind: str
+        :param subject:
+        :type subject: str
+        :param status:
+        :type status: str
+        :param q:
+        :type q: str
+        :param org:
+        :type org: str
+        :param include_private:
+        :type include_private: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_experiments_serialize(
+            project=project,
+            kind=kind,
+            subject=subject,
+            status=status,
+            q=q,
+            org=org,
+            include_private=include_private,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ScienceExperimentsOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_zoo_experiments_with_http_info(
+        self,
+        project: Optional[StrictStr] = None,
+        kind: Optional[StrictStr] = None,
+        subject: Optional[StrictStr] = None,
+        status: Optional[StrictStr] = None,
+        q: Optional[StrictStr] = None,
+        org: Optional[StrictStr] = None,
+        include_private: Optional[StrictBool] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ScienceExperimentsOut]:
+        """Returns visible experiment records from the Science Ledger.
+
+        Returns visible experiment records from the Science Ledger.
+
+        :param project:
+        :type project: str
+        :param kind:
+        :type kind: str
+        :param subject:
+        :type subject: str
+        :param status:
+        :type status: str
+        :param q:
+        :type q: str
+        :param org:
+        :type org: str
+        :param include_private:
+        :type include_private: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_experiments_serialize(
+            project=project,
+            kind=kind,
+            subject=subject,
+            status=status,
+            q=q,
+            org=org,
+            include_private=include_private,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ScienceExperimentsOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_zoo_experiments_without_preload_content(
+        self,
+        project: Optional[StrictStr] = None,
+        kind: Optional[StrictStr] = None,
+        subject: Optional[StrictStr] = None,
+        status: Optional[StrictStr] = None,
+        q: Optional[StrictStr] = None,
+        org: Optional[StrictStr] = None,
+        include_private: Optional[StrictBool] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Returns visible experiment records from the Science Ledger.
+
+        Returns visible experiment records from the Science Ledger.
+
+        :param project:
+        :type project: str
+        :param kind:
+        :type kind: str
+        :param subject:
+        :type subject: str
+        :param status:
+        :type status: str
+        :param q:
+        :type q: str
+        :param org:
+        :type org: str
+        :param include_private:
+        :type include_private: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_experiments_serialize(
+            project=project,
+            kind=kind,
+            subject=subject,
+            status=status,
+            q=q,
+            org=org,
+            include_private=include_private,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ScienceExperimentsOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_zoo_experiments_serialize(
+        self,
+        project,
+        kind,
+        subject,
+        status,
+        q,
+        org,
+        include_private,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        if project is not None:
+            
+            _query_params.append(('project', project))
+            
+        if kind is not None:
+            
+            _query_params.append(('kind', kind))
+            
+        if subject is not None:
+            
+            _query_params.append(('subject', subject))
+            
+        if status is not None:
+            
+            _query_params.append(('status', status))
+            
+        if q is not None:
+            
+            _query_params.append(('q', q))
+            
+        if org is not None:
+            
+            _query_params.append(('org', org))
+            
+        if include_private is not None:
+            
+            _query_params.append(('include_private', include_private))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/zoo/experiments',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
@@ -21252,6 +24153,337 @@ class ScienceApi:
 
 
     @validate_call
+    def get_zoo_hypotheses(
+        self,
+        project: Optional[StrictStr] = None,
+        status: Optional[StrictStr] = None,
+        q: Optional[StrictStr] = None,
+        org: Optional[StrictStr] = None,
+        include_private: Optional[StrictBool] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ScienceZooHypothesesOut:
+        """Returns registered research hypotheses/studies from the Science Ledger with linked run, confirmation, falsification, and replication counts.
+
+        Returns registered research hypotheses/studies from the Science Ledger with linked run, confirmation, falsification, and replication counts.
+
+        :param project:
+        :type project: str
+        :param status:
+        :type status: str
+        :param q:
+        :type q: str
+        :param org:
+        :type org: str
+        :param include_private:
+        :type include_private: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_hypotheses_serialize(
+            project=project,
+            status=status,
+            q=q,
+            org=org,
+            include_private=include_private,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ScienceZooHypothesesOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_zoo_hypotheses_with_http_info(
+        self,
+        project: Optional[StrictStr] = None,
+        status: Optional[StrictStr] = None,
+        q: Optional[StrictStr] = None,
+        org: Optional[StrictStr] = None,
+        include_private: Optional[StrictBool] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ScienceZooHypothesesOut]:
+        """Returns registered research hypotheses/studies from the Science Ledger with linked run, confirmation, falsification, and replication counts.
+
+        Returns registered research hypotheses/studies from the Science Ledger with linked run, confirmation, falsification, and replication counts.
+
+        :param project:
+        :type project: str
+        :param status:
+        :type status: str
+        :param q:
+        :type q: str
+        :param org:
+        :type org: str
+        :param include_private:
+        :type include_private: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_hypotheses_serialize(
+            project=project,
+            status=status,
+            q=q,
+            org=org,
+            include_private=include_private,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ScienceZooHypothesesOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_zoo_hypotheses_without_preload_content(
+        self,
+        project: Optional[StrictStr] = None,
+        status: Optional[StrictStr] = None,
+        q: Optional[StrictStr] = None,
+        org: Optional[StrictStr] = None,
+        include_private: Optional[StrictBool] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Returns registered research hypotheses/studies from the Science Ledger with linked run, confirmation, falsification, and replication counts.
+
+        Returns registered research hypotheses/studies from the Science Ledger with linked run, confirmation, falsification, and replication counts.
+
+        :param project:
+        :type project: str
+        :param status:
+        :type status: str
+        :param q:
+        :type q: str
+        :param org:
+        :type org: str
+        :param include_private:
+        :type include_private: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_hypotheses_serialize(
+            project=project,
+            status=status,
+            q=q,
+            org=org,
+            include_private=include_private,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ScienceZooHypothesesOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_zoo_hypotheses_serialize(
+        self,
+        project,
+        status,
+        q,
+        org,
+        include_private,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        if project is not None:
+            
+            _query_params.append(('project', project))
+            
+        if status is not None:
+            
+            _query_params.append(('status', status))
+            
+        if q is not None:
+            
+            _query_params.append(('q', q))
+            
+        if org is not None:
+            
+            _query_params.append(('org', org))
+            
+        if include_private is not None:
+            
+            _query_params.append(('include_private', include_private))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/zoo/hypotheses',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
     def get_zoo_memory_banks(
         self,
         kind: Optional[StrictStr] = None,
@@ -22521,6 +25753,1224 @@ class ScienceApi:
 
 
     @validate_call
+    def get_zoo_models_by_id_artifacts(
+        self,
+        id: StrictStr,
+        org: Optional[StrictStr] = None,
+        include_private: Optional[StrictBool] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> object:
+        """Returns verified formats, weight audits, HF repositories, and linked Science Ledger artifacts for one model ID.
+
+        Returns verified formats, weight audits, HF repositories, and linked Science Ledger artifacts for one model ID. Strictly redacts private Zen 8 on public reads.
+
+        :param id: (required)
+        :type id: str
+        :param org:
+        :type org: str
+        :param include_private:
+        :type include_private: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_models_by_id_artifacts_serialize(
+            id=id,
+            org=org,
+            include_private=include_private,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "object",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_zoo_models_by_id_artifacts_with_http_info(
+        self,
+        id: StrictStr,
+        org: Optional[StrictStr] = None,
+        include_private: Optional[StrictBool] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[object]:
+        """Returns verified formats, weight audits, HF repositories, and linked Science Ledger artifacts for one model ID.
+
+        Returns verified formats, weight audits, HF repositories, and linked Science Ledger artifacts for one model ID. Strictly redacts private Zen 8 on public reads.
+
+        :param id: (required)
+        :type id: str
+        :param org:
+        :type org: str
+        :param include_private:
+        :type include_private: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_models_by_id_artifacts_serialize(
+            id=id,
+            org=org,
+            include_private=include_private,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "object",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_zoo_models_by_id_artifacts_without_preload_content(
+        self,
+        id: StrictStr,
+        org: Optional[StrictStr] = None,
+        include_private: Optional[StrictBool] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Returns verified formats, weight audits, HF repositories, and linked Science Ledger artifacts for one model ID.
+
+        Returns verified formats, weight audits, HF repositories, and linked Science Ledger artifacts for one model ID. Strictly redacts private Zen 8 on public reads.
+
+        :param id: (required)
+        :type id: str
+        :param org:
+        :type org: str
+        :param include_private:
+        :type include_private: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_models_by_id_artifacts_serialize(
+            id=id,
+            org=org,
+            include_private=include_private,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "object",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_zoo_models_by_id_artifacts_serialize(
+        self,
+        id,
+        org,
+        include_private,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if id is not None:
+            _path_params['id'] = id
+        # process the query parameters
+        if org is not None:
+            
+            _query_params.append(('org', org))
+            
+        if include_private is not None:
+            
+            _query_params.append(('include_private', include_private))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/zoo/models/{id}/artifacts',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_zoo_models_by_id_lineage(
+        self,
+        id: StrictStr,
+        org: Optional[StrictStr] = None,
+        include_private: Optional[StrictBool] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> object:
+        """Returns provenance, upstream ancestors, and downstream descendants for one model ID.
+
+        Returns provenance, upstream ancestors, and downstream descendants for one model ID. Strictly redacts private Zen 8 on public reads.
+
+        :param id: (required)
+        :type id: str
+        :param org:
+        :type org: str
+        :param include_private:
+        :type include_private: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_models_by_id_lineage_serialize(
+            id=id,
+            org=org,
+            include_private=include_private,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "object",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_zoo_models_by_id_lineage_with_http_info(
+        self,
+        id: StrictStr,
+        org: Optional[StrictStr] = None,
+        include_private: Optional[StrictBool] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[object]:
+        """Returns provenance, upstream ancestors, and downstream descendants for one model ID.
+
+        Returns provenance, upstream ancestors, and downstream descendants for one model ID. Strictly redacts private Zen 8 on public reads.
+
+        :param id: (required)
+        :type id: str
+        :param org:
+        :type org: str
+        :param include_private:
+        :type include_private: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_models_by_id_lineage_serialize(
+            id=id,
+            org=org,
+            include_private=include_private,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "object",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_zoo_models_by_id_lineage_without_preload_content(
+        self,
+        id: StrictStr,
+        org: Optional[StrictStr] = None,
+        include_private: Optional[StrictBool] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Returns provenance, upstream ancestors, and downstream descendants for one model ID.
+
+        Returns provenance, upstream ancestors, and downstream descendants for one model ID. Strictly redacts private Zen 8 on public reads.
+
+        :param id: (required)
+        :type id: str
+        :param org:
+        :type org: str
+        :param include_private:
+        :type include_private: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_models_by_id_lineage_serialize(
+            id=id,
+            org=org,
+            include_private=include_private,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "object",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_zoo_models_by_id_lineage_serialize(
+        self,
+        id,
+        org,
+        include_private,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if id is not None:
+            _path_params['id'] = id
+        # process the query parameters
+        if org is not None:
+            
+            _query_params.append(('org', org))
+            
+        if include_private is not None:
+            
+            _query_params.append(('include_private', include_private))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/zoo/models/{id}/lineage',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_zoo_network(
+        self,
+        org: Annotated[Optional[StrictStr], Field(description="Org optionally selects the target organization (defaults to the public org \"hanzo\" for public reads, or the caller's acting org when authenticated).")] = None,
+        include_private: Annotated[Optional[StrictBool], Field(description="IncludePrivate requests private lab runs, studies, datasets, and org/personal memory banks. Refused 403 unless the caller is a SuperAdmin (owner==\"admin\") or authenticated into the target organization.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ScienceNetworkOut:
+        """Returns the unified Open Intelligence Network overview across commons, federated DSO rounds, contributions, challenges, verifications, PoAI rewards, and live chain state.
+
+        Returns the unified Open Intelligence Network overview across commons, federated DSO rounds, contributions, challenges, verifications, PoAI rewards, and live chain state.
+
+        :param org: Org optionally selects the target organization (defaults to the public org \"hanzo\" for public reads, or the caller's acting org when authenticated).
+        :type org: str
+        :param include_private: IncludePrivate requests private lab runs, studies, datasets, and org/personal memory banks. Refused 403 unless the caller is a SuperAdmin (owner==\"admin\") or authenticated into the target organization.
+        :type include_private: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_network_serialize(
+            org=org,
+            include_private=include_private,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ScienceNetworkOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_zoo_network_with_http_info(
+        self,
+        org: Annotated[Optional[StrictStr], Field(description="Org optionally selects the target organization (defaults to the public org \"hanzo\" for public reads, or the caller's acting org when authenticated).")] = None,
+        include_private: Annotated[Optional[StrictBool], Field(description="IncludePrivate requests private lab runs, studies, datasets, and org/personal memory banks. Refused 403 unless the caller is a SuperAdmin (owner==\"admin\") or authenticated into the target organization.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ScienceNetworkOut]:
+        """Returns the unified Open Intelligence Network overview across commons, federated DSO rounds, contributions, challenges, verifications, PoAI rewards, and live chain state.
+
+        Returns the unified Open Intelligence Network overview across commons, federated DSO rounds, contributions, challenges, verifications, PoAI rewards, and live chain state.
+
+        :param org: Org optionally selects the target organization (defaults to the public org \"hanzo\" for public reads, or the caller's acting org when authenticated).
+        :type org: str
+        :param include_private: IncludePrivate requests private lab runs, studies, datasets, and org/personal memory banks. Refused 403 unless the caller is a SuperAdmin (owner==\"admin\") or authenticated into the target organization.
+        :type include_private: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_network_serialize(
+            org=org,
+            include_private=include_private,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ScienceNetworkOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_zoo_network_without_preload_content(
+        self,
+        org: Annotated[Optional[StrictStr], Field(description="Org optionally selects the target organization (defaults to the public org \"hanzo\" for public reads, or the caller's acting org when authenticated).")] = None,
+        include_private: Annotated[Optional[StrictBool], Field(description="IncludePrivate requests private lab runs, studies, datasets, and org/personal memory banks. Refused 403 unless the caller is a SuperAdmin (owner==\"admin\") or authenticated into the target organization.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Returns the unified Open Intelligence Network overview across commons, federated DSO rounds, contributions, challenges, verifications, PoAI rewards, and live chain state.
+
+        Returns the unified Open Intelligence Network overview across commons, federated DSO rounds, contributions, challenges, verifications, PoAI rewards, and live chain state.
+
+        :param org: Org optionally selects the target organization (defaults to the public org \"hanzo\" for public reads, or the caller's acting org when authenticated).
+        :type org: str
+        :param include_private: IncludePrivate requests private lab runs, studies, datasets, and org/personal memory banks. Refused 403 unless the caller is a SuperAdmin (owner==\"admin\") or authenticated into the target organization.
+        :type include_private: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_network_serialize(
+            org=org,
+            include_private=include_private,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ScienceNetworkOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_zoo_network_serialize(
+        self,
+        org,
+        include_private,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        if org is not None:
+            
+            _query_params.append(('org', org))
+            
+        if include_private is not None:
+            
+            _query_params.append(('include_private', include_private))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/zoo/network',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_zoo_optimizations(
+        self,
+        model: Optional[StrictStr] = None,
+        domain: Optional[StrictStr] = None,
+        study: Optional[StrictStr] = None,
+        q: Optional[StrictStr] = None,
+        org: Optional[StrictStr] = None,
+        include_private: Optional[StrictBool] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ScienceOptimizationsOut:
+        """Returns recorded model, quantization, evolution, and inference optimization runs/experiments from the Science Ledger.
+
+        Returns recorded model, quantization, evolution, and inference optimization runs/experiments from the Science Ledger.
+
+        :param model:
+        :type model: str
+        :param domain:
+        :type domain: str
+        :param study:
+        :type study: str
+        :param q:
+        :type q: str
+        :param org:
+        :type org: str
+        :param include_private:
+        :type include_private: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_optimizations_serialize(
+            model=model,
+            domain=domain,
+            study=study,
+            q=q,
+            org=org,
+            include_private=include_private,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ScienceOptimizationsOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_zoo_optimizations_with_http_info(
+        self,
+        model: Optional[StrictStr] = None,
+        domain: Optional[StrictStr] = None,
+        study: Optional[StrictStr] = None,
+        q: Optional[StrictStr] = None,
+        org: Optional[StrictStr] = None,
+        include_private: Optional[StrictBool] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ScienceOptimizationsOut]:
+        """Returns recorded model, quantization, evolution, and inference optimization runs/experiments from the Science Ledger.
+
+        Returns recorded model, quantization, evolution, and inference optimization runs/experiments from the Science Ledger.
+
+        :param model:
+        :type model: str
+        :param domain:
+        :type domain: str
+        :param study:
+        :type study: str
+        :param q:
+        :type q: str
+        :param org:
+        :type org: str
+        :param include_private:
+        :type include_private: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_optimizations_serialize(
+            model=model,
+            domain=domain,
+            study=study,
+            q=q,
+            org=org,
+            include_private=include_private,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ScienceOptimizationsOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_zoo_optimizations_without_preload_content(
+        self,
+        model: Optional[StrictStr] = None,
+        domain: Optional[StrictStr] = None,
+        study: Optional[StrictStr] = None,
+        q: Optional[StrictStr] = None,
+        org: Optional[StrictStr] = None,
+        include_private: Optional[StrictBool] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Returns recorded model, quantization, evolution, and inference optimization runs/experiments from the Science Ledger.
+
+        Returns recorded model, quantization, evolution, and inference optimization runs/experiments from the Science Ledger.
+
+        :param model:
+        :type model: str
+        :param domain:
+        :type domain: str
+        :param study:
+        :type study: str
+        :param q:
+        :type q: str
+        :param org:
+        :type org: str
+        :param include_private:
+        :type include_private: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_optimizations_serialize(
+            model=model,
+            domain=domain,
+            study=study,
+            q=q,
+            org=org,
+            include_private=include_private,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ScienceOptimizationsOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_zoo_optimizations_serialize(
+        self,
+        model,
+        domain,
+        study,
+        q,
+        org,
+        include_private,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        if model is not None:
+            
+            _query_params.append(('model', model))
+            
+        if domain is not None:
+            
+            _query_params.append(('domain', domain))
+            
+        if study is not None:
+            
+            _query_params.append(('study', study))
+            
+        if q is not None:
+            
+            _query_params.append(('q', q))
+            
+        if org is not None:
+            
+            _query_params.append(('org', org))
+            
+        if include_private is not None:
+            
+            _query_params.append(('include_private', include_private))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/zoo/optimizations',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
     def get_zoo_overview(
         self,
         org: Annotated[Optional[StrictStr], Field(description="Org optionally selects the target organization (defaults to the public org \"hanzo\" for public reads, or the caller's acting org when authenticated).")] = None,
@@ -22785,6 +27235,668 @@ class ScienceApi:
         return self.api_client.param_serialize(
             method='GET',
             resource_path='/v1/zoo/overview',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_zoo_papers(
+        self,
+        study: Optional[StrictStr] = None,
+        q: Optional[StrictStr] = None,
+        org: Optional[StrictStr] = None,
+        include_private: Optional[StrictBool] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> SciencePapersOut:
+        """Returns recorded papers, manuscript artifacts, and benchmark citations from the Science Ledger (returns empty list when none are recorded).
+
+        Returns recorded papers, manuscript artifacts, and benchmark citations from the Science Ledger (returns empty list when none are recorded).
+
+        :param study:
+        :type study: str
+        :param q:
+        :type q: str
+        :param org:
+        :type org: str
+        :param include_private:
+        :type include_private: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_papers_serialize(
+            study=study,
+            q=q,
+            org=org,
+            include_private=include_private,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "SciencePapersOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_zoo_papers_with_http_info(
+        self,
+        study: Optional[StrictStr] = None,
+        q: Optional[StrictStr] = None,
+        org: Optional[StrictStr] = None,
+        include_private: Optional[StrictBool] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[SciencePapersOut]:
+        """Returns recorded papers, manuscript artifacts, and benchmark citations from the Science Ledger (returns empty list when none are recorded).
+
+        Returns recorded papers, manuscript artifacts, and benchmark citations from the Science Ledger (returns empty list when none are recorded).
+
+        :param study:
+        :type study: str
+        :param q:
+        :type q: str
+        :param org:
+        :type org: str
+        :param include_private:
+        :type include_private: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_papers_serialize(
+            study=study,
+            q=q,
+            org=org,
+            include_private=include_private,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "SciencePapersOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_zoo_papers_without_preload_content(
+        self,
+        study: Optional[StrictStr] = None,
+        q: Optional[StrictStr] = None,
+        org: Optional[StrictStr] = None,
+        include_private: Optional[StrictBool] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Returns recorded papers, manuscript artifacts, and benchmark citations from the Science Ledger (returns empty list when none are recorded).
+
+        Returns recorded papers, manuscript artifacts, and benchmark citations from the Science Ledger (returns empty list when none are recorded).
+
+        :param study:
+        :type study: str
+        :param q:
+        :type q: str
+        :param org:
+        :type org: str
+        :param include_private:
+        :type include_private: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_papers_serialize(
+            study=study,
+            q=q,
+            org=org,
+            include_private=include_private,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "SciencePapersOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_zoo_papers_serialize(
+        self,
+        study,
+        q,
+        org,
+        include_private,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        if study is not None:
+            
+            _query_params.append(('study', study))
+            
+        if q is not None:
+            
+            _query_params.append(('q', q))
+            
+        if org is not None:
+            
+            _query_params.append(('org', org))
+            
+        if include_private is not None:
+            
+            _query_params.append(('include_private', include_private))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/zoo/papers',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_zoo_receipts(
+        self,
+        kind: Annotated[Optional[StrictStr], Field(description="gate | weight_audit | evidence | artifact | poai_anchor")] = None,
+        model: Optional[StrictStr] = None,
+        run_id: Optional[StrictStr] = None,
+        q: Optional[StrictStr] = None,
+        org: Optional[StrictStr] = None,
+        include_private: Optional[StrictBool] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ScienceReceiptsOut:
+        """Returns verifiable gate receipts (publicly gated behind dual-format certification + publish_gate_receipts), weight audit digests, Science Ledger evidence/artifact digests, and on-chain PoAI anchors.
+
+        Returns verifiable gate receipts (publicly gated behind dual-format certification + publish_gate_receipts), weight audit digests, Science Ledger evidence/artifact digests, and on-chain PoAI anchors.
+
+        :param kind: gate | weight_audit | evidence | artifact | poai_anchor
+        :type kind: str
+        :param model:
+        :type model: str
+        :param run_id:
+        :type run_id: str
+        :param q:
+        :type q: str
+        :param org:
+        :type org: str
+        :param include_private:
+        :type include_private: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_receipts_serialize(
+            kind=kind,
+            model=model,
+            run_id=run_id,
+            q=q,
+            org=org,
+            include_private=include_private,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ScienceReceiptsOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_zoo_receipts_with_http_info(
+        self,
+        kind: Annotated[Optional[StrictStr], Field(description="gate | weight_audit | evidence | artifact | poai_anchor")] = None,
+        model: Optional[StrictStr] = None,
+        run_id: Optional[StrictStr] = None,
+        q: Optional[StrictStr] = None,
+        org: Optional[StrictStr] = None,
+        include_private: Optional[StrictBool] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ScienceReceiptsOut]:
+        """Returns verifiable gate receipts (publicly gated behind dual-format certification + publish_gate_receipts), weight audit digests, Science Ledger evidence/artifact digests, and on-chain PoAI anchors.
+
+        Returns verifiable gate receipts (publicly gated behind dual-format certification + publish_gate_receipts), weight audit digests, Science Ledger evidence/artifact digests, and on-chain PoAI anchors.
+
+        :param kind: gate | weight_audit | evidence | artifact | poai_anchor
+        :type kind: str
+        :param model:
+        :type model: str
+        :param run_id:
+        :type run_id: str
+        :param q:
+        :type q: str
+        :param org:
+        :type org: str
+        :param include_private:
+        :type include_private: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_receipts_serialize(
+            kind=kind,
+            model=model,
+            run_id=run_id,
+            q=q,
+            org=org,
+            include_private=include_private,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ScienceReceiptsOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_zoo_receipts_without_preload_content(
+        self,
+        kind: Annotated[Optional[StrictStr], Field(description="gate | weight_audit | evidence | artifact | poai_anchor")] = None,
+        model: Optional[StrictStr] = None,
+        run_id: Optional[StrictStr] = None,
+        q: Optional[StrictStr] = None,
+        org: Optional[StrictStr] = None,
+        include_private: Optional[StrictBool] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Returns verifiable gate receipts (publicly gated behind dual-format certification + publish_gate_receipts), weight audit digests, Science Ledger evidence/artifact digests, and on-chain PoAI anchors.
+
+        Returns verifiable gate receipts (publicly gated behind dual-format certification + publish_gate_receipts), weight audit digests, Science Ledger evidence/artifact digests, and on-chain PoAI anchors.
+
+        :param kind: gate | weight_audit | evidence | artifact | poai_anchor
+        :type kind: str
+        :param model:
+        :type model: str
+        :param run_id:
+        :type run_id: str
+        :param q:
+        :type q: str
+        :param org:
+        :type org: str
+        :param include_private:
+        :type include_private: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_receipts_serialize(
+            kind=kind,
+            model=model,
+            run_id=run_id,
+            q=q,
+            org=org,
+            include_private=include_private,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ScienceReceiptsOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_zoo_receipts_serialize(
+        self,
+        kind,
+        model,
+        run_id,
+        q,
+        org,
+        include_private,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        if kind is not None:
+            
+            _query_params.append(('kind', kind))
+            
+        if model is not None:
+            
+            _query_params.append(('model', model))
+            
+        if run_id is not None:
+            
+            _query_params.append(('run_id', run_id))
+            
+        if q is not None:
+            
+            _query_params.append(('q', q))
+            
+        if org is not None:
+            
+            _query_params.append(('org', org))
+            
+        if include_private is not None:
+            
+            _query_params.append(('include_private', include_private))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/zoo/receipts',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
@@ -23133,6 +28245,1033 @@ class ScienceApi:
         return self.api_client.param_serialize(
             method='GET',
             resource_path='/v1/zoo/release-index',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_zoo_releases(
+        self,
+        family: Optional[StrictStr] = None,
+        model: Optional[StrictStr] = None,
+        status: Optional[StrictStr] = None,
+        certified: Optional[StrictStr] = None,
+        q: Optional[StrictStr] = None,
+        org: Optional[StrictStr] = None,
+        include_private: Optional[StrictBool] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ScienceReleasesOut:
+        """Returns model release certification records derived strictly from paired G1-G12 gates, matching artifact revision, and publication policy.
+
+        Returns model release certification records derived strictly from paired G1-G12 gates, matching artifact revision, and publication policy. Strictly excludes private Zen 8 on public reads.
+
+        :param family:
+        :type family: str
+        :param model:
+        :type model: str
+        :param status:
+        :type status: str
+        :param certified:
+        :type certified: str
+        :param q:
+        :type q: str
+        :param org:
+        :type org: str
+        :param include_private:
+        :type include_private: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_releases_serialize(
+            family=family,
+            model=model,
+            status=status,
+            certified=certified,
+            q=q,
+            org=org,
+            include_private=include_private,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ScienceReleasesOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_zoo_releases_with_http_info(
+        self,
+        family: Optional[StrictStr] = None,
+        model: Optional[StrictStr] = None,
+        status: Optional[StrictStr] = None,
+        certified: Optional[StrictStr] = None,
+        q: Optional[StrictStr] = None,
+        org: Optional[StrictStr] = None,
+        include_private: Optional[StrictBool] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ScienceReleasesOut]:
+        """Returns model release certification records derived strictly from paired G1-G12 gates, matching artifact revision, and publication policy.
+
+        Returns model release certification records derived strictly from paired G1-G12 gates, matching artifact revision, and publication policy. Strictly excludes private Zen 8 on public reads.
+
+        :param family:
+        :type family: str
+        :param model:
+        :type model: str
+        :param status:
+        :type status: str
+        :param certified:
+        :type certified: str
+        :param q:
+        :type q: str
+        :param org:
+        :type org: str
+        :param include_private:
+        :type include_private: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_releases_serialize(
+            family=family,
+            model=model,
+            status=status,
+            certified=certified,
+            q=q,
+            org=org,
+            include_private=include_private,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ScienceReleasesOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_zoo_releases_without_preload_content(
+        self,
+        family: Optional[StrictStr] = None,
+        model: Optional[StrictStr] = None,
+        status: Optional[StrictStr] = None,
+        certified: Optional[StrictStr] = None,
+        q: Optional[StrictStr] = None,
+        org: Optional[StrictStr] = None,
+        include_private: Optional[StrictBool] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Returns model release certification records derived strictly from paired G1-G12 gates, matching artifact revision, and publication policy.
+
+        Returns model release certification records derived strictly from paired G1-G12 gates, matching artifact revision, and publication policy. Strictly excludes private Zen 8 on public reads.
+
+        :param family:
+        :type family: str
+        :param model:
+        :type model: str
+        :param status:
+        :type status: str
+        :param certified:
+        :type certified: str
+        :param q:
+        :type q: str
+        :param org:
+        :type org: str
+        :param include_private:
+        :type include_private: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_releases_serialize(
+            family=family,
+            model=model,
+            status=status,
+            certified=certified,
+            q=q,
+            org=org,
+            include_private=include_private,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ScienceReleasesOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_zoo_releases_serialize(
+        self,
+        family,
+        model,
+        status,
+        certified,
+        q,
+        org,
+        include_private,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        if family is not None:
+            
+            _query_params.append(('family', family))
+            
+        if model is not None:
+            
+            _query_params.append(('model', model))
+            
+        if status is not None:
+            
+            _query_params.append(('status', status))
+            
+        if certified is not None:
+            
+            _query_params.append(('certified', certified))
+            
+        if q is not None:
+            
+            _query_params.append(('q', q))
+            
+        if org is not None:
+            
+            _query_params.append(('org', org))
+            
+        if include_private is not None:
+            
+            _query_params.append(('include_private', include_private))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/zoo/releases',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_zoo_replications(
+        self,
+        model: Optional[StrictStr] = None,
+        benchmark: Optional[StrictStr] = None,
+        replicated_from: Optional[StrictStr] = None,
+        org: Optional[StrictStr] = None,
+        include_private: Optional[StrictBool] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ScienceReplicationsOut:
+        """Returns independent replication runs from the Science Ledger.
+
+        Returns independent replication runs from the Science Ledger.
+
+        :param model:
+        :type model: str
+        :param benchmark:
+        :type benchmark: str
+        :param replicated_from:
+        :type replicated_from: str
+        :param org:
+        :type org: str
+        :param include_private:
+        :type include_private: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_replications_serialize(
+            model=model,
+            benchmark=benchmark,
+            replicated_from=replicated_from,
+            org=org,
+            include_private=include_private,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ScienceReplicationsOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_zoo_replications_with_http_info(
+        self,
+        model: Optional[StrictStr] = None,
+        benchmark: Optional[StrictStr] = None,
+        replicated_from: Optional[StrictStr] = None,
+        org: Optional[StrictStr] = None,
+        include_private: Optional[StrictBool] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ScienceReplicationsOut]:
+        """Returns independent replication runs from the Science Ledger.
+
+        Returns independent replication runs from the Science Ledger.
+
+        :param model:
+        :type model: str
+        :param benchmark:
+        :type benchmark: str
+        :param replicated_from:
+        :type replicated_from: str
+        :param org:
+        :type org: str
+        :param include_private:
+        :type include_private: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_replications_serialize(
+            model=model,
+            benchmark=benchmark,
+            replicated_from=replicated_from,
+            org=org,
+            include_private=include_private,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ScienceReplicationsOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_zoo_replications_without_preload_content(
+        self,
+        model: Optional[StrictStr] = None,
+        benchmark: Optional[StrictStr] = None,
+        replicated_from: Optional[StrictStr] = None,
+        org: Optional[StrictStr] = None,
+        include_private: Optional[StrictBool] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Returns independent replication runs from the Science Ledger.
+
+        Returns independent replication runs from the Science Ledger.
+
+        :param model:
+        :type model: str
+        :param benchmark:
+        :type benchmark: str
+        :param replicated_from:
+        :type replicated_from: str
+        :param org:
+        :type org: str
+        :param include_private:
+        :type include_private: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_replications_serialize(
+            model=model,
+            benchmark=benchmark,
+            replicated_from=replicated_from,
+            org=org,
+            include_private=include_private,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ScienceReplicationsOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_zoo_replications_serialize(
+        self,
+        model,
+        benchmark,
+        replicated_from,
+        org,
+        include_private,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        if model is not None:
+            
+            _query_params.append(('model', model))
+            
+        if benchmark is not None:
+            
+            _query_params.append(('benchmark', benchmark))
+            
+        if replicated_from is not None:
+            
+            _query_params.append(('replicated_from', replicated_from))
+            
+        if org is not None:
+            
+            _query_params.append(('org', org))
+            
+        if include_private is not None:
+            
+            _query_params.append(('include_private', include_private))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/zoo/replications',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_zoo_rewards(
+        self,
+        status: Annotated[Optional[StrictStr], Field(description="settled_on_chain | ledger_recorded")] = None,
+        kind: Annotated[Optional[StrictStr], Field(description="poai_anchor | confirmed_improvement | falsification")] = None,
+        recipient: Optional[StrictStr] = None,
+        org: Optional[StrictStr] = None,
+        include_private: Optional[StrictBool] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ScienceRewardsOut:
+        """Returns settled on-chain PoAI rewards and Science Ledger scientific credit entries (crediting both confirmed improvements and falsifications without fabricating token payouts).
+
+        Returns settled on-chain PoAI rewards and Science Ledger scientific credit entries (crediting both confirmed improvements and falsifications without fabricating token payouts).
+
+        :param status: settled_on_chain | ledger_recorded
+        :type status: str
+        :param kind: poai_anchor | confirmed_improvement | falsification
+        :type kind: str
+        :param recipient:
+        :type recipient: str
+        :param org:
+        :type org: str
+        :param include_private:
+        :type include_private: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_rewards_serialize(
+            status=status,
+            kind=kind,
+            recipient=recipient,
+            org=org,
+            include_private=include_private,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ScienceRewardsOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_zoo_rewards_with_http_info(
+        self,
+        status: Annotated[Optional[StrictStr], Field(description="settled_on_chain | ledger_recorded")] = None,
+        kind: Annotated[Optional[StrictStr], Field(description="poai_anchor | confirmed_improvement | falsification")] = None,
+        recipient: Optional[StrictStr] = None,
+        org: Optional[StrictStr] = None,
+        include_private: Optional[StrictBool] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ScienceRewardsOut]:
+        """Returns settled on-chain PoAI rewards and Science Ledger scientific credit entries (crediting both confirmed improvements and falsifications without fabricating token payouts).
+
+        Returns settled on-chain PoAI rewards and Science Ledger scientific credit entries (crediting both confirmed improvements and falsifications without fabricating token payouts).
+
+        :param status: settled_on_chain | ledger_recorded
+        :type status: str
+        :param kind: poai_anchor | confirmed_improvement | falsification
+        :type kind: str
+        :param recipient:
+        :type recipient: str
+        :param org:
+        :type org: str
+        :param include_private:
+        :type include_private: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_rewards_serialize(
+            status=status,
+            kind=kind,
+            recipient=recipient,
+            org=org,
+            include_private=include_private,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ScienceRewardsOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_zoo_rewards_without_preload_content(
+        self,
+        status: Annotated[Optional[StrictStr], Field(description="settled_on_chain | ledger_recorded")] = None,
+        kind: Annotated[Optional[StrictStr], Field(description="poai_anchor | confirmed_improvement | falsification")] = None,
+        recipient: Optional[StrictStr] = None,
+        org: Optional[StrictStr] = None,
+        include_private: Optional[StrictBool] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Returns settled on-chain PoAI rewards and Science Ledger scientific credit entries (crediting both confirmed improvements and falsifications without fabricating token payouts).
+
+        Returns settled on-chain PoAI rewards and Science Ledger scientific credit entries (crediting both confirmed improvements and falsifications without fabricating token payouts).
+
+        :param status: settled_on_chain | ledger_recorded
+        :type status: str
+        :param kind: poai_anchor | confirmed_improvement | falsification
+        :type kind: str
+        :param recipient:
+        :type recipient: str
+        :param org:
+        :type org: str
+        :param include_private:
+        :type include_private: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_rewards_serialize(
+            status=status,
+            kind=kind,
+            recipient=recipient,
+            org=org,
+            include_private=include_private,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ScienceRewardsOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_zoo_rewards_serialize(
+        self,
+        status,
+        kind,
+        recipient,
+        org,
+        include_private,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        if status is not None:
+            
+            _query_params.append(('status', status))
+            
+        if kind is not None:
+            
+            _query_params.append(('kind', kind))
+            
+        if recipient is not None:
+            
+            _query_params.append(('recipient', recipient))
+            
+        if org is not None:
+            
+            _query_params.append(('org', org))
+            
+        if include_private is not None:
+            
+            _query_params.append(('include_private', include_private))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/zoo/rewards',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
@@ -23856,7 +29995,6 @@ class ScienceApi:
 
         # authentication setting
         _auth_settings: List[str] = [
-            'bearer'
         ]
 
         return self.api_client.param_serialize(
@@ -24152,7 +30290,6 @@ class ScienceApi:
 
         # authentication setting
         _auth_settings: List[str] = [
-            'bearer'
         ]
 
         return self.api_client.param_serialize(
@@ -24465,12 +30602,256 @@ class ScienceApi:
 
         # authentication setting
         _auth_settings: List[str] = [
-            'bearer'
         ]
 
         return self.api_client.param_serialize(
             method='GET',
             resource_path='/v1/zoo/specimens/{id}/descendants',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_zoo_stream(
+        self,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> bytearray:
+        """Stream live Zoo events as Server-Sent Events
+
+        Streams sanitized public Zoo events (updates, gate milestones, releases) over text/event-stream backed directly by sdk/bus. Private research events (including Zen 8, internal hostnames, LAN IPs, and fleet heartbeats) are never emitted on the public stream. Passing ?include_private=true requires an authenticated organization member or SuperAdmin caller (403 otherwise).
+
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_stream_serialize(
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '2XX': "bytearray",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_zoo_stream_with_http_info(
+        self,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[bytearray]:
+        """Stream live Zoo events as Server-Sent Events
+
+        Streams sanitized public Zoo events (updates, gate milestones, releases) over text/event-stream backed directly by sdk/bus. Private research events (including Zen 8, internal hostnames, LAN IPs, and fleet heartbeats) are never emitted on the public stream. Passing ?include_private=true requires an authenticated organization member or SuperAdmin caller (403 otherwise).
+
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_stream_serialize(
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '2XX': "bytearray",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_zoo_stream_without_preload_content(
+        self,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Stream live Zoo events as Server-Sent Events
+
+        Streams sanitized public Zoo events (updates, gate milestones, releases) over text/event-stream backed directly by sdk/bus. Private research events (including Zen 8, internal hostnames, LAN IPs, and fleet heartbeats) are never emitted on the public stream. Passing ?include_private=true requires an authenticated organization member or SuperAdmin caller (403 otherwise).
+
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_stream_serialize(
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '2XX': "bytearray",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_zoo_stream_serialize(
+        self,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'text/event-stream'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/zoo/stream',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
@@ -24836,6 +31217,337 @@ class ScienceApi:
         return self.api_client.param_serialize(
             method='GET',
             resource_path='/v1/zoo/updates',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def get_zoo_verifications(
+        self,
+        kind: Annotated[Optional[StrictStr], Field(description="weight_audit | run_provenance | replication | poai_anchor")] = None,
+        status: Optional[StrictStr] = None,
+        model: Optional[StrictStr] = None,
+        org: Optional[StrictStr] = None,
+        include_private: Optional[StrictBool] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ScienceVerificationsOut:
+        """Returns independent weight audit, provenance, replication, and on-chain PoAI verification records.
+
+        Returns independent weight audit, provenance, replication, and on-chain PoAI verification records.
+
+        :param kind: weight_audit | run_provenance | replication | poai_anchor
+        :type kind: str
+        :param status:
+        :type status: str
+        :param model:
+        :type model: str
+        :param org:
+        :type org: str
+        :param include_private:
+        :type include_private: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_verifications_serialize(
+            kind=kind,
+            status=status,
+            model=model,
+            org=org,
+            include_private=include_private,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ScienceVerificationsOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def get_zoo_verifications_with_http_info(
+        self,
+        kind: Annotated[Optional[StrictStr], Field(description="weight_audit | run_provenance | replication | poai_anchor")] = None,
+        status: Optional[StrictStr] = None,
+        model: Optional[StrictStr] = None,
+        org: Optional[StrictStr] = None,
+        include_private: Optional[StrictBool] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ScienceVerificationsOut]:
+        """Returns independent weight audit, provenance, replication, and on-chain PoAI verification records.
+
+        Returns independent weight audit, provenance, replication, and on-chain PoAI verification records.
+
+        :param kind: weight_audit | run_provenance | replication | poai_anchor
+        :type kind: str
+        :param status:
+        :type status: str
+        :param model:
+        :type model: str
+        :param org:
+        :type org: str
+        :param include_private:
+        :type include_private: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_verifications_serialize(
+            kind=kind,
+            status=status,
+            model=model,
+            org=org,
+            include_private=include_private,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ScienceVerificationsOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def get_zoo_verifications_without_preload_content(
+        self,
+        kind: Annotated[Optional[StrictStr], Field(description="weight_audit | run_provenance | replication | poai_anchor")] = None,
+        status: Optional[StrictStr] = None,
+        model: Optional[StrictStr] = None,
+        org: Optional[StrictStr] = None,
+        include_private: Optional[StrictBool] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Returns independent weight audit, provenance, replication, and on-chain PoAI verification records.
+
+        Returns independent weight audit, provenance, replication, and on-chain PoAI verification records.
+
+        :param kind: weight_audit | run_provenance | replication | poai_anchor
+        :type kind: str
+        :param status:
+        :type status: str
+        :param model:
+        :type model: str
+        :param org:
+        :type org: str
+        :param include_private:
+        :type include_private: bool
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_zoo_verifications_serialize(
+            kind=kind,
+            status=status,
+            model=model,
+            org=org,
+            include_private=include_private,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ScienceVerificationsOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_zoo_verifications_serialize(
+        self,
+        kind,
+        status,
+        model,
+        org,
+        include_private,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        if kind is not None:
+            
+            _query_params.append(('kind', kind))
+            
+        if status is not None:
+            
+            _query_params.append(('status', status))
+            
+        if model is not None:
+            
+            _query_params.append(('model', model))
+            
+        if org is not None:
+            
+            _query_params.append(('org', org))
+            
+        if include_private is not None:
+            
+            _query_params.append(('include_private', include_private))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v1/zoo/verifications',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
@@ -31257,6 +37969,556 @@ class ScienceApi:
         return self.api_client.param_serialize(
             method='POST',
             resource_path='/v1/zoo/agents/heartbeat',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def post_zoo_evolution_deltas(
+        self,
+        science_federated_delta_envelope: ScienceFederatedDeltaEnvelope,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ScienceEvolutionDeltaOut:
+        """Serves POST /v1/zoo/evolution/deltas — accepts an authenticated, opt-in `zen8-fed-delta/v1` `FederatedDeltaEnvelope`, applies fail-closed privacy, schema, CR/LF, SHA-256, non-zero norm, exact NIST FIPS 204 ML-DSA-65 length, Frobenius, and 3-way Sybil checks, stores it pending `hanzo-evo federate verify-delta` & `aggregate-round`, and publishes `federated_delta_submitted`.
+
+        Serves POST /v1/zoo/evolution/deltas — accepts an authenticated, opt-in `zen8-fed-delta/v1` `FederatedDeltaEnvelope`, applies fail-closed privacy, schema, CR/LF, SHA-256, non-zero norm, exact NIST FIPS 204 ML-DSA-65 length, Frobenius, and 3-way Sybil checks, stores it pending `hanzo-evo federate verify-delta` & `aggregate-round`, and publishes `federated_delta_submitted`.
+
+        :param science_federated_delta_envelope: (required)
+        :type science_federated_delta_envelope: ScienceFederatedDeltaEnvelope
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_zoo_evolution_deltas_serialize(
+            science_federated_delta_envelope=science_federated_delta_envelope,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '201': "ScienceEvolutionDeltaOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_zoo_evolution_deltas_with_http_info(
+        self,
+        science_federated_delta_envelope: ScienceFederatedDeltaEnvelope,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ScienceEvolutionDeltaOut]:
+        """Serves POST /v1/zoo/evolution/deltas — accepts an authenticated, opt-in `zen8-fed-delta/v1` `FederatedDeltaEnvelope`, applies fail-closed privacy, schema, CR/LF, SHA-256, non-zero norm, exact NIST FIPS 204 ML-DSA-65 length, Frobenius, and 3-way Sybil checks, stores it pending `hanzo-evo federate verify-delta` & `aggregate-round`, and publishes `federated_delta_submitted`.
+
+        Serves POST /v1/zoo/evolution/deltas — accepts an authenticated, opt-in `zen8-fed-delta/v1` `FederatedDeltaEnvelope`, applies fail-closed privacy, schema, CR/LF, SHA-256, non-zero norm, exact NIST FIPS 204 ML-DSA-65 length, Frobenius, and 3-way Sybil checks, stores it pending `hanzo-evo federate verify-delta` & `aggregate-round`, and publishes `federated_delta_submitted`.
+
+        :param science_federated_delta_envelope: (required)
+        :type science_federated_delta_envelope: ScienceFederatedDeltaEnvelope
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_zoo_evolution_deltas_serialize(
+            science_federated_delta_envelope=science_federated_delta_envelope,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '201': "ScienceEvolutionDeltaOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_zoo_evolution_deltas_without_preload_content(
+        self,
+        science_federated_delta_envelope: ScienceFederatedDeltaEnvelope,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Serves POST /v1/zoo/evolution/deltas — accepts an authenticated, opt-in `zen8-fed-delta/v1` `FederatedDeltaEnvelope`, applies fail-closed privacy, schema, CR/LF, SHA-256, non-zero norm, exact NIST FIPS 204 ML-DSA-65 length, Frobenius, and 3-way Sybil checks, stores it pending `hanzo-evo federate verify-delta` & `aggregate-round`, and publishes `federated_delta_submitted`.
+
+        Serves POST /v1/zoo/evolution/deltas — accepts an authenticated, opt-in `zen8-fed-delta/v1` `FederatedDeltaEnvelope`, applies fail-closed privacy, schema, CR/LF, SHA-256, non-zero norm, exact NIST FIPS 204 ML-DSA-65 length, Frobenius, and 3-way Sybil checks, stores it pending `hanzo-evo federate verify-delta` & `aggregate-round`, and publishes `federated_delta_submitted`.
+
+        :param science_federated_delta_envelope: (required)
+        :type science_federated_delta_envelope: ScienceFederatedDeltaEnvelope
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_zoo_evolution_deltas_serialize(
+            science_federated_delta_envelope=science_federated_delta_envelope,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '201': "ScienceEvolutionDeltaOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_zoo_evolution_deltas_serialize(
+        self,
+        science_federated_delta_envelope,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if science_federated_delta_envelope is not None:
+            _body_params = science_federated_delta_envelope
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/zoo/evolution/deltas',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def post_zoo_evolution_rounds(
+        self,
+        science_upsert_evolution_round_in: ScienceUpsertEvolutionRoundIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ScienceEvolutionRoundOut:
+        """Serves POST /v1/zoo/evolution/rounds — strictly admin-authenticated (SuperAdmin or hanzo org admin via requireFrontierWriter) to open or update a round.
+
+        Serves POST /v1/zoo/evolution/rounds — strictly admin-authenticated (SuperAdmin or hanzo org admin via requireFrontierWriter) to open or update a round.
+
+        :param science_upsert_evolution_round_in: (required)
+        :type science_upsert_evolution_round_in: ScienceUpsertEvolutionRoundIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_zoo_evolution_rounds_serialize(
+            science_upsert_evolution_round_in=science_upsert_evolution_round_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '201': "ScienceEvolutionRoundOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def post_zoo_evolution_rounds_with_http_info(
+        self,
+        science_upsert_evolution_round_in: ScienceUpsertEvolutionRoundIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ScienceEvolutionRoundOut]:
+        """Serves POST /v1/zoo/evolution/rounds — strictly admin-authenticated (SuperAdmin or hanzo org admin via requireFrontierWriter) to open or update a round.
+
+        Serves POST /v1/zoo/evolution/rounds — strictly admin-authenticated (SuperAdmin or hanzo org admin via requireFrontierWriter) to open or update a round.
+
+        :param science_upsert_evolution_round_in: (required)
+        :type science_upsert_evolution_round_in: ScienceUpsertEvolutionRoundIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_zoo_evolution_rounds_serialize(
+            science_upsert_evolution_round_in=science_upsert_evolution_round_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '201': "ScienceEvolutionRoundOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def post_zoo_evolution_rounds_without_preload_content(
+        self,
+        science_upsert_evolution_round_in: ScienceUpsertEvolutionRoundIn,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Serves POST /v1/zoo/evolution/rounds — strictly admin-authenticated (SuperAdmin or hanzo org admin via requireFrontierWriter) to open or update a round.
+
+        Serves POST /v1/zoo/evolution/rounds — strictly admin-authenticated (SuperAdmin or hanzo org admin via requireFrontierWriter) to open or update a round.
+
+        :param science_upsert_evolution_round_in: (required)
+        :type science_upsert_evolution_round_in: ScienceUpsertEvolutionRoundIn
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._post_zoo_evolution_rounds_serialize(
+            science_upsert_evolution_round_in=science_upsert_evolution_round_in,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '201': "ScienceEvolutionRoundOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _post_zoo_evolution_rounds_serialize(
+        self,
+        science_upsert_evolution_round_in,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if science_upsert_evolution_round_in is not None:
+            _body_params = science_upsert_evolution_round_in
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/zoo/evolution/rounds',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,

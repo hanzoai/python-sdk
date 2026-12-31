@@ -19,7 +19,6 @@ import json
 
 from pydantic import BaseModel, ConfigDict, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
-from hanzoai.cloud.models.science_zoo_model import ScienceZooModel
 from hanzoai.cloud.models.science_zoo_model_provenance import ScienceZooModelProvenance
 from hanzoai.cloud.models.science_zoo_update_entry import ScienceZooUpdateEntry
 from typing import Optional, Set
@@ -29,7 +28,7 @@ class ScienceModelDetailOut(BaseModel):
     """
     ScienceModelDetailOut
     """ # noqa: E501
-    model: Optional[ScienceZooModel] = None
+    model: Optional[Any] = None
     provenance: Optional[ScienceZooModelProvenance] = None
     updates: Optional[List[ScienceZooUpdateEntry]] = None
     visibility: Optional[StrictStr] = None
@@ -74,9 +73,6 @@ class ScienceModelDetailOut(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
-        # override the default output from pydantic by calling `to_dict()` of model
-        if self.model:
-            _dict['model'] = self.model.to_dict()
         # override the default output from pydantic by calling `to_dict()` of provenance
         if self.provenance:
             _dict['provenance'] = self.provenance.to_dict()
@@ -87,6 +83,11 @@ class ScienceModelDetailOut(BaseModel):
                 if _item_updates:
                     _items.append(_item_updates.to_dict())
             _dict['updates'] = _items
+        # set to None if model (nullable) is None
+        # and model_fields_set contains the field
+        if self.model is None and "model" in self.model_fields_set:
+            _dict['model'] = None
+
         return _dict
 
     @classmethod
@@ -99,7 +100,7 @@ class ScienceModelDetailOut(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
-            "model": ScienceZooModel.from_dict(obj["model"]) if obj.get("model") is not None else None,
+            "model": obj.get("model"),
             "provenance": ScienceZooModelProvenance.from_dict(obj["provenance"]) if obj.get("provenance") is not None else None,
             "updates": [ScienceZooUpdateEntry.from_dict(_item) for _item in obj["updates"]] if obj.get("updates") is not None else None,
             "visibility": obj.get("visibility")

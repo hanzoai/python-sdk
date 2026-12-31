@@ -35,6 +35,11 @@ from hanzoai.cloud.models.compute_cluster_detached import ComputeClusterDetached
 from hanzoai.cloud.models.compute_cluster_detail_view import ComputeClusterDetailView
 from hanzoai.cloud.models.compute_cluster_list import ComputeClusterList
 from hanzoai.cloud.models.compute_cluster_view import ComputeClusterView
+from hanzoai.cloud.models.compute_community_claim_out import ComputeCommunityClaimOut
+from hanzoai.cloud.models.compute_community_claim_req import ComputeCommunityClaimReq
+from hanzoai.cloud.models.compute_community_quorum_verify_req import ComputeCommunityQuorumVerifyReq
+from hanzoai.cloud.models.compute_community_receipt_out import ComputeCommunityReceiptOut
+from hanzoai.cloud.models.compute_community_receipt_req import ComputeCommunityReceiptReq
 from hanzoai.cloud.models.compute_compute_receipt_list import ComputeComputeReceiptList
 from hanzoai.cloud.models.compute_create_cluster_req import ComputeCreateClusterReq
 from hanzoai.cloud.models.compute_create_reservation_in import ComputeCreateReservationIn
@@ -82,6 +87,7 @@ from hanzoai.cloud.models.compute_pool_scale import ComputePoolScale
 from hanzoai.cloud.models.compute_provider_list import ComputeProviderList
 from hanzoai.cloud.models.compute_provider_upsert_req import ComputeProviderUpsertReq
 from hanzoai.cloud.models.compute_provider_view import ComputeProviderView
+from hanzoai.cloud.models.compute_quorum_decision import ComputeQuorumDecision
 from hanzoai.cloud.models.compute_renew_reservation_in import ComputeRenewReservationIn
 from hanzoai.cloud.models.compute_reservation_list import ComputeReservationList
 from hanzoai.cloud.models.compute_revoke_resp import ComputeRevokeResp
@@ -1255,6 +1261,281 @@ class ComputeApi:
         return self.api_client.param_serialize(
             method='POST',
             resource_path='/v1/gpus/queue/{id}/cancel',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def claim_community_work(
+        self,
+        compute_community_claim_req: ComputeCommunityClaimReq,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ComputeCommunityClaimOut:
+        """Admits an outbound-only Plane-1 community hanzod worker bee to execute an explicitly public, secret-free job in {oss-ci, open-research, free-sandbox}.
+
+        Admits an outbound-only Plane-1 community hanzod worker bee to execute an explicitly public, secret-free job in {oss-ci, open-research, free-sandbox}. Rejects private/corp jobs, secret-bearing jobs, and workers lacking ephemeral hanzo-vm isolation fail-closed with 403 Forbidden, caps the lease to <=15m, and returns a strictly stripped read-only scoped lease plus a FIPS 204 ML-DSA-65 claim receipt.
+
+        :param compute_community_claim_req: (required)
+        :type compute_community_claim_req: ComputeCommunityClaimReq
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._claim_community_work_serialize(
+            compute_community_claim_req=compute_community_claim_req,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ComputeCommunityClaimOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def claim_community_work_with_http_info(
+        self,
+        compute_community_claim_req: ComputeCommunityClaimReq,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ComputeCommunityClaimOut]:
+        """Admits an outbound-only Plane-1 community hanzod worker bee to execute an explicitly public, secret-free job in {oss-ci, open-research, free-sandbox}.
+
+        Admits an outbound-only Plane-1 community hanzod worker bee to execute an explicitly public, secret-free job in {oss-ci, open-research, free-sandbox}. Rejects private/corp jobs, secret-bearing jobs, and workers lacking ephemeral hanzo-vm isolation fail-closed with 403 Forbidden, caps the lease to <=15m, and returns a strictly stripped read-only scoped lease plus a FIPS 204 ML-DSA-65 claim receipt.
+
+        :param compute_community_claim_req: (required)
+        :type compute_community_claim_req: ComputeCommunityClaimReq
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._claim_community_work_serialize(
+            compute_community_claim_req=compute_community_claim_req,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ComputeCommunityClaimOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def claim_community_work_without_preload_content(
+        self,
+        compute_community_claim_req: ComputeCommunityClaimReq,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Admits an outbound-only Plane-1 community hanzod worker bee to execute an explicitly public, secret-free job in {oss-ci, open-research, free-sandbox}.
+
+        Admits an outbound-only Plane-1 community hanzod worker bee to execute an explicitly public, secret-free job in {oss-ci, open-research, free-sandbox}. Rejects private/corp jobs, secret-bearing jobs, and workers lacking ephemeral hanzo-vm isolation fail-closed with 403 Forbidden, caps the lease to <=15m, and returns a strictly stripped read-only scoped lease plus a FIPS 204 ML-DSA-65 claim receipt.
+
+        :param compute_community_claim_req: (required)
+        :type compute_community_claim_req: ComputeCommunityClaimReq
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._claim_community_work_serialize(
+            compute_community_claim_req=compute_community_claim_req,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ComputeCommunityClaimOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _claim_community_work_serialize(
+        self,
+        compute_community_claim_req,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if compute_community_claim_req is not None:
+            _body_params = compute_community_claim_req
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/compute/worker-bees/claim',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
@@ -24954,6 +25235,281 @@ class ComputeApi:
 
 
     @validate_call
+    def submit_community_receipt(
+        self,
+        compute_community_receipt_req: ComputeCommunityReceiptReq,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ComputeCommunityReceiptOut:
+        """Commits a Plane-1 worker bee's execution result gated by its Quasar fencing token, mints a FIPS 204 ML-DSA-65 ComputeReceiptEnvelope, and evaluates 2-of-2 deterministic digest quorum (or verified TEE exemption) before granting promotion or PoAI credit eligibility.
+
+        Commits a Plane-1 worker bee's execution result gated by its Quasar fencing token, mints a FIPS 204 ML-DSA-65 ComputeReceiptEnvelope, and evaluates 2-of-2 deterministic digest quorum (or verified TEE exemption) before granting promotion or PoAI credit eligibility.
+
+        :param compute_community_receipt_req: (required)
+        :type compute_community_receipt_req: ComputeCommunityReceiptReq
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._submit_community_receipt_serialize(
+            compute_community_receipt_req=compute_community_receipt_req,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ComputeCommunityReceiptOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def submit_community_receipt_with_http_info(
+        self,
+        compute_community_receipt_req: ComputeCommunityReceiptReq,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ComputeCommunityReceiptOut]:
+        """Commits a Plane-1 worker bee's execution result gated by its Quasar fencing token, mints a FIPS 204 ML-DSA-65 ComputeReceiptEnvelope, and evaluates 2-of-2 deterministic digest quorum (or verified TEE exemption) before granting promotion or PoAI credit eligibility.
+
+        Commits a Plane-1 worker bee's execution result gated by its Quasar fencing token, mints a FIPS 204 ML-DSA-65 ComputeReceiptEnvelope, and evaluates 2-of-2 deterministic digest quorum (or verified TEE exemption) before granting promotion or PoAI credit eligibility.
+
+        :param compute_community_receipt_req: (required)
+        :type compute_community_receipt_req: ComputeCommunityReceiptReq
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._submit_community_receipt_serialize(
+            compute_community_receipt_req=compute_community_receipt_req,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ComputeCommunityReceiptOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def submit_community_receipt_without_preload_content(
+        self,
+        compute_community_receipt_req: ComputeCommunityReceiptReq,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Commits a Plane-1 worker bee's execution result gated by its Quasar fencing token, mints a FIPS 204 ML-DSA-65 ComputeReceiptEnvelope, and evaluates 2-of-2 deterministic digest quorum (or verified TEE exemption) before granting promotion or PoAI credit eligibility.
+
+        Commits a Plane-1 worker bee's execution result gated by its Quasar fencing token, mints a FIPS 204 ML-DSA-65 ComputeReceiptEnvelope, and evaluates 2-of-2 deterministic digest quorum (or verified TEE exemption) before granting promotion or PoAI credit eligibility.
+
+        :param compute_community_receipt_req: (required)
+        :type compute_community_receipt_req: ComputeCommunityReceiptReq
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._submit_community_receipt_serialize(
+            compute_community_receipt_req=compute_community_receipt_req,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ComputeCommunityReceiptOut",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _submit_community_receipt_serialize(
+        self,
+        compute_community_receipt_req,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if compute_community_receipt_req is not None:
+            _body_params = compute_community_receipt_req
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/compute/worker-bees/receipts',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
     def submit_fleet_job(
         self,
         compute_job_submit: ComputeJobSubmit,
@@ -25749,6 +26305,281 @@ class ComputeApi:
         return self.api_client.param_serialize(
             method='POST',
             resource_path='/v1/compute/providers',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def verify_community_quorum(
+        self,
+        compute_community_quorum_verify_req: ComputeCommunityQuorumVerifyReq,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ComputeQuorumDecision:
+        """Validates a set of FIPS 204 ML-DSA-65 signed execution receipts offline against the compute plane's trusted public key and reports whether 2-of-2 deterministic digest agreement (or verified TEE exemption) is satisfied for promotion and PoAI credit.
+
+        Validates a set of FIPS 204 ML-DSA-65 signed execution receipts offline against the compute plane's trusted public key and reports whether 2-of-2 deterministic digest agreement (or verified TEE exemption) is satisfied for promotion and PoAI credit.
+
+        :param compute_community_quorum_verify_req: (required)
+        :type compute_community_quorum_verify_req: ComputeCommunityQuorumVerifyReq
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._verify_community_quorum_serialize(
+            compute_community_quorum_verify_req=compute_community_quorum_verify_req,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ComputeQuorumDecision",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def verify_community_quorum_with_http_info(
+        self,
+        compute_community_quorum_verify_req: ComputeCommunityQuorumVerifyReq,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ComputeQuorumDecision]:
+        """Validates a set of FIPS 204 ML-DSA-65 signed execution receipts offline against the compute plane's trusted public key and reports whether 2-of-2 deterministic digest agreement (or verified TEE exemption) is satisfied for promotion and PoAI credit.
+
+        Validates a set of FIPS 204 ML-DSA-65 signed execution receipts offline against the compute plane's trusted public key and reports whether 2-of-2 deterministic digest agreement (or verified TEE exemption) is satisfied for promotion and PoAI credit.
+
+        :param compute_community_quorum_verify_req: (required)
+        :type compute_community_quorum_verify_req: ComputeCommunityQuorumVerifyReq
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._verify_community_quorum_serialize(
+            compute_community_quorum_verify_req=compute_community_quorum_verify_req,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ComputeQuorumDecision",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def verify_community_quorum_without_preload_content(
+        self,
+        compute_community_quorum_verify_req: ComputeCommunityQuorumVerifyReq,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Validates a set of FIPS 204 ML-DSA-65 signed execution receipts offline against the compute plane's trusted public key and reports whether 2-of-2 deterministic digest agreement (or verified TEE exemption) is satisfied for promotion and PoAI credit.
+
+        Validates a set of FIPS 204 ML-DSA-65 signed execution receipts offline against the compute plane's trusted public key and reports whether 2-of-2 deterministic digest agreement (or verified TEE exemption) is satisfied for promotion and PoAI credit.
+
+        :param compute_community_quorum_verify_req: (required)
+        :type compute_community_quorum_verify_req: ComputeCommunityQuorumVerifyReq
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._verify_community_quorum_serialize(
+            compute_community_quorum_verify_req=compute_community_quorum_verify_req,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ComputeQuorumDecision",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _verify_community_quorum_serialize(
+        self,
+        compute_community_quorum_verify_req,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+        if compute_community_quorum_verify_req is not None:
+            _body_params = compute_community_quorum_verify_req
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v1/compute/worker-bees/quorum/verify',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,

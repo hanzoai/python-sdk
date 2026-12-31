@@ -26,7 +26,7 @@ class CrmCrmAIAssistIn(BaseModel):
     """
     CrmCrmAIAssistIn
     """ # noqa: E501
-    mode: Optional[StrictStr] = Field(default=None, description="Mode selects the copilot task: ask, enrich, draft_email, or summarize.")
+    mode: Optional[StrictStr] = Field(default=None, description="Mode selects the copilot task: ask, enrich, draft_email, draft_dm, or summarize.")
     model: Optional[StrictStr] = Field(default=None, description="Model optionally overrides the default inference model (defaults to \"enso-auto\").")
     object: Optional[StrictStr] = Field(default=None, description="Object optionally names a CRM collection whose record should ground the response.")
     prompt: Optional[StrictStr] = Field(default=None, description="Prompt is the user's question or drafting instruction (required for mode=ask).")

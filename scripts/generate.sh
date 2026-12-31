@@ -12,7 +12,7 @@
 # BOTH INPUTS ARRIVE AS VALUES. $SPEC is the document, already fetched at a
 # pinned ref and digest-checked; $OPENAPI is the checkout holding the driver.
 # hanzoai/ci's client lane sets both, because it holds the one credential that
-# reads this forge. This script used to clone the driver itself, anonymously,
+# reads this Factory. This script used to clone the driver itself, anonymously,
 # from a private repo — so every CI regeneration died at the clone with
 # `could not read Username`. Set OPENAPI by hand to run it by hand.
 #

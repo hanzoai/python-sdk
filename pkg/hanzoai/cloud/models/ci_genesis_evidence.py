@@ -29,7 +29,7 @@ class CiGenesisEvidence(BaseModel):
     at: Optional[StrictInt] = Field(default=None, description="At is when the fact was recorded, in unix seconds.")
     by: Optional[StrictStr] = Field(default=None, description="By identifies who or what stated or authenticated the fact.")
     detail: Optional[StrictStr] = Field(default=None, description="Detail is the checkable summary of the evidence.")
-    kind: Optional[StrictStr] = Field(default=None, description="Kind identifies the evidence source (\"forge\", \"run\", or \"attestation\").")
+    kind: Optional[StrictStr] = Field(default=None, description="Kind identifies the evidence source (\"factory\", \"run\", or \"attestation\").")
     ref: Optional[StrictStr] = Field(default=None, description="Ref names the backing record (repo, run idempotency key, or attestation ID).")
     __properties: ClassVar[List[str]] = ["at", "by", "detail", "kind", "ref"]
 
