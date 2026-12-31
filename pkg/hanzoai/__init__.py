@@ -129,6 +129,7 @@ _MODULES = (
     "gpus",
     "usage",
     "stream",
+    "satori",
 )
 
 __all__ = ["__version__", *_MODULES, *_HOME]
@@ -157,7 +158,7 @@ def __dir__() -> Any:
 
 
 if TYPE_CHECKING:  # what a type checker and an IDE see, without the import cost
-    from hanzoai import cloud as cloud
+    from hanzoai import cloud as cloud, satori as satori
     from hanzoai.kb import Doc as Doc, Links as Links, Connector as Connector
     from hanzoai.zoo import Zoo as Zoo, AsyncZoo as AsyncZoo, ZooStreamEvent as ZooStreamEvent
     from hanzoai.gpus import (
