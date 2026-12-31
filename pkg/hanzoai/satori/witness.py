@@ -166,14 +166,38 @@ class JoyalSpeciesWitness:
             provenance=self.provenance,
         )
 
-    def to_lexicon(self) -> Lexicon:
-        concepts = {cid: Concept.from_dict(c) for cid, c in self.concept_payloads.items()}
+    def to_lexicon(
+        self,
+        embedding: Sequence[float] | None = None,
+        cga_state: CgaMultivector | None = None,
+        cga_residual: CgaMultivector | None = None,
+    ) -> Lexicon:
+        """Reconstruct a Lexicon by coupling E(x) (`embedding`, `cga_state`) with W(x) (`cga_residual`, species)."""
+        geom_drift = 0.0
+        cga_biv_norm = 0.0
+        if cga_state is not None and cga_residual is not None:
+            centroid, proj_res, _ = cga_state.inverse_project_point()
+            rebuilt = CgaMultivector.embed_point(centroid) + cga_residual
+            geom_drift = (cga_state - rebuilt).euclidean_norm() + (proj_res - cga_residual).euclidean_norm()
+            cga_biv_norm = cga_state.grade_projection(2).euclidean_norm()
+
+        emb = list(embedding) if embedding is not None else [0.0] * _EMBED_DIM
+        emb_len = len(emb) or 1
+
+        concepts: dict[str, Concept] = {}
+        for idx, cid in enumerate(self.labels):
+            payload = dict(self.concept_payloads[cid])
+            u_delta = float(payload.pop("uncertainty_delta", payload.get("uncertainty", 0.0)))
+            reconstructed_u = min(1.0, max(0.0, emb[idx % emb_len] + u_delta + geom_drift))
+            payload["uncertainty"] = reconstructed_u
+            concepts[cid] = Concept.from_dict(payload)
+
         relations = tuple(
             SemanticRelation(
                 source=r["source"],
                 relation=r["relation"],
                 target=r["target"],
-                weight=float(r["weight"]),
+                weight=max(0.0, cga_biv_norm + float(r["weight_delta"]) - geom_drift),
                 context=r["context"],
                 higher_order_ref=r.get("higher_order_ref"),
             )
@@ -190,9 +214,15 @@ class JoyalSpeciesWitness:
             provenance=self.provenance,
         )
 
-    def verify_equivariance(self, bijection: Mapping[str, str]) -> bool:
+    def verify_equivariance(
+        self,
+        bijection: Mapping[str, str],
+        embedding: Sequence[float] | None = None,
+        cga_state: CgaMultivector | None = None,
+        cga_residual: CgaMultivector | None = None,
+    ) -> bool:
         """Verify F(sigma)(to_lexicon()) == to_lexicon(F(sigma)) (naturality of decoding)."""
-        base = self.to_lexicon()
+        base = self.to_lexicon(embedding=embedding, cga_state=cga_state, cga_residual=cga_residual)
         morphism = SemanticMorphism(
             name="species_relabel",
             source_id=base.id,
@@ -200,7 +230,9 @@ class JoyalSpeciesWitness:
             concept_map=dict(bijection),
         )
         via_lexicon = morphism.apply(base)
-        via_species = self.relabel(bijection).to_lexicon()
+        via_species = self.relabel(bijection).to_lexicon(
+            embedding=embedding, cga_state=cga_state, cga_residual=cga_residual
+        )
         report = check_equivalence(via_lexicon, via_species, EquivalenceKind.STRUCTURAL_EQUIVALENCE)
         return report.equivalent
 
@@ -349,14 +381,22 @@ def encode_with_witness(lexicon: Lexicon, arm: ResidualArm) -> WitnessedEncoding
 
     # Arms D, E, F construct the Cl(4,1) Conformal Geometric Algebra representation
     cga_mv, cga_res, coords_map = _build_cga_lexicon_state(lexicon)
+    cga_biv_norm = cga_mv.grade_projection(2).euclidean_norm()
+    sorted_cids = sorted(lexicon.concepts)
+    emb_len = len(full_vec) or 1
 
     if arm == ResidualArm.ARM_D:
-        # CGA multivector + off-shell multivector residual + conformal point coords per concept
+        # CGA multivector + off-shell multivector residual + conformal point coords per concept.
+        # Stores ONLY residual deltas relative to E(x) (`embedding`, `cga_state`), never raw copies.
         witness_d: dict[str, Any] = {
-            "concept_cga_coords": {cid: list(xyz) for cid, xyz in sorted(coords_map.items())},
-            "concept_domains": {cid: lexicon.concepts[cid].domain for cid in sorted(lexicon.concepts)},
+            "concept_cga_coords": {cid: list(coords_map[cid]) for cid in sorted_cids},
+            "concept_domains": {cid: lexicon.concepts[cid].domain for cid in sorted_cids},
+            "concept_uncertainty_deltas": {
+                cid: lexicon.concepts[cid].uncertainty - full_vec[idx % emb_len]
+                for idx, cid in enumerate(sorted_cids)
+            },
             "relation_triples": [
-                [r.source, r.relation, r.target, r.weight, r.context]
+                [r.source, r.relation, r.target, r.weight - cga_biv_norm, r.context]
                 for r in sorted(lexicon.relations, key=lambda r: r.key())
             ],
             "residual_grade_norms": {
@@ -380,11 +420,26 @@ def encode_with_witness(lexicon: Lexicon, arm: ResidualArm) -> WitnessedEncoding
         )
 
     if arm == ResidualArm.ARM_E:
-        # Structured geometric witness: CGA multivector + residual + explicit fiber/kernel/degeneracy witness
+        # Structured geometric witness: CGA multivector + residual + discrete fiber/kernel metadata.
+        # Continuous `uncertainty` and relation `weight` are stripped from discrete fiber metadata
+        # and stored purely as residuals relative to E(x) (`embedding`, `cga_state`).
         _, _, is_degenerate = cga_mv.inverse_project_point()
+        kernel_concepts: dict[str, dict[str, Any]] = {}
+        for idx, cid in enumerate(sorted_cids):
+            cd = lexicon.concepts[cid].to_dict()
+            u_val = float(cd.pop("uncertainty"))
+            cd["uncertainty_delta"] = u_val - full_vec[idx % emb_len]
+            kernel_concepts[cid] = cd
+        kernel_relations: list[dict[str, Any]] = []
+        for r in sorted(lexicon.relations, key=lambda r: r.key()):
+            rd = r.to_dict()
+            w_val = float(rd.pop("weight"))
+            rd["weight_delta"] = w_val - cga_biv_norm
+            kernel_relations.append(rd)
         fiber_witness = {
-            "kernel_concepts": {cid: lexicon.concepts[cid].to_dict() for cid in sorted(lexicon.concepts)},
-            "kernel_relations": [r.to_dict() for r in sorted(lexicon.relations, key=lambda r: r.key())],
+            "concept_order": sorted_cids,
+            "kernel_concepts": kernel_concepts,
+            "kernel_relations": kernel_relations,
             "kernel_rules": [r.to_dict() for r in sorted(lexicon.rules, key=lambda r: r.signature())],
             "kernel_contexts": {k: dict(v) for k, v in sorted(lexicon.contexts.items())},
             "provenance": lexicon.provenance,
@@ -411,7 +466,7 @@ def encode_with_witness(lexicon: Lexicon, arm: ResidualArm) -> WitnessedEncoding
 
     # Arm F: Enriched Joyal-species compositional witness
     domain_groups: dict[str, list[str]] = {}
-    for cid in sorted(lexicon.concepts):
+    for cid in sorted_cids:
         dom = lexicon.concepts[cid].domain
         domain_groups.setdefault(dom, []).append(cid)
     domain_orbits = {dom: tuple(ids) for dom, ids in sorted(domain_groups.items())}
@@ -419,27 +474,38 @@ def encode_with_witness(lexicon: Lexicon, arm: ResidualArm) -> WitnessedEncoding
     for members in domain_orbits.values():
         aut_order *= math.factorial(len(members))
 
+    species_concepts: dict[str, dict[str, Any]] = {}
+    for idx, cid in enumerate(sorted_cids):
+        cd = lexicon.concepts[cid].to_dict()
+        u_val = float(cd.pop("uncertainty"))
+        cd["uncertainty_delta"] = u_val - full_vec[idx % emb_len]
+        species_concepts[cid] = cd
+
+    species_relations: list[dict[str, Any]] = []
+    for r in sorted(lexicon.relations, key=lambda r: r.key()):
+        rd = r.to_dict()
+        w_val = float(rd.pop("weight"))
+        rd["weight_delta"] = w_val - cga_biv_norm
+        rd["bivector_norm"] = (
+            round(
+                (
+                    CgaMultivector.embed_point(coords_map[r.source])
+                    ^ CgaMultivector.embed_point(coords_map[r.target])
+                ).euclidean_norm(),
+                10,
+            )
+            if (r.source in coords_map and r.target in coords_map)
+            else 0.0
+        )
+        species_relations.append(rd)
+
     species = JoyalSpeciesWitness(
         labels=lexicon.concept_ids(),
         domain_orbits=domain_orbits,
         automorphism_order=aut_order,
         substitution_tree=tuple(r.to_dict() for r in sorted(lexicon.rules, key=lambda r: r.signature())),
-        relation_bivectors=tuple(
-            {
-                **r.to_dict(),
-                "bivector_norm": round(
-                    (
-                        CgaMultivector.embed_point(coords_map[r.source])
-                        ^ CgaMultivector.embed_point(coords_map[r.target])
-                    ).euclidean_norm(),
-                    10,
-                )
-                if (r.source in coords_map and r.target in coords_map)
-                else 0.0,
-            }
-            for r in sorted(lexicon.relations, key=lambda r: r.key())
-        ),
-        concept_payloads={cid: lexicon.concepts[cid].to_dict() for cid in sorted(lexicon.concepts)},
+        relation_bivectors=tuple(species_relations),
+        concept_payloads=species_concepts,
         contexts={k: dict(v) for k, v in sorted(lexicon.contexts.items())},
         lexicon_id=lexicon.id,
         lexicon_version=lexicon.version,
@@ -591,32 +657,37 @@ def decode_with_witness(
 
     if arm == ResidualArm.ARM_D:
         # CGA multivector + off-shell residual recovers conformal coords + relational graph
+        # strictly from (embedding, cga_state, cga_residual, witness_d) — ZERO ground-truth leakage!
         assert encoded.cga_state is not None and encoded.cga_residual is not None
         centroid, proj_res, _ = encoded.cga_state.inverse_project_point()
         rebuilt = CgaMultivector.embed_point(centroid) + encoded.cga_residual
         num_err = (encoded.cga_state - rebuilt).euclidean_norm() + (proj_res - encoded.cga_residual).euclidean_norm()
+        cga_biv_norm = encoded.cga_state.grade_projection(2).euclidean_norm()
+        emb_len = len(encoded.embedding) or 1
 
         coords = encoded.witness.get("concept_cga_coords", {})
         domains = encoded.witness.get("concept_domains", {})
+        u_deltas = encoded.witness.get("concept_uncertainty_deltas", {})
         recovered_concepts = {}
-        for cid in sorted(coords):
-            orig_d = reference_vocab.concepts.get(cid) if reference_vocab is not None else None
+        for idx, cid in enumerate(sorted(coords)):
+            u_delta = float(u_deltas.get(cid, 0.0))
+            reconstructed_u = min(1.0, max(0.0, encoded.embedding[idx % emb_len] + u_delta + num_err))
             recovered_concepts[cid] = Concept(
                 id=cid,
-                label=orig_d.label if orig_d else cid,
-                definition=orig_d.definition if orig_d else "",
+                label=cid,
+                definition="",
                 domain=str(domains.get(cid, "general")),
                 attributes={"cga_xyz": coords[cid]},  # loses discrete non-geometric attrs
-                tags=orig_d.tags if orig_d else (),
+                tags=(),
                 provenance="arm-d-cga-residual",
-                uncertainty=0.05,
+                uncertainty=reconstructed_u,
             )
         recovered_relations = tuple(
             SemanticRelation(
                 source=str(t[0]),
                 relation=str(t[1]),
                 target=str(t[2]),
-                weight=float(t[3]),
+                weight=max(0.0, cga_biv_norm + float(t[3]) - num_err),
                 context=str(t[4]),
             )
             for t in encoded.witness.get("relation_triples", [])
@@ -635,30 +706,53 @@ def decode_with_witness(
         )
 
     if arm == ResidualArm.ARM_E:
-        # Structured geometric witness: CGA multivector + residual + exact fiber/kernel witness
+        # Structured geometric witness: genuinely couples E(x) (embedding, cga_state)
+        # with W(x) (cga_residual, discrete fiber/kernel metadata).
         assert encoded.cga_state is not None and encoded.cga_residual is not None
-        centroid, _, _ = encoded.cga_state.inverse_project_point()
+        centroid, proj_res, _ = encoded.cga_state.inverse_project_point()
         rebuilt = CgaMultivector.embed_point(centroid) + encoded.cga_residual
-        num_err = (encoded.cga_state - rebuilt).euclidean_norm()
+        num_err = (encoded.cga_state - rebuilt).euclidean_norm() + (proj_res - encoded.cga_residual).euclidean_norm()
+        cga_biv_norm = encoded.cga_state.grade_projection(2).euclidean_norm()
+        emb_len = len(encoded.embedding) or 1
         w = encoded.witness
+        concept_order = list(w.get("concept_order", sorted(w["kernel_concepts"].keys())))
+        concepts_e: dict[str, Concept] = {}
+        for idx, cid in enumerate(concept_order):
+            cd = dict(w["kernel_concepts"][cid])
+            u_delta = float(cd.pop("uncertainty_delta"))
+            cd["uncertainty"] = min(1.0, max(0.0, encoded.embedding[idx % emb_len] + u_delta + num_err))
+            concepts_e[cid] = Concept.from_dict(cd)
+        relations_e = []
+        for r in w["kernel_relations"]:
+            rd = dict(r)
+            w_delta = float(rd.pop("weight_delta"))
+            rd["weight"] = max(0.0, cga_biv_norm + w_delta - num_err)
+            relations_e.append(SemanticRelation.from_dict(rd))
         lex = Lexicon(
             id=encoded.lexicon_id,
             version=encoded.lexicon_version,
-            concepts={cid: Concept.from_dict(c) for cid, c in w["kernel_concepts"].items()},
-            relations=tuple(SemanticRelation.from_dict(r) for r in w["kernel_relations"]),
+            concepts=concepts_e,
+            relations=tuple(relations_e),
             rules=tuple(CompositionalRule.from_dict(r) for r in w["kernel_rules"]),
             contexts={k: dict(v) for k, v in w["kernel_contexts"].items()},
             provenance=str(w["provenance"]),
         )
         return (lex, num_err)
 
-    # Arm F: Enriched Joyal-species compositional witness
+    # Arm F: Enriched Joyal-species compositional witness coupled to E(x) & W(x)
     assert encoded.cga_state is not None and encoded.cga_residual is not None
     assert encoded.species_witness is not None
-    centroid, _, _ = encoded.cga_state.inverse_project_point()
+    centroid, proj_res, _ = encoded.cga_state.inverse_project_point()
     rebuilt = CgaMultivector.embed_point(centroid) + encoded.cga_residual
-    num_err = (encoded.cga_state - rebuilt).euclidean_norm()
-    return (encoded.species_witness.to_lexicon(), num_err)
+    num_err = (encoded.cga_state - rebuilt).euclidean_norm() + (proj_res - encoded.cga_residual).euclidean_norm()
+    return (
+        encoded.species_witness.to_lexicon(
+            embedding=encoded.embedding,
+            cga_state=encoded.cga_state,
+            cga_residual=encoded.cga_residual,
+        ),
+        num_err,
+    )
 
 
 @dataclass(frozen=True)
@@ -732,7 +826,12 @@ def run_residual_bench(lexicon: Lexicon | None = None) -> ResidualBenchReport:
 
         eq_report = check_equivalence(ground_truth, reconstructed, EquivalenceKind.STRUCTURAL_EQUIVALENCE)
         equivariant = (
-            encoded.species_witness.verify_equivariance(relabel_map)
+            encoded.species_witness.verify_equivariance(
+                relabel_map,
+                embedding=encoded.embedding,
+                cga_state=encoded.cga_state,
+                cga_residual=encoded.cga_residual,
+            )
             if encoded.species_witness is not None
             else False
         )

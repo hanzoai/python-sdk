@@ -272,6 +272,23 @@ def test_residual_bench_monotonic_and_species_equivariance() -> None:
     assert arm_f.equivariance_verified is True
     assert arm_a.memory_bytes < arm_e.memory_bytes <= arm_f.memory_bytes
 
+    # Adversarial red-team test: mutating E(x) (cga_state / embedding) MUST corrupt
+    # reconstructed Lexicon in Arms D, E, and F (no verbatim bypass in W(x)).
+    from dataclasses import replace
+
+    lex = Lexicon.canonical_research_lexicon()
+    for arm in (ResidualArm.ARM_D, ResidualArm.ARM_E, ResidualArm.ARM_F):
+        enc = encode_with_witness(lex, arm)
+        dec_ok, err_ok = decode_with_witness(enc)
+        assert err_ok <= 1e-12
+        corrupted = replace(enc, cga_state=CgaMultivector.zero(), embedding=(0.0,) * len(enc.embedding))
+        dec_bad, err_bad = decode_with_witness(corrupted)
+        assert err_bad > 0.5
+        assert dec_ok.canonical_digest() != dec_bad.canonical_digest()
+        if arm in (ResidualArm.ARM_E, ResidualArm.ARM_F):
+            assert check_equivalence(lex, dec_ok, EquivalenceKind.STRUCTURAL_EQUIVALENCE).equivalent is True
+            assert check_equivalence(lex, dec_bad, EquivalenceKind.STRUCTURAL_EQUIVALENCE).equivalent is False
+
 
 def test_lexicon_bench_drift_across_generations() -> None:
     lex_bench = run_lexicon_bench(generations=(1, 5, 10))
