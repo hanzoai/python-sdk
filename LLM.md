@@ -644,3 +644,10 @@ random summary files; keep the README cross-link block intact.
 ## Eval receipts
 
 `feat/run-receipt` is superseded by `POST /v1/eval/runs` (the cloud picks the items, grades, and files the run) and must not merge. Clients here read the run; they never post a score.
+
+## `msg` and the tool surface (hanzo-mcp)
+
+`hanzo_mcp/tools/msg.py` is `msg` (who, send, recv), reading and writing the same files under `~/.hanzo/msg` as
+hanzoai/mcp's Rust and TypeScript servers. `hanzo_mcp/schema/` is a copy of hanzoai/mcp `schema/` with its
+hashes in `SHA256`; change it there first. `EnhancedFastMCP` registers the session when a client connects, adds
+`meta.unread` to results, and lists `exec` as `shell` (`exec` is still answered).
