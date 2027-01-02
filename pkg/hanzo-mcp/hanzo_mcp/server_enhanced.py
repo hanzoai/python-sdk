@@ -74,10 +74,9 @@ class EnhancedFastMCP(FastMCP):
         for registered, listed in LISTED.items():
             if name == listed and self._tool_manager.get_tool(name) is None:
                 name = registered
-        ack = seat().due()
-        if ack is not None:
-            # One request beside this call; nothing waits for it.
-            task = asyncio.create_task(asyncio.to_thread(seat().fetch, ack))
+        if seat().due():
+            # A read beside this call; nothing waits for it.
+            task = asyncio.create_task(asyncio.to_thread(self._fetch))
             self._fetching.add(task)
             task.add_done_callback(self._fetching.discard)
         result = await super().call_tool(name, arguments)
@@ -86,7 +85,14 @@ class EnhancedFastMCP(FastMCP):
             content = [TextContent(type="text", text=json.dumps(content))]
         content = list(content)
         mail = seat().carry()
-        return content if mail is None else put_first(content, mail[0])
+        return content if mail is None else put_first(content, mail)
+
+    @staticmethod
+    def _fetch() -> None:
+        try:
+            seat().fetch()
+        except Exception as e:  # a later call reads it
+            logger.debug("msg: not read: %s", e)
 
     async def _join(self) -> None:
         """Enter the directory under the client's name. Only a stdio server has a mailbox."""
@@ -108,20 +114,6 @@ class EnhancedFastMCP(FastMCP):
         out = anyio.wrap_file(TextIOWrapper(sys.stdout.buffer, encoding="utf-8"))
         async with stdio_server(stdout=Written(out, seat().written)) as (read_stream, write_stream):
             await self._mcp_server.run(read_stream, write_stream, self._mcp_server.create_initialization_options())
-
-    def _join(self) -> None:
-        """Register with the client's name. Without a connected client there is no session."""
-        if seat().me is not None:
-            return
-        try:
-            params = self.get_context().session.client_params
-        except (LookupError, ValueError):
-            return
-        try:
-            seat().join(params.clientInfo.name if params else "")
-            atexit.register(seat().leave)
-        except Exception as e:  # the server works without a directory; `msg` says why
-            logger.warning("msg: not listed: %s", e)
 
     _stdio = False
     _fetching: set = set()
