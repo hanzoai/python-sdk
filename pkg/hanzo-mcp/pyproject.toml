@@ -140,7 +140,7 @@ where = ["."]
 include = ["hanzo_mcp*"]
 
 [tool.setuptools.package-data]
-hanzo_mcp = ["py.typed"]
+hanzo_mcp = ["py.typed", "schema/*.json", "schema/SHA256"]
 
 [tool.basedpyright]
 include = ["hanzo_mcp"]

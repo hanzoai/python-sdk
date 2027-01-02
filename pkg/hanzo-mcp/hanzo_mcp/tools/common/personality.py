@@ -114,6 +114,7 @@ CANONICAL_TOOLS = [
     "think",
     "plan",
     "memory",
+    "msg",
     "tasks",
     "tracker",
     "coding",

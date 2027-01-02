@@ -24,6 +24,7 @@ from mcp.server.fastmcp import Context as MCPContext
 from pydantic import Field
 
 from hanzo_mcp.tools.common.base import BaseTool
+from hanzo_mcp.tools.msg import MsgTool
 
 CANONICAL_TOOLS: tuple[str, ...] = (
     "fs",
@@ -39,6 +40,7 @@ CANONICAL_TOOLS: tuple[str, ...] = (
     "think",
     "plan",
     "memory",
+    "msg",
     "tasks",
     "tracker",
     "coding",
@@ -147,8 +149,9 @@ def _ok(tool: str, action: str, data: Any) -> str:
     return json.dumps({"ok": True, "data": data, "error": None, "meta": {"tool": tool, "action": action}}, indent=2)
 
 
-def _err(tool: str, action: str, message: str) -> str:
-    return json.dumps({"ok": False, "data": None, "error": message, "meta": {"tool": tool, "action": action}}, indent=2)
+def _err(tool: str, action: str, message: str, code: str = "INVALID_ARGS") -> str:
+    error = {"code": code, "message": message}
+    return json.dumps({"ok": False, "data": None, "error": error, "meta": {"tool": tool, "action": action}}, indent=2)
 
 
 # ── 1. KaiTool (`kai`) ─────────────────────────────────────────────────────
@@ -458,14 +461,14 @@ class PlanTool(BaseTool):
         if action in ("get", "show"):
             pid = str(params.get("id") or (next(reversed(plans), "") if plans else ""))
             if not pid or pid not in plans:
-                return _err("plan", action, f"plan '{pid}' not found")
+                return _err("plan", action, f"plan '{pid}' not found", "NOT_FOUND")
             return _ok("plan", action, plans[pid])
         if action == "list":
             return _ok("plan", action, {"plans": list(plans.values()), "count": len(plans)})
         if action in ("update", "complete"):
             pid = str(params.get("id") or (next(reversed(plans), "") if plans else ""))
             if not pid or pid not in plans:
-                return _err("plan", action, f"plan '{pid}' not found")
+                return _err("plan", action, f"plan '{pid}' not found", "NOT_FOUND")
             entry = plans[pid]
             if action == "complete":
                 entry["status"] = "completed"
@@ -571,7 +574,7 @@ class TasksTool(BaseTool):
                             item["priority"] = str(params["priority"])
                     self._save(items)
                     return _ok("tasks", action, item)
-            return _err("tasks", action, f"task '{tid}' not found")
+            return _err("tasks", action, f"task '{tid}' not found", "NOT_FOUND")
         if action == "clear":
             self._save([])
             return _ok("tasks", action, {"cleared": True})
@@ -691,7 +694,7 @@ class CodingTool(BaseTool):
         action = str(params.get("action") or "").strip()
         tok = resolve_hanzo_token()
         if not tok:
-            return _err("coding", action, "HANZO_API_KEY required")
+            return _err("coding", action, "HANZO_API_KEY required", "NO_API_KEY")
         base = resolve_hanzo_api_base()
         try:
             if action == "start":
@@ -720,7 +723,7 @@ class CodingTool(BaseTool):
                 return _ok("coding", action, _http_json("POST", f"{base}/v1/agent/sessions/{sess}/stop", body={}, token=tok))
             return _err("coding", action, f"unknown coding action '{action}'")
         except Exception as exc:
-            return _err("coding", action, str(exc))
+            return _err("coding", action, str(exc), "UPSTREAM")
 
     def register(self, mcp_server: Any) -> None:
         inst = self
@@ -759,7 +762,7 @@ class ResearchTool(BaseTool):
         action = str(params.get("action") or "runs").strip()
         tok = resolve_hanzo_token()
         if not tok:
-            return _err("research", action, "HANZO_API_KEY required")
+            return _err("research", action, "HANZO_API_KEY required", "NO_API_KEY")
         base = (os.environ.get("RESEARCH_BASE") or resolve_hanzo_api_base()).rstrip("/").removesuffix("/v1")
         try:
             if action in ("studies", "runs"):
@@ -795,7 +798,7 @@ class ResearchTool(BaseTool):
                 return _ok("research", action, {"query": qstr, "result": raw})
             return _err("research", action, f"unknown research action '{action}'")
         except Exception as exc:
-            return _err("research", action, str(exc))
+            return _err("research", action, str(exc), "UPSTREAM")
 
     def register(self, mcp_server: Any) -> None:
         inst = self
@@ -946,7 +949,7 @@ class SkillsTool(BaseTool):
 
             return _err("skills", action, f"unknown skills action '{action}'")
         except Exception as exc:
-            return _err("skills", action, str(exc))
+            return _err("skills", action, str(exc), "UPSTREAM")
 
     def register(self, mcp_server: Any) -> None:
         inst = self
@@ -972,6 +975,7 @@ BUILTIN_CANONICAL_TOOL_CLASSES: dict[str, type[BaseTool]] = {
     "coding": CodingTool,
     "research": ResearchTool,
     "skills": SkillsTool,
+    "msg": MsgTool,
 }
 
 
