@@ -85,3 +85,6 @@ pkg/hanzo-memory/data/
 
 # Local symlinks to LLM.md
 CLAUDE.md
+AGENTS.md
+GEMINI.md
+QWEN.md

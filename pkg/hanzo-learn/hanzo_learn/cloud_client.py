@@ -1,7 +1,7 @@
 # Copyright 2026 Hanzo AI, Inc. All rights reserved.
 """Canonical HTTP client for Hanzo Cloud `/v1/learning` (HIP-1476).
 
-Implements all 9 routes served by `hanzo-inc/cloud/apps/learning`:
+Implements all 9 routes served by the Hanzo Cloud learning service:
   - GET    /v1/learning/status
   - PUT    /v1/learning/policy                 (Immutable Safety Boundary)
   - GET    /v1/learning/skills

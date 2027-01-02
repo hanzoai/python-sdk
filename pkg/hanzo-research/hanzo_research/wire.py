@@ -1,4 +1,4 @@
-"""Wire types of `/v1/research`: the records hanzo-inc/cloud `apps/research` stores and returns.
+"""Wire types of `/v1/research`: the records Hanzo Cloud research service stores and returns.
 
 Field names, order and JSON are the server's (`record.go`, `research.go`) and the Rust
 crate's (`wire.rs`, `lib.rs`) where the crate agrees with the server: `Comparison` carries
@@ -200,7 +200,7 @@ def key(run: Run | Mapping[str, Any]) -> str:
     The hex SHA-256 of the `IDENTITY` fields in order, each as text followed by one NUL byte.
     Absent is the empty string; `k` and `max_tokens` are decimal integers; `temperature` is the
     shortest decimal that reads back as the same float, never in exponent form (0, 0.7,
-    0.0000001). hanzo-inc/cloud `apps/research` TestKeyVector holds the vectors this package's
+    0.0000001). The Hanzo Cloud research service TestKeyVector holds the vectors this package's
     tests hold.
     """
     d = run.dump() if isinstance(run, Wire) else run

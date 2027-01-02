@@ -991,4 +991,4 @@ print(network.execution_trace)
 print(network.decision_log)
 ```
 
-For more help, see our [GitHub issues](https://github.com/hanzoai/network/issues).
+For more help, see our [Hanzo Factory issues](https://factory.hanzo.ai/hanzoai/python-sdk/issues).

@@ -9,8 +9,8 @@ Bump the version, commit, push a tag:
 ```bash
 # pkg/hanzo-mcp/pyproject.toml -> version = "0.15.15"
 git commit -am "hanzo-mcp 0.15.15"
-git push origin main
-git tag hanzo-mcp-0.15.15 && git push origin hanzo-mcp-0.15.15
+git push factory main # git@git.zt:hanzoai/python-sdk.git
+git tag hanzo-mcp-0.15.15 && git push factory hanzo-mcp-0.15.15
 ```
 
 The tag names the packages:
