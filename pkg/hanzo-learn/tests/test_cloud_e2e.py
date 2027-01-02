@@ -27,7 +27,7 @@ from hanzo_learn import (
 
 
 class _CloudLearningState:
-    """In-memory server mirroring hanzo-inc/cloud/apps/learning (HIP-1476)."""
+    """In-memory server mirroring the Hanzo Cloud learning service (HIP-1476)."""
 
     def __init__(self) -> None:
         self.reset_all()

@@ -362,7 +362,7 @@ def wait_gpu_job(
     """Wait for activity completion via immediate status pre-check + canonical binary ZAP v2.
 
     - Checks `GET /v1/flow/namespaces/<ns>/activities/<id>/<run_id>` immediately BEFORE opening
-      any stream so sub-50ms jobs on `evo`/`dgx` return immediately.
+      any stream so sub-50ms jobs on linked GPU workers return immediately.
     - Replays missed events over binary `POST /v1/zap` (`0x0010` Subscribe) from a durable `seq`
       cursor and streams live updates over binary WebSocket `/v1/ws` (`0x0001` Auth -> `0x0010`
       Subscribe on `t-<org>-workflow.events` and `t-<org>-workflow.gpu` -> `0x0013` EventPush ->

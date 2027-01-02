@@ -654,3 +654,11 @@ locally. What came for a session goes first on the result of its next tool call;
 as hanzoai/mcp's Rust and TypeScript servers, whose LLM.md says more. `hanzo_mcp/schema/` is a copy of hanzoai/mcp
 `schema/`, checked against it in CI; change it there first. `EnhancedFastMCP` declares no output schemas (a result is
 its content blocks) and lists `exec` as `shell`.
+
+## Canonical Standards (HIP-1528)
+
+- **Naming:** Plain CS/systems nouns only (`db`, `lease`, `id`, `idempotency`, `redact`, `geo`, `meter`, `drain`, `rpc`, `cluster`, `testutil`). Never invent poetic or thesaurus-Latin identifiers (`locus`, `tenure`, `mint`, `once`, `scrub`, `locate`, `supply`, `plane`, `coord`, `kit`, `seam`, `wire`, `forge`).
+- **Endpoints & Transport:** First-party HTTP routes use `/v1/` only (including `/v1/machines`; never `/api/`). Native binary traffic runs over unified Pure-PQ mTLS 1.3 ZAP (`:9999`, `zap://<host>.zt` with no port numbers in config) and ZAP over UDS locally — zero legacy ports (`:9182`, `:2380`, `:9631`, `:19653`).
+- **Stack & Coordination:** TypeScript (`.ts`/`.tsx`) with `bun`, Python with `uv`. Coordinate multi-agent work through `hanzo-mcp` (`memory`, `tracker`, `agent`, `think`, `research`).
+- **Git Hosting:** Hanzo Factory (`git@git.zt` / `https://factory.hanzo.ai`) is canonical for pushes, PRs, issues, releases, and CI — never push to GitHub. Keep private org references and internal hostnames out of OSS repos.
+- **Project Memory:** `LLM.md` is the only tracked memory file; `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, and `QWEN.md` are gitignored local symlinks to `LLM.md`.

@@ -59,7 +59,7 @@ class LinkedMachine(Wire):
 
 
 def parse_targets(target: str | Sequence[str] | None) -> list[str]:
-    """Parse single or comma-separated target names (e.g. `'evo,dgx'` -> `['evo', 'dgx']`)."""
+    """Parse single or comma-separated target names (e.g. `'gpu-a,gpu-b'` -> `['gpu-a', 'gpu-b']`)."""
     if target is None:
         return []
     if isinstance(target, str):
@@ -204,7 +204,7 @@ def list_machines(
     backend: str | None = None,
     exclude_busy: bool = False,
 ) -> list[LinkedMachine]:
-    """Discover linked machines by merging `/v1/fleet/workers` and `/v1/agent/targets` (`evo`, `dgx`, etc.)."""
+    """Discover linked machines by merging `/v1/fleet/workers` and `/v1/agent/targets`."""
     fleet_rows: list[Any] = []
     try:
         resp = client.http.get(FLEET_WORKERS_PATH)

@@ -7,7 +7,7 @@
     hanzo-research status RUN_OR_STUDY_OR_JOB_ID
     hanzo-research ledger --limit 20
     hanzo-research dispatch --kind bench --repo hanzoai/cli --command "cargo test" --budget-micro-usd 500000
-    hanzo-research jobs submit --target dgx --command "uv run eval.py"
+    hanzo-research jobs submit --target gpu-node-1 --command "uv run eval.py"
     hanzo-research query --dir ~/.hanzo/research --study bitcos --verdict proven
     hanzo-research failures --dir ~/.hanzo/research --domain bitcos
     hanzo-research next --dir ~/.hanzo/research --limit 5
@@ -159,7 +159,7 @@ def _add_auto_args(s: argparse.ArgumentParser, *, require_executor: bool = False
     )
     s.add_argument(
         "--remote-target",
-        help="target linked machine id (e.g. 'dgx') or 'any' when running stages via hanzoai/tasks",
+        help="target linked machine id (e.g. 'gpu-node-1') or 'any' when running stages via hanzoai/tasks",
     )
 
 
@@ -357,7 +357,7 @@ def main(argv: Iterable[str] | None = None) -> int:
     s.add_argument("--id", dest="job_id", help="job/activity id (for `jobs cancel`; `jobs submit` may name the new job)")
     s.add_argument("--run-id", help="optional run id (resolved from the queue when omitted)")
     s.add_argument("--active", action="store_true", help="show only non-terminal (queued/running) jobs")
-    s.add_argument("--target", help="target machine id (e.g. dgx) to filter by, or to submit to ('any', default: best idle / fanout)")
+    s.add_argument("--target", help="target machine id (e.g. gpu-node-1) to filter by, or to submit to ('any', default: best idle / fanout)")
     s.add_argument("--limit", type=int, default=20, help="maximum jobs to return (default 20)")
     s.add_argument("--reason", default="", help="audit reason recorded on cancel")
     s.add_argument(
@@ -439,7 +439,7 @@ def main(argv: Iterable[str] | None = None) -> int:
     s.add_argument("--id", dest="schedule_id", help="schedule id")
     s.add_argument("--interval", help="recurring interval (e.g. 30m, 2h)")
     s.add_argument("--cron", help="cron expression (e.g. '0 */2 * * *')")
-    s.add_argument("--target", default="any", help="target machine id (e.g. dgx) or 'any'")
+    s.add_argument("--target", default="any", help="target machine id (e.g. gpu-node-1) or 'any'")
     s.add_argument("--type", dest="activity_type", default="research.tick", help="scheduled activity type")
     s.add_argument("--workflow-type", help="optional workflowType name when scheduling a workflow")
     s.add_argument("--command", help="command to run on each tick")

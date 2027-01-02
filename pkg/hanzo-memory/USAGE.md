@@ -1315,4 +1315,4 @@ client = MemoryClient(
 HANZO_LOG_LEVEL=DEBUG hanzo-memory
 ```
 
-For more help, see our [GitHub issues](https://github.com/hanzoai/memory/issues).
+For more help, see our [Hanzo Factory issues](https://factory.hanzo.ai/hanzoai/python-sdk/issues).
