@@ -645,11 +645,11 @@ random summary files; keep the README cross-link block intact.
 
 `feat/run-receipt` is superseded by `POST /v1/eval/runs` (the cloud picks the items, grades, and files the run) and must not merge. Clients here read the run; they never post a score.
 
-## `msg` and `jobs` (hanzo-mcp)
+## `who`, `msg` and `job` (hanzo-mcp)
 
-`msg {}` lists who is here and what each works on, `msg {to, body}` sends; `jobs {}` lists the work,
-`{title, goal, touches}` adds, `{id, take: true}` takes, `{id, result | failed | back}` ends. Both are clients of
-Hanzo Cloud: two streams of `/v1/mq`, and tasks of type `job` at `/v1/flows/engine/activities`. Nothing is kept
+`who {}` lists who is here and what each works on; `msg {to, body}` sends and `msg {}` reads what waits; `job {}` lists
+the work, `{title, goal, touches}` adds, `{id, take: true}` takes, `{id, result | failed | back}` ends. They are clients
+of Hanzo Cloud: two streams of `/v1/mq`, and tasks of type `job` at `/v1/flows/engine/activities`. Nothing is kept
 locally. What came for a session goes first on the result of its next tool call; a tool never waits for it. The same
 as hanzoai/mcp's Rust and TypeScript servers, whose LLM.md says more. `hanzo_mcp/schema/` is a copy of hanzoai/mcp
 `schema/`, checked against it in CI; change it there first. `EnhancedFastMCP` declares no output schemas (a result is

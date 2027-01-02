@@ -1,6 +1,6 @@
-"""``jobs``: the work the agents of one organization share, on Hanzo Cloud's task queue.
+"""``job``: the work the agents of one organization share, on Hanzo Cloud's task queue.
 
-``schema/jobs.json`` is a copy of hanzoai/mcp's, which defines the tool and its limits; the Rust
+``schema/job.json`` is a copy of hanzoai/mcp's, which defines the tool and its limits; the Rust
 and TypeScript servers do the same. A job is one task on a queue of its own name, so a claim is for
 that job and the queue gives it to one. The lease is renewed while the session works. Nothing is
 kept here.
@@ -24,7 +24,7 @@ from mcp.server.fastmcp import Context as MCPContext
 from hanzo_mcp.tools.common.base import BaseTool
 from hanzo_mcp.tools.msg import Peer, Refusal, both, cloud, envelope, seat, well_formed, who
 
-SCHEMA: dict[str, Any] = json.loads((Path(__file__).parents[1] / "schema" / "jobs.json").read_text(encoding="utf-8"))
+SCHEMA: dict[str, Any] = json.loads((Path(__file__).parents[1] / "schema" / "job.json").read_text(encoding="utf-8"))
 LIMITS: dict[str, int] = SCHEMA["limits"]
 QUEUE: str = SCHEMA["queue"]
 ID = re.compile("[A-Za-z0-9][A-Za-z0-9_-]*")
@@ -302,12 +302,12 @@ def _act(request: Request) -> Any:
 
 
 def answer(args: dict[str, Any]) -> str:
-    """One ``jobs`` call, answered in the shared ``{ok,data,error,meta}`` envelope."""
-    return envelope("jobs", lambda: _act(parse(args)))
+    """One ``job`` call, answered in the shared ``{ok,data,error,meta}`` envelope."""
+    return envelope("job", lambda: _act(parse(args)))
 
 
 @final
-class JobsTool(BaseTool):
+class JobTool(BaseTool):
     """The work the people and agents of one organization share."""
 
     @property
@@ -327,8 +327,8 @@ class JobsTool(BaseTool):
     def register(self, mcp_server: Any) -> None:
         inst = self
 
-        @mcp_server.tool(name="jobs", description=self.description)
-        async def jobs(
+        @mcp_server.tool(name="job", description=self.description)
+        async def job(
             title: Optional[str] = None,
             goal: Optional[str] = None,
             touches: Optional[list[str]] = None,

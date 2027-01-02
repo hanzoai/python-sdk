@@ -212,15 +212,15 @@ test:
       cd pkg/hanzo-mcp
       # The copy is checked against the original: main once it has the schema, else the branch
       # that adds it, so both pull requests can be green together.
-      for f in msg.json jobs.json tools.json; do
+      for f in who.json msg.json job.json tools.json; do
         found=""
-        for ref in main feat/message; do
+        for ref in main feat/who; do
           if curl -fsSL "https://raw.githubusercontent.com/hanzoai/mcp/$ref/schema/$f" -o /tmp/original.json; then
             cmp /tmp/original.json "hanzo_mcp/schema/$f" || { echo "$f differs from hanzoai/mcp $ref" >&2; exit 1; }
             found=$ref; break
           fi
         done
-        [ -n "$found" ] || echo "SKIP $f: hanzoai/mcp has it on neither main nor feat/message yet"
+        [ -n "$found" ] || echo "SKIP $f: hanzoai/mcp has it on neither main nor feat/who yet"
       done
       "$UV" run --no-project --python 3.12 $with --with pytest --with "pytest-asyncio<1" \
         pytest -q -o addopts= --tb=short tests/test_msg.py tests/test_default_surface.py

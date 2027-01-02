@@ -24,8 +24,9 @@ from mcp.server.fastmcp import Context as MCPContext
 from pydantic import Field
 
 from hanzo_mcp.tools.common.base import BaseTool
-from hanzo_mcp.tools.jobs import JobsTool
+from hanzo_mcp.tools.job import JobTool
 from hanzo_mcp.tools.msg import MsgTool
+from hanzo_mcp.tools.who import WhoTool
 
 CANONICAL_TOOLS: tuple[str, ...] = (
     "fs",
@@ -41,8 +42,9 @@ CANONICAL_TOOLS: tuple[str, ...] = (
     "think",
     "plan",
     "memory",
+    "who",
     "msg",
-    "jobs",
+    "job",
     "tasks",
     "tracker",
     "coding",
@@ -977,8 +979,9 @@ BUILTIN_CANONICAL_TOOL_CLASSES: dict[str, type[BaseTool]] = {
     "coding": CodingTool,
     "research": ResearchTool,
     "skills": SkillsTool,
+    "who": WhoTool,
     "msg": MsgTool,
-    "jobs": JobsTool,
+    "job": JobTool,
 }
 
 

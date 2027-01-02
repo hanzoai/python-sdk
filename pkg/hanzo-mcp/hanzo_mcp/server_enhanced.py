@@ -17,8 +17,9 @@ from mcp.server.stdio import stdio_server
 from mcp.types import TextContent
 
 from hanzo_mcp.tools.common.decorators import with_context_normalization
-from hanzo_mcp.tools.jobs import SCHEMA as JOBS
+from hanzo_mcp.tools.job import SCHEMA as JOB
 from hanzo_mcp.tools.msg import SCHEMA as MSG, put_first, seat
+from hanzo_mcp.tools.who import SCHEMA as WHO
 
 logger = logging.getLogger(__name__)
 
@@ -67,7 +68,7 @@ class EnhancedFastMCP(FastMCP):
             update: dict[str, Any] = {"outputSchema": None}
             if t.name in LISTED and LISTED[t.name] not in names:
                 update["name"] = LISTED[t.name]
-            for schema in (MSG, JOBS):
+            for schema in (WHO, MSG, JOB):
                 if t.name == schema["name"]:
                     update["inputSchema"] = schema["inputSchema"]
             listed.append(t.model_copy(update=update))

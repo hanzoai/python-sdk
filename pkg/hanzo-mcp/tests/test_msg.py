@@ -1,4 +1,4 @@
-"""``msg``, ``jobs`` and the tool surface; mirrors hanzoai/mcp's rust/tests/test_msg.rs and test_parity.rs."""
+"""``who``, ``msg``, ``job`` and the tool surface; mirrors hanzoai/mcp's rust/tests/test_msg.rs and test_parity.rs."""
 
 import asyncio
 import base64
@@ -13,9 +13,10 @@ from urllib.parse import parse_qs, urlsplit
 import pytest
 
 from hanzo_mcp.server_enhanced import EnhancedFastMCP
-from hanzo_mcp.tools import jobs as j
+from hanzo_mcp.tools import job as j
 from hanzo_mcp.tools import msg as m
 from hanzo_mcp.tools import register_all_tools
+from hanzo_mcp.tools import who as w
 from hanzo_mcp.tools.common.mode_loader import ModeLoader
 from hanzo_mcp.tools.common.permissions import PermissionManager
 
@@ -139,16 +140,16 @@ def messages(block):
 def test_a_message_goes_first_and_again_until_it_was_written_out(seat):
     a, b = seat(), seat()
     to = b.join()
-    assert to in [p["id"] for p in json.loads(a.call({}))["data"]["who"]]
+    assert to in [p.id for p in m.who()]
     assert json.loads(a.call({"to": to, "body": "hello"}))["data"] == {"from": a.join(), "to": to}
-    b.fetch()
+    assert json.loads(b.call({}))["data"] == {"self": to, "waiting": 1}
     cancelled = b.carry()
     b.fetch()
     text = b.carry()
     assert text == cancelled
     assert (messages(text)[0]["from"], messages(text)[0]["body"]) == (a.join(), "hello")
     b.written(json.dumps(text))
-    b.fetch()
+    assert json.loads(b.call({}))["data"]["waiting"] == 0
     assert b.carry() is None
 
 
@@ -181,22 +182,23 @@ def test_a_job_has_one_holder_and_shares_nothing_it_touches(seat, monkeypatch):
     mine = seat()
     monkeypatch.setattr(m, "_SEAT", mine)
     me = mine.join()
-    jobs = lambda **args: json.loads(j.answer(args))
-    first = jobs(title="one", touches=["sql-2"])["data"]
-    second = jobs(title="two", touches=["sql-2", "x"])["data"]
+    job = lambda **args: json.loads(j.answer(args))
+    first = job(title="one", touches=["sql-2"])["data"]
+    second = job(title="two", touches=["sql-2", "x"])["data"]
     assert (first["state"], first["from"]) == ("open", me)
-    taken = jobs(id=first["id"], take=True)["data"]
+    taken = job(id=first["id"], take=True)["data"]
     assert (taken["state"], taken["by"]) == ("taken", me)
-    assert jobs(id=first["id"], take=True)["error"] == {"code": "CONFLICT", "message": f"{me} has it."}
-    assert "touches sql-2" in jobs(id=second["id"], take=True)["error"]["message"]
-    assert [p["jobs"] for p in json.loads(mine.call({}))["data"]["who"]] == [[first["id"]]]
-    assert [x["state"] for x in jobs()["data"]["jobs"]] == ["taken", "open"]
-    done = jobs(id=first["id"], result="done")["data"]
+    assert job(id=first["id"], take=True)["error"] == {"code": "CONFLICT", "message": f"{me} has it."}
+    assert "touches sql-2" in job(id=second["id"], take=True)["error"]["message"]
+    seen = json.loads(w.answer())["data"]
+    assert (seen["self"], [p["jobs"] for p in seen["who"]]) == (me, [[first["id"]]])
+    assert [x["state"] for x in job()["data"]["jobs"]] == ["taken", "open"]
+    done = job(id=first["id"], result="done")["data"]
     assert (done["state"], done["by"], done["note"]) == ("done", me, "done")
-    assert jobs(id=second["id"], take=True)["ok"] is True
-    assert jobs(id=second["id"], back="later")["data"]["state"] == "open"
-    assert jobs(id=second["id"], failed="x")["error"]["code"] == "CONFLICT"
-    assert jobs(id="job-none", take=True)["error"]["code"] == "NOT_FOUND"
+    assert job(id=second["id"], take=True)["ok"] is True
+    assert job(id=second["id"], back="later")["data"]["state"] == "open"
+    assert job(id=second["id"], failed="x")["error"]["code"] == "CONFLICT"
+    assert job(id="job-none", take=True)["error"]["code"] == "NOT_FOUND"
 
 
 def test_a_job_whose_holder_cannot_be_written_down_goes_back(seat, monkeypatch):
@@ -275,7 +277,7 @@ def test_the_surface_is_the_one_defined(monkeypatch, tmp_path):
     register_all_tools(server, PermissionManager())
     listed = {t.name: t for t in asyncio.run(server.list_tools())}
 
-    for name in ("msg", "jobs"):
+    for name in ("who", "msg", "job"):
         defined = json.loads((SCHEMA / f"{name}.json").read_text())
         assert listed[name].description == defined["description"]
         assert listed[name].inputSchema == defined["inputSchema"]

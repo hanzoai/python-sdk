@@ -25,7 +25,7 @@ import time
 import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Optional, final, override
 
@@ -288,7 +288,7 @@ class Seat:
             if self.id:
                 return self.id
             if self.client is None:
-                raise Refusal("UPSTREAM", "msg and jobs work over stdio, where a session has one reader.")
+                raise Refusal("UPSTREAM", "who, msg and job work over stdio, where a session has one reader.")
             name = f"{Path(os.getcwd()).name or 'root'}-{self.client or 'agent'}".lower()
             id = f"{re.sub(r'[^a-z0-9]+', '-', name).strip('-')[:48]}-{secrets.token_hex(2)}"
             try:
@@ -385,15 +385,8 @@ class Seat:
     def _act(self, args: dict[str, Any]) -> Any:
         me = self.join()
         if args.get("to") is None and args.get("body") is None:
-
-            def fetch() -> None:
-                try:
-                    self.fetch()
-                except Refusal:
-                    pass  # who is here is still an answer; what came is read by a later call
-
-            here, _ = both(who, fetch)
-            return {"self": me, "who": [asdict(p) for p in here]}
+            self.fetch()
+            return {"self": me, "waiting": len(self._messages)}
 
         def text(key: str) -> str:
             v = args.get(key)
