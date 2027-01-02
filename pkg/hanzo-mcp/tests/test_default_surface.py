@@ -1,7 +1,7 @@
 """The default surface is what every prompt of an agent carries: tools/list is its schema bill.
 
 Under the finalized HIP-0300 canonical surface ("one and one way to do everything"),
-`tools/list` advertises the exact 19 canonical tools across Rust, TypeScript, and Python:
+`tools/list` advertises the canonical tools across Rust, TypeScript, and Python:
 fs, exec, code, git, fetch, workspace, browser, computer, ui, kai, think, plan, memory,
 tasks, tracker, coding, research, skills, hanzo.
 """
@@ -38,9 +38,9 @@ def listed():
     return asyncio.run(server.list_tools())
 
 
-def test_the_default_lists_the_19_canonical_tools_and_nothing_else():
+def test_the_default_lists_the_canonical_tools_and_nothing_else():
     names = {t.name for t in listed()}
-    assert len(CANONICAL_TOOLS) == 19
+    assert len(CANONICAL_TOOLS) == 20
     assert set(DEFAULT_TOOLS) == set(CANONICAL_TOOLS)
     assert names == set(CANONICAL_TOOLS), (
         f"missing={sorted(set(CANONICAL_TOOLS) - names)}, extra={sorted(names - set(CANONICAL_TOOLS))}"

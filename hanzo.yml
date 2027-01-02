@@ -193,6 +193,26 @@ test:
       print("which is the check that can tell a transitive dependency from a missing one.")
       PY
 
+  - name: msg-and-parity
+    # `msg` and the tool surface, against the definition copied from hanzoai/mcp. The tool
+    # packages are installed from this tree, so the surface measured is this commit's.
+    run: |
+      set -e
+      if command -v uv >/dev/null 2>&1; then UV=uv; else
+        curl -fsSL https://astral.sh/uv/install.sh | sh
+        UV="$HOME/.local/bin/uv"
+      fi
+      with=""
+      for p in hanzo-mcp hanzo-tools hanzo-login hanzo-tools-core hanzo-tools-fs hanzo-tools-shell \
+        hanzo-tools-vcs hanzo-tools-net hanzo-tools-code hanzo-tools-config hanzo-tools-computer \
+        hanzo-tools-api hanzo-tools-reasoning hanzo-tools-memory hanzo-tools-browser hanzo-tools-ui \
+        hanzo-tools-todo hanzo-tools-lsp hanzo-tools-refactor hanzo-tools-llm hanzo-tools-agent; do
+        with="$with --with-editable $PWD/pkg/$p"
+      done
+      cd pkg/hanzo-mcp
+      "$UV" run --no-project --python 3.12 $with --with pytest --with "pytest-asyncio<1" \
+        pytest -q tests/test_msg.py tests/test_default_surface.py
+
   - name: duplicate-fields
     # Read the syntax tree, because the import above cannot see this.
     #
