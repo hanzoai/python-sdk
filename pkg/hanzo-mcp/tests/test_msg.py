@@ -166,6 +166,7 @@ def test_limits_names_unicode_and_a_block_of_bounded_size(seat):
     assert json.loads(seat().call({"to": "all", "body": "x" * 6145}))["error"]["code"] == "INVALID_ARGS"
     assert json.loads(seat().call({"to": "nobody", "body": "x"}))["error"]["code"] == "NOT_FOUND"
     assert m.resolve("web", ["web-1", "api-1"]) == "web-1"
+    assert m.resolve("person-0a1b2c3d", []) == "person-0a1b2c3d"
     with pytest.raises(m.Refusal, match="could be"):
         m.resolve("w", ["web-1", "w-2"])
     assert m.well_formed("a\ud800b") == "a\ufffdb"

@@ -222,8 +222,9 @@ def who() -> list[Peer]:
 
 
 def resolve(to: str, ids: list[str]) -> str:
-    """The one of ``ids`` that ``to`` names: itself, or the only one it is the start of."""
-    if to == "all" or to in ids:
+    """The one of ``ids`` that ``to`` names: itself, or the only one it is the start of. A person
+    keeps one id and reads later, so a person need not be here."""
+    if to == "all" or to in ids or re.fullmatch(r"person-[0-9a-f]{8}", to):
         return to
     fits = [id for id in ids if id.startswith(to)]
     if len(fits) == 1:
