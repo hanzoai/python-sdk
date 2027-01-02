@@ -67,10 +67,11 @@ def test_a_dead_recipient_leaves_the_list_and_its_mail_waits(store):
     store.put("b-agy", message(1, "b-agy"))
     back = peer("b-agy", "00000004")
     store.join(back)
-    assert store.unread(back) == 1
-    assert len(store.take(back, False)) == 1
-    assert store.take(back, False) == []
-    assert len(store.take(back, True)) == 1
+    # Waiting until marked delivered, so a result never written out loses nothing.
+    assert len(store.waiting(back)[0]) == 1
+    assert len(store.waiting(back)[0]) == 1
+    store.delivered("b-agy", store.waiting(back)[0][0].id)
+    assert store.waiting(back) == ([], 0)
 
 
 def test_the_limits_hold_and_the_files_are_private(store):
@@ -89,7 +90,7 @@ def test_records_of_all_three_servers_are_read(store):
     for server in ("rust", "typescript", "python"):
         text = (SCHEMA / "msg" / f"{server}.json").read_text(encoding="utf-8")
         (store.root / "box" / "omega-agy" / f"{json.loads(text)['messageId']}.json").write_text(text, encoding="utf-8")
-    assert [x.from_ for x in store.take(me, False)] == ["alpha-claude", "beta-agy", "gamma-dev"]
+    assert [x.from_ for x in store.waiting(me)[0]] == ["alpha-claude", "beta-agy", "gamma-dev"]
 
 
 # Two sessions in two processes over one home.
@@ -97,7 +98,7 @@ SEND = """
 import sys
 from hanzo_mcp.tools.msg import seat
 seat().join("antigravity")
-print(seat().call({"action": "send", "to": sys.argv[1], "body": "hello"}))
+print(seat().call({"to": sys.argv[1], "body": "hello"}))
 """
 
 
@@ -112,14 +113,22 @@ def test_two_processes_exchange_messages(tmp_path):
         [sys.executable, "-c", SEND, "alpha-claude"], cwd=other, env=env, capture_output=True, text=True, check=True
     )
     assert json.loads(out.stdout.strip().splitlines()[-1])["ok"] is True
-    assert [x.body for x in store.take(me, False)] == ["hello"]
+    assert [x.body for x in store.waiting(me)[0]] == ["hello"]
 
 
-def test_the_count_goes_in_meta_or_beside():
-    envelope = m.stamp([m.TextContent(type="text", text='{"ok":true,"meta":{"tool":"fs"}}')], 2)
-    assert json.loads(envelope[0].text)["meta"]["unread"] == 2
-    plain = m.stamp([m.TextContent(type="text", text="done")], 1)
-    assert plain[1].text == '{"meta":{"unread":1}}'
+def test_delivery_adds_a_block_bounded_and_waits_for_the_write(store):
+    seat = m.Seat(store)
+    me = seat.join("claude-code")
+    for n in range(12):
+        store.put(me.name, message(n, me.name))
+    result = seat.deliver([m.TextContent(type="text", text='{"kept":1}')])
+    assert result[0].text == '{"kept":1}'
+    carried = json.loads(result[1].text)["msg"]
+    assert (len(carried["messages"]), carried["more"]) == (10, 2)
+    assert store.waiting(me)[1] == 2
+    seat.written(result[1].text)
+    assert len(store.waiting(me)[0]) == 2
+    seat.leave()
 
 
 def test_the_definition_is_the_copy_of_hanzoai_mcp():

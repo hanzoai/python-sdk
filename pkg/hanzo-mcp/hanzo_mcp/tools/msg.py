@@ -23,7 +23,7 @@ from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass, replace
 from pathlib import Path
-from typing import Any, Callable, Literal, Optional, TypeVar, Union, final, override
+from typing import Any, Callable, Optional, TypeVar, Union, final, override
 
 from mcp.server.fastmcp import Context as MCPContext
 from mcp.types import TextContent
@@ -353,43 +353,39 @@ class Store:
         if len(_records(box)) >= LIMITS["unread"]:
             raise Refusal("FULL", f"{name} has {LIMITS['unread']} unread messages already.")
         _write(box, f"{message.id}.json", message)
-        self._prune(box / "seen")
+        self._prune(box / "delivered")
 
-    def take(self, me: Peer, every: bool) -> list[Message]:
-        """Unread messages for ``me``, oldest first, marked read as taken; ``every`` adds read ones."""
-        peers = self.who()
-        box = self._dir("box", me.name)
-        seen = self._dir("box", me.name, "seen")
-        out: list[Message] = []
-        if every:
-            old = (_read(p, message_of) for p in _records(seen))
-            out = [m for m in old if m is not None and visible(m.to, me, peers)][-LIMITS["page"]:]
-        taken = 0
-        for path in _records(box):
-            if taken == LIMITS["page"]:
-                break
-            message = _read(path, message_of)
-            if message is None or not visible(message.to, me, peers):
-                continue
-            try:
-                os.rename(path, seen / path.name)  # the rename decides which of two readers got it
-            except OSError:
-                continue
-            out.append(message)
-            taken += 1
-        self._prune(seen)
-        return out
-
-    def unread(self, me: Peer) -> int:
+    def waiting(self, me: Peer) -> tuple[list[Message], int]:
+        """The oldest messages waiting for ``me``, as many as one result carries, and how many are left."""
         found = [m for m in (_read(p, message_of) for p in _records(self.root / "box" / me.name)) if m]
         if not found:
-            return 0
+            return [], 0
         peers = self.who()
-        return sum(visible(m.to, me, peers) for m in found)
+        mine = [m for m in found if visible(m.to, me, peers)]
+        carried: list[Message] = []
+        size = 0
+        for message in mine[: LIMITS["carry"]]:
+            size += len(message.body.encode("utf-8", "replace"))
+            if size > LIMITS["bytes"]:
+                break
+            carried.append(message)
+        return carried, len(mine) - len(carried)
 
-    def _prune(self, seen: Path) -> None:
-        records = _records(seen)
-        excess = len(records) - LIMITS["seen"]
+    def delivered(self, name: str, id: str) -> None:
+        """Mark one message of ``name``'s box delivered."""
+        try:
+            done = self._dir("box", name, "delivered")
+            try:
+                os.rename(self.root / "box" / name / f"{id}.json", done / f"{id}.json")
+            except FileNotFoundError:
+                pass  # another result marked it already
+            self._prune(done)
+        except (Refusal, OSError):
+            pass
+
+    def _prune(self, done: Path) -> None:
+        records = _records(done)
+        excess = len(records) - LIMITS["delivered"]
         oldest = _now() - LIMITS["age"]
         for i, path in enumerate(records):
             stamp_ = path.name.split("-")[0]
@@ -405,6 +401,7 @@ class Seat:
         self.me: Optional[Peer] = None
         self.client = ""
         self._calls = 0
+        self._sending: set[str] = set()  # carried by a result not yet written out
 
     def join(self, client: str = "") -> Peer:
         """Register this session, once. ``client`` is the MCP client's name."""
@@ -444,11 +441,31 @@ class Seat:
         finally:
             self._running(-1)
 
-    def unread(self) -> int:
+    def deliver(self, content: list[Any]) -> list[Any]:
+        """Put what waits on a result as a text block of its own: the result's own blocks are not
+        touched, so a program that parses them still can. A block is what a client hands its
+        model; ``_meta`` and structured fields may not be."""
         try:
-            return self.store.unread(self.me) if self.me else 0
+            found, more = self.store.waiting(self.me) if self.me else ([], 0)
         except (Refusal, OSError):
-            return 0
+            return content
+        if not found:
+            return content
+        messages = []
+        for message in found:
+            self._sending.add(message.id)
+            value = record(message)
+            value["metadata"]["notice"] = SCHEMA["notice"]
+            messages.append(value)
+        text = json.dumps({"msg": {"messages": messages, "more": more}}, ensure_ascii=False)
+        return [*content, TextContent(type="text", text=text)]
+
+    def written(self, output: str) -> None:
+        """``output`` has been written out: the messages it carries are delivered."""
+        for id in [i for i in self._sending if i in output]:
+            if self.me:
+                self.store.delivered(self.me.name, id)
+                self._sending.discard(id)
 
     def _act(self, args: dict[str, Any]) -> dict[str, Any]:
         def text(key: str) -> Optional[str]:
@@ -456,42 +473,25 @@ class Seat:
             return v if isinstance(v, str) else None
 
         me = self.join()
-        match text("action"):
-            case "who":
-                peers = self.store.who()
-                cursor = text("cursor") or ""
-                start = int(cursor) if cursor.isdigit() else 0
-                end = start + LIMITS["page"]
-                out: dict[str, Any] = {"self": me.id, "who": [card(p) for p in peers[start:end]]}
-                if end < len(peers):
-                    out["cursor"] = str(end)
-                return out
-            case "send":
-                address = parse_address(text("to") or "")
-                body = text("body") or ""
-                if not is_body(body):
-                    raise Refusal("INVALID_ARGS", f"body must be 1 to {LIMITS['body']} bytes.")
-                peers = self.store.who()
-                box, to = route(address, peers, self.store.known(), me.host)
-                shared = any(p.name == me.name and p.id != me.id for p in peers)
-                at = _now()
-                message = Message(
-                    _message_id(at), me.id if shared else me.name, to, body, at, "unknown"
-                )
-                self.store.put(box, message)
-                return {"messageId": message.id, "to": message.to, "from": message.from_}
-            case "recv":
-                found = self.store.take(me, args.get("all") is True)
-                messages = [record(m) for m in found]
-                for m in messages:
-                    m["metadata"]["notice"] = SCHEMA["notice"]
-                return {"messages": messages}
-            case other:
-                raise Refusal("INVALID_ARGS", f"msg: no verb `{other or ''}`. Verbs: who, send, recv")
+        if args.get("to") is None and args.get("body") is None:
+            peers = self.store.who()
+            most = LIMITS["peers"]
+            return {"self": me.id, "who": [card(p) for p in peers[:most]], "more": max(0, len(peers) - most)}
+        address = parse_address(text("to") or "")
+        body = text("body") or ""
+        if not is_body(body):
+            raise Refusal("INVALID_ARGS", f"body must be 1 to {LIMITS['body']} bytes.")
+        peers = self.store.who()
+        box, to = route(address, peers, self.store.known(), me.host)
+        shared = any(p.name == me.name and p.id != me.id for p in peers)
+        at = _now()
+        message = Message(_message_id(at), me.id if shared else me.name, to, body, at, "unknown")
+        self.store.put(box, message)
+        return {"messageId": message.id, "to": message.to, "from": message.from_}
 
     def call(self, args: dict[str, Any]) -> str:
         """One ``msg`` call, answered in the shared ``{ok,data,error,meta}`` envelope."""
-        meta = {"tool": "msg", "action": args.get("action") or ""}
+        meta = {"tool": "msg"}
         try:
             body = {"ok": True, "data": self._act(args), "error": None, "meta": meta}
         except Refusal as r:
@@ -500,24 +500,6 @@ class Seat:
             error = {"code": "IO", "message": f"the message store failed: {e}."}
             body = {"ok": False, "data": None, "error": error, "meta": meta}
         return json.dumps(body, ensure_ascii=False)
-
-
-def stamp(content: list[Any], unread: int) -> list[Any]:
-    """Say how many messages wait: in the ``meta`` of an envelope, else in a block of its own."""
-    if not unread:
-        return content
-    if content and isinstance(content[0], TextContent):
-        try:
-            body = json.loads(content[0].text)
-        except ValueError:
-            body = None
-        # Only an envelope is rewritten: other JSON with a `meta` is someone's data.
-        if isinstance(body, dict) and isinstance(body.get("ok"), bool) and isinstance(body.get("meta"), dict):
-            body["meta"]["unread"] = unread
-            text = json.dumps(body, ensure_ascii=False)
-            return [content[0].model_copy(update={"text": text}), *content[1:]]
-    note = json.dumps({"meta": {"unread": unread}}, separators=(",", ":"))
-    return [*content, TextContent(type="text", text=note)]
 
 
 _SEAT: Optional[Seat] = None
@@ -553,12 +535,5 @@ class MsgTool(BaseTool):
         inst = self
 
         @mcp_server.tool(name="msg", description=self.description)
-        async def msg(
-            action: Literal["who", "send", "recv"],
-            to: str = "",
-            body: str = "",
-            all: bool = False,
-            cursor: str = "",
-            ctx: MCPContext = None,
-        ) -> str:
-            return await inst.call(ctx, action=action, to=to, body=body, all=all, cursor=cursor)
+        async def msg(to: Optional[str] = None, body: Optional[str] = None, ctx: MCPContext = None) -> str:
+            return await inst.call(ctx, to=to, body=body)
