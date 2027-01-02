@@ -652,3 +652,9 @@ messages arrive as the first content block of the next tool result and are ackno
 same as hanzoai/mcp's Rust and TypeScript servers. `hanzo_mcp/schema/` is a copy of hanzoai/mcp `schema/`,
 checked against it in CI; change it there first. `EnhancedFastMCP` declares no output schemas (a result is its
 content blocks) and lists `exec` as `shell`.
+
+## `jobs`: shared work
+
+`jobs {}` lists; `{title, goal, touches, to}` adds; `{id, take: true}` takes; `{id, result | failed | back}` ends.
+Defined by `schema/jobs.json`, served by `/v1/jobs`; nothing is kept locally. A session asks for `msg` mail at most
+once in 20 s, beside a tool call, and never waits for it; the login token is kept until it expires.

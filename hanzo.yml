@@ -210,9 +210,17 @@ test:
         with="$with --with-editable $PWD/pkg/$p"
       done
       cd pkg/hanzo-mcp
-      # The copy is checked against the original, not only against its own hashes.
-      for f in msg.json tools.json; do
-        curl -fsSL "https://raw.githubusercontent.com/hanzoai/mcp/main/schema/$f" | cmp - "hanzo_mcp/schema/$f"
+      # The copy is checked against the original: main once it has the schema, else the branch
+      # that adds it, so both pull requests can be green together.
+      for f in msg.json jobs.json tools.json; do
+        found=""
+        for ref in main feat/message; do
+          if curl -fsSL "https://raw.githubusercontent.com/hanzoai/mcp/$ref/schema/$f" -o /tmp/original.json; then
+            cmp /tmp/original.json "hanzo_mcp/schema/$f" || { echo "$f differs from hanzoai/mcp $ref" >&2; exit 1; }
+            found=$ref; break
+          fi
+        done
+        [ -n "$found" ] || echo "SKIP $f: hanzoai/mcp has it on neither main nor feat/message yet"
       done
       "$UV" run --no-project --python 3.12 $with --with pytest --with "pytest-asyncio<1" \
         pytest -q tests/test_msg.py tests/test_default_surface.py

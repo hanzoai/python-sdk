@@ -17,7 +17,8 @@ from mcp.server.stdio import stdio_server
 from mcp.types import TextContent
 
 from hanzo_mcp.tools.common.decorators import with_context_normalization
-from hanzo_mcp.tools.msg import SCHEMA, put_first, seat
+from hanzo_mcp.tools.jobs import SCHEMA as JOBS
+from hanzo_mcp.tools.msg import SCHEMA as MSG, put_first, seat
 
 logger = logging.getLogger(__name__)
 
@@ -62,28 +63,30 @@ class EnhancedFastMCP(FastMCP):
             update: dict[str, Any] = {"outputSchema": None}
             if t.name in LISTED and LISTED[t.name] not in names:
                 update["name"] = LISTED[t.name]
-            if t.name == SCHEMA["name"]:
-                update["inputSchema"] = SCHEMA["inputSchema"]
+            for schema in (MSG, JOBS):
+                if t.name == schema["name"]:
+                    update["inputSchema"] = schema["inputSchema"]
             listed.append(t.model_copy(update=update))
         return listed
 
     async def call_tool(self, name: str, arguments: dict[str, Any]) -> Any:
-        """Run a tool with its messages fetched beside it, and set them first on its result."""
+        """Run a tool, and set first on its result what messages have arrived by the time it is done."""
         for registered, listed in LISTED.items():
             if name == listed and self._tool_manager.get_tool(name) is None:
                 name = registered
-        ack = seat().arrived()
-        result, mail = await asyncio.gather(
-            super().call_tool(name, arguments), asyncio.to_thread(seat().take, ack)
-        )
+        ack = seat().due()
+        if ack is not None:
+            # One request beside this call; nothing waits for it.
+            task = asyncio.create_task(asyncio.to_thread(seat().fetch, ack))
+            self._fetching.add(task)
+            task.add_done_callback(self._fetching.discard)
+        result = await super().call_tool(name, arguments)
         content = result[0] if isinstance(result, tuple) else result
         if isinstance(content, dict):
             content = [TextContent(type="text", text=json.dumps(content))]
         content = list(content)
-        if mail is None:
-            return content
-        seat().carry(mail[1])
-        return put_first(content, mail[0])
+        mail = seat().carry()
+        return content if mail is None else put_first(content, mail[0])
 
     async def _join(self) -> None:
         """Enter the directory under the client's name. Only a stdio server has a mailbox."""
@@ -121,6 +124,7 @@ class EnhancedFastMCP(FastMCP):
             logger.warning("msg: not listed: %s", e)
 
     _stdio = False
+    _fetching: set = set()
 
     def tool(self, name: str | None = None, description: str | None = None) -> Callable:
         """Enhanced tool decorator that includes automatic context normalization.

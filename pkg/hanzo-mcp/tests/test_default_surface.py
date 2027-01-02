@@ -40,7 +40,7 @@ def listed():
 
 def test_the_default_lists_the_canonical_tools_and_nothing_else():
     names = {t.name for t in listed()}
-    assert len(CANONICAL_TOOLS) == 20
+    assert len(CANONICAL_TOOLS) == 21
     assert set(DEFAULT_TOOLS) == set(CANONICAL_TOOLS)
     assert names == set(CANONICAL_TOOLS), (
         f"missing={sorted(set(CANONICAL_TOOLS) - names)}, extra={sorted(names - set(CANONICAL_TOOLS))}"

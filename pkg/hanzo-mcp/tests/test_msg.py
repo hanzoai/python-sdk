@@ -10,6 +10,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import pytest
 
 from hanzo_mcp.server_enhanced import EnhancedFastMCP
+from hanzo_mcp.tools import jobs as j
 from hanzo_mcp.tools import msg as m
 from hanzo_mcp.tools import register_all_tools
 from hanzo_mcp.tools.common.mode_loader import ModeLoader
@@ -63,7 +64,8 @@ def seat(monkeypatch, tmp_path):
     Cloud.mail, Cloud.down = [], False
 
     def make(name):
-        s = m.Seat(tmp_path / name)
+        m._HELD = ("", 0.0)
+        s = m.Seat(tmp_path / name, 0)
         s.connect("claude-code")
         return s
 
@@ -71,17 +73,29 @@ def seat(monkeypatch, tmp_path):
     server.shutdown()
 
 
-def test_delivery_is_acknowledged_by_the_next_call(seat):
+def test_delivery_is_acknowledged_with_the_next_ask(seat):
     a, b = seat("a"), seat("b")
     to = b.join()
     assert json.loads(a.call({"to": to, "body": "hello"}))["ok"] is True
-    text, ids = b.take(b.arrived())
+    b.fetch(b.due())
+    text, _ = b.carry()
     assert json.loads(text)["msg"]["messages"][0]["parts"][0]["text"] == "hello"
-    b.carry(ids)
     b.written(text)
     assert Cloud.mail[0]["acked"] is False
-    assert b.take(b.arrived()) is None
+    b.fetch(b.due())
+    assert b.carry() is None
     assert Cloud.mail[0]["acked"] is True
+
+
+def test_a_job_request_is_one_thing():
+    assert j.parse({}) == j.List()
+    assert j.parse({"id": "ENG-14", "take": True}) == j.Take("ENG-14")
+    assert j.parse({"id": "ENG-14", "back": "why"}) == j.Done("ENG-14", "back", "why")
+    bad = [{"id": "../x", "take": True}, {"id": "ENG-14"}, {"id": "ENG-14", "take": True, "result": "r"},
+           {"take": True}, {"goal": "g"}]
+    for args in bad:
+        with pytest.raises(m.Refusal):
+            j.parse(args)
 
 
 def test_what_cannot_be_sent_waits_in_the_outbox(seat):
@@ -117,9 +131,10 @@ def test_the_surface_is_the_one_defined(monkeypatch, tmp_path):
     register_all_tools(server, PermissionManager())
     listed = {t.name: t for t in asyncio.run(server.list_tools())}
 
-    msg = json.loads((SCHEMA / "msg.json").read_text())
-    assert listed["msg"].description == msg["description"]
-    assert listed["msg"].inputSchema == msg["inputSchema"]
+    for name in ("msg", "jobs"):
+        defined = json.loads((SCHEMA / f"{name}.json").read_text())
+        assert listed[name].description == defined["description"]
+        assert listed[name].inputSchema == defined["inputSchema"]
 
     schema = json.loads((SCHEMA / "tools.json").read_text())
     assert set(listed) == set(schema["order"]) - set(schema["absent"]["python"])
