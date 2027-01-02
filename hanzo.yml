@@ -210,6 +210,10 @@ test:
         with="$with --with-editable $PWD/pkg/$p"
       done
       cd pkg/hanzo-mcp
+      # The copy is checked against the original, not only against its own hashes.
+      for f in msg.json tools.json; do
+        curl -fsSL "https://raw.githubusercontent.com/hanzoai/mcp/main/schema/$f" | cmp - "hanzo_mcp/schema/$f"
+      done
       "$UV" run --no-project --python 3.12 $with --with pytest --with "pytest-asyncio<1" \
         pytest -q tests/test_msg.py tests/test_default_surface.py
 

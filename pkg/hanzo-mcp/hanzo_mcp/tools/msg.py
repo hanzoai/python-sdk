@@ -1,29 +1,27 @@
-"""``msg``: messages between the agent sessions of one user on one computer.
+"""``msg``: messages between the agents of one organization, through Hanzo Cloud.
 
-``schema/msg.json`` is a copy of hanzoai/mcp's, which defines the tool, its limits and its
-files; the Rust and TypeScript servers read and write the same ones. The local ZAP router
-forwards only to a node that is on it and hanzod has no message route, so messages are
-files, behind :class:`Store`.
+``schema/msg.json`` is a copy of hanzoai/mcp's, which defines the tool, its limits and the four
+operations it calls; the Rust and TypeScript servers do the same. The server knows who sends
+from the login, gives each session its id and drops the ones that are gone. Locally there is
+only an outbox, for a message the cloud could not be reached for.
 
-What each part does not know: ``parse_address`` does not know who is running; ``route`` does
-not know how a message is stored; :class:`Message` does not know whether it was read;
-:class:`Store` does not know what a tool call or a task is.
+A message is delivered, not fetched: :meth:`Seat.take` runs beside a tool call and what came
+goes first on its result. It is acknowledged when a later call arrives, because a result that
+was cancelled or cut off was never seen.
 """
 
 from __future__ import annotations
 
+import asyncio
 import json
+import logging
 import os
-import re
 import secrets
-import socket
-import stat
 import time
-from collections.abc import Iterator, Sequence
-from contextlib import contextmanager
-from dataclasses import asdict, dataclass, replace
+import urllib.error
+import urllib.request
 from pathlib import Path
-from typing import Any, Callable, Optional, TypeVar, Union, final, override
+from typing import Any, Optional, final, override
 
 from mcp.server.fastmcp import Context as MCPContext
 from mcp.types import TextContent
@@ -32,34 +30,13 @@ from hanzo_mcp.tools.common.base import BaseTool
 
 SCHEMA: dict[str, Any] = json.loads((Path(__file__).parents[1] / "schema" / "msg.json").read_text(encoding="utf-8"))
 LIMITS: dict[str, int] = SCHEMA["limits"]
-
-
-def _matcher(name: str) -> Callable[[object], bool]:
-    rx = re.compile(SCHEMA["patterns"][name].strip("^$"))
-    return lambda s: isinstance(s, str) and rx.fullmatch(s) is not None
-
-
-is_name = _matcher("name")
-is_id = _matcher("id")
-is_host = _matcher("host")
-is_task = _matcher("task")
-is_message_id = _matcher("message")
-
-
-def is_target(s: object) -> bool:
-    return is_name(s) or is_id(s)
-
-
-def is_body(s: object) -> bool:
-    return isinstance(s, str) and 0 < len(s.encode("utf-8", "replace")) <= LIMITS["body"]
-
-
-def _int(v: object) -> bool:
-    return isinstance(v, int) and not isinstance(v, bool)
+logger = logging.getLogger(__name__)
+TAKE, SEND, AWAY = 2.0, 10.0, 60.0  # seconds
+STDIO = "msg works over stdio, where a mailbox has one reader."
 
 
 class Refusal(Exception):
-    """Why an operation did not happen: a code and one sentence."""
+    """Why an operation did not happen. ``UNREACHABLE`` is what a message waits out in the outbox."""
 
     def __init__(self, code: str, message: str) -> None:
         super().__init__(message)
@@ -67,427 +44,183 @@ class Refusal(Exception):
         self.message = message
 
 
-@dataclass(frozen=True)
-class Id:
-    id: str
+def well_formed(value: Any) -> Any:
+    """Text, and text within lists and objects, with each lone surrogate repaired."""
+    if isinstance(value, str):
+        return value.encode("utf-16", "surrogatepass").decode("utf-16", "replace")
+    if isinstance(value, list):
+        return [well_formed(v) for v in value]
+    if isinstance(value, dict):
+        return {k: well_formed(v) for k, v in value.items()}
+    return value
 
 
-@dataclass(frozen=True)
-class Name:
-    name: str
-
-
-@dataclass(frozen=True)
-class At:
-    name: str
-    host: str
-
-
-@dataclass(frozen=True)
-class Task:
-    """A task's key. Messages to one need the task engine."""
-
-    key: str
-
-
-Address = Union[Id, Name, At, Task]
-
-
-def parse_address(s: str) -> Address:
-    if is_task(s):
-        return Task(s)
-    if "@" in s:
-        name, _, host = s.partition("@")
-        if not is_host(host):
-            raise Refusal("INVALID_ARGS", "that is not a host name.")
-        if not is_name(name):
-            raise Refusal("INVALID_ARGS", "that is not a session name.")
-        return At(name, host)
-    if is_id(s):
-        return Id(s)
-    if is_name(s):
-        return Name(s)
-    raise Refusal("INVALID_ARGS", "that is not a session name.")
-
-
-@dataclass(frozen=True)
-class Peer:
-    """One session in the directory."""
-
-    name: str
-    id: str
-    kind: str
-    host: str
-    pid: int
-    cwd: str
-    state: str  # "busy" | "idle"
-    since: int
-
-
-@dataclass(frozen=True)
-class Message:
-    """One message. It never changes once written."""
-
-    id: str
-    from_: str
-    to: str
-    body: str
-    time: int
-    mode: str  # "unknown": MCP tells a server nothing about how its client runs
-
-
-def record(value: Union[Peer, Message]) -> dict[str, Any]:
-    """The JSON object of a value. A message is an A2A 1.0 Message with one text part."""
-    if isinstance(value, Peer):
-        return asdict(value)
-    return {
-        "messageId": value.id,
-        "role": "ROLE_AGENT",
-        "parts": [{"text": value.body}],
-        "metadata": {"from": value.from_, "to": value.to, "time": value.time, "mode": value.mode},
-    }
-
-
-def card(peer: Peer) -> dict[str, Any]:
-    """A session as an A2A AgentCard. Pure."""
-    shape = SCHEMA["card"]
-    return {
-        "name": peer.name,
-        "description": peer.cwd,
-        "version": shape["version"],
-        "supportedInterfaces": [],
-        "capabilities": {"extensions": [{"uri": shape["extension"], "params": record(peer)}]},
-        "defaultInputModes": shape["modes"],
-        "defaultOutputModes": shape["modes"],
-        "skills": [],
-    }
-
-
-def peer_of(v: dict[str, Any]) -> Optional[Peer]:
-    ok = (
-        is_name(v.get("name")) and is_id(v.get("id")) and is_name(v.get("kind"))
-        and isinstance(v.get("host"), str) and _int(v.get("pid")) and isinstance(v.get("cwd"), str)
-        and v.get("state") in ("busy", "idle") and _int(v.get("since"))
-    )
-    if not ok:
+def block(messages: list[Any], more: int) -> Optional[tuple[str, list[str]]]:
+    """The block for ``messages``, with as many as fit its size (always one), the rest counted."""
+    carried: list[Any] = []
+    size = 0
+    for message in messages:
+        size += len(json.dumps(message, ensure_ascii=False).encode("utf-8"))
+        if carried and size > LIMITS["block"]:
+            break
+        carried.append(message)
+    if not carried:
         return None
-    return Peer(v["name"], v["id"], v["kind"], v["host"], v["pid"], v["cwd"], v["state"], v["since"])
+    ids = [m["messageId"] for m in carried if isinstance(m, dict) and isinstance(m.get("messageId"), str)]
+    body = {"notice": SCHEMA["notice"], "messages": carried, "more": more + len(messages) - len(carried)}
+    return json.dumps({"msg": body}, ensure_ascii=False), ids
 
 
-def message_of(v: dict[str, Any]) -> Optional[Message]:
-    meta, parts = v.get("metadata"), v.get("parts")
-    if not (isinstance(meta, dict) and isinstance(parts, list) and len(parts) == 1 and isinstance(parts[0], dict)):
-        return None
-    body = parts[0].get("text")
-    ok = (
-        is_message_id(v.get("messageId")) and v.get("role") == "ROLE_AGENT" and is_body(body)
-        and is_target(meta.get("from")) and is_target(meta.get("to")) and _int(meta.get("time"))
-        and meta.get("mode") == "unknown"
-    )
-    if not ok:
-        return None
-    return Message(v["messageId"], meta["from"], meta["to"], body, meta["time"], meta["mode"])
+def put_first(content: list[Any], text: str) -> list[Any]:
+    """Set the block as the first content block; the result's own blocks are not rewritten."""
+    return [TextContent(type="text", text=text), *content]
 
 
-def route(address: Address, peers: Sequence[Peer], known: Sequence[str], host: str) -> tuple[str, str]:
-    """The box a message goes in and the ``to`` it carries. Pure."""
-    match address:
-        case Id(id=wanted):
-            for p in peers:
-                if p.id == wanted:
-                    return p.name, wanted
-            raise Refusal("NOT_FOUND", f"no session has the id {wanted}.")
-        case At(name=name, host=at) if at != host:
-            raise Refusal("UNREACHABLE", f"{name}@{at} is on another machine, and only this one is reached today.")
-        case Task(key=key):
-            raise Refusal("UNREACHABLE", f"{key} is a task, and no task engine carries messages yet.")
-        case At(name=name) | Name(name=name):
-            pass
-    live = [p for p in peers if p.name == name]
-    if len(live) > 1:
-        ids = ", ".join(f"{p.id} ({p.cwd})" for p in live)
-        raise Refusal("AMBIGUOUS", f"{len(live)} sessions are named {name}; send to an id: {ids}.")
-    if not live and name not in known:
-        raise Refusal("NOT_FOUND", f"no session was ever named {name}; live: {', '.join(p.name for p in peers)}.")
-    return name, name
+def cloud(method: str, route: str, body: Optional[dict[str, Any]], wait: float) -> Any:
+    from hanzo_mcp.tools import canonical  # canonical imports this module
 
-
-def visible(to: str, me: Peer, peers: Sequence[Peer]) -> bool:
-    """Whether ``me`` is to receive a message found in the box of its name."""
-    return to in (me.name, me.id) or (is_id(to) and all(p.id != to for p in peers))
-
-
-def _slug(s: str, limit: int) -> str:
-    return re.sub(r"[^a-z0-9]+", "-", s.lower()).lstrip("-")[:limit].rstrip("-")
-
-
-def kind_of(client: str) -> str:
-    """What kind of program an MCP client is, from ``clientInfo.name``."""
-    c = client.split("@")[0].lower()
-    for part, kind in SCHEMA["kinds"]:
-        if part in c:
-            return kind
-    return _slug(c, 12) or "agent"
-
-
-def name_of(cwd: str, kind: str) -> str:
-    """A session's name: its folder, then its program."""
-    return f"{_slug(Path(cwd).name, 32) or 'root'}-{kind}"
-
-
-def _now() -> int:
-    return time.time_ns() // 1_000_000
-
-
-def _message_id(at: int) -> str:
-    return f"{at:013d}-{secrets.token_hex(4)}"
-
-
-def alive(pid: int) -> bool:
-    # On Windows signal 0 is CTRL_C_EVENT, so nothing is asked there and a killed session stays listed.
-    if os.name == "nt":
-        return True
-    if pid <= 0:
-        return False
+    token = canonical.resolve_hanzo_token()
+    if not token:
+        raise Refusal("SIGNED_OUT", "signed out — sign in: run `hanzo auth login` or set HANZO_API_KEY (pk-/sk-)")
+    headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json", "User-Agent": "hanzo-mcp-py"}
+    if org := (os.environ.get("HANZO_ORG") or "").strip():
+        headers["X-Org-Id"] = org
+    data = None if body is None else json.dumps(body).encode("utf-8")
+    request = urllib.request.Request(canonical.resolve_hanzo_api_base() + route, data, headers, method=method)
     try:
-        os.kill(pid, 0)
-    except ProcessLookupError:
-        return False
-    except (PermissionError, OverflowError):
-        return True
-    return True
-
-
-def _secure(path: Path) -> None:
-    """A folder only its owner reads. One that is a symlink is refused."""
+        with urllib.request.urlopen(request, timeout=wait) as response:
+            raw = response.read()
+    except urllib.error.HTTPError as e:
+        if e.code == 401:
+            canonical._CACHED_CLI_TOKEN = None  # ask the CLI again; it alone knows the login
+            raise Refusal("SIGNED_OUT", "signed out — sign in: run `hanzo auth login`") from e
+        if e.code >= 500:
+            raise Refusal("UNREACHABLE", f"Hanzo Cloud could not be reached: {e.code}.") from e
+        raise Refusal("UPSTREAM", f"{e.code}: {e.read().decode('utf-8', 'replace')[:200]}") from e
+    except OSError as e:
+        raise Refusal("UNREACHABLE", f"Hanzo Cloud could not be reached: {e}.") from e
     try:
-        path.mkdir(mode=0o700)
-    except FileExistsError:
-        pass
-    if not stat.S_ISDIR(path.lstat().st_mode):
-        raise Refusal("IO", f"the message store failed: {path} is not a folder.")
-    path.chmod(0o700)
-
-
-def _write(directory: Path, name: str, value: Union[Peer, Message]) -> None:
-    """Write by create-then-rename, so a reader sees a whole record or none."""
-    tmp = directory / f".{name}.{secrets.token_hex(4)}"
-    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-    with os.fdopen(fd, "wb") as f:
-        f.write(json.dumps(record(value), ensure_ascii=False, separators=(",", ":")).encode("utf-8", "replace"))
-    os.replace(tmp, directory / name)
-
-
-T = TypeVar("T")
-
-
-def _read(path: Path, parse: Callable[[dict[str, Any]], Optional[T]]) -> Optional[T]:
-    """A record, if the file is a plain file of sane size that parses."""
-    try:
-        meta = path.lstat()
-        if not stat.S_ISREG(meta.st_mode) or meta.st_size > LIMITS["file"]:
-            return None
-        v = json.loads(path.read_bytes())
-    except (OSError, ValueError, RecursionError):
-        return None
-    return parse(v) if isinstance(v, dict) else None
-
-
-def _records(directory: Path) -> list[Path]:
-    """The ``.json`` files of a folder, in name order."""
-    try:
-        return sorted(p for p in directory.iterdir() if p.suffix == ".json" and not p.name.startswith("."))
-    except OSError:
-        return []
-
-
-class Store:
-    """The directory and the boxes, as files under one root."""
-
-    def __init__(self, root: Path) -> None:
-        self.root = root
-
-    def _dir(self, *parts: str) -> Path:
-        self.root.parent.mkdir(parents=True, exist_ok=True)
-        path = self.root
-        _secure(path)
-        for part in parts:
-            path = path / part
-            _secure(path)
-        return path
-
-    def join(self, peer: Peer) -> None:
-        """Enter the directory, or rewrite this session's entry."""
-        self._dir("box", peer.name)
-        _write(self._dir("who"), f"{peer.id}.json", peer)
-
-    def who(self) -> list[Peer]:
-        """Every live session, by name then id. One that is gone is removed on the way."""
-        peers = []
-        for path in _records(self.root / "who"):
-            peer = _read(path, peer_of)
-            if peer is None:
-                continue
-            if alive(peer.pid):
-                peers.append(peer)
-            else:
-                self.leave(peer)
-        return sorted(peers, key=lambda p: (p.name, p.id))
-
-    def leave(self, peer: Peer) -> None:
-        """Take a session out of the directory."""
-        try:
-            (self.root / "who" / f"{peer.id}.json").unlink()
-        except OSError:
-            pass
-
-    def known(self) -> list[str]:
-        """Names that have had a box."""
-        try:
-            return [p.name for p in (self.root / "box").iterdir() if is_name(p.name)]
-        except OSError:
-            return []
-
-    def put(self, name: str, message: Message) -> None:
-        box = self._dir("box", name)
-        if len(_records(box)) >= LIMITS["unread"]:
-            raise Refusal("FULL", f"{name} has {LIMITS['unread']} unread messages already.")
-        _write(box, f"{message.id}.json", message)
-        self._prune(box / "delivered")
-
-    def waiting(self, me: Peer) -> tuple[list[Message], int]:
-        """The oldest messages waiting for ``me``, as many as one result carries, and how many are left."""
-        found = [m for m in (_read(p, message_of) for p in _records(self.root / "box" / me.name)) if m]
-        if not found:
-            return [], 0
-        peers = self.who()
-        mine = [m for m in found if visible(m.to, me, peers)]
-        carried: list[Message] = []
-        size = 0
-        for message in mine[: LIMITS["carry"]]:
-            size += len(message.body.encode("utf-8", "replace"))
-            if size > LIMITS["bytes"]:
-                break
-            carried.append(message)
-        return carried, len(mine) - len(carried)
-
-    def delivered(self, name: str, id: str) -> None:
-        """Mark one message of ``name``'s box delivered."""
-        try:
-            done = self._dir("box", name, "delivered")
-            try:
-                os.rename(self.root / "box" / name / f"{id}.json", done / f"{id}.json")
-            except FileNotFoundError:
-                pass  # another result marked it already
-            self._prune(done)
-        except (Refusal, OSError):
-            pass
-
-    def _prune(self, done: Path) -> None:
-        records = _records(done)
-        excess = len(records) - LIMITS["delivered"]
-        oldest = _now() - LIMITS["age"]
-        for i, path in enumerate(records):
-            stamp_ = path.name.split("-")[0]
-            if i < excess or (stamp_.isdigit() and int(stamp_) < oldest):
-                path.unlink(missing_ok=True)
+        return well_formed(json.loads(raw))
+    except ValueError as e:
+        raise Refusal("UPSTREAM", "the cloud did not answer with JSON") from e
 
 
 class Seat:
-    """This process's session: its entry in the directory and what it does with it."""
+    """This process's session."""
 
-    def __init__(self, store: Store) -> None:
-        self.store = store
-        self.me: Optional[Peer] = None
-        self.client = ""
-        self._calls = 0
-        self._sending: set[str] = set()  # carried by a result not yet written out
+    def __init__(self, outbox: Path) -> None:
+        self.outbox = outbox
+        self.client: Optional[str] = None
+        self.id: Optional[str] = None
+        self._shown: set[str] = set()  # written out; acknowledged when the next call arrives
+        self._sending: set[str] = set()  # on results not yet written out
+        self._away = float("-inf")
 
-    def join(self, client: str = "") -> Peer:
-        """Register this session, once. ``client`` is the MCP client's name."""
-        self.client = self.client or client
-        if self.me is None:
-            cwd = os.getcwd()
-            kind = kind_of(self.client)
-            peer = Peer(
-                name_of(cwd, kind), secrets.token_hex(4), kind,
-                _slug(socket.gethostname().split(".")[0], 63) or "localhost",
-                os.getpid(), cwd, "idle", _now(),
-            )
-            self.store.join(peer)
-            self.me = peer
-        return self.me
+    def connect(self, client: str) -> None:
+        """A stdio client connected: this process has one reader, so it may have a mailbox."""
+        self.client = client.split("@")[0]
 
-    def leave(self) -> None:
-        me, self.me = self.me, None
-        if me is not None:
-            self.store.leave(me)
+    def join(self) -> str:
+        """This session's id, entering the directory on the first ask."""
+        if self.id:
+            return self.id
+        if self.client is None:
+            raise Refusal("UPSTREAM", STDIO)
+        cwd = os.getcwd()
+        kind = self.client or "agent"
+        body = {"name": f"{Path(cwd).name or 'root'}-{kind}", "kind": kind, "cwd": cwd}
+        answer = cloud("POST", "/v1/msg/join", body, TAKE)
+        if not isinstance(answer, dict) or not isinstance(answer.get("id"), str):
+            raise Refusal("UPSTREAM", "the cloud gave this session no id.")
+        self.id = answer["id"]
+        return self.id
 
-    def _running(self, change: int) -> None:
-        self._calls = max(0, self._calls + change)
-        state = "busy" if self._calls else "idle"
-        if self.me is not None and self.me.state != state:
-            self.me = replace(self.me, state=state)
-            try:
-                self.store.join(self.me)
-            except (Refusal, OSError):
-                pass  # presence is a hint; it must not fail the call it describes
+    def arrived(self) -> list[str]:
+        """A call arrived: what earlier results showed is now to be acknowledged."""
+        ids, self._shown = sorted(self._shown), set()
+        return ids
 
-    @contextmanager
-    def busy(self) -> Iterator[None]:
-        self._running(1)
-        try:
-            yield
-        finally:
-            self._running(-1)
-
-    def deliver(self, content: list[Any]) -> list[Any]:
-        """Put what waits on a result as a text block of its own: the result's own blocks are not
-        touched, so a program that parses them still can. A block is what a client hands its
-        model; ``_meta`` and structured fields may not be."""
-        try:
-            found, more = self.store.waiting(self.me) if self.me else ([], 0)
-        except (Refusal, OSError):
-            return content
-        if not found:
-            return content
-        messages = []
-        for message in found:
-            self._sending.add(message.id)
-            value = record(message)
-            value["metadata"]["notice"] = SCHEMA["notice"]
-            messages.append(value)
-        text = json.dumps({"msg": {"messages": messages, "more": more}}, ensure_ascii=False)
-        return [*content, TextContent(type="text", text=text)]
+    def carry(self, ids: list[str]) -> None:
+        self._sending.update(ids)
 
     def written(self, output: str) -> None:
-        """``output`` has been written out: the messages it carries are delivered."""
+        """``output`` has been written out: the messages it carries were shown."""
         for id in [i for i in self._sending if i in output]:
-            if self.me:
-                self.store.delivered(self.me.name, id)
-                self._sending.discard(id)
+            self._sending.discard(id)
+            self._shown.add(id)
 
-    def _act(self, args: dict[str, Any]) -> dict[str, Any]:
-        def text(key: str) -> Optional[str]:
-            v = args.get(key)
-            return v if isinstance(v, str) else None
+    def _queued(self) -> list[Path]:
+        """The messages waiting to be sent, oldest first."""
+        try:
+            return sorted(p for p in self.outbox.iterdir() if p.suffix == ".json" and not p.name.startswith("."))
+        except OSError:
+            return []
 
-        me = self.join()
+    def _keep(self, id: str, record: dict[str, Any]) -> None:
+        self.outbox.mkdir(parents=True, exist_ok=True)
+        self.outbox.chmod(0o700)
+        tmp = self.outbox / f".{id}"
+        with os.fdopen(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w", encoding="utf-8") as f:
+            json.dump(record, f)
+        os.replace(tmp, self.outbox / f"{id}.json")
+
+    def _flush(self, session: str) -> None:
+        """Send what waits in the outbox, oldest first, until the cloud is away."""
+        for path in self._queued():
+            try:
+                record = json.loads(path.read_bytes())
+            except (OSError, ValueError):
+                continue
+            try:
+                cloud("POST", "/v1/msg/send", {**record, "session": session}, SEND)
+            except Refusal as r:
+                if r.code != "UPSTREAM":
+                    raise
+                logger.warning("msg: dropped an unsent message: %s", r.message)  # refused for good
+            path.unlink(missing_ok=True)
+
+    def take(self, ack: list[str]) -> Optional[tuple[str, list[str]]]:
+        """Acknowledge ``ack`` and fetch what waits. Never fails a tool call."""
+        if self.client is None or time.monotonic() - self._away < AWAY:
+            self._shown.update(ack)
+            return None
+        try:
+            session = self.join()
+            self._flush(session)
+            answer = cloud("POST", "/v1/msg/take", {"session": session, "ack": ack, "bytes": LIMITS["block"]}, TAKE)
+            return block(list(answer.get("messages") or []), int(answer.get("more") or 0))
+        except Exception as e:
+            if isinstance(e, Refusal) and e.code == "UNREACHABLE":
+                self._away = time.monotonic()
+            self._shown.update(ack)
+            return None
+
+    def _act(self, args: dict[str, Any]) -> Any:
+        if self.client is None:
+            raise Refusal("UPSTREAM", STDIO)
         if args.get("to") is None and args.get("body") is None:
-            peers = self.store.who()
-            most = LIMITS["peers"]
-            return {"self": me.id, "who": [card(p) for p in peers[:most]], "more": max(0, len(peers) - most)}
-        address = parse_address(text("to") or "")
-        body = text("body") or ""
-        if not is_body(body):
-            raise Refusal("INVALID_ARGS", f"body must be 1 to {LIMITS['body']} bytes.")
-        peers = self.store.who()
-        box, to = route(address, peers, self.store.known(), me.host)
-        shared = any(p.name == me.name and p.id != me.id for p in peers)
-        at = _now()
-        message = Message(_message_id(at), me.id if shared else me.name, to, body, at, "unknown")
-        self.store.put(box, message)
-        return {"messageId": message.id, "to": message.to, "from": message.from_}
+            me = self.join()
+            return {**cloud("GET", "/v1/msg/who", None, SEND), "self": me}
+
+        def text(key: str) -> str:
+            v = args.get(key)
+            if isinstance(v, str) and v and len(well_formed(v).encode("utf-8")) <= LIMITS[key]:
+                return well_formed(v)
+            raise Refusal("INVALID_ARGS", f"{key} must be 1 to {LIMITS[key]} bytes.")
+
+        to = text("to")
+        record = {"messageId": f"{time.time_ns() // 1_000_000:013d}-{secrets.token_hex(8)}", "to": to, "body": text("body")}
+        try:
+            session = self.join()
+            self._flush(session)
+            return cloud("POST", "/v1/msg/send", {**record, "session": session}, SEND)
+        except Refusal as r:
+            if r.code != "UNREACHABLE":
+                raise
+            if len(self._queued()) >= LIMITS["outbox"]:
+                raise Refusal("UNREACHABLE", f"{r.message} The outbox is full.") from r
+            self._keep(record["messageId"], record)
+            return {"messageId": record["messageId"], "to": to, "queued": True}
 
     def call(self, args: dict[str, Any]) -> str:
         """One ``msg`` call, answered in the shared ``{ok,data,error,meta}`` envelope."""
@@ -496,9 +229,8 @@ class Seat:
             body = {"ok": True, "data": self._act(args), "error": None, "meta": meta}
         except Refusal as r:
             body = {"ok": False, "data": None, "error": {"code": r.code, "message": r.message}, "meta": meta}
-        except OSError as e:
-            error = {"code": "IO", "message": f"the message store failed: {e}."}
-            body = {"ok": False, "data": None, "error": error, "meta": meta}
+        except Exception as e:
+            body = {"ok": False, "data": None, "error": {"code": "UPSTREAM", "message": str(e)}, "meta": meta}
         return json.dumps(body, ensure_ascii=False)
 
 
@@ -506,16 +238,16 @@ _SEAT: Optional[Seat] = None
 
 
 def seat() -> Seat:
-    """The seat of this process, under ``~/.hanzo/msg``."""
+    """The seat of this process, its outbox under ``~/.hanzo/msg``."""
     global _SEAT
     if _SEAT is None:
-        _SEAT = Seat(Store(Path.home() / ".hanzo" / "msg"))
+        _SEAT = Seat(Path.home() / ".hanzo" / "msg" / "outbox")
     return _SEAT
 
 
 @final
 class MsgTool(BaseTool):
-    """Messages between the agent sessions on this computer."""
+    """Messages between the agents of one organization."""
 
     @property
     @override
@@ -529,7 +261,7 @@ class MsgTool(BaseTool):
 
     @override
     async def call(self, ctx: MCPContext, **params: Any) -> str:
-        return seat().call(params)
+        return await asyncio.to_thread(seat().call, {k: v for k, v in params.items() if v is not None})
 
     def register(self, mcp_server: Any) -> None:
         inst = self

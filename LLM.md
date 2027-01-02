@@ -647,8 +647,8 @@ random summary files; keep the README cross-link block intact.
 
 ## `msg` and the tool surface (hanzo-mcp)
 
-`hanzo_mcp/tools/msg.py` is `msg`: no arguments lists who is here, `{to, body}` sends, and waiting messages arrive
-as one more text block on the next result of any tool. It shares `~/.hanzo/msg` with hanzoai/mcp's Rust and
-TypeScript servers. `hanzo_mcp/schema/` is a copy of hanzoai/mcp `schema/` with hashes in `SHA256`; change it there
-first. `EnhancedFastMCP` registers the session, delivers, marks delivered after stdout is flushed, declares no
-output schemas (a result is its content blocks) and lists `exec` as `shell`.
+`hanzo_mcp/tools/msg.py` is `msg`: `{}` lists who is here, `{to, body}` sends, through Hanzo Cloud; waiting
+messages arrive as the first content block of the next tool result and are acknowledged by the call after. The
+same as hanzoai/mcp's Rust and TypeScript servers. `hanzo_mcp/schema/` is a copy of hanzoai/mcp `schema/`,
+checked against it in CI; change it there first. `EnhancedFastMCP` declares no output schemas (a result is its
+content blocks) and lists `exec` as `shell`.

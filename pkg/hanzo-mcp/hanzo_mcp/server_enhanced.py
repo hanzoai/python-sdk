@@ -4,7 +4,7 @@ This module provides an enhanced FastMCP server that automatically
 applies context normalization to all registered tools.
 """
 
-import atexit
+import asyncio
 import json
 import logging
 import sys
@@ -17,7 +17,7 @@ from mcp.server.stdio import stdio_server
 from mcp.types import TextContent
 
 from hanzo_mcp.tools.common.decorators import with_context_normalization
-from hanzo_mcp.tools.msg import seat
+from hanzo_mcp.tools.msg import SCHEMA, put_first, seat
 
 logger = logging.getLogger(__name__)
 
@@ -52,36 +52,56 @@ class EnhancedFastMCP(FastMCP):
     async def list_tools(self) -> list[Any]:
         """The tools, under their listed names. A client asks this as it connects, which is
         when the session enters the ``msg`` directory."""
-        self._join()
+        await self._join()
         tools = await super().list_tools()
         names = {t.name for t in tools}
-        # No output schema is declared, as in the other servers: a result is its content
-        # blocks, and a client shows its model those.
-        return [
-            t.model_copy(
-                update={
-                    "name": LISTED[t.name] if t.name in LISTED and LISTED[t.name] not in names else t.name,
-                    "outputSchema": None,
-                }
-            )
-            for t in tools
-        ]
+        listed = []
+        for t in tools:
+            # No output schema is declared, as in the other servers: a result is its content
+            # blocks, and a client shows its model those.
+            update: dict[str, Any] = {"outputSchema": None}
+            if t.name in LISTED and LISTED[t.name] not in names:
+                update["name"] = LISTED[t.name]
+            if t.name == SCHEMA["name"]:
+                update["inputSchema"] = SCHEMA["inputSchema"]
+            listed.append(t.model_copy(update=update))
+        return listed
 
     async def call_tool(self, name: str, arguments: dict[str, Any]) -> Any:
-        """Run a tool, busy while it runs, and put on its result what waits."""
-        self._join()
+        """Run a tool with its messages fetched beside it, and set them first on its result."""
         for registered, listed in LISTED.items():
             if name == listed and self._tool_manager.get_tool(name) is None:
                 name = registered
-        with seat().busy():
-            result = await super().call_tool(name, arguments)
+        ack = seat().arrived()
+        result, mail = await asyncio.gather(
+            super().call_tool(name, arguments), asyncio.to_thread(seat().take, ack)
+        )
         content = result[0] if isinstance(result, tuple) else result
         if isinstance(content, dict):
             content = [TextContent(type="text", text=json.dumps(content))]
-        return seat().deliver(list(content))
+        content = list(content)
+        if mail is None:
+            return content
+        seat().carry(mail[1])
+        return put_first(content, mail[0])
+
+    async def _join(self) -> None:
+        """Enter the directory under the client's name. Only a stdio server has a mailbox."""
+        if not self._stdio or seat().client is not None:
+            return
+        try:
+            params = self.get_context().session.client_params
+        except (LookupError, ValueError):
+            return
+        seat().connect(params.clientInfo.name if params else "")
+        try:
+            await asyncio.to_thread(seat().join)
+        except Exception as e:  # the server works without a directory; `msg` says why
+            logger.debug("msg: not listed: %s", e)
 
     async def run_stdio_async(self) -> None:
-        """As FastMCP's, with stdout watched so a message is delivered only once it is written."""
+        """As FastMCP's, with stdout watched so a message counts as shown only once written."""
+        self._stdio = True
         out = anyio.wrap_file(TextIOWrapper(sys.stdout.buffer, encoding="utf-8"))
         async with stdio_server(stdout=Written(out, seat().written)) as (read_stream, write_stream):
             await self._mcp_server.run(read_stream, write_stream, self._mcp_server.create_initialization_options())
@@ -99,6 +119,8 @@ class EnhancedFastMCP(FastMCP):
             atexit.register(seat().leave)
         except Exception as e:  # the server works without a directory; `msg` says why
             logger.warning("msg: not listed: %s", e)
+
+    _stdio = False
 
     def tool(self, name: str | None = None, description: str | None = None) -> Callable:
         """Enhanced tool decorator that includes automatic context normalization.
