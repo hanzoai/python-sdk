@@ -50,6 +50,10 @@ class EnhancedFastMCP(FastMCP):
     with serialized context parameters.
     """
 
+    def __init__(self, name: str | None = None, instructions: str | None = None, **settings: Any) -> None:
+        """A client puts the instructions in its model's system prompt: it is not the only agent here."""
+        super().__init__(name, "\n".join(filter(None, (MSG["instructions"], instructions))), **settings)
+
     async def list_tools(self) -> list[Any]:
         """The tools, under their listed names. A client asks this as it connects, which is
         when the session enters the ``msg`` directory."""

@@ -256,6 +256,7 @@ def test_a_client_that_lists_the_tools_enters_the_directory(seat, monkeypatch):
 
     asyncio.run(connect())
     assert mine.id and [p.id for p in m.who()] == [mine.id]
+    assert server.instructions == m.SCHEMA["instructions"]
 
 
 def test_the_definition_is_the_copy_of_hanzoai_mcp():
