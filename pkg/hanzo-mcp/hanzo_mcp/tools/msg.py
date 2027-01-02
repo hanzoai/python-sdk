@@ -511,7 +511,8 @@ def stamp(content: list[Any], unread: int) -> list[Any]:
             body = json.loads(content[0].text)
         except ValueError:
             body = None
-        if isinstance(body, dict) and isinstance(body.get("meta"), dict):
+        # Only an envelope is rewritten: other JSON with a `meta` is someone's data.
+        if isinstance(body, dict) and isinstance(body.get("ok"), bool) and isinstance(body.get("meta"), dict):
             body["meta"]["unread"] = unread
             text = json.dumps(body, ensure_ascii=False)
             return [content[0].model_copy(update={"text": text}), *content[1:]]
