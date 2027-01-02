@@ -57,7 +57,7 @@ on:
         default: ''
 jobs:
   cicd:
-    uses: hanzoai/ci/.github/workflows/build.yml@4dd48623ea87663bba8ea33b10deb60993de398a
+    uses: hanzoai/ci/.github/workflows/build.yml@7da542ba7adf1e981153b7a79ddca2bb3954f9a5
     permissions:
       contents: write
       packages: write
