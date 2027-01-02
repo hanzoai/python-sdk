@@ -223,7 +223,7 @@ test:
         [ -n "$found" ] || echo "SKIP $f: hanzoai/mcp has it on neither main nor feat/message yet"
       done
       "$UV" run --no-project --python 3.12 $with --with pytest --with "pytest-asyncio<1" \
-        pytest -q tests/test_msg.py tests/test_default_surface.py
+        pytest -q -o addopts= --tb=short tests/test_msg.py tests/test_default_surface.py
 
   - name: duplicate-fields
     # Read the syntax tree, because the import above cannot see this.
