@@ -53,7 +53,7 @@ class EnhancedFastMCP(FastMCP):
     async def list_tools(self) -> list[Any]:
         """The tools, under their listed names. A client asks this as it connects, which is
         when the session enters the ``msg`` directory."""
-        await self._join()
+        self._join()
         tools = await super().list_tools()
         names = {t.name for t in tools}
         listed = []
@@ -75,10 +75,7 @@ class EnhancedFastMCP(FastMCP):
             if name == listed and self._tool_manager.get_tool(name) is None:
                 name = registered
         if seat().due():
-            # A read beside this call; nothing waits for it.
-            task = asyncio.create_task(asyncio.to_thread(self._fetch))
-            self._fetching.add(task)
-            task.add_done_callback(self._fetching.discard)
+            self._beside(seat().fetch)
         result = await super().call_tool(name, arguments)
         content = result[0] if isinstance(result, tuple) else result
         if isinstance(content, dict):
@@ -87,14 +84,20 @@ class EnhancedFastMCP(FastMCP):
         mail = seat().carry()
         return content if mail is None else put_first(content, mail)
 
-    @staticmethod
-    def _fetch() -> None:
-        try:
-            seat().fetch()
-        except Exception as e:  # a later call reads it
-            logger.debug("msg: not read: %s", e)
+    def _beside(self, act: Callable[[], Any]) -> None:
+        """Run ``act`` beside the call at hand; nothing waits for it, and a later call tries again."""
 
-    async def _join(self) -> None:
+        def run() -> None:
+            try:
+                act()
+            except Exception as e:
+                logger.debug("msg: %s", e)
+
+        task = asyncio.create_task(asyncio.to_thread(run))
+        self._running.add(task)
+        task.add_done_callback(self._running.discard)
+
+    def _join(self) -> None:
         """Enter the directory under the client's name. Only a stdio server has a mailbox."""
         if not self._stdio or seat().client is not None:
             return
@@ -103,10 +106,7 @@ class EnhancedFastMCP(FastMCP):
         except (LookupError, ValueError):
             return
         seat().connect(params.clientInfo.name if params else "")
-        try:
-            await asyncio.to_thread(seat().join)
-        except Exception as e:  # the server works without a directory; `msg` says why
-            logger.debug("msg: not listed: %s", e)
+        self._beside(seat().join)
 
     async def run_stdio_async(self) -> None:
         """As FastMCP's, with stdout watched so a message counts as shown only once written."""
@@ -116,7 +116,7 @@ class EnhancedFastMCP(FastMCP):
             await self._mcp_server.run(read_stream, write_stream, self._mcp_server.create_initialization_options())
 
     _stdio = False
-    _fetching: set = set()
+    _running: set = set()
 
     def tool(self, name: str | None = None, description: str | None = None) -> Callable:
         """Enhanced tool decorator that includes automatic context normalization.

@@ -12,6 +12,7 @@ import asyncio
 import json
 import re
 import secrets
+from contextlib import suppress
 from dataclasses import asdict, dataclass, replace
 from datetime import datetime, timezone
 from pathlib import Path
@@ -252,12 +253,19 @@ def _take(id: str) -> dict[str, Any]:
     task = cloud("POST", f"{QUEUE}/claim", claim, once=True)
     if not task:
         raise Refusal("CONFLICT", "someone took it just now.")
-    # Two that touch the same thing may be taken at one moment. Each then sees the other here, and
-    # gives its own back: never both, at worst neither.
-    if other := clash(job, _board().jobs):
-        _step(id, "release", {**_lease(task), "reason": f"{other.id} touches the same"})
-        raise busy(other)
-    seat().has(id, _lease(task))
+    lease = _lease(task)
+    try:
+        seat().has(id, lease)
+        # Two that touch the same thing may be taken at one moment. Each then sees the other here,
+        # and gives its own back: never both, at worst neither.
+        if other := clash(job, _board().jobs):
+            raise busy(other)
+    except Refusal as why:
+        with suppress(Refusal):
+            _step(id, "release", {**lease, "reason": why.message})
+        with suppress(Refusal):
+            seat().has(id)
+        raise
     return replace(view(task, [], _now()), by=me).shown()
 
 
@@ -276,7 +284,8 @@ def _end(id: str, how: str, text: str) -> dict[str, Any]:
         task = _step(id, "fail", {**lease, "cause": text})
     else:
         task = _step(id, "release", {**lease, "reason": text})
-    seat().has(id)
+    with suppress(Refusal):
+        seat().has(id)
     return view(task, [], _now()).shown()
 
 

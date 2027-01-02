@@ -198,6 +198,22 @@ def test_a_job_has_one_holder_and_shares_nothing_it_touches(seat, monkeypatch):
     assert jobs(id="job-none", take=True)["error"]["code"] == "NOT_FOUND"
 
 
+def test_a_job_whose_holder_cannot_be_written_down_goes_back(seat, monkeypatch):
+    mine = seat()
+    monkeypatch.setattr(m, "_SEAT", mine)
+    mine.join()
+    id = json.loads(j.answer({"title": "one"}))["data"]["id"]
+    written = mine._renewed
+
+    def refuse(_):
+        raise m.Refusal("UNREACHABLE", "away")
+
+    monkeypatch.setattr(mine, "_write_card", refuse)
+    assert json.loads(j.answer({"id": id, "take": True}))["error"]["code"] == "UNREACHABLE"
+    assert Cloud.tasks[id]["status"] == STATE + "SCHEDULED"
+    assert (mine._jobs, mine._renewed < written) == ({}, True), "and the card is due again"
+
+
 def test_a_lease_that_ran_out_holds_nothing():
     task = {
         "execution": {"workflowId": "a"},
@@ -233,7 +249,12 @@ def test_a_client_that_lists_the_tools_enters_the_directory(seat, monkeypatch):
     client = type("C", (), {"clientInfo": type("I", (), {"name": "claude-code"})})
     context = type("X", (), {"session": type("S", (), {"client_params": client})})
     monkeypatch.setattr(server, "get_context", lambda: context)
-    asyncio.run(server.list_tools())
+
+    async def connect():
+        await server.list_tools()
+        await asyncio.gather(*server._running)
+
+    asyncio.run(connect())
     assert mine.id and [p.id for p in m.who()] == [mine.id]
 
 

@@ -162,6 +162,9 @@ def publish(stream: str, name: str, data: dict[str, Any]) -> None:
         "data": json.dumps(data, ensure_ascii=False),
         "headers": {"Nats-Msg-Id": secrets.token_hex(8)},
     }
+    most = SCHEMA["streams"][stream]["max_msg_size"] - 256  # the bus counts the headers too
+    if len(record["data"].encode("utf-8")) > most:
+        raise Refusal("INVALID_ARGS", f"that is more than {most} bytes once encoded.")
     if (cloud("POST", "/v1/mq/publish", record) or {}).get("stream"):
         return
     _make()  # nothing keeps this subject yet
@@ -269,7 +272,7 @@ class Seat:
         self._joining = threading.Lock()
         self._reading = threading.Lock()  # one read at a time
         self._asked = float("-inf")
-        self._card = float("-inf")
+        self._renewed = float("-inf")  # when the card and the leases were last renewed
         self._messages: list[Entry] = []  # read and not yet on a result
         self._sending: dict[str, int] = {}  # on results not yet written out: the place after each
         self._jobs: dict[str, dict[str, Any]] = {}  # the jobs this session has, with their leases
@@ -294,18 +297,22 @@ class Seat:
                     raise
                 _make()
             self._write_card(id)
+            self._renewed = time.monotonic()
             self.id = id
             return id
 
     def _write_card(self, id: str) -> None:
-        """Say where this session is and what it has; only the latest card is kept."""
-        self._card = time.monotonic()
+        """Say where this session is and what it has. The latest card counts; older ones are dropped."""
         card = {"kind": self.client or "agent", "host": socket.gethostname(), "cwd": os.getcwd(), "jobs": list(self._jobs)}
         publish("here", id, card)
-        cloud("POST", "/v1/mq/stream/here/purge", {"filter": f"here.{id}", "keep": 1})
+        try:
+            cloud("POST", "/v1/mq/stream/here/purge", {"filter": f"here.{id}", "keep": 1})
+        except Refusal:
+            pass
 
     def _renew(self, id: str) -> None:
         """Renew the leases of this session's jobs and its card."""
+        self._renewed = time.monotonic()
         for job, lease in list(self._jobs.items()):
             try:
                 cloud("POST", f"/v1/flows/engine/activities/{job}/{job}/heartbeat", lease)
@@ -316,8 +323,8 @@ class Seat:
         self._write_card(id)
 
     def has(self, job: str, lease: Optional[dict[str, Any]] = None) -> None:
-        """This session has the job, or with no lease no longer has it. A card that could not be
-        written is written with the next ask."""
+        """This session has the job, or with no lease no longer has it, and its card says so. A card
+        that could not be written is written again with the next ask."""
         if lease is None:
             self._jobs.pop(job, None)
         else:
@@ -325,7 +332,8 @@ class Seat:
         try:
             self._write_card(self.join())
         except Refusal:
-            self._card = float("-inf")
+            self._renewed = float("-inf")
+            raise
 
     def written(self, output: str) -> None:
         """``output`` has been written out: the messages it carries were shown."""
@@ -344,10 +352,13 @@ class Seat:
         """Read what came. A tool does not wait on this: what it finds goes on a result."""
         with self._reading:
             id = self.join()
-            if time.monotonic() - self._card > LIMITS["card"] / 1000:
+            if time.monotonic() - self._renewed > LIMITS["card"] / 1000:
                 self._renew(id)
             while True:
-                page = read("msg", self.next)
+                start = self.next
+                page = read("msg", start)
+                if self.next != start:
+                    continue  # what this read from there was shown meanwhile
                 mine = [
                     m
                     for m in page
