@@ -63,8 +63,8 @@ jobs:
       packages: write
       id-token: write
     with:
-      test-runners: '["linux-arm64"]'
-      runner: '["linux-arm64"]'
+      test-runners: '["linux-amd64"]'
+      runner: '["linux-amd64"]'
       spec-ref: ${{ github.event.inputs.spec-ref || '' }}
       spec-version: ${{ github.event.inputs.spec-version || '' }}
       spec-sha256: ${{ github.event.inputs.spec-sha256 || '' }}
