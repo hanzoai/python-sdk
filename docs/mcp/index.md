@@ -7,7 +7,7 @@ Hanzo MCP is a comprehensive Model Context Protocol server that provides 30+ too
 The Model Context Protocol (MCP) is a standard for connecting AI assistants to external tools and data sources. Hanzo MCP implements this protocol with a focus on:
 
 - **Developer Tools** - File operations, shell commands, code search
-- **Browser Automation** - Full Playwright integration with 70+ actions
+- **Browser Automation** - Native `@hanzo/browser` & extension integration with 70+ actions
 - **AI Reasoning** - Structured thinking and critical analysis tools
 - **Memory** - Persistent knowledge storage and retrieval
 - **Multi-Agent** - Spawn and coordinate external AI agents
@@ -49,7 +49,7 @@ The Model Context Protocol (MCP) is a standard for connecting AI assistants to e
 - `open` - Open files/URLs in default app
 
 ### Browser (`hanzo-tools-browser`)
-- 70+ Playwright actions
+- 70+ `@hanzo/browser` & extension actions
 - Navigation, forms, mouse, touch
 - Device emulation (mobile, tablet, laptop)
 - Assertions and waits

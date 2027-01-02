@@ -11,9 +11,8 @@ import inspect
 
 import pytest
 from mcp.server import FastMCP
-
+from hanzo_tools.browser.browser_tool import CORE, TOPICS, ACTIONS, BrowserTool, _help
 from hanzo_tools.browser.zapd_consumer import UNPAIRED
-from hanzo_tools.browser.browser_tool import ACTIONS, CORE, TOPICS, BrowserTool, _help
 
 CORE_ACTIONS = ("navigate", "snapshot", "click", "fill", "type", "press", "read", "screenshot", "evaluate", "wait", "tabs", "help")
 
@@ -79,9 +78,9 @@ class TestSurface:
             assert must in d
 
     def test_every_action_is_served_somewhere(self):
-        """Each action reaches the extension (a wire method) or a Playwright branch, and no branch serves a name the table lacks."""
+        """Each action reaches the extension (a wire method) or a hanzo-browser branch, and no branch serves a name the table lacks."""
         src = inspect.getsource(BrowserTool.execute)
-        body = src[src.index("# === FALL BACK TO PLAYWRIGHT ===") :]
+        body = src[src.index("# === FALL BACK TO HANZO-BROWSER ===") :]
         branches = set(re.findall(r'action == "(\w+)"', body))
         branches |= {f"expect_{t}" for t in re.findall(r'assertion_type == "(\w+)"', body)}
         branches |= {"expect_url", "expect_title"} & set(re.findall(r'action == "(expect_\w+)"', body))
@@ -120,9 +119,9 @@ class TestHelp:
         assert "navigate" not in h
         assert "  navigate" in _help("core")
 
-    def test_playwright_only_actions_are_marked(self):
-        assert re.search(r"^  route .*\(Playwright\)$", _help("network"), re.M)
-        assert not re.search(r"^  hover .*\(Playwright\)$", _help("interact"), re.M)
+    def test_hanzo_browser_only_actions_are_marked(self):
+        assert re.search(r"^  route .*\(hanzo-browser\)$", _help("network"), re.M)
+        assert not re.search(r"^  hover .*\(hanzo-browser\)$", _help("interact"), re.M)
 
     def test_unknown_topic_names_the_topics(self):
         assert _help("nope") == f"No topic 'nope'. Topics: {', '.join(TOPICS)}."
@@ -214,7 +213,7 @@ class TestRouting:
 
 class TestRefsNeedTheExtension:
     @pytest.mark.asyncio
-    async def test_no_playwright_stand_in_for_a_ref(self, monkeypatch):
+    async def test_no_headless_stand_in_for_a_ref(self, monkeypatch):
         class Alone:
             def resolve_browser(self, browser, client_id):
                 return None
@@ -224,8 +223,8 @@ class TestRefsNeedTheExtension:
         assert out == {"error": UNPAIRED, "action": "click", "backend": "auto"}
 
     @pytest.mark.asyncio
-    async def test_playwright_backend_refuses_a_ref_by_name(self):
-        out = await BrowserTool(backend="playwright").execute(action="click", selector="e12")
+    async def test_hanzo_browser_backend_refuses_a_ref_by_name(self):
+        out = await BrowserTool(backend="hanzo-browser").execute(action="click", selector="e12")
         assert out["error"].startswith("e12 is a snapshot ref")
 
 

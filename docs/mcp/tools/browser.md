@@ -1,6 +1,6 @@
 # Browser Tool
 
-Drive the user's browser through the Hanzo extension (headless Playwright when
+Drive the user's browser through the Hanzo extension (native headless `hanzo-browser` when
 none is connected): snapshot, act on refs, snapshot again.
 
 → **Full documentation: [../../tools/browser.md](../../tools/browser.md)**

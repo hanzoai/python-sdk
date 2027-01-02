@@ -9,7 +9,7 @@ Comprehensive API reference for all hanzo-tools-* packages.
 | [Core](../../tools/core.md) | Base classes | Foundation for tool development |
 | [Filesystem](../../tools/fs.md) | 7 | File operations and AST analysis |
 | [Shell](../../tools/shell.md) | 12 | Command execution and process management |
-| [Browser](../../tools/browser.md) | 1 (70+ actions) | Playwright automation |
+| [Browser](../../tools/browser.md) | 1 (70+ actions) | Native `@hanzo/browser` & extension automation |
 | [Memory](../../tools/memory.md) | 9 | Persistent memory and knowledge bases |
 | [Reasoning](../../tools/reasoning.md) | 2 | Structured thinking and analysis |
 | [Agent](../../tools/agent.md) | 3 | Multi-agent orchestration |

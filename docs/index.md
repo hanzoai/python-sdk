@@ -99,7 +99,7 @@ server.run()
 
 - **File System**: `read`, `write`, `edit`, `tree`, `find`, `search`, `ast`
 - **Shell**: `cmd`, `zsh`, `bash`, `ps`, `npx`, `uvx`, `open`
-- **Browser**: Full Playwright automation with 70+ actions
+- **Browser**: Native `@hanzo/browser` & extension automation with 70+ actions
 - **Memory**: Unified memory tool with recall, create, update, delete
 - **Reasoning**: `think`, `critic` for structured AI reasoning
 - **LSP**: Go-to-definition, find references, rename, hover
@@ -149,7 +149,7 @@ Use the MCP with any AI assistant:
 
 - [Filesystem Tools](tools/fs.md) - File operations and AST analysis
 - [Shell Tools](tools/shell.md) - Command execution and process management
-- [Browser Tool](tools/browser.md) - Playwright automation
+- [Browser Tool](tools/browser.md) - Native `@hanzo/browser` & extension automation
 - [Memory Tools](tools/memory.md) - Persistent memory and knowledge bases
 - [Reasoning Tools](tools/reasoning.md) - Structured thinking and analysis
 

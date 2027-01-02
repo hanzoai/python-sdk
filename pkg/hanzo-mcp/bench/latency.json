@@ -11,18 +11,18 @@
    "fs.search_text": 12.6,
    "zsh.echo": 69.7,
    "git.status": 99.5,
-   "playwright.snapshot": 33.1,
-   "playwright.click": 56.6,
-   "playwright.fill": 42.2
+   "browser.snapshot": 33.1,
+   "browser.click": 56.6,
+   "browser.fill": 42.2
   },
   "calls_p95_ms": {
    "fs.read": 4.0,
    "fs.search_text": 33.8,
    "zsh.echo": 118.0,
    "git.status": 158.2,
-   "playwright.snapshot": 52.5,
-   "playwright.click": 85.8,
-   "playwright.fill": 87.9
+   "browser.snapshot": 52.5,
+   "browser.click": 85.8,
+   "browser.fill": 87.9
   }
  },
  "B": {
@@ -37,18 +37,18 @@
    "fs.search_text": 21.6,
    "zsh.echo": 36.8,
    "git.status": 74.9,
-   "playwright.snapshot": 16.8,
-   "playwright.click": 43.0,
-   "playwright.fill": 15.2
+   "browser.snapshot": 16.8,
+   "browser.click": 43.0,
+   "browser.fill": 15.2
   },
   "calls_p95_ms": {
    "fs.read": 4.7,
    "fs.search_text": 58.3,
    "zsh.echo": 118.7,
    "git.status": 223.3,
-   "playwright.snapshot": 20.7,
-   "playwright.click": 51.4,
-   "playwright.fill": 51.8
+   "browser.snapshot": 20.7,
+   "browser.click": 51.4,
+   "browser.fill": 51.8
   }
  },
  "C": {
@@ -63,18 +63,18 @@
    "fs.search_text": 9.9,
    "zsh.echo": 17.6,
    "git.status": 33.0,
-   "playwright.snapshot": 13.8,
-   "playwright.click": 39.4,
-   "playwright.fill": 10.6
+   "browser.snapshot": 13.8,
+   "browser.click": 39.4,
+   "browser.fill": 10.6
   },
   "calls_p95_ms": {
    "fs.read": 4.0,
    "fs.search_text": 12.5,
    "zsh.echo": 29.1,
    "git.status": 41.3,
-   "playwright.snapshot": 18.7,
-   "playwright.click": 51.6,
-   "playwright.fill": 16.2
+   "browser.snapshot": 18.7,
+   "browser.click": 51.6,
+   "browser.fill": 16.2
   }
  }
 }

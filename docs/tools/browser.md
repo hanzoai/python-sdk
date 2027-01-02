@@ -1,15 +1,14 @@
 # hanzo-tools-browser
 
 One `browser` tool that drives the user's own browser, signed in, through the
-Hanzo extension, or a headless Playwright Chromium when no extension is
-connected. `playwright` is the same tool pinned to Playwright; `cdp` sends a raw
-DevTools method.
+Hanzo extension, or native headless `hanzo-browser` (`@hanzo/browser`) CLI/CDP
+when no extension is connected; `cdp` sends a raw DevTools method.
 
 ## Installation
 
 ```bash
 pip install hanzo-tools-browser
-pip install 'hanzo-tools-browser[playwright]' && playwright install chromium   # headless fallback
+bun add -g @hanzo/browser   # optional headless hanzo-browser CLI fallback
 ```
 
 ## The loop: snapshot, act on refs, snapshot again
@@ -44,8 +43,8 @@ browser(action="read")                      # the page as markdown
   which is ref `@eN`, and returns the legend beside the image.
 
 Refs, `annotate` and the markdown reader live in the extension's page engine;
-on Playwright `snapshot` answers an aria tree without refs, so act with CSS
-selectors there.
+on headless `hanzo-browser`, `snapshot` answers an accessibility tree without
+extension refs, so act with CSS selectors there.
 
 ## Progressive surface
 
@@ -72,10 +71,10 @@ browser(action="help", topic="interact")
 browser(action="select", selector="@e8", args={"value": "Weekly"})
 browser(action="scroll", args={"delta_y": 600})
 browser(action="screenshot", args={"full_page": True, "full_res": True})
-browser(action="emulate", args={"device": "iphone_14"})     # Playwright
+browser(action="emulate", args={"device": "iphone_14"})     # hanzo-browser
 ```
 
-Actions marked `(Playwright)` in help run on headless Playwright only.
+Actions marked `(hanzo-browser)` in help run on headless `hanzo-browser` only.
 
 ## Screenshots
 
@@ -83,7 +82,7 @@ A screenshot comes back as an image block, downscaled to 1280px JPEG; the
 native capture is written to a file whose path is returned. `args.full_res`
 inlines the native pixels.
 
-## Parallel agents (Playwright)
+## Parallel agents (`hanzo-browser`)
 
-`browser(action="new_context")` opens an isolated Playwright session with its
-own cookies and storage: one Chromium, one context per agent.
+`browser(action="new_context")` opens an isolated `hanzo-browser` session with its
+own cookies and storage: one browser engine, one context per agent.

@@ -37,7 +37,7 @@ class TestBrowserTool:
         assert tool.description
         assert (
             "browser" in tool.description.lower()
-            or "playwright" in tool.description.lower()
+            or "hanzo-browser" in tool.description.lower()
         )
 
 
@@ -180,7 +180,7 @@ class TestZapdWire:
 
 
 class TestConnectedBrowserIsTheAnswer:
-    """A connected browser's own failure comes back; Playwright never stands in for it."""
+    """A connected browser's own failure comes back; headless hanzo-browser never stands in for it."""
 
     @pytest.fixture
     def tool(self, monkeypatch):
@@ -194,7 +194,8 @@ class TestConnectedBrowserIsTheAnswer:
             return {"error": "timed out waiting for browser/dgx/chrome"}
 
         monkeypatch.setattr(browser_tool, "_extension_command", failed)
-        monkeypatch.setattr(browser_tool, "PLAYWRIGHT_AVAILABLE", False)
+        monkeypatch.setattr(browser_tool, "HANZO_BROWSER_AVAILABLE", False)
+        monkeypatch.setattr(browser_tool, "find_hanzo_browser_bin", lambda: None)
         t = BrowserTool()
         t.backend = "auto"
         return t, browser_tool

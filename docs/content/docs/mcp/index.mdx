@@ -24,7 +24,7 @@ MCP (Model Context Protocol) is a standard for providing tools and context to AI
 |---------|-------|-------------|
 | **filesystem** | `read`, `write`, `edit`, `tree`, `find`, `search`, `ast` | File operations and code search |
 | **shell** | `dag`, `ps`, `zsh`, `shell`, `npx`, `uvx`, `open` | Command execution and process management |
-| **browser** | `browser` | Full Playwright automation (70+ actions) |
+| **browser** | `browser` | Native `@hanzo/browser` & extension automation (70+ actions) |
 | **memory** | `memory` | Persistent memory across sessions |
 | **todo** | `todo` | Task tracking and management |
 | **reasoning** | `think`, `critic` | Structured thinking and analysis |
@@ -76,7 +76,7 @@ search(pattern="UserService", path="./src")
 # Runs: grep, AST, LSP, file, git - all in parallel
 ```
 
-### Full Playwright Browser
+### Native `@hanzo/browser` Automation
 
 70+ browser actions for complete web automation:
 
@@ -185,7 +185,7 @@ hanzo-mcp              # Core server (thin wrapper)
 ├── hanzo-tools-core        # Base classes and utilities
 ├── hanzo-tools-filesystem  # File operations
 ├── hanzo-tools-shell       # Command execution
-├── hanzo-tools-browser     # Playwright automation
+├── hanzo-tools-browser     # @hanzo/browser / extension automation
 ├── hanzo-tools-memory      # Persistent memory
 ├── hanzo-tools-todo        # Task management
 ├── hanzo-tools-reasoning   # Think and critic

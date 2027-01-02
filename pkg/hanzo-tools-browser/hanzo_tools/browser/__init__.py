@@ -1,4 +1,4 @@
-"""Browser automation tools for Hanzo AI, over the ZAP router.
+"""Browser automation tools for Hanzo AI, over the ZAP router and ``hanzo-browser``.
 
     [Browser ext] --door (ws, paired)--> [zapd, embedded] <--seat-- [hanzo-mcp] --stdio--> [Agent]
 
@@ -7,23 +7,20 @@ no daemon. hanzo-mcp takes the seat ``mcp/hanzo-<pid>``, and the Hanzo
 extension, paired once (``hanzo-mcp pair``), is a ``browser/<host>/<name>``
 node that answers the commands routed to it.
 
-Three peer tools are exposed, all sharing one transport (``zapd_consumer``):
-- ``browser``    — high-level, action-oriented (navigate/click/screenshot/tabs …).
-                   Auto-routes through the extension over zapd; falls back to
-                   Playwright only for actions the extension can't serve.
-- ``cdp``        — low-level, method-oriented (send any CDP method by name).
-- ``playwright`` — the same action surface as ``browser`` but pinned to the
-                   Playwright backend (never touches the extension).
+Two peer tools are exposed, sharing one transport (``zapd_consumer``):
+- ``browser`` — high-level, action-oriented (navigate/click/screenshot/tabs …).
+                Auto-routes through the extension over zapd; falls back to
+                native ``hanzo-browser`` CLI/CDP when no extension is connected.
+- ``cdp``     — low-level, method-oriented (send any CDP method by name).
 """
 
 import logging
-from typing import Optional
 
 from mcp.server import FastMCP
 
 from hanzo_tools.core import BaseTool, ToolRegistry
+from hanzo_tools.browser.cdp_tool import CdpTool
 from hanzo_tools.browser.browser_tool import (
-    PLAYWRIGHT_AVAILABLE,
     BrowserPool,
     BrowserTool,
     get_backend,
@@ -33,31 +30,34 @@ from hanzo_tools.browser.browser_tool import (
     create_browser_tool,
     launch_browser_server,
 )
-from hanzo_tools.browser.cdp_tool import CdpTool
-from hanzo_tools.browser.playwright_tool import PlaywrightTool
 from hanzo_tools.browser.zapd_consumer import ZapdConsumer, get_consumer
+from hanzo_tools.browser.hanzo_browser_client import (
+    HANZO_BROWSER_AVAILABLE,
+    HanzoBrowserClient,
+    find_hanzo_browser_bin,
+)
 
 logger = logging.getLogger(__name__)
 
 # Tools list for entry point discovery (see pyproject [hanzo.tools]).
-TOOLS = [BrowserTool, CdpTool, PlaywrightTool]
+TOOLS = [BrowserTool, CdpTool]
 
 __all__ = [
-    # Tools (the three peers)
+    # Tools (the two canonical peers)
     "BrowserTool",
     "CdpTool",
-    "PlaywrightTool",
-    # Factory + module-level instance (existing public API)
+    # Factory + module-level instance
     "browser_tool",
     "create_browser_tool",
-    # Browser pool / Playwright server
+    # Native hanzo-browser client / pool
     "BrowserPool",
+    "HanzoBrowserClient",
+    "HANZO_BROWSER_AVAILABLE",
+    "find_hanzo_browser_bin",
     "launch_browser_server",
     # zapd consumer (the one canonical transport)
     "ZapdConsumer",
     "get_consumer",
-    # Availability check
-    "PLAYWRIGHT_AVAILABLE",
     # Backend helper
     "get_backend",
     # Registration
@@ -84,7 +84,6 @@ def register_browser_tools(mcp_server: FastMCP, **kwargs) -> list[BaseTool]:
     tools: list[BaseTool] = [
         create_browser_tool(headless=headless, cdp_endpoint=cdp_endpoint, backend=backend),
         CdpTool(),
-        PlaywrightTool(headless=headless, cdp_endpoint=cdp_endpoint),
     ]
     for tool in tools:
         ToolRegistry.register_tool(mcp_server, tool)

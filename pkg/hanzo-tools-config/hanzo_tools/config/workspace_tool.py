@@ -135,7 +135,7 @@ Actions:
                     "fetch": "Network: search, fetch, download, crawl, head",
                     "workspace": "Workspace: detect, capabilities, help",
                     "computer": "Native OS control: click, type, screenshot, window management",
-                    "browser": "Web automation: navigate, click, fill, screenshot (Playwright)",
+                    "browser": "Web automation: navigate, click, fill, screenshot (@hanzo/browser)",
                     "think": "Structured reasoning: think, critic, review, summarize",
                     "llm": "LLM operations: query, consensus, models, enable, disable, test",
                     "memory": "Memory: store, recall, list, delete, search, stats, clear, export, import",

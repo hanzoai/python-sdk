@@ -61,19 +61,19 @@ async def warm(root, repo, calls):
         ("fs.search_text", "fs", {"action": "search_text", "pattern": "def main", "uri": os.path.join(repo, "pkg", "hanzo-mcp", "hanzo_mcp")}),
         ("zsh.echo", "zsh", {"command": "echo hi"}),
         ("git.status", "git", {"action": "status", "cwd": repo}),
-        ("playwright.snapshot", "playwright", {"action": "snapshot"}),
-        ("playwright.click", "playwright", {"action": "click", "selector": "#go"}),
-        ("playwright.fill", "playwright", {"action": "fill", "selector": "#q", "text": "hello"}),
+        ("browser.snapshot", "browser", {"action": "snapshot"}),
+        ("browser.click", "browser", {"action": "click", "selector": "#go"}),
+        ("browser.fill", "browser", {"action": "fill", "selector": "#q", "text": "hello"}),
     ]
     out = {}
     async with stdio_client(params(root)) as (r, w):
         async with ClientSession(r, w) as s:
             await s.initialize()
             await s.list_tools()
-            nav = await call(s, "playwright", {"action": "navigate", "url": "file://" + page})
-            out["playwright.navigate_first"] = {"ms": nav[0], "error": nav[1]}
+            nav = await call(s, "browser", {"action": "navigate", "url": "file://" + page})
+            out["browser.navigate_first"] = {"ms": nav[0], "error": nav[1]}
             for label, tool, args in cases:
-                n = calls if not label.startswith("playwright") else max(10, calls // 2)
+                n = calls if not label.startswith("browser") else max(10, calls // 2)
                 for _ in range(3):
                     await call(s, tool, args)
                 ms, errs, last = [], 0, ""

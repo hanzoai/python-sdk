@@ -39,7 +39,7 @@ PACKAGE_TOOL_PREFIXES: dict[str, list[str]] = {
     "net": ["fetch"],  # Network axis (search, fetch, download, crawl)
     "plan": ["plan"],  # Orchestration axis (intent, route, compose)
     # Control surfaces
-    "browser": ["browser"],  # Web content control (Playwright/extension)
+    "browser": ["browser"],  # Web content control (@hanzo/browser / extension)
     "computer": ["computer"],  # OS/desktop control (computer use)
     "ui": ["ui"],  # UI component registry (browse, search, install)
     # Extended operators

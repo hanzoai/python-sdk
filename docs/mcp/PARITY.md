@@ -33,7 +33,7 @@ This document analyzes the parity status between Hanzo's three MCP implementatio
 |----------|-------|--------|
 | **File System** | read, write, edit, tree, find, search, ast | ✅ Complete |
 | **Shell** | cmd, zsh, bash, ps, npx, uvx, open | ✅ Complete |
-| **Browser** | 70+ Playwright actions | ✅ Complete |
+| **Browser** | 70+ `@hanzo/browser` / extension actions | ✅ Complete |
 | **Memory** | unified memory (recall, create, update, delete, facts) | ✅ Complete |
 | **Reasoning** | think, critic | ✅ Complete |
 | **LSP** | definition, references, rename, hover | ✅ Complete |
@@ -65,7 +65,7 @@ This document analyzes the parity status between Hanzo's three MCP implementatio
 | **Shell** | bash, run_command, run_background, list_processes, get_process_output, kill_process | ✅ Complete |
 | **Search** | grep, search | ✅ Complete |
 | **Edit** | edit tools | ✅ Complete |
-| **Browser** | HanzoDesktopTool, PlaywrightControlTool | ⚠️ Basic |
+| **Browser** | HanzoDesktopTool, `@hanzo/browser` | ⚠️ Basic |
 | **Memory** | separate memory tools | ⚠️ Not unified |
 | **Reasoning** | - | ❌ Missing |
 | **UI** | unified-ui, ui-registry, github-ui | ✅ Complete |
@@ -132,7 +132,7 @@ Add missing essential tools to TypeScript MCP:
    - Actions: recall, create, update, delete, facts, summarize
 
 2. **Enhanced browser tool**
-   - Add more Playwright actions
+   - Add more `@hanzo/browser` actions
    - Match Python's 70+ action coverage
 
 3. **Agent tool**

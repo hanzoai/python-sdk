@@ -119,10 +119,10 @@ class TestToolPackages:
         assert len(TOOLS) == 3
 
     def test_browser_tools(self):
-        """Test hanzo-tools-browser has 3 tools (browser, cdp, playwright)."""
+        """Test hanzo-tools-browser has 2 canonical tools (browser, cdp)."""
         from hanzo_tools.browser import TOOLS
 
-        assert len(TOOLS) == 3
+        assert [t.name for t in TOOLS] == ["browser", "cdp"]
 
     @pytest.mark.skipif(
         not _module_installed("hanzo_tools.config"),

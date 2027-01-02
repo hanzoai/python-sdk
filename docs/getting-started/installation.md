@@ -46,7 +46,7 @@ pipx install hanzo-mcp
 Install specific tool packages as needed:
 
 ```bash
-# Browser automation (Playwright)
+# Browser automation (@hanzo/browser / extension)
 pip install hanzo-tools-browser
 
 # Database tools

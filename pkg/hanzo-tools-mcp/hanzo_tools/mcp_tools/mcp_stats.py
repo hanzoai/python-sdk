@@ -155,7 +155,7 @@ Example:
         output.append("  - @modelcontextprotocol/server-github")
         output.append("  - mcp-server-git")
         output.append("  - @modelcontextprotocol/server-postgres")
-        output.append("  - @modelcontextprotocol/server-browser-use")
+        output.append("  - @hanzo/browser")
         output.append("  - @modelcontextprotocol/server-iterm2")
         output.append("  - @modelcontextprotocol/server-linear")
         output.append("  - @modelcontextprotocol/server-slack")

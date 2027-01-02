@@ -3,8 +3,8 @@
 Peer of ``browser`` (action-oriented). ``cdp`` is *method-oriented*: it sends a
 CDP method by name with raw params straight to a connected browser provider over
 this user's ZAP router (``zapd``, embedded). Same backing transport
-as ``browser`` — no in-process server, no :9224 HTTP bridge, no Playwright
-fallback. The method name goes on the wire verbatim (``Target.getTargets``,
+as ``browser`` — no in-process server, no :9224 HTTP bridge, no third-party
+driver fallback. The method name goes on the wire verbatim (``Target.getTargets``,
 ``Page.navigate`` …) so the extension's CDP dispatch handles it directly; there
 is no ``{"action": "cdp"}`` envelope to misroute.
 
@@ -13,8 +13,8 @@ Use ``cdp`` when you need a CDP method the high-level surface doesn't expose.
 """
 from __future__ import annotations
 
-import base64
 import json
+import base64
 import logging
 from typing import Any, Union, Optional, Annotated
 

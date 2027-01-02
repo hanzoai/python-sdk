@@ -1,14 +1,14 @@
 # hanzo-tools-browser
 
 Browser tools for Hanzo MCP: `browser` drives the user's own browser through
-the Hanzo extension (headless Playwright when none is connected), `playwright`
-is the same tool pinned to Playwright, and `cdp` sends a raw DevTools method.
+the Hanzo extension (or native headless `hanzo-browser` CLI/CDP when none is
+connected), and `cdp` sends a raw DevTools method.
 
 ## Installation
 
 ```bash
 pip install hanzo-tools-browser
-pip install 'hanzo-tools-browser[playwright]' && playwright install chromium   # headless fallback
+bun add -g @hanzo/browser   # optional headless hanzo-browser CLI fallback
 ```
 
 ## The loop

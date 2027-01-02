@@ -38,7 +38,7 @@ Primary operators organized by orthogonal axes:
 
 | Tool | Surface | Description |
 |------|---------|-------------|
-| [browser](browser.md) | Web DOM | Playwright automation (70+ actions) |
+| [browser](browser.md) | Web DOM | Native `@hanzo/browser` & extension automation (70+ actions) |
 | [computer](computer.md) | OS Desktop | Mac automation via pyautogui |
 
 ### Extended Operators

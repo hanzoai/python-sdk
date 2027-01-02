@@ -168,7 +168,7 @@ hanzo-tools (core)
 
 hanzo-tools-fs        — File read/write/search/glob
 hanzo-tools-shell     — Shell command execution
-hanzo-tools-browser   — Browser automation (Playwright)
+hanzo-tools-browser   — Browser automation (@hanzo/browser / extension / CDP)
 hanzo-tools-editor    — Code editing with AST awareness
 hanzo-tools-lsp       — Language Server Protocol integration
 hanzo-tools-refactor  — Refactoring operations

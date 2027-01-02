@@ -149,7 +149,7 @@ Some tools require additional dependencies:
 pip install hanzo-mcp[tools-all]
 
 # Or specific tools
-pip install hanzo-mcp[browser]  # Playwright
+pip install hanzo-mcp[browser]  # @hanzo/browser / extension
 pip install hanzo-mcp[llm]      # LLM
 ```
 
